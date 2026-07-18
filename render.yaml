@@ -5,6 +5,7 @@ services:
     region: singapore
     plan: free
     healthCheckPath: /
+    port: 80
     envVars:
       # App
       - key: APP_NAME
