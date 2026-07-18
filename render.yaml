@@ -4,7 +4,7 @@ services:
     env: docker
     region: singapore
     plan: free
-    healthCheckPath: /
+    healthCheckPath: /health
     port: 80
     envVars:
       # App

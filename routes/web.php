@@ -7,6 +7,9 @@ use App\Http\Controllers\Web\PaymentController;
 use App\Http\Controllers\Web\WebAuthController;
 use Illuminate\Support\Facades\Route;
 
+// Health check for Render (no DB, no view — just confirms PHP is alive)
+Route::get('/health', fn () => response('OK', 200));
+
 // Public pages
 Route::get('/', fn () => view('home'))->name('home');
 Route::get('/marketplace/map', fn () => view('marketplace.map'))->name('marketplace.map');
