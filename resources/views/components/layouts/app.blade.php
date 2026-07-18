@@ -1,0 +1,344 @@
+<!DOCTYPE html>
+<html lang="{{ str_replace('_', '-', app()->getLocale()) }}" class="h-full">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <meta name="csrf-token" content="{{ csrf_token() }}">
+    <title>{{ $title ?? config('app.name') }} — Smart Market</title>
+    <meta name="description" content="Local delicacies and handicrafts from Surigao del Sur">
+    <meta name="theme-color" content="#f4891a">
+    <link rel="manifest" href="/manifest.json">
+    <link rel="apple-touch-icon" href="/images/icons/icon-192x192.png">
+    <style>[x-cloak]{display:none!important}</style>
+    @vite(['resources/css/app.css', 'resources/js/app.js'])
+    @livewireStyles
+</head>
+<body class="h-full bg-stone-50 font-sans antialiased">
+
+    {{-- Global Toast --}}
+    <div x-data="toastManager()" @toast.window="add($event.detail)"
+         class="fixed top-4 right-4 z-[200] flex flex-col gap-2 pointer-events-none">
+        <template x-for="t in toasts" :key="t.id">
+            <div x-show="t.visible"
+                 x-transition:enter="transition ease-out duration-300"
+                 x-transition:enter-start="opacity-0 translate-x-8"
+                 x-transition:enter-end="opacity-100 translate-x-0"
+                 x-transition:leave="transition ease-in duration-200"
+                 x-transition:leave-start="opacity-100"
+                 x-transition:leave-end="opacity-0 translate-x-8"
+                 :class="{
+                    'bg-green-600': t.type==='success',
+                    'bg-red-600':   t.type==='error',
+                    'bg-blue-600':  t.type==='info',
+                    'bg-orange-600':t.type==='warning'
+                 }"
+                 class="pointer-events-auto flex items-center gap-3 text-white text-sm font-medium px-4 py-3 rounded-xl shadow-lg min-w-[220px] max-w-xs">
+                <span x-text="t.type==='success'?'✓':t.type==='error'?'✕':'ℹ'" class="text-base leading-none"></span>
+                <span x-text="t.message" class="flex-1"></span>
+                <button @click="remove(t.id)" class="opacity-70 hover:opacity-100 text-lg leading-none">×</button>
+            </div>
+        </template>
+    </div>
+
+    {{-- Navbar --}}
+    <nav x-data="{ mobileOpen: false }" class="bg-white shadow-sm border-b border-stone-200 sticky top-0 z-50">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+            <div class="flex items-center justify-between h-16">
+
+                {{-- Logo --}}
+                <a href="{{ route('home') }}" class="flex items-center gap-2 shrink-0">
+                    @if(file_exists(public_path('images/logo.png')) || file_exists(public_path('images/logo.svg')))
+                        <img src="{{ asset(file_exists(public_path('images/logo.svg')) ? 'images/logo.svg' : 'images/logo.png') }}"
+                             alt="Smart Market"
+                             class="h-9 w-auto max-w-[180px] object-contain">
+                    @else
+                        <div class="w-8 h-8 bg-orange-600 rounded-lg flex items-center justify-center">
+                            <svg class="w-5 h-5 text-white" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M16 11V7a4 4 0 00-8 0v4M5 9h14l1 12H4L5 9z"/></svg>
+                        </div>
+                        <span class="text-lg font-bold text-stone-800">Smart<span class="text-orange-600">Market</span></span>
+                        <span class="hidden sm:inline text-xs text-stone-400 font-normal">Surigao del Sur</span>
+                    @endif
+                </a>
+
+                {{-- Desktop Nav --}}
+                <div class="hidden md:flex items-center gap-1 text-sm">
+                    <a href="{{ route('catalog') }}"
+                       class="px-4 py-2 rounded-full font-medium transition-all {{ request()->routeIs('catalog') ? 'bg-orange-600 text-white font-semibold shadow-sm' : 'text-stone-600 hover:text-orange-600 hover:bg-orange-50' }}">
+                        Products
+                    </a>
+                    <a href="{{ route('marketplace.map') }}"
+                       class="px-4 py-2 rounded-full font-medium transition-all {{ request()->routeIs('marketplace.map') ? 'bg-orange-600 text-white font-semibold shadow-sm' : 'text-stone-600 hover:text-orange-600 hover:bg-orange-50' }}">
+                        Map
+                    </a>
+                    <a href="{{ route('barangays') }}"
+                       class="px-4 py-2 rounded-full font-medium transition-all {{ request()->routeIs('barangays') ? 'bg-orange-600 text-white font-semibold shadow-sm' : 'text-stone-600 hover:text-orange-600 hover:bg-orange-50' }}">
+                        Barangays
+                    </a>
+                    <a href="{{ route('impact') }}"
+                       class="px-4 py-2 rounded-full font-medium transition-all {{ request()->routeIs('impact') ? 'bg-orange-600 text-white font-semibold shadow-sm' : 'text-stone-600 hover:text-orange-600 hover:bg-orange-50' }}">
+                        Impact
+                    </a>
+                </div>
+
+                {{-- Right Actions --}}
+                <div class="flex items-center gap-2">
+                    @auth
+                        {{-- Messages badge (buyers + sellers) --}}
+                        @if(auth()->user()->isBuyer() || auth()->user()->isSeller())
+                            @php $unread = auth()->user()->unreadMessageCount(); @endphp
+                            <a href="{{ route('messages.index') }}"
+                               class="relative p-2 rounded-lg text-stone-500 hover:text-orange-600 hover:bg-orange-50 transition-colors {{ request()->routeIs('messages.*') ? 'text-orange-600 bg-orange-50' : '' }}"
+                               title="Messages">
+                                <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M8 10h.01M12 10h.01M16 10h.01M9 16H5a2 2 0 01-2-2V6a2 2 0 012-2h14a2 2 0 012 2v8a2 2 0 01-2 2h-5l-5 5v-5z"/>
+                                </svg>
+                                @if($unread > 0)
+                                    <span class="absolute -top-0.5 -right-0.5 min-w-[18px] h-[18px] bg-red-500 text-white text-[10px] font-bold rounded-full flex items-center justify-center px-1">
+                                        {{ $unread > 9 ? '9+' : $unread }}
+                                    </span>
+                                @endif
+                            </a>
+                        @endif
+
+                        {{-- Cart badge (buyers only) --}}
+                        @if(auth()->user()->isBuyer())
+                            <a href="{{ route('buyer.wishlist') }}"
+                               class="p-2 rounded-lg text-stone-500 hover:text-red-500 hover:bg-red-50 transition-colors" title="Wishlist">
+                                <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4.318 6.318a4.5 4.5 0 000 6.364L12 20.364l7.682-7.682a4.5 4.5 0 00-6.364-6.364L12 7.636l-1.318-1.318a4.5 4.5 0 00-6.364 0z"/>
+                                </svg>
+                            </a>
+                            <a href="{{ route('buyer.cart') }}"
+                               class="relative p-2 rounded-lg text-stone-500 hover:text-orange-600 hover:bg-orange-50 transition-colors">
+                                <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M3 3h2l.4 2M7 13h10l4-8H5.4M7 13L5.4 5M7 13l-2.293 2.293c-.63.63-.184 1.707.707 1.707H17m0 0a2 2 0 100 4 2 2 0 000-4zm-8 2a2 2 0 11-4 0 2 2 0 014 0z"/>
+                                </svg>
+                                @php $cartCount = \App\Models\CartItem::where('user_id', auth()->id())->sum('qty'); @endphp
+                                @if($cartCount > 0)
+                                    <span class="absolute -top-0.5 -right-0.5 min-w-[18px] h-[18px] bg-orange-600 text-white text-[10px] font-bold rounded-full flex items-center justify-center px-1">
+                                        {{ $cartCount > 99 ? '99+' : $cartCount }}
+                                    </span>
+                                @endif
+                            </a>
+                        @endif
+
+                        {{-- User dropdown --}}
+                        <div x-data="{ open: false }" class="relative">
+                            <button @click="open = !open"
+                                    class="flex items-center gap-2 pl-2 pr-3 py-1.5 rounded-lg text-sm font-medium text-stone-700 hover:bg-stone-100 transition-colors">
+                                <div class="w-7 h-7 rounded-full bg-orange-100 flex items-center justify-center text-orange-600 font-bold text-xs shrink-0">
+                                    {{ strtoupper(substr(auth()->user()->name, 0, 1)) }}
+                                </div>
+                                <span class="hidden sm:inline">{{ Str::limit(auth()->user()->name, 14) }}</span>
+                                <svg class="w-3.5 h-3.5 text-stone-400 transition-transform duration-200"
+                                     :class="open ? 'rotate-180' : ''"
+                                     fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M19 9l-7 7-7-7"/>
+                                </svg>
+                            </button>
+                            <div x-show="open" @click.outside="open = false" x-cloak
+                                 x-transition:enter="transition ease-out duration-150"
+                                 x-transition:enter-start="opacity-0 scale-95 -translate-y-1"
+                                 x-transition:enter-end="opacity-100 scale-100 translate-y-0"
+                                 x-transition:leave="transition ease-in duration-100"
+                                 x-transition:leave-start="opacity-100 scale-100"
+                                 x-transition:leave-end="opacity-0 scale-95"
+                                 class="absolute right-0 mt-1.5 w-52 bg-white border border-stone-200 rounded-xl shadow-xl py-1.5 z-50 origin-top-right">
+                                <div class="px-4 py-2 border-b border-stone-100 mb-1">
+                                    <p class="text-xs font-semibold text-stone-500 uppercase tracking-wide">{{ ucfirst(auth()->user()->role) }}</p>
+                                    <p class="text-sm font-medium text-stone-800 truncate">{{ auth()->user()->name }}</p>
+                                </div>
+                                @if(auth()->user()->isSeller())
+                                    <a href="{{ route('seller.dashboard') }}" class="flex items-center gap-2.5 px-4 py-2 text-sm text-stone-700 hover:bg-orange-50 hover:text-orange-700 transition-colors">
+                                        <svg class="w-4 h-4 text-stone-400" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 19v-6a2 2 0 00-2-2H5a2 2 0 00-2 2v6a2 2 0 002 2h2a2 2 0 002-2zm0 0V9a2 2 0 012-2h2a2 2 0 012 2v10m-6 0a2 2 0 002 2h2a2 2 0 002-2m0 0V5a2 2 0 012-2h2a2 2 0 012 2v14a2 2 0 01-2 2h-2a2 2 0 01-2-2z"/></svg>
+                                        Seller Dashboard
+                                    </a>
+                                @endif
+                                @if(auth()->user()->isAdmin())
+                                    <a href="{{ route('admin.dashboard') }}" class="flex items-center gap-2.5 px-4 py-2 text-sm text-stone-700 hover:bg-orange-50 hover:text-orange-700 transition-colors">
+                                        <svg class="w-4 h-4 text-stone-400" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M10.325 4.317c.426-1.756 2.924-1.756 3.35 0a1.724 1.724 0 002.573 1.066c1.543-.94 3.31.826 2.37 2.37a1.724 1.724 0 001.065 2.572c1.756.426 1.756 2.924 0 3.35a1.724 1.724 0 00-1.066 2.573c.94 1.543-.826 3.31-2.37 2.37a1.724 1.724 0 00-2.572 1.065c-.426 1.756-2.924 1.756-3.35 0a1.724 1.724 0 00-2.573-1.066c-1.543.94-3.31-.826-2.37-2.37a1.724 1.724 0 00-1.065-2.572c-1.756-.426-1.756-2.924 0-3.35a1.724 1.724 0 001.066-2.573c-.94-1.543.826-3.31 2.37-2.37.996.608 2.296.07 2.572-1.065z"/><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z"/></svg>
+                                        Admin Panel
+                                    </a>
+                                @endif
+                                @if(auth()->user()->isBuyer())
+                                    <a href="{{ route('buyer.dashboard') }}" class="flex items-center gap-2.5 px-4 py-2 text-sm text-stone-700 hover:bg-orange-50 hover:text-orange-700 transition-colors">
+                                        <svg class="w-4 h-4 text-stone-400" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M3 12l2-2m0 0l7-7 7 7M5 10v10a1 1 0 001 1h3m10-11l2 2m-2-2v10a1 1 0 01-1 1h-3m-6 0a1 1 0 001-1v-4a1 1 0 011-1h2a1 1 0 011 1v4a1 1 0 001 1m-6 0h6"/></svg>
+                                        My Dashboard
+                                    </a>
+                                    <a href="{{ route('buyer.orders') }}" class="flex items-center gap-2.5 px-4 py-2 text-sm text-stone-700 hover:bg-orange-50 hover:text-orange-700 transition-colors">
+                                        <svg class="w-4 h-4 text-stone-400" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5H7a2 2 0 00-2 2v12a2 2 0 002 2h10a2 2 0 002-2V7a2 2 0 00-2-2h-2M9 5a2 2 0 002 2h2a2 2 0 002-2M9 5a2 2 0 012-2h2a2 2 0 012 2"/></svg>
+                                        My Orders
+                                    </a>
+                                    <a href="{{ route('buyer.wishlist') }}" class="flex items-center gap-2.5 px-4 py-2 text-sm text-stone-700 hover:bg-orange-50 hover:text-orange-700 transition-colors">
+                                        <svg class="w-4 h-4 text-stone-400" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4.318 6.318a4.5 4.5 0 000 6.364L12 20.364l7.682-7.682a4.5 4.5 0 00-6.364-6.364L12 7.636l-1.318-1.318a4.5 4.5 0 00-6.364 0z"/></svg>
+                                        My Wishlist
+                                    </a>
+                                @endif
+                                @if(auth()->user()->isBuyer() || auth()->user()->isSeller())
+                                    <a href="{{ route('messages.index') }}" class="flex items-center gap-2.5 px-4 py-2 text-sm text-stone-700 hover:bg-orange-50 hover:text-orange-700 transition-colors">
+                                        <svg class="w-4 h-4 text-stone-400" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M8 10h.01M12 10h.01M16 10h.01M9 16H5a2 2 0 01-2-2V6a2 2 0 012-2h14a2 2 0 012 2v8a2 2 0 01-2 2h-5l-5 5v-5z"/></svg>
+                                        Messages
+                                        @php $dm = auth()->user()->unreadMessageCount(); @endphp
+                                        @if($dm > 0)
+                                            <span class="ml-auto min-w-[18px] h-[18px] bg-red-500 text-white text-[10px] font-bold rounded-full flex items-center justify-center px-1">{{ $dm }}</span>
+                                        @endif
+                                    </a>
+                                @endif
+                                <hr class="my-1 border-stone-100">
+                                <form method="POST" action="{{ route('logout') }}">
+                                    @csrf
+                                    <button type="submit" class="flex items-center gap-2.5 w-full px-4 py-2 text-sm text-red-600 hover:bg-red-50 transition-colors">
+                                        <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M17 16l4-4m0 0l-4-4m4 4H7m6 4v1a3 3 0 01-3 3H6a3 3 0 01-3-3V7a3 3 0 013-3h4a3 3 0 013 3v1"/></svg>
+                                        Logout
+                                    </button>
+                                </form>
+                            </div>
+                        </div>
+                    @else
+                        <a href="{{ route('login') }}" class="text-sm font-medium text-stone-600 hover:text-orange-600 px-3 py-2.5 rounded-lg hover:bg-stone-100 transition-colors min-h-[44px] inline-flex items-center">
+                            Login
+                        </a>
+                        <a href="{{ route('register') }}" class="bg-orange-600 text-white rounded-xl px-5 py-2.5 font-semibold text-sm hover:bg-orange-700 active:scale-95 transition-all">
+                            Register
+                        </a>
+                    @endauth
+
+                    {{-- Mobile menu toggle --}}
+                    <button @click="mobileOpen = !mobileOpen"
+                            class="md:hidden p-2 rounded-lg text-stone-500 hover:bg-stone-100 transition-colors">
+                        <svg x-show="!mobileOpen" class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 6h16M4 12h16M4 18h16"/></svg>
+                        <svg x-show="mobileOpen" x-cloak class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"/></svg>
+                    </button>
+                </div>
+            </div>
+        </div>
+
+        {{-- Mobile Menu --}}
+        <div x-show="mobileOpen" x-cloak
+             x-transition:enter="transition ease-out duration-200"
+             x-transition:enter-start="opacity-0 -translate-y-2"
+             x-transition:enter-end="opacity-100 translate-y-0"
+             x-transition:leave="transition ease-in duration-150"
+             x-transition:leave-start="opacity-100"
+             x-transition:leave-end="opacity-0 -translate-y-2"
+             class="md:hidden border-t border-stone-100 bg-white px-4 py-3 space-y-1">
+            <a href="{{ route('catalog') }}" class="flex items-center gap-3 px-3 py-2.5 rounded-xl text-sm font-medium transition-colors {{ request()->routeIs('catalog') ? 'bg-orange-50 text-orange-700 font-semibold' : 'text-stone-700 hover:bg-orange-50 hover:text-orange-700' }}">
+                <svg class="w-4 h-4 shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 6h16M4 10h16M4 14h16M4 18h16"/></svg>
+                Products
+            </a>
+            <a href="{{ route('marketplace.map') }}" class="flex items-center gap-3 px-3 py-2.5 rounded-xl text-sm font-medium transition-colors {{ request()->routeIs('marketplace.map') ? 'bg-orange-50 text-orange-700 font-semibold' : 'text-stone-700 hover:bg-orange-50 hover:text-orange-700' }}">
+                <svg class="w-4 h-4 shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M17.657 16.657L13.414 20.9a1.998 1.998 0 01-2.827 0l-4.244-4.243a8 8 0 1111.314 0z"/><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 11a3 3 0 11-6 0 3 3 0 016 0z"/></svg>
+                Marketplace Map
+            </a>
+            <a href="{{ route('barangays') }}" class="flex items-center gap-3 px-3 py-2.5 rounded-xl text-sm font-medium transition-colors {{ request()->routeIs('barangays') ? 'bg-orange-50 text-orange-700 font-semibold' : 'text-stone-700 hover:bg-orange-50 hover:text-orange-700' }}">
+                <svg class="w-4 h-4 shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M3 7v10a2 2 0 002 2h14a2 2 0 002-2V9a2 2 0 00-2-2h-6l-2-2H5a2 2 0 00-2 2z"/></svg>
+                Barangays
+            </a>
+            <a href="{{ route('impact') }}" class="flex items-center gap-3 px-3 py-2.5 rounded-xl text-sm font-medium transition-colors {{ request()->routeIs('impact') ? 'bg-orange-50 text-orange-700 font-semibold' : 'text-stone-700 hover:bg-orange-50 hover:text-orange-700' }}">
+                <svg class="w-4 h-4 shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13 7h8m0 0v8m0-8l-8 8-4-4-6 6"/></svg>
+                Impact
+            </a>
+        </div>
+    </nav>
+
+    <main class="min-h-screen">
+        {{ $slot }}
+    </main>
+
+    <footer class="bg-stone-900 text-stone-400 pt-14 pb-8 mt-16">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+            <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-10 mb-12">
+
+                {{-- Brand --}}
+                <div class="sm:col-span-2 lg:col-span-1">
+                    <div class="flex items-center gap-2.5 mb-3">
+                        <div class="w-8 h-8 bg-orange-600 rounded-lg flex items-center justify-center shrink-0">
+                            <svg class="w-4 h-4 text-white" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M16 11V7a4 4 0 00-8 0v4M5 9h14l1 12H4L5 9z"/></svg>
+                        </div>
+                        <p class="text-base font-bold text-white">SmartMarket</p>
+                    </div>
+                    <p class="text-sm text-stone-500 leading-relaxed">Supporting local farmers and artisans of Carcanmadcarlan, Surigao del Sur.</p>
+                </div>
+
+                {{-- Marketplace --}}
+                <div>
+                    <p class="text-stone-300 text-xs uppercase font-bold tracking-widest mb-4">Marketplace</p>
+                    <ul class="space-y-2.5 text-sm">
+                        <li><a href="{{ route('catalog') }}" class="hover:text-orange-400 transition-colors">Browse Products</a></li>
+                        <li><a href="{{ route('marketplace.map') }}" class="hover:text-orange-400 transition-colors">Barangay Map</a></li>
+                        <li><a href="{{ route('barangays') }}" class="hover:text-orange-400 transition-colors">Barangays</a></li>
+                        <li><a href="{{ route('impact') }}" class="hover:text-orange-400 transition-colors">Impact Tracker</a></li>
+                    </ul>
+                </div>
+
+                {{-- For Sellers --}}
+                <div>
+                    <p class="text-stone-300 text-xs uppercase font-bold tracking-widest mb-4">For Sellers</p>
+                    <ul class="space-y-2.5 text-sm">
+                        <li><a href="{{ route('register.seller') }}" class="hover:text-orange-400 transition-colors">Join as Seller</a></li>
+                        <li><a href="{{ route('impact') }}" class="hover:text-orange-400 transition-colors">Impact</a></li>
+                    </ul>
+                </div>
+
+                {{-- Account --}}
+                <div>
+                    <p class="text-stone-300 text-xs uppercase font-bold tracking-widest mb-4">Account</p>
+                    <ul class="space-y-2.5 text-sm">
+                        @auth
+                            @if(auth()->user()->isBuyer())
+                                <li><a href="{{ route('buyer.dashboard') }}" class="hover:text-orange-400 transition-colors">My Dashboard</a></li>
+                                <li><a href="{{ route('buyer.orders') }}" class="hover:text-orange-400 transition-colors">My Orders</a></li>
+                            @endif
+                            @if(auth()->user()->isSeller())
+                                <li><a href="{{ route('seller.dashboard') }}" class="hover:text-orange-400 transition-colors">Seller Dashboard</a></li>
+                            @endif
+                        @else
+                            <li><a href="{{ route('login') }}" class="hover:text-orange-400 transition-colors">Login</a></li>
+                            <li><a href="{{ route('register') }}" class="hover:text-orange-400 transition-colors">Create Account</a></li>
+                        @endauth
+                    </ul>
+                </div>
+
+            </div>
+            <div class="border-t border-stone-800 pt-6 flex flex-col sm:flex-row items-center justify-between gap-3 text-xs text-stone-600">
+                <p>&copy; {{ date('Y') }} Smart Market. All rights reserved.</p>
+                <p>Carrascal &middot; Cantilan &middot; Madrid &middot; Carmen &middot; Lanuza, Surigao del Sur</p>
+            </div>
+        </div>
+    </footer>
+
+    @livewireScripts
+    <script>
+        function toastManager() {
+            return {
+                toasts: [],
+                add({ message, type = 'success', duration = 3500 }) {
+                    const id = Date.now();
+                    this.toasts.push({ id, message, type, visible: true });
+                    setTimeout(() => this.remove(id), duration);
+                },
+                remove(id) {
+                    const t = this.toasts.find(x => x.id === id);
+                    if (t) t.visible = false;
+                    setTimeout(() => { this.toasts = this.toasts.filter(x => x.id !== id); }, 300);
+                }
+            }
+        }
+        // Fire session flash messages as toasts
+        @if(session('status'))
+        document.addEventListener('DOMContentLoaded', () => {
+            window.dispatchEvent(new CustomEvent('toast', { detail: { message: @json(session('status')), type: 'success' } }));
+        });
+        @endif
+        @if(session('error'))
+        document.addEventListener('DOMContentLoaded', () => {
+            window.dispatchEvent(new CustomEvent('toast', { detail: { message: @json(session('error')), type: 'error' } }));
+        });
+        @endif
+
+        if ('serviceWorker' in navigator) {
+            navigator.serviceWorker.register('/serviceworker.js');
+        }
+    </script>
+</body>
+</html>

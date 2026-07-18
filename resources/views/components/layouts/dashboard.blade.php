@@ -1,0 +1,170 @@
+<!DOCTYPE html>
+<html lang="{{ str_replace('_', '-', app()->getLocale()) }}" class="h-full">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <meta name="csrf-token" content="{{ csrf_token() }}">
+    <title>{{ $title ?? 'Dashboard' }} — Smart Market</title>
+    <style>[x-cloak]{display:none!important}</style>
+    @vite(['resources/css/app.css', 'resources/js/app.js'])
+    @livewireStyles
+</head>
+<body class="h-full bg-stone-50 font-sans antialiased">
+
+{{-- Toast --}}
+<div x-data="toastManager()" @toast.window="add($event.detail)"
+     class="fixed top-4 right-4 z-[200] flex flex-col gap-2 pointer-events-none">
+    <template x-for="t in toasts" :key="t.id">
+        <div x-show="t.visible"
+             x-transition:enter="transition ease-out duration-300"
+             x-transition:enter-start="opacity-0 translate-y-2 scale-95"
+             x-transition:enter-end="opacity-100 translate-y-0 scale-100"
+             x-transition:leave="transition ease-in duration-200"
+             x-transition:leave-start="opacity-100"
+             x-transition:leave-end="opacity-0 scale-95"
+             :class="{
+                'bg-emerald-600': t.type==='success',
+                'bg-red-600':     t.type==='error',
+                'bg-blue-600':    t.type==='info',
+                'bg-orange-500':  t.type==='warning'
+             }"
+             class="pointer-events-auto flex items-center gap-3 text-white text-sm font-medium px-4 py-3 rounded-xl shadow-xl min-w-[260px] max-w-sm">
+            <span x-text="t.type==='success'?'✓':t.type==='error'?'✕':'ℹ'" class="font-bold shrink-0"></span>
+            <span x-text="t.message" class="flex-1 leading-snug"></span>
+            <button @click="remove(t.id)" class="shrink-0 opacity-60 hover:opacity-100 transition-opacity text-lg leading-none">×</button>
+        </div>
+    </template>
+</div>
+
+<div class="flex h-full" x-data="{ sidebarOpen: false }">
+
+    {{-- Mobile overlay --}}
+    <div x-show="sidebarOpen" x-cloak @click="sidebarOpen = false"
+         x-transition:enter="transition-opacity ease-out duration-200"
+         x-transition:enter-start="opacity-0"
+         x-transition:enter-end="opacity-100"
+         x-transition:leave="transition-opacity ease-in duration-150"
+         x-transition:leave-start="opacity-100"
+         x-transition:leave-end="opacity-0"
+         class="fixed inset-0 bg-black/40 backdrop-blur-sm z-40 lg:hidden"></div>
+
+    {{-- Sidebar --}}
+    <aside x-cloak
+           :class="sidebarOpen ? 'translate-x-0' : '-translate-x-full'"
+           class="fixed inset-y-0 left-0 z-50 w-60 bg-stone-900 flex flex-col transition-transform duration-300 lg:relative lg:translate-x-0 lg:flex">
+
+        {{-- Brand --}}
+        <div class="h-14 px-4 flex items-center justify-between border-b border-stone-800 shrink-0">
+            <a href="{{ route('home') }}" class="flex items-center gap-2.5 min-w-0">
+                <div class="w-7 h-7 bg-orange-500 rounded-lg flex items-center justify-center shrink-0">
+                    <svg class="w-3.5 h-3.5 text-white" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M16 11V7a4 4 0 00-8 0v4M5 9h14l1 12H4L5 9z"/>
+                    </svg>
+                </div>
+                <div class="min-w-0">
+                    <p class="text-sm font-bold text-white leading-none tracking-tight">Smart Market</p>
+                    <p class="text-[9px] text-stone-600 leading-none mt-0.5 uppercase tracking-widest">Admin Panel</p>
+                </div>
+            </a>
+            <button @click="sidebarOpen = false" class="lg:hidden p-1.5 text-stone-500 hover:text-white transition-colors rounded-lg hover:bg-stone-800">
+                <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"/></svg>
+            </button>
+        </div>
+
+        {{-- Role chip --}}
+        <div class="px-4 pt-4 pb-2 shrink-0">
+            <span class="inline-flex items-center gap-1.5 text-[9px] font-bold uppercase tracking-[0.15em] text-orange-400 bg-orange-500/10 border border-orange-500/20 rounded-md px-2 py-1">
+                <svg class="w-1.5 h-1.5 fill-current" viewBox="0 0 6 6"><circle cx="3" cy="3" r="3"/></svg>
+                {{ auth()->user()->role }}
+            </span>
+        </div>
+
+        {{-- Nav label --}}
+        <div class="px-4 pb-1.5 shrink-0">
+            <p class="text-[9px] font-bold uppercase tracking-[0.18em] text-stone-600">Navigation</p>
+        </div>
+
+        {{-- Nav links --}}
+        <nav class="flex-1 px-3 pb-4 space-y-0.5 overflow-y-auto">
+            {{ $sidebar ?? '' }}
+        </nav>
+
+        {{-- User footer --}}
+        <div class="p-3 border-t border-stone-800 shrink-0">
+            <div class="flex items-center gap-2.5 p-2 rounded-xl hover:bg-stone-800 transition-colors">
+                <div class="w-7 h-7 rounded-lg bg-stone-700 flex items-center justify-center text-stone-200 font-bold text-xs shrink-0">
+                    {{ strtoupper(substr(auth()->user()->name, 0, 1)) }}
+                </div>
+                <div class="flex-1 min-w-0">
+                    <p class="text-xs font-semibold text-stone-200 truncate leading-none">{{ auth()->user()->name }}</p>
+                    <p class="text-[10px] text-stone-500 truncate leading-none mt-0.5">{{ auth()->user()->email ?? auth()->user()->phone }}</p>
+                </div>
+                <form method="POST" action="{{ route('logout') }}">
+                    @csrf
+                    <button title="Sign out" class="p-1.5 text-stone-600 hover:text-red-400 transition-colors rounded-lg hover:bg-stone-900">
+                        <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M17 16l4-4m0 0l-4-4m4 4H7m6 4v1a3 3 0 01-3 3H6a3 3 0 01-3-3V7a3 3 0 013-3h4a3 3 0 013 3v1"/>
+                        </svg>
+                    </button>
+                </form>
+            </div>
+            <a href="{{ route('home') }}" class="flex items-center gap-2 px-2 py-1.5 mt-1 text-[11px] text-stone-600 hover:text-stone-300 transition-colors rounded-lg hover:bg-stone-800">
+                <svg class="w-3 h-3" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M10 19l-7-7m0 0l7-7m-7 7h18"/></svg>
+                Back to Storefront
+            </a>
+        </div>
+    </aside>
+
+    {{-- Main --}}
+    <div class="flex-1 flex flex-col min-w-0 overflow-hidden">
+
+        {{-- Topbar --}}
+        <header class="h-14 bg-white border-b border-stone-200 px-5 flex items-center gap-4 shrink-0">
+            <button @click="sidebarOpen = true"
+                    class="lg:hidden p-1.5 text-stone-400 hover:text-stone-600 rounded-lg hover:bg-stone-100 transition-colors">
+                <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 6h16M4 12h16M4 18h16"/>
+                </svg>
+            </button>
+            @if(isset($heading))
+                <div class="min-w-0">{{ $heading }}</div>
+            @endif
+            <div class="flex-1"></div>
+            <div class="flex items-center gap-3 shrink-0">
+                <span class="hidden sm:inline text-xs text-stone-400">{{ now()->format('M d, Y') }}</span>
+                <div class="hidden sm:block h-3.5 w-px bg-stone-200"></div>
+                <a href="{{ route('home') }}" class="inline-flex items-center gap-1.5 text-xs font-medium text-stone-500 hover:text-stone-800 transition-colors">
+                    <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M10 19l-7-7m0 0l7-7m-7 7h18"/>
+                    </svg>
+                    Storefront
+                </a>
+            </div>
+        </header>
+
+        <main class="flex-1 overflow-y-auto p-5 sm:p-6">
+            {{ $slot }}
+        </main>
+    </div>
+</div>
+
+@livewireScripts
+<script>
+function toastManager() {
+    return {
+        toasts: [],
+        add({ message, type = 'success', duration = 3500 }) {
+            const id = Date.now();
+            this.toasts.push({ id, message, type, visible: true });
+            setTimeout(() => this.remove(id), duration);
+        },
+        remove(id) {
+            const t = this.toasts.find(x => x.id === id);
+            if (t) t.visible = false;
+            setTimeout(() => { this.toasts = this.toasts.filter(x => x.id !== id); }, 300);
+        }
+    }
+}
+</script>
+</body>
+</html>

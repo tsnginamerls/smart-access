@@ -1,0 +1,211 @@
+<div x-data="{
+    cancelling: false,
+    confirmCancel: false,
+    async doCancel() {
+        this.cancelling = true;
+        const token = localStorage.getItem('token') || '';
+        const res = await fetch('/api/orders/{{ $order->id }}/cancel', {
+            method: 'POST',
+            headers: {
+                'Accept': 'application/json',
+                'Authorization': 'Bearer ' + token,
+                'X-XSRF-TOKEN': decodeURIComponent(document.cookie.match(/XSRF-TOKEN=([^;]+)/)?.[1] ?? ''),
+            }
+        });
+        this.cancelling = false;
+        this.confirmCancel = false;
+        if (res.ok) {
+            window.dispatchEvent(new CustomEvent('toast', { detail: { message: 'Order cancelled successfully.', type: 'success' }}));
+            setTimeout(() => window.location.reload(), 1200);
+        } else {
+            const data = await res.json();
+            window.dispatchEvent(new CustomEvent('toast', { detail: { message: data.message || 'Cannot cancel this order.', type: 'error' }}));
+        }
+    }
+}">
+    <div class="bg-white rounded-2xl border border-stone-200 p-6 mb-4">
+        <div class="flex flex-wrap items-start justify-between gap-3 mb-4">
+            <div class="min-w-0">
+                <h2 class="text-xl font-bold text-stone-800 truncate">{{ $order->order_number }}</h2>
+                <p class="text-sm text-stone-400">Placed {{ $order->created_at->format('F d, Y \a\t h:i A') }}</p>
+            </div>
+            <div class="flex flex-wrap items-center gap-2">
+                <span class="px-3 py-1 rounded-full text-sm font-medium
+                    {{ match($order->status) {
+                        'completed' => 'bg-green-100 text-green-700',
+                        'cancelled' => 'bg-red-100 text-red-600',
+                        'ready'     => 'bg-blue-100 text-blue-700',
+                        'confirmed' => 'bg-purple-100 text-purple-700',
+                        default     => 'bg-yellow-100 text-yellow-700',
+                    } }}">
+                    {{ ucfirst($order->status) }}
+                </span>
+                @if(in_array($order->status, ['pending', 'confirmed']))
+                    <button @click="confirmCancel = true"
+                            class="px-3 py-1 rounded-full text-sm font-medium border border-red-200 text-red-600 hover:bg-red-50 transition-colors">
+                        Cancel Order
+                    </button>
+                @endif
+            </div>
+        </div>
+
+        {{-- Cancel confirmation modal --}}
+        <div x-show="confirmCancel" x-cloak
+             class="fixed inset-0 bg-black/40 backdrop-blur-sm z-50 flex items-center justify-center p-4"
+             x-transition:enter="transition ease-out duration-200" x-transition:enter-start="opacity-0" x-transition:enter-end="opacity-100">
+            <div class="bg-white rounded-2xl shadow-2xl p-6 max-w-sm w-full" @click.stop>
+                <div class="w-12 h-12 bg-red-100 rounded-full flex items-center justify-center mx-auto mb-4">
+                    <svg class="w-6 h-6 text-red-600" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 9v2m0 4h.01M10.29 3.86L1.82 18a2 2 0 001.71 3h16.94a2 2 0 001.71-3L13.71 3.86a2 2 0 00-3.42 0z"/>
+                    </svg>
+                </div>
+                <h3 class="text-lg font-bold text-stone-800 text-center mb-1">Cancel this order?</h3>
+                <p class="text-sm text-stone-500 text-center mb-6">Order <strong>{{ $order->order_number }}</strong> will be cancelled and stock will be restored. This cannot be undone.</p>
+                <div class="flex gap-3">
+                    <button @click="confirmCancel = false" class="flex-1 py-2.5 border border-stone-300 rounded-xl text-sm font-medium text-stone-600 hover:bg-stone-50">
+                        Keep Order
+                    </button>
+                    <button @click="doCancel()" :disabled="cancelling"
+                            class="flex-1 py-2.5 bg-red-600 text-white rounded-xl text-sm font-semibold hover:bg-red-700 disabled:opacity-60">
+                        <span x-show="!cancelling">Yes, Cancel</span>
+                        <span x-show="cancelling">Cancelling…</span>
+                    </button>
+                </div>
+            </div>
+        </div>
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-4 text-sm">
+            <div>
+                <p class="text-stone-400 text-xs uppercase mb-1">Payment</p>
+                <p class="font-medium text-stone-700">{{ strtoupper(str_replace('_', ' ', $order->payment_method)) }}</p>
+                <span class="text-xs font-medium {{ $order->payment_status === 'paid' ? 'text-green-600' : 'text-yellow-600' }}">
+                    {{ ucfirst($order->payment_status) }}
+                </span>
+            </div>
+            @if($order->pickupPoint)
+                <div>
+                    <p class="text-stone-400 text-xs uppercase mb-1">Pick-up Point</p>
+                    <p class="font-medium text-stone-700">{{ $order->pickupPoint->name }}</p>
+                    <p class="text-xs text-stone-400">{{ $order->pickupPoint->address }}</p>
+                </div>
+            @endif
+            @if($order->scheduled_pickup_at)
+                <div>
+                    <p class="text-stone-400 text-xs uppercase mb-1">Scheduled Pickup</p>
+                    <p class="font-medium text-stone-700">{{ $order->scheduled_pickup_at->format('M d, Y') }}</p>
+                    <p class="text-xs text-stone-400">{{ $order->scheduled_pickup_at->format('h:i A') }}</p>
+                </div>
+            @endif
+        </div>
+
+        @if($order->payment_method === 'gcash' && $order->payment_status !== 'paid' && $order->status !== 'cancelled')
+            <div class="mt-4 pt-4 border-t border-stone-100">
+                <div class="bg-blue-50 border border-blue-200 rounded-xl p-4">
+                    <div class="flex items-center gap-2 mb-3">
+                        <svg class="w-4 h-4 text-blue-600 shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M3 10h18M7 15h1m4 0h1m-7 4h12a3 3 0 003-3V8a3 3 0 00-3-3H6a3 3 0 00-3 3v8a3 3 0 003 3z"/>
+                        </svg>
+                        <p class="text-sm font-semibold text-blue-800">Online Payment Required</p>
+                        <span class="ml-auto text-[10px] font-bold bg-blue-600 text-white px-2 py-0.5 rounded-full">PayMongo</span>
+                    </div>
+                    <p class="text-xs text-blue-700 mb-3">Complete your payment to confirm this order. You can pay using GCash or a debit/credit card.</p>
+                    <a href="{{ route('buyer.pay', $order) }}"
+                       class="flex w-full justify-center items-center gap-2 px-5 py-3 bg-blue-600 text-white font-bold text-sm rounded-xl hover:bg-blue-700 active:scale-95 transition-all shadow-sm shadow-blue-200">
+                        <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 15v2m-6 4h12a2 2 0 002-2v-6a2 2 0 00-2-2H6a2 2 0 00-2 2v6a2 2 0 002 2zm10-10V7a4 4 0 00-8 0v4h8z"/>
+                        </svg>
+                        Pay ₱{{ number_format($order->total, 2) }} Now
+                    </a>
+                    <p class="text-[11px] text-blue-500 mt-2 text-center flex items-center justify-center gap-1">
+                        <svg class="w-3 h-3" fill="currentColor" viewBox="0 0 20 20"><path fill-rule="evenodd" d="M5 9V7a5 5 0 0110 0v2a2 2 0 012 2v5a2 2 0 01-2 2H5a2 2 0 01-2-2v-5a2 2 0 012-2zm8-2v2H7V7a3 3 0 016 0z" clip-rule="evenodd"/></svg>
+                        Secured by PayMongo · GCash &amp; Cards accepted
+                    </p>
+                </div>
+            </div>
+        @endif
+    </div>
+
+    <div class="bg-white rounded-2xl border border-stone-200 overflow-hidden mb-4">
+        <div class="px-5 py-4 border-b border-stone-100">
+            <h3 class="font-semibold text-stone-800">Items</h3>
+        </div>
+        <div class="divide-y divide-stone-100">
+            @foreach($order->items as $item)
+                <div class="px-5 py-4 flex gap-4">
+                    @if($item->product->thumbnail)
+                        <img src="{{ asset('storage/' . $item->product->thumbnail) }}" class="w-14 h-14 rounded-lg object-cover shrink-0">
+                    @else
+                        <div class="w-14 h-14 rounded-lg bg-orange-50 flex items-center justify-center text-xl shrink-0">🛒</div>
+                    @endif
+                    <div class="flex-1">
+                        <p class="font-medium text-stone-800">{{ $item->product->name_en }}</p>
+                        @if($item->variant_label)
+                            <span class="inline-block text-xs bg-orange-100 text-orange-700 px-2 py-0.5 rounded-full font-medium">{{ $item->variant_label }}</span>
+                        @endif
+                        <p class="text-xs text-stone-400">by
+                            <a href="{{ route('messages.start', $item->seller->user_id) }}"
+                               class="text-orange-600 hover:underline font-medium">
+                                {{ $item->seller->user->name }}
+                            </a>
+                            <span class="ml-1 text-orange-500">· 💬 Message</span>
+                        </p>
+                        <p class="text-xs text-stone-500 mt-1">{{ $item->qty }} × ₱{{ number_format($item->unit_price, 2) }}</p>
+                    </div>
+                    <p class="font-semibold text-stone-800">₱{{ number_format($item->subtotal, 2) }}</p>
+                </div>
+            @endforeach
+        </div>
+        <div class="px-5 py-4 border-t border-stone-100 flex justify-between font-bold text-stone-800">
+            <span>Total</span>
+            <span class="text-orange-600">₱{{ number_format($order->total, 2) }}</span>
+        </div>
+    </div>
+
+    @if($order->notes)
+        <div class="bg-stone-50 rounded-xl p-4 text-sm text-stone-600">
+            <span class="font-medium">Notes:</span> {{ $order->notes }}
+        </div>
+    @endif
+
+    {{-- Order status timeline --}}
+    <div class="bg-white rounded-2xl border border-stone-200 p-5 mt-4">
+        <h3 class="font-semibold text-stone-800 mb-4 text-sm">Order Progress</h3>
+        <div class="overflow-x-auto">
+        <div class="flex items-center gap-0 min-w-[280px]">
+            @php
+                $steps = ['pending' => 'Placed', 'confirmed' => 'Confirmed', 'ready' => 'Ready', 'completed' => 'Completed'];
+                $statusOrder = array_keys($steps);
+                $currentIndex = array_search($order->status, $statusOrder);
+                $isCancelled = $order->status === 'cancelled';
+            @endphp
+            @if($isCancelled)
+                <div class="flex items-center gap-2 text-red-500 text-sm">
+                    <div class="w-8 h-8 rounded-full bg-red-100 flex items-center justify-center">
+                        <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"/></svg>
+                    </div>
+                    <span class="font-medium">Order Cancelled</span>
+                </div>
+            @else
+                @foreach($steps as $key => $label)
+                    @php $idx = array_search($key, $statusOrder); @endphp
+                    <div class="flex items-center {{ $loop->last ? '' : 'flex-1' }}">
+                        <div class="flex flex-col items-center gap-1">
+                            <div class="w-8 h-8 rounded-full flex items-center justify-center text-xs font-bold
+                                {{ $idx <= $currentIndex ? 'bg-orange-600 text-white' : 'bg-stone-100 text-stone-400' }}">
+                                @if($idx < $currentIndex)
+                                    <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M5 13l4 4L19 7"/></svg>
+                                @else
+                                    {{ $idx + 1 }}
+                                @endif
+                            </div>
+                            <span class="text-[10px] text-stone-500 whitespace-nowrap">{{ $label }}</span>
+                        </div>
+                        @if(!$loop->last)
+                            <div class="flex-1 h-0.5 mx-1 mb-4 {{ $idx < $currentIndex ? 'bg-orange-600' : 'bg-stone-200' }}"></div>
+                        @endif
+                    </div>
+                @endforeach
+            @endif
+        </div>
+        </div>
+    </div>
+</div>

@@ -1,0 +1,270 @@
+<div class="max-w-2xl">
+    @if($successMessage)
+        <div class="bg-green-50 border border-green-200 text-green-700 rounded-xl p-4 mb-5 text-sm flex items-center gap-3">
+            <svg class="w-4 h-4 text-green-600 shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M5 13l4 4L19 7"/></svg>
+            {{ $successMessage }}
+        </div>
+    @endif
+
+    <form wire:submit="save" class="space-y-5">
+
+        {{-- Section: Product Names --}}
+        <div class="bg-white rounded-2xl border border-stone-200 shadow-sm overflow-hidden">
+            <div class="flex items-center gap-3 px-6 py-4 bg-stone-50 border-b border-stone-100">
+                <div class="w-8 h-8 bg-orange-100 rounded-lg flex items-center justify-center shrink-0">
+                    <svg class="w-4 h-4 text-orange-600" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M7 7h.01M7 3h5c.512 0 1.024.195 1.414.586l7 7a2 2 0 010 2.828l-7 7a2 2 0 01-2.828 0l-7-7A1.994 1.994 0 013 12V7a4 4 0 014-4z"/></svg>
+                </div>
+                <div>
+                    <h3 class="text-sm font-semibold text-stone-800">Product Names</h3>
+                    <p class="text-xs text-stone-400">Enter the name in all supported languages</p>
+                </div>
+            </div>
+            <div class="p-6 space-y-4">
+                <div>
+                    <label class="block text-sm font-medium text-stone-700 mb-1.5">Name (English) <span class="text-orange-500">*</span></label>
+                    <input wire:model="name_en" type="text" placeholder="e.g. Organic Coconut Oil"
+                           class="w-full border border-stone-300 rounded-xl px-4 py-2.5 text-sm focus:outline-none focus:ring-2 focus:ring-orange-400 focus:border-transparent">
+                    @error('name_en')<p class="text-red-500 text-xs mt-1">{{ $message }}</p>@enderror
+                </div>
+                <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                    <div>
+                        <label class="block text-sm font-medium text-stone-700 mb-1.5">Filipino</label>
+                        <input wire:model="name_fil" type="text" placeholder="Pangalan sa Filipino"
+                               class="w-full border border-stone-300 rounded-xl px-4 py-2.5 text-sm focus:outline-none focus:ring-2 focus:ring-orange-400 focus:border-transparent">
+                    </div>
+                    <div>
+                        <label class="block text-sm font-medium text-stone-700 mb-1.5">Bisaya</label>
+                        <input wire:model="name_bisaya" type="text" placeholder="Ngalan sa Bisaya"
+                               class="w-full border border-stone-300 rounded-xl px-4 py-2.5 text-sm focus:outline-none focus:ring-2 focus:ring-orange-400 focus:border-transparent">
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        {{-- Section: Details --}}
+        <div class="bg-white rounded-2xl border border-stone-200 shadow-sm overflow-hidden">
+            <div class="flex items-center gap-3 px-6 py-4 bg-stone-50 border-b border-stone-100">
+                <div class="w-8 h-8 bg-orange-100 rounded-lg flex items-center justify-center shrink-0">
+                    <svg class="w-4 h-4 text-orange-600" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5H7a2 2 0 00-2 2v12a2 2 0 002 2h10a2 2 0 002-2V7a2 2 0 00-2-2h-2M9 5a2 2 0 002 2h2a2 2 0 002-2M9 5a2 2 0 012-2h2a2 2 0 012 2"/></svg>
+                </div>
+                <div>
+                    <h3 class="text-sm font-semibold text-stone-800">Product Details</h3>
+                    <p class="text-xs text-stone-400">Category, pricing, stock, and description</p>
+                </div>
+            </div>
+            <div class="p-6 space-y-4">
+                <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                    <div>
+                        <label class="block text-sm font-medium text-stone-700 mb-1.5">Category <span class="text-orange-500">*</span></label>
+                        <select wire:model="category_id"
+                                class="w-full border border-stone-300 rounded-xl px-4 py-2.5 text-sm focus:outline-none focus:ring-2 focus:ring-orange-400 focus:border-transparent bg-white">
+                            <option value="">Select category…</option>
+                            @foreach($categories as $cat)
+                                <option value="{{ $cat->id }}">{{ $cat->icon }} {{ $cat->name_en }}</option>
+                            @endforeach
+                        </select>
+                        @error('category_id')<p class="text-red-500 text-xs mt-1">{{ $message }}</p>@enderror
+                    </div>
+                    <div>
+                        <label class="block text-sm font-medium text-stone-700 mb-1.5">Barangay <span class="text-orange-500">*</span></label>
+                        <select wire:model="barangay_id"
+                                class="w-full border border-stone-300 rounded-xl px-4 py-2.5 text-sm focus:outline-none focus:ring-2 focus:ring-orange-400 focus:border-transparent bg-white">
+                            <option value="">Select barangay…</option>
+                            @foreach($barangays as $b)
+                                <option value="{{ $b->id }}">{{ $b->name }}</option>
+                            @endforeach
+                        </select>
+                        @error('barangay_id')<p class="text-red-500 text-xs mt-1">{{ $message }}</p>@enderror
+                    </div>
+                </div>
+
+                {{-- Toggle: variants or simple price/stock --}}
+                <div class="bg-stone-50 border border-stone-200 rounded-xl p-4">
+                    <label class="flex items-center gap-3 cursor-pointer select-none">
+                        <div class="relative shrink-0">
+                            <input wire:model.live="hasVariants" type="checkbox" class="sr-only peer">
+                            <div class="w-10 h-6 bg-stone-300 peer-checked:bg-orange-500 rounded-full transition-colors"></div>
+                            <div class="absolute top-1 left-1 w-4 h-4 bg-white rounded-full shadow transition-transform peer-checked:translate-x-4"></div>
+                        </div>
+                        <div>
+                            <p class="text-sm font-semibold text-stone-800">Product has variants</p>
+                            <p class="text-xs text-stone-500">e.g. different sizes, weights, or pack counts</p>
+                        </div>
+                    </label>
+                </div>
+
+                @if(! $hasVariants)
+                    <div class="grid grid-cols-1 sm:grid-cols-3 gap-4">
+                        <div>
+                            <label class="block text-sm font-medium text-stone-700 mb-1.5">Price (₱) <span class="text-orange-500">*</span></label>
+                            <input wire:model="price" type="number" step="0.01" min="0" placeholder="0.00"
+                                   class="w-full border border-stone-300 rounded-xl px-4 py-2.5 text-sm focus:outline-none focus:ring-2 focus:ring-orange-400 focus:border-transparent">
+                            @error('price')<p class="text-red-500 text-xs mt-1">{{ $message }}</p>@enderror
+                        </div>
+                        <div>
+                            <label class="block text-sm font-medium text-stone-700 mb-1.5">Stock <span class="text-orange-500">*</span></label>
+                            <input wire:model="stock" type="number" min="0" placeholder="0"
+                                   class="w-full border border-stone-300 rounded-xl px-4 py-2.5 text-sm focus:outline-none focus:ring-2 focus:ring-orange-400 focus:border-transparent">
+                            @error('stock')<p class="text-red-500 text-xs mt-1">{{ $message }}</p>@enderror
+                        </div>
+                        <div>
+                            <label class="block text-sm font-medium text-stone-700 mb-1.5">Min. Order</label>
+                            <input wire:model="min_order" type="number" min="1" placeholder="1"
+                                   class="w-full border border-stone-300 rounded-xl px-4 py-2.5 text-sm focus:outline-none focus:ring-2 focus:ring-orange-400 focus:border-transparent">
+                        </div>
+                    </div>
+                @else
+                    {{-- Variants --}}
+                    <div>
+                        {{-- Column headers (desktop only) --}}
+                        <div class="hidden sm:grid sm:grid-cols-12 gap-2 text-xs font-semibold text-stone-500 uppercase tracking-wide px-1 mb-2">
+                            <div class="col-span-5">Label (e.g. 500g)</div>
+                            <div class="col-span-3">Price (₱)</div>
+                            <div class="col-span-3">Stock</div>
+                            <div class="col-span-1"></div>
+                        </div>
+                        @foreach($variants as $i => $variant)
+                            {{-- Mobile: card layout; Desktop: grid row --}}
+                            <div class="mb-3 sm:mb-2 bg-stone-50 sm:bg-transparent border border-stone-200 sm:border-0 rounded-xl sm:rounded-none p-3 sm:p-0">
+                                <div class="flex sm:hidden items-center justify-between mb-2">
+                                    <span class="text-xs font-semibold text-stone-500 uppercase tracking-wide">Variant {{ $i + 1 }}</span>
+                                    @if(count($variants) > 1)
+                                        <button type="button" wire:click="removeVariantRow({{ $i }})"
+                                                class="w-7 h-7 rounded-lg flex items-center justify-center text-stone-400 hover:text-red-500 hover:bg-red-100 transition-colors">
+                                            <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"/></svg>
+                                        </button>
+                                    @endif
+                                </div>
+                                <div class="grid grid-cols-1 sm:grid-cols-12 gap-2 sm:items-center">
+                                    <div class="sm:col-span-5">
+                                        <label class="block sm:hidden text-xs font-medium text-stone-500 mb-1">Label</label>
+                                        <input wire:model="variants.{{ $i }}.label" type="text" placeholder="e.g. 1 kg, 12-pack"
+                                               class="w-full border border-stone-300 rounded-xl px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-orange-400 focus:border-transparent">
+                                        @error("variants.{$i}.label")<p class="text-red-500 text-xs mt-0.5">{{ $message }}</p>@enderror
+                                    </div>
+                                    <div class="sm:col-span-3">
+                                        <label class="block sm:hidden text-xs font-medium text-stone-500 mb-1">Price (₱)</label>
+                                        <input wire:model="variants.{{ $i }}.price" type="number" step="0.01" min="0" placeholder="0.00"
+                                               class="w-full border border-stone-300 rounded-xl px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-orange-400 focus:border-transparent">
+                                        @error("variants.{$i}.price")<p class="text-red-500 text-xs mt-0.5">{{ $message }}</p>@enderror
+                                    </div>
+                                    <div class="sm:col-span-3">
+                                        <label class="block sm:hidden text-xs font-medium text-stone-500 mb-1">Stock</label>
+                                        <input wire:model="variants.{{ $i }}.stock" type="number" min="0" placeholder="0"
+                                               class="w-full border border-stone-300 rounded-xl px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-orange-400 focus:border-transparent">
+                                        @error("variants.{$i}.stock")<p class="text-red-500 text-xs mt-0.5">{{ $message }}</p>@enderror
+                                    </div>
+                                    <div class="hidden sm:flex sm:col-span-1 justify-center">
+                                        @if(count($variants) > 1)
+                                            <button type="button" wire:click="removeVariantRow({{ $i }})"
+                                                    class="w-7 h-7 rounded-lg flex items-center justify-center text-stone-400 hover:text-red-500 hover:bg-red-50 transition-colors">
+                                                <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"/></svg>
+                                            </button>
+                                        @endif
+                                    </div>
+                                </div>
+                            </div>
+                        @endforeach
+                        <button type="button" wire:click="addVariantRow"
+                                class="mt-1 flex items-center gap-2 text-sm text-orange-600 hover:text-orange-700 font-medium transition-colors px-3 py-2 rounded-xl hover:bg-orange-50">
+                            <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 4v16m8-8H4"/></svg>
+                            Add another variant
+                        </button>
+                    </div>
+                    <div class="grid grid-cols-1 sm:grid-cols-3 gap-4 mt-2">
+                        <div class="sm:col-start-3">
+                            <label class="block text-sm font-medium text-stone-700 mb-1.5">Min. Order</label>
+                            <input wire:model="min_order" type="number" min="1" placeholder="1"
+                                   class="w-full border border-stone-300 rounded-xl px-4 py-2.5 text-sm focus:outline-none focus:ring-2 focus:ring-orange-400 focus:border-transparent">
+                        </div>
+                    </div>
+                @endif
+
+                <div class="pt-1">
+                    <label class="block text-sm font-medium text-stone-700 mb-1.5">Description</label>
+                    <textarea wire:model="description_en" rows="3" placeholder="Describe your product…"
+                              class="w-full border border-stone-300 rounded-xl px-4 py-2.5 text-sm focus:outline-none focus:ring-2 focus:ring-orange-400 focus:border-transparent resize-none"></textarea>
+                </div>
+                <div>
+                    <label class="block text-sm font-medium text-stone-700 mb-1.5">Maker's Story</label>
+                    <textarea wire:model="story" rows="2" placeholder="Share the story behind this product…"
+                              class="w-full border border-stone-300 rounded-xl px-4 py-2.5 text-sm focus:outline-none focus:ring-2 focus:ring-orange-400 focus:border-transparent resize-none"></textarea>
+                </div>
+            </div>
+        </div>
+
+        {{-- Section: Seasonal --}}
+        <div class="bg-white rounded-2xl border border-stone-200 shadow-sm overflow-hidden">
+            <div class="flex items-center gap-3 px-6 py-4 bg-stone-50 border-b border-stone-100">
+                <div class="w-8 h-8 bg-orange-100 rounded-lg flex items-center justify-center shrink-0">
+                    <svg class="w-4 h-4 text-orange-600" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M8 7V3m8 4V3m-9 8h10M5 21h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v12a2 2 0 002 2z"/></svg>
+                </div>
+                <div>
+                    <h3 class="text-sm font-semibold text-stone-800">Seasonal Availability</h3>
+                    <p class="text-xs text-stone-400">Mark if this product is only available during certain months</p>
+                </div>
+            </div>
+            <div class="p-6 space-y-4">
+                <div class="flex items-center gap-2">
+                    <input wire:model.live="seasonal" type="checkbox" id="seasonal" class="accent-orange-600 w-4 h-4">
+                    <label for="seasonal" class="text-sm font-medium text-stone-700 cursor-pointer">This is a seasonal product</label>
+                </div>
+                @if($seasonal)
+                    <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                        <div>
+                            <label class="block text-sm font-medium text-stone-700 mb-1.5">Season Start</label>
+                            <input wire:model="season_start" type="date"
+                                   class="w-full border border-stone-300 rounded-xl px-4 py-2.5 text-sm focus:outline-none focus:ring-2 focus:ring-orange-400 focus:border-transparent">
+                        </div>
+                        <div>
+                            <label class="block text-sm font-medium text-stone-700 mb-1.5">Season End</label>
+                            <input wire:model="season_end" type="date"
+                                   class="w-full border border-stone-300 rounded-xl px-4 py-2.5 text-sm focus:outline-none focus:ring-2 focus:ring-orange-400 focus:border-transparent">
+                        </div>
+                    </div>
+                @endif
+            </div>
+        </div>
+
+        {{-- Section: Photos --}}
+        <div class="bg-white rounded-2xl border border-stone-200 shadow-sm overflow-hidden">
+            <div class="flex items-center gap-3 px-6 py-4 bg-stone-50 border-b border-stone-100">
+                <div class="w-8 h-8 bg-orange-100 rounded-lg flex items-center justify-center shrink-0">
+                    <svg class="w-4 h-4 text-orange-600" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5" d="M4 16l4.586-4.586a2 2 0 012.828 0L16 16m-2-2l1.586-1.586a2 2 0 012.828 0L20 14m-6-6h.01M6 20h12a2 2 0 002-2V6a2 2 0 00-2-2H6a2 2 0 00-2 2v12a2 2 0 002 2z"/></svg>
+                </div>
+                <div>
+                    <h3 class="text-sm font-semibold text-stone-800">Product Photos</h3>
+                    <p class="text-xs text-stone-400">Upload up to 5 images — PNG or JPG, max 5 MB each</p>
+                </div>
+            </div>
+            <div class="p-6">
+                <label for="product-images"
+                       class="flex flex-col items-center justify-center border-2 border-dashed border-stone-300 rounded-xl p-8 text-center cursor-pointer hover:border-orange-400 hover:bg-orange-50/40 transition-all group">
+                    <div class="w-12 h-12 bg-stone-100 group-hover:bg-orange-100 rounded-xl flex items-center justify-center mb-3 transition-colors">
+                        <svg class="w-6 h-6 text-stone-400 group-hover:text-orange-500 transition-colors" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5" d="M7 16a4 4 0 01-.88-7.903A5 5 0 1115.9 6L16 6a5 5 0 011 9.9M15 13l-3-3m0 0l-3 3m3-3v12"/>
+                        </svg>
+                    </div>
+                    <p class="text-sm font-medium text-stone-700 mb-0.5">Click to upload product photos</p>
+                    <p class="text-xs text-stone-400">or drag and drop here</p>
+                    <input wire:model="images" id="product-images" type="file" multiple accept="image/*" class="sr-only">
+                </label>
+                @error('images.*')<p class="text-red-500 text-xs mt-2">{{ $message }}</p>@enderror
+            </div>
+        </div>
+
+        {{-- Action Buttons --}}
+        <div class="bg-white rounded-2xl border border-stone-200 shadow-sm p-5 flex flex-col sm:flex-row sm:items-center gap-3">
+            <button type="submit"
+                    class="w-full sm:w-auto bg-orange-600 text-white font-semibold px-6 py-3 sm:py-2.5 rounded-xl hover:bg-orange-700 active:scale-95 transition-all text-sm flex items-center justify-center gap-2">
+                <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M5 13l4 4L19 7"/></svg>
+                {{ $productId ? 'Save Changes' : 'Create Product' }}
+            </button>
+            <a href="{{ route('seller.products') }}"
+               class="w-full sm:w-auto text-center border border-stone-300 text-stone-700 rounded-xl px-5 py-3 sm:py-2.5 font-medium text-sm hover:bg-stone-50 transition-colors">
+                Cancel
+            </a>
+        </div>
+
+    </form>
+</div>

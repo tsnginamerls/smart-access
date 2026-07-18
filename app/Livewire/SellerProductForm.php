@@ -1,0 +1,220 @@
+<?php
+
+namespace App\Livewire;
+
+use App\Models\Barangay;
+use App\Models\Category;
+use App\Models\Product;
+use App\Models\ProductVariant;
+use Illuminate\Support\Facades\Auth;
+use Illuminate\Support\Facades\Storage;
+use Illuminate\Support\Str;
+use Livewire\Component;
+use Livewire\WithFileUploads;
+use SimpleSoftwareIO\QrCode\Facades\QrCode;
+
+class SellerProductForm extends Component
+{
+    use WithFileUploads;
+
+    public ?int $productId = null;
+    public string $name_en = '';
+    public string $name_fil = '';
+    public string $name_bisaya = '';
+    public string $description_en = '';
+    public string $story = '';
+    public string $price = '';
+    public string $stock = '';
+    public int $min_order = 1;
+    public ?int $category_id = null;
+    public ?int $barangay_id = null;
+    public bool $seasonal = false;
+    public string $season_start = '';
+    public string $season_end = '';
+    public $images = [];
+    public string $successMessage = '';
+
+    // Variants
+    public bool $hasVariants = false;
+    public array $variants = [];       // [['label'=>'','price'=>'','stock'=>'','id'=>null,'active'=>true]]
+
+    public function mount(?int $productId = null): void
+    {
+        $this->productId = $productId;
+
+        if ($productId) {
+            $product = Product::with('allVariants')
+                ->where('id', $productId)
+                ->where('seller_id', Auth::user()->seller->id)
+                ->firstOrFail();
+
+            $this->fill([
+                'name_en'        => $product->name_en,
+                'name_fil'       => $product->name_fil ?? '',
+                'name_bisaya'    => $product->name_bisaya ?? '',
+                'description_en' => $product->description_en ?? '',
+                'story'          => $product->story ?? '',
+                'price'          => $product->price,
+                'stock'          => $product->stock,
+                'min_order'      => $product->min_order,
+                'category_id'    => $product->category_id,
+                'barangay_id'    => $product->barangay_id,
+                'seasonal'       => $product->seasonal,
+                'season_start'   => $product->season_start?->toDateString() ?? '',
+                'season_end'     => $product->season_end?->toDateString() ?? '',
+            ]);
+
+            if ($product->allVariants->isNotEmpty()) {
+                $this->hasVariants = true;
+                $this->variants = $product->allVariants->map(fn ($v) => [
+                    'id'     => $v->id,
+                    'label'  => $v->label,
+                    'price'  => (string) $v->price,
+                    'stock'  => (string) $v->stock,
+                    'active' => $v->active,
+                ])->toArray();
+            }
+        }
+
+        if (empty($this->variants)) {
+            $this->addVariantRow();
+        }
+    }
+
+    public function addVariantRow(): void
+    {
+        $this->variants[] = ['id' => null, 'label' => '', 'price' => '', 'stock' => '0', 'active' => true];
+    }
+
+    public function removeVariantRow(int $index): void
+    {
+        // If existing DB row, mark for deletion by setting active = false and label = null
+        // We'll just splice it — deletions handled on save
+        array_splice($this->variants, $index, 1);
+
+        if (empty($this->variants)) {
+            $this->addVariantRow();
+        }
+    }
+
+    public function save(): void
+    {
+        $rules = [
+            'name_en'     => 'required|string|max:255',
+            'category_id' => 'required|exists:categories,id',
+            'barangay_id' => 'required|exists:barangays,id',
+            'images.*'    => 'nullable|image|max:2048',
+        ];
+
+        if (! $this->hasVariants) {
+            $rules['price'] = 'required|numeric|min:0';
+            $rules['stock'] = 'required|integer|min:0';
+        } else {
+            $rules['variants']             = 'required|array|min:1';
+            $rules['variants.*.label']     = 'required|string|max:100';
+            $rules['variants.*.price']     = 'required|numeric|min:0';
+            $rules['variants.*.stock']     = 'required|integer|min:0';
+        }
+
+        $this->validate($rules);
+
+        $data = [
+            'name_en'        => $this->name_en,
+            'name_fil'       => $this->name_fil ?: null,
+            'name_bisaya'    => $this->name_bisaya ?: null,
+            'description_en' => $this->description_en ?: null,
+            'story'          => $this->story ?: null,
+            'price'          => $this->hasVariants ? 0 : $this->price,
+            'stock'          => $this->hasVariants ? 0 : $this->stock,
+            'min_order'      => $this->min_order,
+            'category_id'    => $this->category_id,
+            'barangay_id'    => $this->barangay_id,
+            'seasonal'       => $this->seasonal,
+            'season_start'   => $this->seasonal && $this->season_start ? $this->season_start : null,
+            'season_end'     => $this->seasonal && $this->season_end ? $this->season_end : null,
+        ];
+
+        if ($this->productId) {
+            $product = Product::where('id', $this->productId)
+                ->where('seller_id', Auth::user()->seller->id)
+                ->firstOrFail();
+            $product->update($data);
+        } else {
+            $product = Product::create([...$data, 'seller_id' => Auth::user()->seller->id]);
+
+            $qrCode = Str::uuid()->toString();
+            $qrPath = "qrcodes/{$qrCode}.svg";
+            Storage::disk('public')->put(
+                $qrPath,
+                QrCode::format('svg')->size(300)->generate(url("/verify/{$qrCode}"))
+            );
+
+            \App\Models\AuthenticitySeal::create([
+                'product_id' => $product->id,
+                'qr_code'    => $qrCode,
+            ]);
+        }
+
+        // Sync variants
+        if ($this->hasVariants) {
+            $keptIds = [];
+            foreach ($this->variants as $i => $v) {
+                if ($v['id']) {
+                    ProductVariant::where('id', $v['id'])->where('product_id', $product->id)->update([
+                        'label'      => $v['label'],
+                        'price'      => $v['price'],
+                        'stock'      => $v['stock'],
+                        'active'     => $v['active'] ?? true,
+                        'sort_order' => $i,
+                    ]);
+                    $keptIds[] = $v['id'];
+                } else {
+                    $variant = ProductVariant::create([
+                        'product_id' => $product->id,
+                        'label'      => $v['label'],
+                        'price'      => $v['price'],
+                        'stock'      => $v['stock'],
+                        'active'     => true,
+                        'sort_order' => $i,
+                    ]);
+                    $keptIds[] = $variant->id;
+                }
+            }
+            // Remove variants not in form
+            ProductVariant::where('product_id', $product->id)
+                ->whereNotIn('id', $keptIds)
+                ->delete();
+
+            // Keep product stock in sync with sum of variant stocks
+            $product->update(['stock' => ProductVariant::where('product_id', $product->id)->sum('stock')]);
+        } else {
+            // Remove all variants if seller switched off
+            ProductVariant::where('product_id', $product->id)->delete();
+        }
+
+        if (! empty($this->images)) {
+            foreach ($this->images as $index => $image) {
+                $path = $image->store("products/{$product->id}", 'public');
+                \App\Models\ProductImage::create([
+                    'product_id' => $product->id,
+                    'path'       => $path,
+                    'sort_order' => $index,
+                ]);
+                if ($index === 0 && ! $product->thumbnail) {
+                    $product->update(['thumbnail' => $path]);
+                }
+            }
+        }
+
+        $this->successMessage = 'Product saved successfully.';
+        $this->redirect(route('seller.products'));
+    }
+
+    public function render()
+    {
+        return view('livewire.seller-product-form', [
+            'categories' => Category::where('active', true)->orderBy('name_en')->get(),
+            'barangays'  => Barangay::orderBy('name')->get(),
+        ]);
+    }
+}

@@ -1,0 +1,97 @@
+services:
+  - type: web
+    name: smart-market
+    env: docker
+    region: singapore
+    plan: free
+    healthCheckPath: /
+    envVars:
+      # App
+      - key: APP_NAME
+        value: "Smart Market"
+      - key: APP_ENV
+        value: production
+      - key: APP_DEBUG
+        value: false
+      - key: APP_KEY
+        generateValue: true
+      - key: APP_URL
+        sync: false   # Set to your Render URL after first deploy e.g. https://smart-market.onrender.com
+
+      # Database — auto-filled from the PostgreSQL service below
+      - key: DB_CONNECTION
+        value: pgsql
+      - key: DB_HOST
+        fromDatabase:
+          name: smart-market-db
+          property: host
+      - key: DB_PORT
+        fromDatabase:
+          name: smart-market-db
+          property: port
+      - key: DB_DATABASE
+        fromDatabase:
+          name: smart-market-db
+          property: database
+      - key: DB_USERNAME
+        fromDatabase:
+          name: smart-market-db
+          property: user
+      - key: DB_PASSWORD
+        fromDatabase:
+          name: smart-market-db
+          property: password
+
+      # Session & Cache
+      - key: SESSION_DRIVER
+        value: database
+      - key: SESSION_LIFETIME
+        value: 120
+      - key: CACHE_STORE
+        value: file
+      - key: QUEUE_CONNECTION
+        value: sync
+
+      # Filesystem & Logging
+      - key: FILESYSTEM_DISK
+        value: local
+      - key: LOG_CHANNEL
+        value: stderr
+      - key: LOG_LEVEL
+        value: error
+
+      # Mail (Gmail SMTP) — set values in Render dashboard
+      - key: MAIL_MAILER
+        value: smtp
+      - key: MAIL_HOST
+        value: smtp.gmail.com
+      - key: MAIL_PORT
+        value: 587
+      - key: MAIL_ENCRYPTION
+        value: tls
+      - key: MAIL_FROM_NAME
+        value: "Smart Market"
+      - key: MAIL_FROM_ADDRESS
+        sync: false   # Your Gmail address
+      - key: MAIL_USERNAME
+        sync: false   # Your Gmail address
+      - key: MAIL_PASSWORD
+        sync: false   # Your 16-character Gmail App Password
+
+      # SMS (Semaphore) — set value in Render dashboard
+      - key: SEMAPHORE_API_KEY
+        sync: false
+
+      # PayMongo — set values in Render dashboard
+      - key: PAYMONGO_SECRET_KEY
+        sync: false
+      - key: PAYMONGO_PUBLIC_KEY
+        sync: false
+      - key: PAYMONGO_WEBHOOK_SECRET
+        sync: false
+
+databases:
+  - name: smart-market-db
+    plan: free
+    databaseName: smart_market
+    region: singapore

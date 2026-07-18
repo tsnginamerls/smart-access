@@ -1,0 +1,25 @@
+@import 'tailwindcss';
+
+@source '../../vendor/laravel/framework/src/Illuminate/Pagination/resources/views/*.blade.php';
+@source '../../storage/framework/views/*.php';
+@source '../../vendor/livewire/livewire/src/**/*.php';
+
+@theme {
+    --font-sans: 'Instrument Sans', ui-sans-serif, system-ui, sans-serif;
+
+    /* Smart Market brand colors */
+    --color-primary-50: #fef9f0;
+    --color-primary-100: #fdefd9;
+    --color-primary-500: #f4891a;
+    --color-primary-600: #e07b0f;
+    --color-primary-700: #b85e08;
+
+    --color-earth-50: #f7f4ef;
+    --color-earth-200: #d5c9b8;
+    --color-earth-500: #8b6f4e;
+    --color-earth-700: #5c4030;
+
+    --color-lgu-500: #1a7a4a;
+    --color-lgu-600: #146040;
+    --color-lgu-700: #0e4830;
+}

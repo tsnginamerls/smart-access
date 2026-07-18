@@ -1,0 +1,91 @@
+<?php
+
+use App\Http\Controllers\Api\ProductController;
+use App\Http\Controllers\Web\MessageController;
+use App\Http\Controllers\Web\PasswordResetController;
+use App\Http\Controllers\Web\PaymentController;
+use App\Http\Controllers\Web\WebAuthController;
+use Illuminate\Support\Facades\Route;
+
+// Public pages
+Route::get('/', fn () => view('home'))->name('home');
+Route::get('/marketplace/map', fn () => view('marketplace.map'))->name('marketplace.map');
+Route::get('/products', fn () => view('catalog.index'))->name('catalog');
+Route::get('/products/{product}', fn () => view('catalog.show'))->name('products.show');
+Route::get('/verify/{qrCode}', [ProductController::class, 'verifyQr'])->name('products.verify-qr');
+Route::get('/impact', fn () => view('impact'))->name('impact');
+Route::get('/barangays', fn () => view('barangays.index'))->name('barangays');
+Route::get('/sellers/{seller}', fn (\App\Models\Seller $seller) => view('sellers.profile', compact('seller')))->name('sellers.profile');
+
+// Auth pages
+Route::middleware('guest')->group(function () {
+    Route::get('/login', fn () => view('auth.login'))->name('login');
+    Route::post('/login', [WebAuthController::class, 'loginPost'])->name('login.post');
+
+    Route::get('/register', fn () => view('auth.register'))->name('register');
+    Route::post('/register', [WebAuthController::class, 'registerPost'])->name('register.post');
+
+    Route::get('/register/seller', fn () => view('auth.register-seller'))->name('register.seller');
+    Route::post('/register/seller', [WebAuthController::class, 'registerSellerPost'])->name('register.seller.post');
+
+    Route::post('/otp/send', [WebAuthController::class, 'otpSendPost'])->name('otp.send');
+    Route::post('/otp/verify', [WebAuthController::class, 'otpVerifyPost'])->name('otp.verify');
+
+    // Password reset via SMS OTP
+    Route::get('/forgot-password', [PasswordResetController::class, 'showForgotForm'])->name('password.forgot');
+    Route::post('/forgot-password', [PasswordResetController::class, 'sendOtp'])->name('password.forgot.send');
+    Route::get('/reset-password', [PasswordResetController::class, 'showResetForm'])->name('password.reset.form');
+    Route::post('/reset-password', [PasswordResetController::class, 'reset'])->name('password.reset');
+});
+
+// PayMongo webhook — no auth, no CSRF (external POST from PayMongo servers)
+Route::post('/webhooks/paymongo', [PaymentController::class, 'webhook'])->name('webhooks.paymongo');
+
+Route::middleware('auth')->group(function () {
+    Route::post('/logout', [WebAuthController::class, 'logout'])->name('logout');
+
+    // Messaging (buyers + sellers)
+    Route::middleware('role:buyer,seller')->name('messages.')->prefix('messages')->group(function () {
+        Route::get('/', fn () => view('messages.index'))->name('index');
+        Route::get('/start/{user}', [MessageController::class, 'start'])->name('start');
+        Route::get('/{conversation}', function (\App\Models\Conversation $conversation) {
+            return view('messages.show', compact('conversation'));
+        })->name('show');
+    });
+
+    // Buyer pages
+    Route::middleware('role:buyer')->name('buyer.')->group(function () {
+        Route::get('/dashboard', fn () => view('buyer.dashboard'))->name('dashboard');
+        Route::get('/cart', fn () => view('buyer.cart'))->name('cart');
+        Route::get('/wishlist', fn () => view('buyer.wishlist'))->name('wishlist');
+        Route::get('/orders', fn () => view('buyer.orders'))->name('orders');
+        Route::get('/orders/{order}', fn (\App\Models\Order $order) => view('buyer.order-detail', compact('order')))->name('order-detail');
+        Route::get('/orders/{order}/pay', [PaymentController::class, 'pay'])->name('pay');
+        Route::get('/orders/{order}/payment-callback', [PaymentController::class, 'callback'])->name('payment.callback');
+    });
+
+    // Seller pages
+    Route::prefix('seller')->middleware('role:seller')->name('seller.')->group(function () {
+        // Pending approval page — accessible before approval
+        Route::get('/pending', fn () => view('seller.pending'))->name('pending');
+
+        // All other seller pages require approval
+        Route::middleware('seller.approved')->group(function () {
+            Route::get('/dashboard', fn () => view('seller.dashboard'))->name('dashboard');
+            Route::get('/products', fn () => view('seller.products.index'))->name('products');
+            Route::get('/products/create', fn () => view('seller.products.create'))->name('products.create');
+            Route::get('/products/{product}/edit', fn () => view('seller.products.edit'))->name('products.edit');
+            Route::get('/orders', fn () => view('seller.orders'))->name('orders');
+            Route::get('/trends', fn () => view('seller.trends'))->name('trends');
+            Route::get('/profile', fn () => view('seller.profile'))->name('profile');
+        });
+    });
+
+    // Admin pages
+    Route::prefix('admin')->middleware('role:admin')->name('admin.')->group(function () {
+        Route::get('/dashboard', fn () => view('admin.dashboard'))->name('dashboard');
+        Route::get('/sellers', fn () => view('admin.sellers'))->name('sellers');
+        Route::get('/analytics', fn () => view('admin.analytics'))->name('analytics');
+        Route::get('/products', fn () => view('admin.products'))->name('products');
+    });
+});

@@ -1,0 +1,73 @@
+<?php
+
+namespace App\Models;
+
+use App\Models\Review;
+use Illuminate\Database\Eloquent\Model;
+use Illuminate\Database\Eloquent\Relations\BelongsTo;
+use Illuminate\Database\Eloquent\Relations\HasMany;
+
+class Seller extends Model
+{
+    protected $fillable = [
+        'user_id', 'business_name', 'bio', 'profile_photo', 'profile_video',
+        'lgu_verified', 'verified_by', 'verified_at', 'capacity_status',
+        'gcash_number', 'bank_name', 'bank_account_number', 'bank_account_name',
+        'latitude', 'longitude', 'address',
+    ];
+
+    protected function casts(): array
+    {
+        return [
+            'lgu_verified' => 'boolean',
+            'verified_at' => 'datetime',
+        ];
+    }
+
+    public function user(): BelongsTo
+    {
+        return $this->belongsTo(User::class);
+    }
+
+    public function verifier(): BelongsTo
+    {
+        return $this->belongsTo(User::class, 'verified_by');
+    }
+
+    public function products(): HasMany
+    {
+        return $this->hasMany(Product::class);
+    }
+
+    public function orderItems(): HasMany
+    {
+        return $this->hasMany(OrderItem::class);
+    }
+
+    public function isAvailable(): bool
+    {
+        return $this->capacity_status !== 'unavailable';
+    }
+
+    public function hasLocation(): bool
+    {
+        return $this->latitude !== null && $this->longitude !== null;
+    }
+
+    public function growthScore(): int
+    {
+        $totalOrders    = $this->orderItems()->count();
+        $completedItems = $this->orderItems()->whereHas('order', fn ($q) => $q->where('status', 'completed'))->count();
+        $completionRate = $totalOrders > 0 ? ($completedItems / $totalOrders) * 100 : 0;
+
+        $avgRating = Review::whereHas('product', fn ($q) => $q->where('seller_id', $this->id))->avg('rating') ?? 0;
+
+        $revenue = $this->orderItems()->whereHas('order', fn ($q) => $q->where('status', 'completed'))->sum('subtotal');
+        $revenueScore = min(30, ($revenue / 1000) * 3); // up to 30 pts per ₱10k
+
+        $completionScore = ($completionRate / 100) * 40; // up to 40 pts
+        $ratingScore     = ($avgRating / 5) * 30;        // up to 30 pts
+
+        return (int) round($completionScore + $ratingScore + $revenueScore);
+    }
+}

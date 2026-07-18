@@ -1,0 +1,167 @@
+<div>
+    {{-- Filter tabs --}}
+    <div class="flex flex-nowrap gap-2 mb-5 overflow-x-auto pb-1 -mx-1 px-1">
+        @foreach(['pending' => 'Pending', 'confirmed' => 'Confirmed', 'ready' => 'Ready', 'all' => 'All Orders'] as $val => $label)
+            <button wire:click="$set('filter', '{{ $val }}')"
+                    class="whitespace-nowrap inline-flex items-center gap-1.5 px-4 py-2 rounded-full text-sm font-medium border transition-all active:scale-95
+                           {{ $filter === $val
+                               ? 'bg-orange-600 text-white border-orange-600 shadow-sm'
+                               : 'border-stone-200 text-stone-600 hover:border-orange-300 hover:text-orange-700 bg-white' }}">
+                @if($val === 'pending')
+                    <span class="w-1.5 h-1.5 rounded-full {{ $filter === $val ? 'bg-amber-300' : 'bg-amber-400' }}"></span>
+                @elseif($val === 'confirmed')
+                    <span class="w-1.5 h-1.5 rounded-full {{ $filter === $val ? 'bg-blue-300' : 'bg-blue-500' }}"></span>
+                @elseif($val === 'ready')
+                    <span class="w-1.5 h-1.5 rounded-full {{ $filter === $val ? 'bg-green-300' : 'bg-green-500' }}"></span>
+                @endif
+                {{ $label }}
+            </button>
+        @endforeach
+    </div>
+
+    @if($items->isEmpty())
+        <div class="bg-white rounded-2xl border border-stone-200 py-16 text-center">
+            <div class="w-14 h-14 rounded-full bg-stone-50 border border-stone-200 flex items-center justify-center mx-auto mb-4">
+                <svg class="w-7 h-7 text-stone-300" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5" d="M9 5H7a2 2 0 00-2 2v12a2 2 0 002 2h10a2 2 0 002-2V7a2 2 0 00-2-2h-2M9 5a2 2 0 002 2h2a2 2 0 002-2M9 5a2 2 0 012-2h2a2 2 0 012 2"/>
+                </svg>
+            </div>
+            <p class="text-stone-600 font-semibold text-sm mb-1">No orders here</p>
+            <p class="text-stone-400 text-xs">Orders will appear as buyers place them</p>
+        </div>
+    @else
+        {{-- Desktop table --}}
+        <div class="hidden sm:block bg-white rounded-2xl border border-stone-200 overflow-hidden">
+            <table class="w-full text-sm">
+                <thead class="bg-stone-50 border-b border-stone-200">
+                    <tr>
+                        <th class="px-5 py-3 text-left text-xs font-semibold text-stone-500 uppercase tracking-wide">Order</th>
+                        <th class="px-5 py-3 text-left text-xs font-semibold text-stone-500 uppercase tracking-wide">Product</th>
+                        <th class="px-5 py-3 text-left text-xs font-semibold text-stone-500 uppercase tracking-wide">Buyer</th>
+                        <th class="px-5 py-3 text-right text-xs font-semibold text-stone-500 uppercase tracking-wide">Total</th>
+                        <th class="px-5 py-3 text-center text-xs font-semibold text-stone-500 uppercase tracking-wide">Status</th>
+                        <th class="px-5 py-3 text-left text-xs font-semibold text-stone-500 uppercase tracking-wide">Actions</th>
+                    </tr>
+                </thead>
+                <tbody class="divide-y divide-stone-100">
+                    @foreach($items as $item)
+                        <tr class="hover:bg-stone-50 transition-colors">
+                            <td class="px-5 py-4">
+                                <p class="font-mono text-xs text-stone-600 font-medium">{{ $item->order->order_number }}</p>
+                                <p class="text-xs text-stone-400 mt-0.5">{{ $item->order->created_at->format('M d, Y') }}</p>
+                            </td>
+                            <td class="px-5 py-4">
+                                <p class="font-medium text-stone-800">{{ $item->product->name_en }}</p>
+                                @if($item->variant_label)
+                                    <span class="inline-block mt-0.5 text-xs bg-orange-100 text-orange-700 px-2 py-0.5 rounded-full font-medium">{{ $item->variant_label }}</span>
+                                @endif
+                                <p class="text-xs text-stone-400 mt-0.5">{{ $item->qty }} pcs</p>
+                            </td>
+                            <td class="px-5 py-4">
+                                <p class="text-stone-700 font-medium">{{ $item->order->buyer->name }}</p>
+                                @if($item->order->scheduled_pickup_at)
+                                    <span class="inline-flex items-center gap-1 text-xs text-orange-600 font-medium mt-0.5">
+                                        <svg class="w-3 h-3" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z"/></svg>
+                                        {{ $item->order->scheduled_pickup_at->format('M d, g:i A') }}
+                                    </span>
+                                @endif
+                            </td>
+                            <td class="px-5 py-4 text-right">
+                                <span class="font-bold text-orange-600">₱{{ number_format($item->subtotal, 2) }}</span>
+                            </td>
+                            <td class="px-5 py-4 text-center">
+                                <span class="inline-block px-2.5 py-1 rounded-full text-xs font-semibold
+                                    {{ match($item->seller_status) {
+                                        'ready'     => 'bg-green-100 text-green-700',
+                                        'confirmed' => 'bg-blue-100 text-blue-700',
+                                        default     => 'bg-amber-100 text-amber-700',
+                                    } }}">{{ ucfirst($item->seller_status) }}</span>
+                            </td>
+                            <td class="px-5 py-4">
+                                <div class="flex items-center gap-1.5 flex-wrap">
+                                    @if($item->seller_status === 'pending')
+                                        <button wire:click="updateStatus({{ $item->id }}, 'confirmed')"
+                                                class="text-xs px-3 py-1.5 bg-blue-600 text-white rounded-lg hover:bg-blue-700 active:scale-95 transition-all font-medium">
+                                            Confirm
+                                        </button>
+                                    @endif
+                                    @if($item->seller_status !== 'ready')
+                                        <button wire:click="updateStatus({{ $item->id }}, 'ready')"
+                                                class="text-xs px-3 py-1.5 bg-green-600 text-white rounded-lg hover:bg-green-700 active:scale-95 transition-all font-medium">
+                                            Mark Ready
+                                        </button>
+                                    @endif
+                                    <a href="{{ route('messages.start', $item->order->buyer_id) }}"
+                                       class="text-xs px-3 py-1.5 border border-stone-200 text-stone-600 rounded-lg hover:bg-orange-50 hover:text-orange-700 hover:border-orange-200 transition-all font-medium flex items-center gap-1">
+                                        <svg class="w-3 h-3" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M8 12h.01M12 12h.01M16 12h.01M21 12c0 4.418-4.03 8-9 8a9.863 9.863 0 01-4.255-.949L3 20l1.395-3.72C3.512 15.042 3 13.574 3 12c0-4.418 4.03-8 9-8s9 3.582 9 8z"/></svg>
+                                        Message
+                                    </a>
+                                </div>
+                            </td>
+                        </tr>
+                    @endforeach
+                </tbody>
+            </table>
+            <div class="px-5 py-4 border-t border-stone-100">{{ $items->links() }}</div>
+        </div>
+
+        {{-- Mobile cards --}}
+        <div class="sm:hidden space-y-3">
+            @foreach($items as $item)
+                <div class="bg-white rounded-2xl border border-stone-200 overflow-hidden">
+                    <div class="h-1 w-full {{ match($item->seller_status) {
+                        'ready'     => 'bg-green-400',
+                        'confirmed' => 'bg-blue-400',
+                        default     => 'bg-amber-400',
+                    } }}"></div>
+                    <div class="p-4">
+                        <div class="flex items-start justify-between gap-2 mb-3">
+                            <div>
+                                <p class="font-mono text-xs text-stone-500">{{ $item->order->order_number }}</p>
+                                <p class="font-semibold text-stone-800 mt-1 leading-snug">{{ $item->product->name_en }}</p>
+                                @if($item->variant_label)
+                                    <span class="inline-block mt-1 text-xs bg-orange-100 text-orange-700 px-2 py-0.5 rounded-full font-medium">{{ $item->variant_label }}</span>
+                                @endif
+                            </div>
+                            <span class="shrink-0 px-2.5 py-1 rounded-full text-xs font-semibold
+                                {{ match($item->seller_status) {
+                                    'ready'     => 'bg-green-100 text-green-700',
+                                    'confirmed' => 'bg-blue-100 text-blue-700',
+                                    default     => 'bg-amber-100 text-amber-700',
+                                } }}">{{ ucfirst($item->seller_status) }}</span>
+                        </div>
+                        <div class="flex items-center justify-between text-sm mb-3">
+                            <span class="text-stone-500">{{ $item->order->buyer->name }} · {{ $item->qty }} pcs</span>
+                            <span class="font-bold text-orange-600">₱{{ number_format($item->subtotal, 2) }}</span>
+                        </div>
+                        @if($item->order->scheduled_pickup_at)
+                            <div class="flex items-center gap-1 text-xs text-orange-600 font-medium mb-3">
+                                <svg class="w-3 h-3" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z"/></svg>
+                                Pickup: {{ $item->order->scheduled_pickup_at->format('M d, g:i A') }}
+                            </div>
+                        @endif
+                        <div class="flex gap-2 flex-wrap pt-3 border-t border-stone-100">
+                            @if($item->seller_status === 'pending')
+                                <button wire:click="updateStatus({{ $item->id }}, 'confirmed')"
+                                        class="text-xs px-3 py-1.5 bg-blue-600 text-white rounded-lg hover:bg-blue-700 active:scale-95 transition-all font-medium">
+                                    Confirm
+                                </button>
+                            @endif
+                            @if($item->seller_status !== 'ready')
+                                <button wire:click="updateStatus({{ $item->id }}, 'ready')"
+                                        class="text-xs px-3 py-1.5 bg-green-600 text-white rounded-lg hover:bg-green-700 active:scale-95 transition-all font-medium">
+                                    Mark Ready
+                                </button>
+                            @endif
+                            <a href="{{ route('messages.start', $item->order->buyer_id) }}"
+                               class="text-xs px-3 py-1.5 border border-stone-200 text-stone-600 rounded-lg hover:bg-orange-50 hover:text-orange-700 transition-all font-medium">
+                                Message
+                            </a>
+                        </div>
+                    </div>
+                </div>
+            @endforeach
+            <div class="mt-4">{{ $items->links() }}</div>
+        </div>
+    @endif
+</div>
