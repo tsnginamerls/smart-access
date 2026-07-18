@@ -12,7 +12,7 @@ L.Icon.Default.mergeOptions({
 });
 
 const CENTER   = [9.23, 126.05];
-const ZOOM     = 11;
+const ZOOM     = 14;
 const MIN_ZOOM = 10;
 const MAX_ZOOM = 21;
 const BOUNDS   = L.latLngBounds([8.95, 125.75], [9.50, 126.35]);
@@ -27,10 +27,11 @@ function streetTile() {
 }
 
 function satelliteTile() {
+    // Esri Clarity — higher resolution than standard World Imagery, free, no API key
     return L.tileLayer(
-        'https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/{z}/{y}/{x}', {
-        attribution: 'Imagery © Esri',
-        maxZoom: MAX_ZOOM, maxNativeZoom: 17,
+        'https://clarity.maptiles.arcgis.com/arcgis/rest/services/World_Imagery/MapServer/tile/{z}/{y}/{x}', {
+        attribution: 'Imagery © Esri (Clarity)',
+        maxZoom: MAX_ZOOM, maxNativeZoom: 18,
         tileSize: 256, crossOrigin: true,
     });
 }
@@ -97,12 +98,12 @@ window.initMarketplaceMap = function (containerId, sellers) {
         tap: true, tapTolerance: 15,
     }).setView(CENTER, ZOOM);
 
-    // ── Tile layers ───────────────────────────────────────────────────────────
-    let activeSat    = satelliteTile().addTo(map);
-    let activeRoads  = roadOverlayTile().addTo(map);
-    let activeLabels = labelOverlayTile().addTo(map);
-    let activeStreet = null;
-    let currentMode  = 'hybrid';
+    // ── Tile layers — default to street (OSM covers all zoom levels) ─────────
+    let activeSat    = null;
+    let activeRoads  = null;
+    let activeLabels = null;
+    let activeStreet = streetTile().addTo(map);
+    let currentMode  = 'street';
 
     function switchLayer(mode) {
         if (mode === currentMode) return;

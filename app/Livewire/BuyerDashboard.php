@@ -30,7 +30,7 @@ class BuyerDashboard extends Component
             ->whereIn('status', ['pending', 'confirmed', 'ready'])
             ->count();
 
-        $recommended = Product::with(['seller.user', 'images', 'barangay'])
+        $recommended = Product::with(['seller.user', 'images', 'barangay', 'category'])
             ->where('active', true)
             ->inRandomOrder()
             ->take(4)

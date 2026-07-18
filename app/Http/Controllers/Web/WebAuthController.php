@@ -39,12 +39,13 @@ class WebAuthController extends Controller
     public function registerPost(Request $request)
     {
         $data = $request->validate([
-            'name'     => 'required|string|max:255',
-            'phone'    => 'required|string|unique:users,phone',
-            'email'    => 'nullable|email|unique:users,email',
-            'password' => 'required|string|min:8|confirmed',
-            'role'     => 'required|in:buyer,seller',
+            'name'        => 'required|string|max:255',
+            'phone'       => 'required|string|unique:users,phone',
+            'email'       => 'nullable|email|unique:users,email',
+            'password'    => 'required|string|min:8|confirmed',
+            'role'        => 'required|in:buyer,seller',
             'barangay_id' => 'nullable|exists:barangays,id',
+            'avatar'      => 'nullable|image|mimes:jpeg,png,jpg,webp|max:2048',
         ]);
 
         $user = User::create([
@@ -54,6 +55,9 @@ class WebAuthController extends Controller
             'password'    => $data['password'],
             'role'        => $data['role'],
             'barangay_id' => $data['barangay_id'] ?? null,
+            'avatar'      => $request->hasFile('avatar')
+                                 ? $request->file('avatar')->store('avatars', 'public')
+                                 : null,
         ]);
 
         if ($user->isSeller()) {
@@ -69,15 +73,16 @@ class WebAuthController extends Controller
     public function registerSellerPost(Request $request)
     {
         $data = $request->validate([
-            'name'         => 'required|string|max:255',
-            'phone'        => 'required|string|unique:users,phone',
-            'password'     => 'required|string|min:8|confirmed',
-            'barangay_id'  => 'required|exists:barangays,id',
-            'business_name'=> 'required|string|max:255',
-            'bio'          => 'required|string|max:1000',
-            'latitude'     => 'required|numeric',
-            'longitude'    => 'required|numeric',
-            'address'      => 'required|string|max:500',
+            'name'          => 'required|string|max:255',
+            'phone'         => 'required|string|unique:users,phone',
+            'password'      => 'required|string|min:8|confirmed',
+            'barangay_id'   => 'required|exists:barangays,id',
+            'business_name' => 'required|string|max:255',
+            'bio'           => 'required|string|max:1000',
+            'latitude'      => 'required|numeric',
+            'longitude'     => 'required|numeric',
+            'address'       => 'required|string|max:500',
+            'avatar'        => 'nullable|image|mimes:jpeg,png,jpg,webp|max:2048',
         ]);
 
         $user = User::create([
@@ -86,6 +91,9 @@ class WebAuthController extends Controller
             'password'    => $data['password'],
             'role'        => 'seller',
             'barangay_id' => $data['barangay_id'] ?? null,
+            'avatar'      => $request->hasFile('avatar')
+                                 ? $request->file('avatar')->store('avatars', 'public')
+                                 : null,
         ]);
 
         Seller::create([

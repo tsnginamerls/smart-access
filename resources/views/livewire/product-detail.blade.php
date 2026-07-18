@@ -125,6 +125,29 @@
                 @endif
             </div>
 
+            {{-- Seller Card --}}
+            <a href="{{ route('sellers.profile', $product->seller) }}"
+               class="flex items-center gap-3 bg-stone-50 border border-stone-200 rounded-xl px-4 py-3 mb-5 hover:border-orange-300 hover:bg-orange-50 transition-all group">
+                <div class="w-10 h-10 rounded-full bg-stone-800 flex items-center justify-center text-white font-bold text-sm shrink-0">
+                    {{ strtoupper(substr($product->seller->business_name ?? $product->seller->user->name, 0, 1)) }}
+                </div>
+                <div class="flex-1 min-w-0">
+                    <p class="text-xs text-stone-400 mb-0.5">Sold by</p>
+                    <p class="font-semibold text-stone-800 text-sm truncate group-hover:text-orange-700 transition-colors">
+                        {{ $product->seller->business_name ?? $product->seller->user->name }}
+                    </p>
+                    @if($product->seller->lgu_verified)
+                        <span class="inline-flex items-center gap-1 text-[11px] font-semibold text-emerald-700">
+                            <svg class="w-3 h-3" fill="currentColor" viewBox="0 0 20 20"><path fill-rule="evenodd" d="M6.267 3.455a3.066 3.066 0 001.745-.723 3.066 3.066 0 013.976 0 3.066 3.066 0 001.745.723 3.066 3.066 0 012.812 2.812c.051.643.304 1.254.723 1.745a3.066 3.066 0 010 3.976 3.066 3.066 0 00-.723 1.745 3.066 3.066 0 01-2.812 2.812 3.066 3.066 0 00-1.745.723 3.066 3.066 0 01-3.976 0 3.066 3.066 0 00-1.745-.723 3.066 3.066 0 01-2.812-2.812 3.066 3.066 0 00-.723-1.745 3.066 3.066 0 010-3.976 3.066 3.066 0 00.723-1.745 3.066 3.066 0 012.812-2.812zm7.44 5.252a1 1 0 00-1.414-1.414L9 10.586 7.707 9.293a1 1 0 00-1.414 1.414l2 2a1 1 0 001.414 0l4-4z" clip-rule="evenodd"/></svg>
+                            LGU Verified
+                        </span>
+                    @endif
+                </div>
+                <svg class="w-4 h-4 text-stone-400 group-hover:text-orange-500 transition-colors shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5l7 7-7 7"/>
+                </svg>
+            </a>
+
             @if($product->description_en)
                 <p class="text-stone-600 text-sm leading-relaxed mb-5">{{ $product->description_en }}</p>
             @endif

@@ -12,6 +12,7 @@
     <style>[x-cloak]{display:none!important}</style>
     @vite(['resources/css/app.css', 'resources/js/app.js'])
     @livewireStyles
+    @stack('head')
 </head>
 <body class="h-full bg-stone-50 font-sans antialiased">
 
@@ -126,9 +127,15 @@
                         <div x-data="{ open: false }" class="relative">
                             <button @click="open = !open"
                                     class="flex items-center gap-2 pl-2 pr-3 py-1.5 rounded-lg text-sm font-medium text-stone-700 hover:bg-stone-100 transition-colors">
-                                <div class="w-7 h-7 rounded-full bg-orange-100 flex items-center justify-center text-orange-600 font-bold text-xs shrink-0">
-                                    {{ strtoupper(substr(auth()->user()->name, 0, 1)) }}
-                                </div>
+                                @if(auth()->user()->avatar)
+                                    <img src="{{ asset('storage/' . auth()->user()->avatar) }}"
+                                         alt="{{ auth()->user()->name }}"
+                                         class="w-7 h-7 rounded-full object-cover shrink-0">
+                                @else
+                                    <div class="w-7 h-7 rounded-full bg-orange-100 flex items-center justify-center text-orange-600 font-bold text-xs shrink-0">
+                                        {{ strtoupper(substr(auth()->user()->name, 0, 1)) }}
+                                    </div>
+                                @endif
                                 <span class="hidden sm:inline">{{ Str::limit(auth()->user()->name, 14) }}</span>
                                 <svg class="w-3.5 h-3.5 text-stone-400 transition-transform duration-200"
                                      :class="open ? 'rotate-180' : ''"
@@ -307,6 +314,7 @@
         </div>
     </footer>
 
+    @stack('scripts')
     @livewireScripts
     <script>
         function toastManager() {

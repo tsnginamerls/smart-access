@@ -9,6 +9,8 @@
     <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/leaflet@1.9.4/dist/leaflet.min.css">
     <style>
         [x-cloak] { display: none !important; }
+        /* Hide Edge/IE native password reveal button to avoid duplicate eye icon */
+        input[type="password"]::-ms-reveal { display: none; }
         /* Fix Leaflet z-index inside our page */
         .leaflet-container { z-index: 0; border-radius: 12px; }
         .leaflet-control-layers { font-size: 13px; }
@@ -89,7 +91,7 @@
     {{-- ═══════════════════════════════════════════════════════════════
          THE FORM — single Alpine component handles map + passwords
     ═══════════════════════════════════════════════════════════════ --}}
-    <form method="POST" action="{{ route('register.seller.post') }}" x-data="sellerReg()">
+    <form method="POST" action="{{ route('register.seller.post') }}" enctype="multipart/form-data" x-data="sellerReg()">
         @csrf
 
         {{-- ─────────────────────────────────────
@@ -110,6 +112,46 @@
             </div>
 
             <div class="p-5 grid grid-cols-1 sm:grid-cols-2 gap-4">
+
+                {{-- Profile Photo --}}
+                <div class="sm:col-span-2 flex flex-col items-center gap-3 pb-5 border-b border-stone-100">
+                    <div style="position:relative;width:112px;height:112px;margin:0 auto;">
+                        <label style="display:block;width:112px;height:112px;cursor:pointer;">
+                            <div id="sav-circle"
+                                 style="width:112px;height:112px;border-radius:50%;overflow:hidden;position:relative;border:2px dashed #d6d3d1;background:#fafaf9;transition:border 0.2s,box-shadow 0.2s;">
+                                <img id="sav-img" alt=""
+                                     style="display:none;position:absolute;inset:0;width:100%;height:100%;object-fit:cover;">
+                                <div id="sav-placeholder"
+                                     style="width:100%;height:100%;display:flex;align-items:center;justify-content:center;">
+                                    <svg style="width:44px;height:44px;color:#d6d3d1;" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5" d="M16 7a4 4 0 11-8 0 4 4 0 018 0zM12 14a7 7 0 00-7 7h14a7 7 0 00-7-7z"/>
+                                    </svg>
+                                </div>
+                                <div id="sav-overlay"
+                                     style="display:none;position:absolute;inset:0;background:rgba(0,0,0,0.45);align-items:center;justify-content:center;flex-direction:column;gap:3px;">
+                                    <svg style="width:18px;height:18px;color:white;" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M3 9a2 2 0 012-2h.93a2 2 0 001.664-.89l.812-1.22A2 2 0 0110.07 4h3.86a2 2 0 011.664.89l.812 1.22A2 2 0 0018.07 7H19a2 2 0 012 2v9a2 2 0 01-2 2H5a2 2 0 01-2-2V9z"/>
+                                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 13a3 3 0 11-6 0 3 3 0 016 0z"/>
+                                    </svg>
+                                    <span style="color:white;font-size:10px;font-weight:700;letter-spacing:0.06em;">CHANGE</span>
+                                </div>
+                            </div>
+                            <input type="file" name="avatar" accept="image/*" class="sr-only"
+                                   onchange="savPreview(this)">
+                        </label>
+                        <div style="position:absolute;bottom:2px;right:2px;width:30px;height:30px;background:#ea580c;border-radius:50%;display:flex;align-items:center;justify-content:center;box-shadow:0 2px 8px rgba(234,88,12,0.4);border:2px solid white;pointer-events:none;z-index:1;">
+                            <svg style="width:14px;height:14px;color:white;" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M3 9a2 2 0 012-2h.93a2 2 0 001.664-.89l.812-1.22A2 2 0 0110.07 4h3.86a2 2 0 011.664.89l.812 1.22A2 2 0 0018.07 7H19a2 2 0 012 2v9a2 2 0 01-2 2H5a2 2 0 01-2-2V9z"/>
+                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 13a3 3 0 11-6 0 3 3 0 016 0z"/>
+                            </svg>
+                        </div>
+                    </div>
+                    <div style="text-align:center;">
+                        <p id="sav-hint" style="font-size:12px;color:#a8a29e;">Profile photo <span style="color:#c4b5a4;">(optional · shown on your public store)</span></p>
+                        <p id="sav-name" style="display:none;font-size:12px;color:#ea580c;font-weight:600;margin-top:2px;"></p>
+                    </div>
+                    @error('avatar') <p class="text-xs text-red-600">{{ $message }}</p> @enderror
+                </div>
 
                 {{-- Full Name --}}
                 <div class="sm:col-span-2">
@@ -436,6 +478,35 @@
 <script src="https://cdn.jsdelivr.net/npm/leaflet@1.9.4/dist/leaflet.min.js"></script>
 <script>
 /* ─── Alpine form component (password + coord display only) ─── */
+function savPreview(input) {
+    if (!input.files || !input.files[0]) return;
+    var file = input.files[0];
+    var reader = new FileReader();
+    reader.onload = function(e) {
+        var circle      = document.getElementById('sav-circle');
+        var img         = document.getElementById('sav-img');
+        var placeholder = document.getElementById('sav-placeholder');
+        var overlay     = document.getElementById('sav-overlay');
+        var hint        = document.getElementById('sav-hint');
+        var name        = document.getElementById('sav-name');
+
+        img.src = e.target.result;
+        img.style.display = 'block';
+        placeholder.style.display = 'none';
+        circle.style.border = '2px solid #f97316';
+        circle.style.boxShadow = '0 0 0 4px rgba(249,115,22,0.15)';
+
+        circle.onmouseenter = function() { overlay.style.display = 'flex'; };
+        circle.onmouseleave = function() { overlay.style.display = 'none'; };
+
+        var n = file.name;
+        name.textContent = '✓ ' + (n.length > 24 ? n.substring(0, 21) + '…' : n);
+        name.style.display = 'block';
+        hint.style.display = 'none';
+    };
+    reader.readAsDataURL(file);
+}
+
 function sellerReg() {
     return {
         password: '',

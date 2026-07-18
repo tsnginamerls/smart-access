@@ -1,4 +1,30 @@
 <div>
+    {{-- Filter tabs --}}
+    <div class="flex flex-nowrap gap-2 mb-5 overflow-x-auto pb-1 -mx-1 px-1">
+        @foreach([
+            'all'       => ['label' => 'All',       'color' => 'stone'],
+            'pending'   => ['label' => 'Pending',   'color' => 'amber'],
+            'confirmed' => ['label' => 'Confirmed', 'color' => 'purple'],
+            'ready'     => ['label' => 'Ready',     'color' => 'blue'],
+            'completed' => ['label' => 'Completed', 'color' => 'green'],
+            'cancelled' => ['label' => 'Cancelled', 'color' => 'red'],
+        ] as $val => $meta)
+            <button wire:click="$set('filter', '{{ $val }}')"
+                    class="whitespace-nowrap inline-flex items-center gap-1.5 px-4 py-2 rounded-full text-sm font-medium border transition-all active:scale-95
+                           {{ $filter === $val
+                               ? 'bg-orange-600 text-white border-orange-600 shadow-sm'
+                               : 'border-stone-200 text-stone-600 hover:border-orange-300 hover:text-orange-700 bg-white' }}">
+                {{ $meta['label'] }}
+                @if($counts[$val] > 0)
+                    <span class="text-[11px] font-bold px-1.5 py-0.5 rounded-full
+                        {{ $filter === $val ? 'bg-white/20 text-white' : 'bg-stone-100 text-stone-500' }}">
+                        {{ $counts[$val] }}
+                    </span>
+                @endif
+            </button>
+        @endforeach
+    </div>
+
     @if($orders->isEmpty())
         <div class="bg-white rounded-2xl border border-stone-200 py-20 text-center">
             <div class="w-20 h-20 rounded-full bg-orange-50 flex items-center justify-center mx-auto mb-5">

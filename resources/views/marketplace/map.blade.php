@@ -12,9 +12,9 @@
         .leaflet-container             { cursor: grab; font-family: system-ui, sans-serif; }
         .leaflet-container.leaflet-drag-target { cursor: grabbing; }
         .leaflet-control-attribution   { font-size: 10px !important; opacity: .7; }
-        #marketplace-map               { height: 300px; width: 100%; }
-        @media (min-width: 640px)  { #marketplace-map { height: 420px; } }
-        @media (min-width: 1024px) { #marketplace-map { height: 540px; } }
+        #marketplace-map               { height: 380px; width: 100%; }
+        @media (min-width: 640px)  { #marketplace-map { height: 520px; } }
+        @media (min-width: 1024px) { #marketplace-map { height: 660px; } }
 
         /* ── Cluster overrides ── */
         .marker-cluster-small, .marker-cluster-medium, .marker-cluster-large { background: transparent !important; }
@@ -107,9 +107,15 @@
                 {{-- Layer toggle — plain HTML, always in DOM before map init --}}
                 <div class="flex items-center gap-2 mb-2">
                     <span class="text-xs text-stone-500 font-medium">View:</span>
+                    <button id="map-layer-street"
+                            onclick="window._mapInstance && window._mapInstance.switchLayer('street')"
+                            style="background:#ea580c;color:#fff;border-color:#c2410c;"
+                            class="px-3 py-1 rounded-lg text-xs font-bold border transition-all">
+                        🗺 Map
+                    </button>
                     <button id="map-layer-hybrid"
                             onclick="window._mapInstance && window._mapInstance.switchLayer('hybrid')"
-                            style="background:#ea580c;color:#fff;border-color:#c2410c;"
+                            style="background:rgba(255,255,255,0.95);color:#374151;border-color:rgba(0,0,0,.2);"
                             class="px-3 py-1 rounded-lg text-xs font-bold border transition-all">
                         ⊕ Hybrid
                     </button>
@@ -118,12 +124,6 @@
                             style="background:rgba(255,255,255,0.95);color:#374151;border-color:rgba(0,0,0,.2);"
                             class="px-3 py-1 rounded-lg text-xs font-bold border transition-all">
                         🛰 Satellite
-                    </button>
-                    <button id="map-layer-street"
-                            onclick="window._mapInstance && window._mapInstance.switchLayer('street')"
-                            style="background:rgba(255,255,255,0.95);color:#374151;border-color:rgba(0,0,0,.2);"
-                            class="px-3 py-1 rounded-lg text-xs font-bold border transition-all">
-                        🗺 Map
                     </button>
                 </div>
 
@@ -179,7 +179,7 @@
                 <p class="text-xs text-stone-400 px-1 -mt-1"
                    x-text="filtered.length + ' verified seller' + (filtered.length !== 1 ? 's' : '') + ' found'"></p>
 
-                <div class="space-y-2 lg:overflow-y-auto lg:max-h-[460px]">
+                <div class="space-y-2 lg:overflow-y-auto lg:max-h-[580px]">
 
                     {{-- Skeleton loaders --}}
                     <template x-if="loading">

@@ -98,9 +98,9 @@
                 <h2 class="text-xl font-bold mb-1">Harvest Calendar</h2>
                 <p class="text-green-100 text-sm">Some products are only available in season. Subscribe to get notified when your favorite item is back.</p>
             </div>
-            <a href="{{ route('catalog') }}?seasonal=1"
+            <a href="{{ route('harvest.calendar') }}"
                class="shrink-0 bg-white text-green-700 font-semibold px-6 py-2.5 rounded-xl hover:bg-green-50 active:scale-95 transition-all whitespace-nowrap">
-                Seasonal Products →
+                View Harvest Calendar →
             </a>
         </div>
     </section>

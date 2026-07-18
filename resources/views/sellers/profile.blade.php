@@ -1,4 +1,21 @@
 <x-layouts.app :title="$seller->business_name ?? $seller->user->name">
+
+@push('head')
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/leaflet@1.9.4/dist/leaflet.min.css">
+<style>
+    .leaflet-container { z-index: 0; }
+    #seller-location-map { border-radius: 0; }
+    .leaflet-control-layers { font-size: 13px; border-radius: 10px !important; box-shadow: 0 2px 10px rgba(0,0,0,0.18) !important; border: none !important; }
+    .leaflet-control-layers-expanded { padding: 10px 14px !important; min-width: 110px; }
+    .leaflet-control-layers label { display: flex; align-items: center; gap: 8px; padding: 4px 0; cursor: pointer; font-size: 13px; color: #1c1917; }
+    .leaflet-control-layers-toggle { width: 34px !important; height: 34px !important; border-radius: 8px !important; background-color: #fff !important; box-shadow: 0 1px 5px rgba(0,0,0,0.2) !important; }
+    .leaflet-control-layers-separator { border-top-color: #e7e5e4 !important; }
+</style>
+@endpush
+
+@push('scripts')
+<script src="https://cdn.jsdelivr.net/npm/leaflet@1.9.4/dist/leaflet.min.js"></script>
+@endpush
     <div class="max-w-5xl mx-auto px-4 py-8" x-data="sellerProfile({{ $seller->id }})">
 
         {{-- Header card --}}
@@ -8,9 +25,15 @@
             <div class="p-6">
                 <div class="flex flex-col sm:flex-row gap-5">
                     {{-- Avatar --}}
-                    <div class="w-24 h-24 rounded-2xl bg-gradient-to-br from-orange-500 to-orange-600 flex items-center justify-center text-4xl shrink-0 font-bold text-white shadow-md shadow-orange-100">
-                        {{ strtoupper(substr($seller->business_name ?? $seller->user->name, 0, 1)) }}
-                    </div>
+                    @if($seller->user->avatar)
+                        <img src="{{ asset('storage/' . $seller->user->avatar) }}"
+                             alt="{{ $seller->user->name }}"
+                             class="w-24 h-24 rounded-2xl object-cover shrink-0 shadow-md ring-2 ring-orange-100">
+                    @else
+                        <div class="w-24 h-24 rounded-2xl bg-gradient-to-br from-orange-500 to-orange-600 flex items-center justify-center text-4xl shrink-0 font-bold text-white shadow-md shadow-orange-100">
+                            {{ strtoupper(substr($seller->business_name ?? $seller->user->name, 0, 1)) }}
+                        </div>
+                    @endif
                     <div class="flex-1 min-w-0">
                         <div class="flex flex-wrap items-center gap-2.5 mb-1.5">
                             <h1 class="text-xl font-bold text-stone-800">{{ $seller->business_name ?? $seller->user->name }}</h1>
@@ -131,7 +154,7 @@
                                 <p class="text-xs text-stone-500 mt-1">{{ $seller->address }}</p>
                             @endif
                         </div>
-                        <div id="seller-location-map" style="height:200px;"></div>
+                        <div id="seller-location-map" style="height:360px;"></div>
                         <div class="px-4 py-3 bg-green-50 border-t border-green-100 flex items-center gap-1.5">
                             <svg class="w-3.5 h-3.5 text-green-600 shrink-0" fill="currentColor" viewBox="0 0 20 20"><path fill-rule="evenodd" d="M10 18a8 8 0 100-16 8 8 0 000 16zm3.707-9.293a1 1 0 00-1.414-1.414L9 10.586 7.707 9.293a1 1 0 00-1.414 1.414l2 2a1 1 0 001.414 0l4-4z" clip-rule="evenodd"/></svg>
                             <p class="text-xs text-green-700 font-semibold">Location verified by LGU</p>
@@ -177,11 +200,62 @@
 
                 @if($seller->latitude && $seller->longitude)
                 await this.$nextTick();
-                const map = L.map('seller-location-map', { zoomControl: false, dragging: false, scrollWheelZoom: false })
-                    .setView([{{ $seller->latitude }}, {{ $seller->longitude }}], 15);
-                L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', { maxZoom: 19 }).addTo(map);
-                L.marker([{{ $seller->latitude }}, {{ $seller->longitude }}]).addTo(map)
-                    .bindPopup('{{ addslashes($seller->business_name ?? $seller->user->name) }}').openPopup();
+
+                const LAT = {{ $seller->latitude }};
+                const LNG = {{ $seller->longitude }};
+
+                const map = L.map('seller-location-map', { zoomControl: true, dragging: true, scrollWheelZoom: false, tap: false })
+                    .setView([LAT, LNG], 15);
+
+                const street = L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', {
+                    maxZoom: 19, attribution: '© OpenStreetMap'
+                }).addTo(map);
+
+                // Satellite: Esri World Imagery — high-res tiles up to z17
+                const satellite = L.tileLayer('https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/{z}/{y}/{x}', {
+                    maxZoom: 19, maxNativeZoom: 17, attribution: '© Esri World Imagery'
+                });
+
+                // Hybrid: satellite tiles + road/label overlay
+                const hybrid = L.layerGroup([
+                    L.tileLayer('https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/{z}/{y}/{x}', { maxZoom: 19, maxNativeZoom: 17 }),
+                    L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', { maxZoom: 19, opacity: 0.45 })
+                ]);
+
+                const terrain = L.tileLayer('https://{s}.tile.opentopomap.org/{z}/{x}/{y}.png', {
+                    maxZoom: 17, attribution: '© OpenTopoMap'
+                });
+
+                const light = L.tileLayer('https://{s}.basemaps.cartocdn.com/light_all/{z}/{x}/{y}{r}.png', {
+                    maxZoom: 19, attribution: '© CartoDB'
+                });
+
+                const layerCtrl = L.control.layers({
+                    'Street':    street,
+                    'Satellite': satellite,
+                    'Hybrid':    hybrid,
+                    'Terrain':   terrain,
+                    'Light':     light,
+                }, null, { position: 'topright', collapsed: true }).addTo(map);
+
+                map.on('baselayerchange', function (e) {
+                    if (e.name === 'Satellite' || e.name === 'Hybrid') {
+                        map.setZoom(16);
+                    } else {
+                        map.setZoom(15);
+                    }
+                });
+
+                const icon = L.divIcon({
+                    html: `<div style="width:34px;height:34px;background:#f4891a;border:3px solid #fff;border-radius:50% 50% 50% 0;transform:rotate(-45deg);box-shadow:0 2px 8px rgba(0,0,0,0.35);"></div>`,
+                    iconSize: [34, 34],
+                    iconAnchor: [17, 34],
+                    className: ''
+                });
+                L.marker([LAT, LNG], { icon })
+                    .addTo(map)
+                    .bindPopup('<strong style="font-size:13px;">{{ addslashes($seller->business_name ?? $seller->user->name) }}</strong><br><span style="font-size:12px;color:#78716c;">{{ addslashes($seller->address ?? ($seller->user->barangay?->name ?? '')) }}</span>')
+                    .openPopup();
                 @endif
             }
         }

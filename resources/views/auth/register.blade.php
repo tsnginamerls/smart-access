@@ -25,6 +25,7 @@
     @endif
 
     <form method="POST" action="{{ route('register.post') }}"
+          enctype="multipart/form-data"
           x-data="{
             password: '',
             confirm: '',
@@ -45,6 +46,79 @@
           class="space-y-5">
         @csrf
         <input type="hidden" name="role" value="buyer">
+
+        {{-- Profile Picture --}}
+        <div class="flex flex-col items-center gap-3">
+            <div style="position:relative;width:112px;height:112px;margin:0 auto;">
+                <label style="display:block;width:112px;height:112px;cursor:pointer;">
+                    {{-- Circle --}}
+                    <div id="bav-circle"
+                         style="width:112px;height:112px;border-radius:50%;overflow:hidden;position:relative;border:2px dashed #d6d3d1;background:#fafaf9;transition:border 0.2s,box-shadow 0.2s;">
+                        <img id="bav-img" alt=""
+                             style="display:none;position:absolute;inset:0;width:100%;height:100%;object-fit:cover;">
+                        <div id="bav-placeholder"
+                             style="width:100%;height:100%;display:flex;align-items:center;justify-content:center;">
+                            <svg style="width:44px;height:44px;color:#d6d3d1;" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5" d="M16 7a4 4 0 11-8 0 4 4 0 018 0zM12 14a7 7 0 00-7 7h14a7 7 0 00-7-7z"/>
+                            </svg>
+                        </div>
+                        <div id="bav-overlay"
+                             style="display:none;position:absolute;inset:0;background:rgba(0,0,0,0.45);align-items:center;justify-content:center;flex-direction:column;gap:3px;">
+                            <svg style="width:18px;height:18px;color:white;" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M3 9a2 2 0 012-2h.93a2 2 0 001.664-.89l.812-1.22A2 2 0 0110.07 4h3.86a2 2 0 011.664.89l.812 1.22A2 2 0 0018.07 7H19a2 2 0 012 2v9a2 2 0 01-2 2H5a2 2 0 01-2-2V9z"/>
+                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 13a3 3 0 11-6 0 3 3 0 016 0z"/>
+                            </svg>
+                            <span style="color:white;font-size:10px;font-weight:700;letter-spacing:0.06em;">CHANGE</span>
+                        </div>
+                    </div>
+                    <input type="file" name="avatar" accept="image/*" class="sr-only"
+                           onchange="bavPreview(this)">
+                </label>
+                {{-- Camera badge --}}
+                <div style="position:absolute;bottom:2px;right:2px;width:30px;height:30px;background:#ea580c;border-radius:50%;display:flex;align-items:center;justify-content:center;box-shadow:0 2px 8px rgba(234,88,12,0.4);border:2px solid white;pointer-events:none;z-index:1;">
+                    <svg style="width:14px;height:14px;color:white;" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M3 9a2 2 0 012-2h.93a2 2 0 001.664-.89l.812-1.22A2 2 0 0110.07 4h3.86a2 2 0 011.664.89l.812 1.22A2 2 0 0018.07 7H19a2 2 0 012 2v9a2 2 0 01-2 2H5a2 2 0 01-2-2V9z"/>
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 13a3 3 0 11-6 0 3 3 0 016 0z"/>
+                    </svg>
+                </div>
+            </div>
+            <div style="text-align:center;">
+                <p id="bav-hint" style="font-size:12px;color:#a8a29e;">Profile photo <span style="color:#c4b5a4;">(optional)</span></p>
+                <p id="bav-name" style="display:none;font-size:12px;color:#ea580c;font-weight:600;margin-top:2px;"></p>
+            </div>
+            @error('avatar') <p class="text-xs text-red-600">{{ $message }}</p> @enderror
+        </div>
+
+        <script>
+        function bavPreview(input) {
+            if (!input.files || !input.files[0]) return;
+            var file = input.files[0];
+            var reader = new FileReader();
+            reader.onload = function(e) {
+                var circle      = document.getElementById('bav-circle');
+                var img         = document.getElementById('bav-img');
+                var placeholder = document.getElementById('bav-placeholder');
+                var overlay     = document.getElementById('bav-overlay');
+                var hint        = document.getElementById('bav-hint');
+                var name        = document.getElementById('bav-name');
+
+                img.src = e.target.result;
+                img.style.display = 'block';
+                placeholder.style.display = 'none';
+                circle.style.border = '2px solid #f97316';
+                circle.style.boxShadow = '0 0 0 4px rgba(249,115,22,0.15)';
+
+                circle.onmouseenter = function() { overlay.style.display = 'flex'; };
+                circle.onmouseleave = function() { overlay.style.display = 'none'; };
+
+                var n = file.name;
+                name.textContent = '✓ ' + (n.length > 24 ? n.substring(0, 21) + '…' : n);
+                name.style.display = 'block';
+                hint.style.display = 'none';
+            };
+            reader.readAsDataURL(file);
+        }
+        </script>
 
         <div>
             <label class="block text-sm font-semibold text-stone-700 mb-1.5">Full Name <span class="text-orange-500">*</span></label>

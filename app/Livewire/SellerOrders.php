@@ -15,9 +15,28 @@ class SellerOrders extends Component
 
     public function updateStatus(int $itemId, string $status): void
     {
-        OrderItem::where('id', $itemId)
+        $item = OrderItem::where('id', $itemId)
             ->where('seller_id', Auth::user()->seller->id)
-            ->update(['seller_status' => $status]);
+            ->firstOrFail();
+
+        $item->update(['seller_status' => $status]);
+        $this->propagateOrderStatus($item->order_id);
+    }
+
+    private function propagateOrderStatus(int $orderId): void
+    {
+        $order = \App\Models\Order::find($orderId);
+        if (! $order || $order->status === 'completed' || $order->status === 'cancelled') {
+            return;
+        }
+
+        $statuses = OrderItem::where('order_id', $orderId)->pluck('seller_status');
+
+        if ($statuses->every(fn ($s) => $s === 'ready')) {
+            $order->update(['status' => 'ready']);
+        } elseif ($statuses->every(fn ($s) => in_array($s, ['confirmed', 'ready']))) {
+            $order->update(['status' => 'confirmed']);
+        }
     }
 
     public function render()

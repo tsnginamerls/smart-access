@@ -28,6 +28,7 @@ class SellerDashboard extends Component
             ->firstOrFail();
 
         $item->update(['seller_status' => 'confirmed']);
+        $this->propagateOrderStatus($item->order_id);
         $this->dispatch('toast', message: 'Order confirmed.', type: 'success');
     }
 
@@ -38,7 +39,24 @@ class SellerDashboard extends Component
             ->firstOrFail();
 
         $item->update(['seller_status' => 'ready']);
+        $this->propagateOrderStatus($item->order_id);
         $this->dispatch('toast', message: 'Order marked as ready for pickup.', type: 'success');
+    }
+
+    private function propagateOrderStatus(int $orderId): void
+    {
+        $order = \App\Models\Order::find($orderId);
+        if (! $order || $order->status === 'completed' || $order->status === 'cancelled') {
+            return;
+        }
+
+        $statuses = OrderItem::where('order_id', $orderId)->pluck('seller_status');
+
+        if ($statuses->every(fn ($s) => $s === 'ready')) {
+            $order->update(['status' => 'ready']);
+        } elseif ($statuses->every(fn ($s) => in_array($s, ['confirmed', 'ready']))) {
+            $order->update(['status' => 'confirmed']);
+        }
     }
 
     public function render()

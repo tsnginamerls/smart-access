@@ -44,7 +44,21 @@ class BuyerCart extends Component
 
         $subtotal = $items->sum(fn ($i) => $i->effectivePrice() * $i->qty);
 
+        try {
         $order = DB::transaction(function () use ($items, $subtotal) {
+            // Guard stock under concurrency — lock rows before checking
+            foreach ($items as $item) {
+                if ($item->variant_id) {
+                    $stock = \App\Models\ProductVariant::lockForUpdate()->find($item->variant_id)?->stock ?? 0;
+                } else {
+                    $stock = \App\Models\Product::lockForUpdate()->find($item->product_id)?->stock ?? 0;
+                }
+
+                if ($stock < $item->qty) {
+                    throw new \RuntimeException("Sorry, \"{$item->product->name_en}\" only has {$stock} unit(s) left in stock.");
+                }
+            }
+
             $scheduledAt = null;
             if ($this->scheduledDate && $this->scheduledSlot) {
                 $scheduledAt = Carbon::parse("{$this->scheduledDate} {$this->scheduledSlot}");
@@ -83,6 +97,11 @@ class BuyerCart extends Component
 
             return $order;
         });
+
+        } catch (\RuntimeException $e) {
+            $this->message = $e->getMessage();
+            return;
+        }
 
         // Online payments go straight to the PayMongo checkout page
         if ($this->paymentMethod === 'gcash') {

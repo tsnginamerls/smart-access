@@ -14,6 +14,7 @@ Route::get('/products', fn () => view('catalog.index'))->name('catalog');
 Route::get('/products/{product}', fn () => view('catalog.show'))->name('products.show');
 Route::get('/verify/{qrCode}', [ProductController::class, 'verifyQr'])->name('products.verify-qr');
 Route::get('/impact', fn () => view('impact'))->name('impact');
+Route::get('/harvest-calendar', fn () => view('harvest.index'))->name('harvest.calendar');
 Route::get('/barangays', fn () => view('barangays.index'))->name('barangays');
 Route::get('/sellers/{seller}', fn (\App\Models\Seller $seller) => view('sellers.profile', compact('seller')))->name('sellers.profile');
 

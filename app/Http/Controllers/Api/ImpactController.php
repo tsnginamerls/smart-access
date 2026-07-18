@@ -14,7 +14,7 @@ class ImpactController extends Controller
     {
         return response()->json([
             'families_supported' => ImpactStat::sum('families_count'),
-            'total_earnings'     => number_format(ImpactStat::sum('total_earnings'), 2),
+            'total_earnings'     => (float) ImpactStat::sum('total_earnings'),
             'orders_completed'   => ImpactStat::sum('orders_completed'),
             'active_sellers'     => Seller::where('lgu_verified', true)->count(),
         ]);
