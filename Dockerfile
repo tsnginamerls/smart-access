@@ -12,9 +12,7 @@ RUN apk add --no-cache \
     libzip-dev \
     oniguruma-dev \
     postgresql-dev \
-    icu-dev \
-    nodejs \
-    npm
+    icu-dev
 
 # PHP extensions
 RUN docker-php-ext-configure gd --with-freetype --with-jpeg \
@@ -50,9 +48,6 @@ RUN rm -f .env
 
 # Install PHP dependencies
 RUN composer install --no-dev --optimize-autoloader --no-interaction
-
-# Install Node dependencies (assets are pre-built and committed to repo)
-RUN npm ci && rm -rf node_modules
 
 # Permissions
 RUN chown -R www-data:www-data /var/www/html \
