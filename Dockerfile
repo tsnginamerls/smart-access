@@ -6,6 +6,8 @@ RUN apk add --no-cache \
     supervisor \
     curl \
     git \
+    nodejs \
+    npm \
     libpng-dev \
     libjpeg-turbo-dev \
     freetype-dev \
@@ -45,6 +47,9 @@ COPY . .
 
 # Remove any local .env so it does not leak into the image
 RUN rm -f .env
+
+# Build frontend assets (runs on Linux so glob scanning works correctly)
+RUN npm ci && npm run build && rm -rf node_modules
 
 # Install PHP dependencies
 RUN composer install --no-dev --optimize-autoloader --no-interaction
