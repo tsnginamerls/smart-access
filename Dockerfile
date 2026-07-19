@@ -51,8 +51,8 @@ RUN rm -f .env
 # Install PHP dependencies
 RUN composer install --no-dev --optimize-autoloader --no-interaction
 
-# Install Node dependencies and build Vite assets
-RUN npm ci && npm run build && rm -rf node_modules
+# Install Node dependencies (assets are pre-built and committed to repo)
+RUN npm ci && rm -rf node_modules
 
 # Permissions
 RUN chown -R www-data:www-data /var/www/html \
