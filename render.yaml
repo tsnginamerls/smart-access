@@ -12,9 +12,9 @@ services:
       - key: APP_ENV
         value: production
       - key: APP_DEBUG
-        value: false
+        value: "true"
       - key: APP_KEY
-        generateValue: true
+        sync: false   # Set manually in Render dashboard — do NOT regenerate
       - key: APP_URL
         sync: false   # Set to your Render URL after first deploy e.g. https://smart-market.onrender.com
 
