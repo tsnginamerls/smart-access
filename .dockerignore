@@ -4,7 +4,6 @@
 .env.*
 node_modules
 vendor
-public/build
 public/storage
 public/hot
 storage/logs/*
