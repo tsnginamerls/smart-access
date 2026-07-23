@@ -1,4 +1,4 @@
-<div class="max-w-2xl">
+<div>
     @if($successMessage)
         <div class="bg-green-50 border border-green-200 text-green-700 rounded-xl p-4 mb-5 text-sm flex items-center gap-3">
             <svg class="w-4 h-4 text-green-600 shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M5 13l4 4L19 7"/></svg>
@@ -6,7 +6,11 @@
         </div>
     @endif
 
-    <form wire:submit="save" class="space-y-5">
+    <form wire:submit="save">
+    <div class="grid grid-cols-1 lg:grid-cols-3 gap-5 lg:gap-6 items-start">
+
+    {{-- LEFT COLUMN: names · details · seasonal --}}
+    <div class="lg:col-span-2 space-y-5">
 
         {{-- Section: Product Names --}}
         <div class="bg-white rounded-2xl border border-stone-200 shadow-sm overflow-hidden">
@@ -226,6 +230,11 @@
             </div>
         </div>
 
+    </div>{{-- /LEFT COLUMN --}}
+
+    {{-- RIGHT COLUMN: photos · actions --}}
+    <div class="space-y-5 lg:sticky lg:top-6">
+
         {{-- Section: Photos --}}
         <div class="bg-white rounded-2xl border border-stone-200 shadow-sm overflow-hidden">
             <div class="flex items-center gap-3 px-6 py-4 bg-stone-50 border-b border-stone-100">
@@ -327,17 +336,19 @@
         </div>
 
         {{-- Action Buttons --}}
-        <div class="bg-white rounded-2xl border border-stone-200 shadow-sm p-5 flex flex-col sm:flex-row sm:items-center gap-3">
+        <div class="bg-white rounded-2xl border border-stone-200 shadow-sm p-5 flex flex-col gap-3">
             <button type="submit"
-                    class="w-full sm:w-auto bg-orange-600 text-white font-semibold px-6 py-3 sm:py-2.5 rounded-xl hover:bg-orange-700 active:scale-95 transition-all text-sm flex items-center justify-center gap-2">
+                    class="w-full bg-orange-600 text-white font-semibold px-6 py-3 rounded-xl hover:bg-orange-700 active:scale-95 transition-all text-sm flex items-center justify-center gap-2">
                 <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M5 13l4 4L19 7"/></svg>
                 {{ $productId ? 'Save Changes' : 'Create Product' }}
             </button>
             <a href="{{ route('seller.products') }}"
-               class="w-full sm:w-auto text-center border border-stone-300 text-stone-700 rounded-xl px-5 py-3 sm:py-2.5 font-medium text-sm hover:bg-stone-50 transition-colors">
+               class="w-full text-center border border-stone-300 text-stone-700 rounded-xl px-5 py-3 font-medium text-sm hover:bg-stone-50 transition-colors">
                 Cancel
             </a>
         </div>
 
+    </div>{{-- /RIGHT COLUMN --}}
+    </div>{{-- /grid --}}
     </form>
 </div>
