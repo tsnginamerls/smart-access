@@ -37,15 +37,17 @@
                 </p>
 
                 {{-- CTA buttons --}}
-                <div class="flex flex-wrap gap-3 mb-8">
+                <div class="flex flex-col sm:flex-row gap-4 mb-10">
                     <a href="{{ route('catalog') }}"
-                       class="inline-flex items-center gap-2 bg-orange-500 hover:bg-orange-600 active:scale-95 text-white font-bold px-7 py-3.5 rounded-xl transition-all shadow-lg text-sm sm:text-base">
-                        <svg class="w-4 h-4 shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 6h16M4 10h16M4 14h16M4 18h16"/></svg>
+                       class="inline-flex items-center justify-center gap-2.5 bg-orange-500 hover:bg-orange-600 active:scale-95 text-white font-bold rounded-2xl transition-all shadow-lg"
+                       style="padding: 14px 36px; font-size: 1rem; letter-spacing: 0.01em;">
+                        <svg class="w-5 h-5 shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 6h16M4 10h16M4 14h16M4 18h16"/></svg>
                         Browse Products
                     </a>
                     <a href="{{ route('marketplace.map') }}"
-                       class="inline-flex items-center gap-2 bg-white/15 hover:bg-white/25 active:scale-95 border border-white/35 text-white font-semibold px-7 py-3.5 rounded-xl transition-all backdrop-blur-sm text-sm sm:text-base">
-                        <svg class="w-4 h-4 shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M17.657 16.657L13.414 20.9a1.998 1.998 0 01-2.827 0l-4.244-4.243a8 8 0 1111.314 0z"/></svg>
+                       class="inline-flex items-center justify-center gap-2.5 bg-white/15 hover:bg-white/25 active:scale-95 border border-white/35 text-white font-semibold rounded-2xl transition-all backdrop-blur-sm"
+                       style="padding: 14px 36px; font-size: 1rem; letter-spacing: 0.01em;">
+                        <svg class="w-5 h-5 shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M17.657 16.657L13.414 20.9a1.998 1.998 0 01-2.827 0l-4.244-4.243a8 8 0 1111.314 0z"/></svg>
                         View Seller Map
                     </a>
                 </div>
