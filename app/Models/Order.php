@@ -16,6 +16,7 @@ class Order extends Model
         'payment_status', 'paymongo_payment_intent_id', 'subtotal', 'total',
         'notes', 'scheduled_pickup_at', 'confirmed_at', 'completed_at',
         'is_group_order', 'group_order_id',
+        'delivery_otp', 'delivery_otp_expires_at',
     ];
 
     protected function casts(): array
@@ -27,6 +28,7 @@ class Order extends Model
             'scheduled_pickup_at' => 'datetime',
             'confirmed_at' => 'datetime',
             'completed_at' => 'datetime',
+            'delivery_otp_expires_at' => 'datetime',
         ];
     }
 

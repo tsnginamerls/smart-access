@@ -91,5 +91,6 @@ Route::middleware('auth')->group(function () {
         Route::get('/sellers', fn () => view('admin.sellers'))->name('sellers');
         Route::get('/analytics', fn () => view('admin.analytics'))->name('analytics');
         Route::get('/products', fn () => view('admin.products'))->name('products');
+        Route::get('/audit-log', fn () => view('admin.audit-log'))->name('audit-log');
     });
 });

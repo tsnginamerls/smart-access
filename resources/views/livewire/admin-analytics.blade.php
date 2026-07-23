@@ -19,6 +19,23 @@
         @endforeach
     </div>
 
+    {{-- Revenue Timeline Chart --}}
+    <div class="bg-white rounded-2xl border border-stone-200 shadow-sm p-5 mb-4">
+        <div class="flex items-start justify-between gap-2 mb-5">
+            <div>
+                <h2 class="font-semibold text-stone-800 text-sm">Revenue Timeline</h2>
+                <p class="text-xs text-stone-400 mt-0.5">Monthly revenue from completed orders (last 6 months)</p>
+            </div>
+            <div class="text-right shrink-0">
+                <p class="text-lg font-black text-orange-600">₱{{ number_format($stats['total_revenue'], 0) }}</p>
+                <p class="text-xs text-stone-400">All-time revenue</p>
+            </div>
+        </div>
+        <div class="h-48">
+            <canvas id="revenueChart"></canvas>
+        </div>
+    </div>
+
     {{-- Charts row --}}
     <div class="grid grid-cols-1 lg:grid-cols-3 gap-4 mb-4">
 
@@ -105,10 +122,61 @@
     </div>
 
     {{-- Chart.js --}}
-    @if(!$topProducts->isEmpty())
+    @if(!$topProducts->isEmpty() || $revenueTimeline->sum('revenue') > 0)
         <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.0/dist/chart.umd.min.js"></script>
         <script>
         window.addEventListener('load', function () {
+            const revCtx = document.getElementById('revenueChart');
+            if (revCtx) {
+                new Chart(revCtx, {
+                    type: 'line',
+                    data: {
+                        labels: {!! json_encode($revenueTimeline->pluck('label')->values()) !!},
+                        datasets: [{
+                            label: 'Revenue (₱)',
+                            data: {!! json_encode($revenueTimeline->pluck('revenue')->values()) !!},
+                            borderColor: '#f97316',
+                            backgroundColor: 'rgba(249,115,22,0.08)',
+                            borderWidth: 2.5,
+                            pointBackgroundColor: '#f97316',
+                            pointRadius: 4,
+                            pointHoverRadius: 6,
+                            fill: true,
+                            tension: 0.4,
+                        }]
+                    },
+                    options: {
+                        responsive: true,
+                        maintainAspectRatio: false,
+                        plugins: {
+                            legend: { display: false },
+                            tooltip: {
+                                backgroundColor: '#0c0a09',
+                                padding: 10,
+                                cornerRadius: 8,
+                                titleColor: '#a8a29e',
+                                bodyColor: '#fff',
+                                callbacks: {
+                                    label: ctx => '₱' + ctx.parsed.y.toLocaleString('en-PH', {minimumFractionDigits: 2})
+                                }
+                            }
+                        },
+                        scales: {
+                            x: { grid: { display: false }, ticks: { color: '#a8a29e', font: { size: 11 } } },
+                            y: {
+                                grid: { color: '#f5f5f4' },
+                                ticks: {
+                                    color: '#a8a29e',
+                                    font: { size: 11 },
+                                    callback: v => '₱' + v.toLocaleString()
+                                },
+                                beginAtZero: true
+                            }
+                        }
+                    }
+                });
+            }
+
             const barCtx = document.getElementById('topProductsChart');
             if (barCtx) {
                 new Chart(barCtx, {

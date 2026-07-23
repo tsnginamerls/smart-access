@@ -421,6 +421,58 @@
                 </div>
                 @endif
 
+                {{-- Accreditation Documents --}}
+                @if($viewingSeller->dti_cert_path || $viewingSeller->sanitary_permit_path || $viewingSeller->barangay_clearance_path)
+                <p style="font-size:11px;font-weight:700;color:#a8a29e;text-transform:uppercase;letter-spacing:.07em;margin:0 0 10px;">Accreditation Documents</p>
+                <div style="display:grid;gap:8px;margin-bottom:22px;">
+                    @foreach([
+                        ['path' => $viewingSeller->dti_cert_path,           'label' => 'DTI Certificate'],
+                        ['path' => $viewingSeller->sanitary_permit_path,    'label' => 'Sanitary Permit'],
+                        ['path' => $viewingSeller->barangay_clearance_path, 'label' => 'Barangay Clearance'],
+                    ] as $doc)
+                        @if($doc['path'])
+                            <a href="{{ asset('storage/' . $doc['path']) }}" target="_blank"
+                               style="display:flex;align-items:center;gap:10px;padding:10px 14px;background:#f0fdf4;border:1px solid #bbf7d0;border-radius:10px;text-decoration:none;">
+                                <svg style="width:16px;height:16px;color:#16a34a;flex-shrink:0" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z"/>
+                                </svg>
+                                <span style="font-size:13px;font-weight:600;color:#15803d;flex:1;">{{ $doc['label'] }}</span>
+                                <svg style="width:12px;height:12px;color:#86efac" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M10 6H6a2 2 0 00-2 2v10a2 2 0 002 2h10a2 2 0 002-2v-4M14 4h6m0 0v6m0-6L10 14"/>
+                                </svg>
+                            </a>
+                        @endif
+                    @endforeach
+                </div>
+                @endif
+
+                {{-- Rejection Reason (if any) --}}
+                @if(!$viewingSeller->lgu_verified && $viewingSeller->rejection_reason)
+                <div style="padding:12px;background:#fef2f2;border:1px solid #fecaca;border-radius:12px;margin-bottom:22px;">
+                    <p style="font-size:11px;font-weight:700;color:#991b1b;text-transform:uppercase;letter-spacing:.07em;margin:0 0 6px;">Previous Rejection Reason</p>
+                    <p style="font-size:13px;color:#7f1d1d;margin:0;line-height:1.5;">{{ $viewingSeller->rejection_reason }}</p>
+                </div>
+                @endif
+
+                {{-- Reject with Reason form --}}
+                @if($showRejectForm && $rejectingId === $viewingSeller->id)
+                <div style="margin-bottom:22px;">
+                    <label style="display:block;font-size:11px;font-weight:700;color:#a8a29e;text-transform:uppercase;letter-spacing:.07em;margin:0 0 8px;">Rejection Reason <span style="color:#ef4444">*</span></label>
+                    <textarea wire:model="rejectionReason" rows="3" placeholder="Explain why this seller is being rejected…"
+                              style="width:100%;border:1px solid #d6d3d1;border-radius:10px;padding:10px 12px;font-size:13px;color:#1c1917;resize:none;box-sizing:border-box;focus:outline:none;"></textarea>
+                    @error('rejectionReason') <p style="color:#dc2626;font-size:12px;margin:4px 0 0;">{{ $message }}</p> @enderror
+                    <div style="display:flex;gap:8px;margin-top:10px;">
+                        <button wire:click="$set('showRejectForm', false)"
+                                style="flex:1;background:#f5f5f4;color:#78716c;border:1px solid #e7e5e4;cursor:pointer;padding:9px;border-radius:10px;font-size:13px;font-weight:600;">Cancel</button>
+                        <button wire:click="submitRejection()"
+                                style="flex:1;background:#dc2626;color:#fff;border:none;cursor:pointer;padding:9px;border-radius:10px;font-size:13px;font-weight:600;">
+                            <span wire:loading.remove wire:target="submitRejection">Submit Rejection</span>
+                            <span wire:loading wire:target="submitRejection">Saving…</span>
+                        </button>
+                    </div>
+                </div>
+                @endif
+
                 {{-- Verification details (if already approved) --}}
                 @if($viewingSeller->lgu_verified && $viewingSeller->verifier)
                 <p style="font-size:11px;font-weight:700;color:#a8a29e;text-transform:uppercase;letter-spacing:.07em;margin:0 0 10px;">Verification Details</p>
@@ -439,39 +491,50 @@
             </div>{{-- end body --}}
 
             {{-- Footer actions --}}
-            <div style="display:flex;gap:10px;padding:16px 24px;border-top:1px solid #e7e5e4;position:sticky;bottom:0;background:#fff;border-radius:0 0 20px 20px;">
+            <div style="display:flex;gap:10px;padding:16px 24px;border-top:1px solid #e7e5e4;position:sticky;bottom:0;background:#fff;border-radius:0 0 20px 20px;flex-wrap:wrap;">
                 <button wire:click="closeView()"
-                        style="flex:1;background:#fff;color:#44403c;border:1px solid #d6d3d1;cursor:pointer;
+                        style="background:#fff;color:#44403c;border:1px solid #d6d3d1;cursor:pointer;
                                display:flex;align-items:center;justify-content:center;
-                               font-size:14px;font-weight:600;padding:12px;border-radius:12px;">
+                               font-size:14px;font-weight:600;padding:12px 18px;border-radius:12px;">
                     Close
                 </button>
-                <button wire:click="verify({{ $viewingSeller->id }})" wire:loading.attr="disabled"
-                        @if($viewingSeller->lgu_verified) disabled @endif
-                        style="{{ $viewingSeller->lgu_verified
-                            ? 'background:#f5f5f4;color:#a8a29e;border:1px solid #e7e5e4;opacity:0.5;cursor:not-allowed;'
-                            : 'background:#059669;color:#fff;border:1px solid #059669;cursor:pointer;' }}
-                           flex:1;display:flex;align-items:center;justify-content:center;gap:8px;
-                           font-size:14px;font-weight:600;padding:12px;border-radius:12px;">
-                    <svg style="width:15px;height:15px" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M5 13l4 4L19 7"/>
-                    </svg>
-                    <span wire:loading.remove wire:target="verify({{ $viewingSeller->id }})">Approve</span>
-                    <span wire:loading wire:target="verify({{ $viewingSeller->id }})">Approving…</span>
-                </button>
-                <button wire:click="unverify({{ $viewingSeller->id }})" wire:loading.attr="disabled"
-                        @if(!$viewingSeller->lgu_verified) disabled @endif
-                        style="{{ !$viewingSeller->lgu_verified
-                            ? 'background:#f5f5f4;color:#a8a29e;border:1px solid #e7e5e4;opacity:0.5;cursor:not-allowed;'
-                            : 'background:#fff;color:#dc2626;border:1px solid #fca5a5;cursor:pointer;' }}
-                           flex:1;display:flex;align-items:center;justify-content:center;gap:8px;
-                           font-size:14px;font-weight:600;padding:12px;border-radius:12px;">
-                    <svg style="width:15px;height:15px" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M18.364 18.364A9 9 0 005.636 5.636m12.728 12.728A9 9 0 015.636 5.636m12.728 12.728L5.636 5.636"/>
-                    </svg>
-                    <span wire:loading.remove wire:target="unverify({{ $viewingSeller->id }})">Revoke</span>
-                    <span wire:loading wire:target="unverify({{ $viewingSeller->id }})">Revoking…</span>
-                </button>
+                <div style="flex:1;display:flex;gap:10px;">
+                    <button wire:click="verify({{ $viewingSeller->id }})" wire:loading.attr="disabled"
+                            @if($viewingSeller->lgu_verified) disabled @endif
+                            style="{{ $viewingSeller->lgu_verified
+                                ? 'background:#f5f5f4;color:#a8a29e;border:1px solid #e7e5e4;opacity:0.5;cursor:not-allowed;'
+                                : 'background:#059669;color:#fff;border:1px solid #059669;cursor:pointer;' }}
+                               flex:1;display:flex;align-items:center;justify-content:center;gap:8px;
+                               font-size:14px;font-weight:600;padding:12px;border-radius:12px;">
+                        <svg style="width:15px;height:15px" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M5 13l4 4L19 7"/>
+                        </svg>
+                        <span wire:loading.remove wire:target="verify({{ $viewingSeller->id }})">Approve</span>
+                        <span wire:loading wire:target="verify({{ $viewingSeller->id }})">Approving…</span>
+                    </button>
+                    @if(!$viewingSeller->lgu_verified)
+                        <button wire:click="openRejectForm({{ $viewingSeller->id }})"
+                                style="background:#fff;color:#dc2626;border:1px solid #fca5a5;cursor:pointer;
+                                       display:flex;align-items:center;justify-content:center;gap:6px;
+                                       font-size:14px;font-weight:600;padding:12px 16px;border-radius:12px;">
+                            <svg style="width:14px;height:14px" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"/>
+                            </svg>
+                            Reject
+                        </button>
+                    @else
+                        <button wire:click="unverify({{ $viewingSeller->id }})" wire:loading.attr="disabled"
+                                style="background:#fff;color:#dc2626;border:1px solid #fca5a5;cursor:pointer;
+                                       display:flex;align-items:center;justify-content:center;gap:8px;
+                                       font-size:14px;font-weight:600;padding:12px 16px;border-radius:12px;">
+                            <svg style="width:14px;height:14px" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M18.364 18.364A9 9 0 005.636 5.636m12.728 12.728A9 9 0 015.636 5.636m12.728 12.728L5.636 5.636"/>
+                            </svg>
+                            <span wire:loading.remove wire:target="unverify({{ $viewingSeller->id }})">Revoke</span>
+                            <span wire:loading wire:target="unverify({{ $viewingSeller->id }})">Revoking…</span>
+                        </button>
+                    @endif
+                </div>
             </div>
 
         </div>

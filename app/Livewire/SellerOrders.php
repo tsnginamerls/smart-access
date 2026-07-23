@@ -2,7 +2,10 @@
 
 namespace App\Livewire;
 
+use App\Models\Order;
 use App\Models\OrderItem;
+use App\Services\AuditService;
+use App\Services\SmsService;
 use Illuminate\Support\Facades\Auth;
 use Livewire\Component;
 use Livewire\WithPagination;
@@ -12,6 +15,9 @@ class SellerOrders extends Component
     use WithPagination;
 
     public string $filter = 'pending';
+
+    public ?int   $confirmingOrderId = null;
+    public string $otpInput          = '';
 
     public function updateStatus(int $itemId, string $status): void
     {
@@ -23,9 +29,90 @@ class SellerOrders extends Component
         $this->propagateOrderStatus($item->order_id);
     }
 
+    public function markReady(int $itemId): void
+    {
+        $item = OrderItem::with(['order.buyer'])
+            ->where('id', $itemId)
+            ->where('seller_id', Auth::user()->seller->id)
+            ->firstOrFail();
+
+        $item->update(['seller_status' => 'ready']);
+
+        $order = $item->order;
+        $this->propagateOrderStatus($order->id);
+        $order->refresh();
+
+        if ($order->status === 'ready' && ! $order->delivery_otp) {
+            $otp = str_pad((string) random_int(0, 999999), 6, '0', STR_PAD_LEFT);
+            $order->update([
+                'delivery_otp'            => $otp,
+                'delivery_otp_expires_at' => now()->addHours(24),
+            ]);
+
+            $buyer = $order->buyer;
+            if ($buyer?->phone) {
+                $msg = "Smart Market: Your order {$order->order_number} is READY for pickup. "
+                     . "Your pickup OTP is: {$otp}. Show this to the seller to confirm delivery. "
+                     . "Valid for 24 hours.";
+                app(SmsService::class)->send($buyer->phone, $msg);
+            }
+
+            AuditService::log(
+                'order.ready',
+                "Order {$order->order_number} marked ready; delivery OTP sent to buyer.",
+                $order
+            );
+
+            $this->dispatch('toast', message: "Order ready — OTP sent to buyer's phone.", type: 'success');
+            return;
+        }
+
+        $this->dispatch('toast', message: "Item marked ready.", type: 'success');
+    }
+
+    public function openOtpConfirm(int $orderId): void
+    {
+        $this->confirmingOrderId = $orderId;
+        $this->otpInput          = '';
+        $this->resetErrorBag();
+    }
+
+    public function closeOtpConfirm(): void
+    {
+        $this->confirmingOrderId = null;
+        $this->otpInput          = '';
+    }
+
+    public function confirmDelivery(): void
+    {
+        $this->validate(['otpInput' => 'required|string|size:6']);
+
+        $order = Order::findOrFail($this->confirmingOrderId);
+
+        if (
+            $order->delivery_otp !== $this->otpInput ||
+            ($order->delivery_otp_expires_at && $order->delivery_otp_expires_at->isPast())
+        ) {
+            $this->addError('otpInput', 'Incorrect or expired OTP. Ask the buyer to check their SMS.');
+            return;
+        }
+
+        $order->update([
+            'status'                  => 'completed',
+            'completed_at'            => now(),
+            'delivery_otp'            => null,
+            'delivery_otp_expires_at' => null,
+        ]);
+
+        AuditService::log('order.completed', "Order {$order->order_number} completed via OTP.", $order);
+
+        $this->closeOtpConfirm();
+        $this->dispatch('toast', message: "Order {$order->order_number} completed!", type: 'success');
+    }
+
     private function propagateOrderStatus(int $orderId): void
     {
-        $order = \App\Models\Order::find($orderId);
+        $order = Order::find($orderId);
         if (! $order || $order->status === 'completed' || $order->status === 'cancelled') {
             return;
         }

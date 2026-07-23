@@ -5,6 +5,7 @@ namespace App\Http\Controllers\Web;
 use App\Http\Controllers\Controller;
 use App\Models\Seller;
 use App\Models\User;
+use App\Services\AuditService;
 use App\Services\OtpService;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
@@ -32,6 +33,8 @@ class WebAuthController extends Controller
 
         Auth::login($user, $request->boolean('remember'));
         $request->session()->regenerate();
+
+        AuditService::log('auth.login', "User logged in: {$user->name} ({$user->role})", $user);
 
         return $this->redirectByRole($user);
     }
@@ -73,16 +76,19 @@ class WebAuthController extends Controller
     public function registerSellerPost(Request $request)
     {
         $data = $request->validate([
-            'name'          => 'required|string|max:255',
-            'phone'         => 'required|string|unique:users,phone',
-            'password'      => 'required|string|min:8|confirmed',
-            'barangay_id'   => 'required|exists:barangays,id',
-            'business_name' => 'required|string|max:255',
-            'bio'           => 'required|string|max:1000',
-            'latitude'      => 'required|numeric',
-            'longitude'     => 'required|numeric',
-            'address'       => 'required|string|max:500',
-            'avatar'        => 'nullable|image|mimes:jpeg,png,jpg,webp|max:2048',
+            'name'                   => 'required|string|max:255',
+            'phone'                  => 'required|string|unique:users,phone',
+            'password'               => 'required|string|min:8|confirmed',
+            'barangay_id'            => 'required|exists:barangays,id',
+            'business_name'          => 'required|string|max:255',
+            'bio'                    => 'required|string|max:1000',
+            'latitude'               => 'required|numeric',
+            'longitude'              => 'required|numeric',
+            'address'                => 'required|string|max:500',
+            'avatar'                 => 'nullable|image|mimes:jpeg,png,jpg,webp|max:2048',
+            'dti_cert'               => 'nullable|file|mimes:jpeg,png,jpg,pdf|max:5120',
+            'sanitary_permit'        => 'nullable|file|mimes:jpeg,png,jpg,pdf|max:5120',
+            'barangay_clearance'     => 'nullable|file|mimes:jpeg,png,jpg,pdf|max:5120',
         ]);
 
         $user = User::create([
@@ -97,13 +103,24 @@ class WebAuthController extends Controller
         ]);
 
         Seller::create([
-            'user_id'       => $user->id,
-            'business_name' => $data['business_name'] ?? null,
-            'bio'           => $data['bio'] ?? null,
-            'latitude'      => $data['latitude'] ?? null,
-            'longitude'     => $data['longitude'] ?? null,
-            'address'       => $data['address'] ?? null,
+            'user_id'                 => $user->id,
+            'business_name'           => $data['business_name'] ?? null,
+            'bio'                     => $data['bio'] ?? null,
+            'latitude'                => $data['latitude'] ?? null,
+            'longitude'               => $data['longitude'] ?? null,
+            'address'                 => $data['address'] ?? null,
+            'dti_cert_path'           => $request->hasFile('dti_cert')
+                                            ? $request->file('dti_cert')->store('sellers/docs', 'public')
+                                            : null,
+            'sanitary_permit_path'    => $request->hasFile('sanitary_permit')
+                                            ? $request->file('sanitary_permit')->store('sellers/docs', 'public')
+                                            : null,
+            'barangay_clearance_path' => $request->hasFile('barangay_clearance')
+                                            ? $request->file('barangay_clearance')->store('sellers/docs', 'public')
+                                            : null,
         ]);
+
+        AuditService::log('auth.register', "New seller registered: {$user->name} (phone: {$user->phone})", $user);
 
         Auth::login($user);
         $request->session()->regenerate();
@@ -187,6 +204,10 @@ class WebAuthController extends Controller
 
     public function logout(Request $request)
     {
+        $user = Auth::user();
+        if ($user) {
+            AuditService::log('auth.logout', "User logged out: {$user->name} ({$user->role})", $user);
+        }
         Auth::logout();
         $request->session()->invalidate();
         $request->session()->regenerateToken();

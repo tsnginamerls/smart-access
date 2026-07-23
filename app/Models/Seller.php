@@ -14,6 +14,7 @@ class Seller extends Model
         'lgu_verified', 'verified_by', 'verified_at', 'capacity_status',
         'gcash_number', 'bank_name', 'bank_account_number', 'bank_account_name',
         'latitude', 'longitude', 'address',
+        'dti_cert_path', 'sanitary_permit_path', 'barangay_clearance_path', 'rejection_reason',
     ];
 
     protected function casts(): array

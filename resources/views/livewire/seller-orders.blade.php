@@ -1,4 +1,49 @@
 <div>
+
+    {{-- OTP Confirm Modal --}}
+    @if($confirmingOrderId)
+        @php $confirmOrder = \App\Models\Order::find($confirmingOrderId); @endphp
+        <div class="fixed inset-0 z-50 flex items-center justify-center p-4 bg-stone-900/60 backdrop-blur-sm">
+            <div class="bg-white rounded-2xl shadow-2xl w-full max-w-sm p-6">
+                <div class="flex items-center gap-3 mb-5">
+                    <div class="w-10 h-10 bg-green-100 rounded-xl flex items-center justify-center shrink-0">
+                        <svg class="w-5 h-5 text-green-600" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z"/>
+                        </svg>
+                    </div>
+                    <div>
+                        <h3 class="font-bold text-stone-900 text-base leading-tight">Confirm Delivery</h3>
+                        <p class="text-xs text-stone-400 mt-0.5">{{ $confirmOrder?->order_number }}</p>
+                    </div>
+                </div>
+                <p class="text-sm text-stone-600 mb-4">
+                    Ask the buyer to show their 6-digit pickup OTP sent by SMS. Enter it below to mark this order as Completed.
+                </p>
+                <div class="mb-4">
+                    <label class="block text-xs font-bold text-stone-700 mb-1.5 uppercase tracking-wide">Buyer OTP</label>
+                    <input wire:model="otpInput"
+                           type="text" maxlength="6" inputmode="numeric" pattern="[0-9]*"
+                           placeholder="000000"
+                           class="w-full border {{ $errors->has('otpInput') ? 'border-red-400 bg-red-50' : 'border-stone-300' }} rounded-xl px-4 py-3 text-2xl font-mono text-center tracking-[0.5em] focus:outline-none focus:ring-2 focus:ring-green-500 focus:border-transparent transition-all">
+                    @error('otpInput')
+                        <p class="mt-1.5 text-xs text-red-600 font-medium">{{ $message }}</p>
+                    @enderror
+                </div>
+                <div class="flex gap-3">
+                    <button wire:click="closeOtpConfirm()"
+                            class="flex-1 border border-stone-200 text-stone-600 font-semibold py-2.5 rounded-xl hover:bg-stone-50 transition-colors text-sm">
+                        Cancel
+                    </button>
+                    <button wire:click="confirmDelivery()" wire:loading.attr="disabled"
+                            class="flex-1 bg-green-600 text-white font-semibold py-2.5 rounded-xl hover:bg-green-700 active:scale-95 transition-all text-sm disabled:opacity-60">
+                        <span wire:loading.remove wire:target="confirmDelivery">Confirm</span>
+                        <span wire:loading wire:target="confirmDelivery">Verifying…</span>
+                    </button>
+                </div>
+            </div>
+        </div>
+    @endif
+
     {{-- Filter tabs --}}
     <div class="flex flex-nowrap gap-2 mb-5 overflow-x-auto pb-1 -mx-1 px-1">
         @foreach(['pending' => 'Pending', 'confirmed' => 'Confirmed', 'ready' => 'Ready', 'all' => 'All Orders'] as $val => $label)
@@ -86,9 +131,18 @@
                                         </button>
                                     @endif
                                     @if($item->seller_status !== 'ready')
-                                        <button wire:click="updateStatus({{ $item->id }}, 'ready')"
+                                        <button wire:click="markReady({{ $item->id }})"
+                                                wire:loading.attr="disabled"
                                                 class="text-xs px-3 py-1.5 bg-green-600 text-white rounded-lg hover:bg-green-700 active:scale-95 transition-all font-medium">
-                                            Mark Ready
+                                            <span wire:loading.remove wire:target="markReady({{ $item->id }})">Mark Ready</span>
+                                            <span wire:loading wire:target="markReady({{ $item->id }})">…</span>
+                                        </button>
+                                    @endif
+                                    @if($item->seller_status === 'ready' && $item->order->status === 'ready')
+                                        <button wire:click="openOtpConfirm({{ $item->order_id }})"
+                                                class="text-xs px-3 py-1.5 bg-emerald-700 text-white rounded-lg hover:bg-emerald-800 active:scale-95 transition-all font-medium flex items-center gap-1">
+                                            <svg class="w-3 h-3" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z"/></svg>
+                                            Confirm Delivery
                                         </button>
                                     @endif
                                     <a href="{{ route('messages.start', $item->order->buyer_id) }}"
@@ -148,9 +202,16 @@
                                 </button>
                             @endif
                             @if($item->seller_status !== 'ready')
-                                <button wire:click="updateStatus({{ $item->id }}, 'ready')"
+                                <button wire:click="markReady({{ $item->id }})" wire:loading.attr="disabled"
                                         class="text-xs px-3 py-1.5 bg-green-600 text-white rounded-lg hover:bg-green-700 active:scale-95 transition-all font-medium">
-                                    Mark Ready
+                                    <span wire:loading.remove wire:target="markReady({{ $item->id }})">Mark Ready</span>
+                                    <span wire:loading wire:target="markReady({{ $item->id }})">…</span>
+                                </button>
+                            @endif
+                            @if($item->seller_status === 'ready' && $item->order->status === 'ready')
+                                <button wire:click="openOtpConfirm({{ $item->order_id }})"
+                                        class="text-xs px-3 py-1.5 bg-emerald-700 text-white rounded-lg hover:bg-emerald-800 active:scale-95 transition-all font-medium">
+                                    Confirm Delivery
                                 </button>
                             @endif
                             <a href="{{ route('messages.start', $item->order->buyer_id) }}"

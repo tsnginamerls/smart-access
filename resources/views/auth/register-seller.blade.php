@@ -351,6 +351,62 @@
         </div>
 
         {{-- ─────────────────────────────────────
+             SECTION 2b · Accreditation Documents
+        ───────────────────────────────────── --}}
+        <div class="bg-white rounded-2xl border border-stone-200 shadow-sm mb-4 overflow-hidden">
+
+            <div class="flex items-center gap-3 px-5 py-4 border-b border-stone-100 bg-gradient-to-r from-emerald-700 to-emerald-600">
+                <div class="w-8 h-8 bg-white/20 rounded-lg flex items-center justify-center shrink-0">
+                    <svg class="w-4.5 h-4.5 text-white" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z"/></svg>
+                </div>
+                <div class="flex-1 min-w-0">
+                    <h2 class="font-bold text-white text-sm">Accreditation Documents</h2>
+                    <p class="text-emerald-200 text-xs">Upload your business documents for LGU verification (optional but speeds up approval)</p>
+                </div>
+                <span class="bg-white text-emerald-700 text-xs font-bold px-2.5 py-1 rounded-full shadow-sm">Optional</span>
+            </div>
+
+            <div class="p-5 space-y-4">
+
+                <div class="flex items-start gap-2.5 bg-emerald-50 border border-emerald-100 rounded-xl px-4 py-3">
+                    <svg class="w-4 h-4 text-emerald-600 shrink-0 mt-0.5" fill="currentColor" viewBox="0 0 20 20"><path fill-rule="evenodd" d="M18 10a8 8 0 11-16 0 8 8 0 0116 0zm-7-4a1 1 0 11-2 0 1 1 0 012 0zM9 9a1 1 0 000 2v3a1 1 0 001 1h1a1 1 0 100-2v-3a1 1 0 00-1-1H9z" clip-rule="evenodd"/></svg>
+                    <p class="text-xs text-emerald-800 leading-relaxed">
+                        Uploading these documents helps the admin verify your business faster. Accepted formats: <strong>JPG, PNG, or PDF</strong> up to 5 MB each.
+                    </p>
+                </div>
+
+                @foreach([
+                    ['name' => 'dti_cert',           'label' => 'DTI Business Registration / Certificate', 'key' => 'dti_cert'],
+                    ['name' => 'sanitary_permit',    'label' => 'Sanitary Permit',                         'key' => 'sanitary_permit'],
+                    ['name' => 'barangay_clearance', 'label' => 'Barangay Clearance',                      'key' => 'barangay_clearance'],
+                ] as $doc)
+                    <div>
+                        <label class="block text-xs font-bold text-stone-700 mb-1.5 uppercase tracking-wide">
+                            {{ $doc['label'] }}
+                        </label>
+                        <label class="flex items-center gap-3 border-2 border-dashed border-stone-300 bg-stone-50 hover:border-emerald-400 hover:bg-emerald-50 rounded-xl px-4 py-3 cursor-pointer transition-all group">
+                            <div class="w-8 h-8 bg-white rounded-lg border border-stone-200 flex items-center justify-center shrink-0 group-hover:border-emerald-300">
+                                <svg class="w-4 h-4 text-stone-400 group-hover:text-emerald-500" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M7 16a4 4 0 01-.88-7.903A5 5 0 1115.9 6L16 6a5 5 0 011 9.9M15 13l-3-3m0 0l-3 3m3-3v12"/>
+                                </svg>
+                            </div>
+                            <div class="flex-1 min-w-0">
+                                <p id="doc-name-{{ $doc['name'] }}" class="text-sm text-stone-400 group-hover:text-emerald-600 truncate">
+                                    Click to upload file…
+                                </p>
+                            </div>
+                            <input type="file" name="{{ $doc['name'] }}" accept=".jpg,.jpeg,.png,.pdf"
+                                   class="sr-only"
+                                   onchange="document.getElementById('doc-name-{{ $doc['name'] }}').textContent = this.files[0]?.name || 'Click to upload file…'">
+                        </label>
+                        @error($doc['key']) <p class="mt-1 text-xs text-red-600">{{ $message }}</p> @enderror
+                    </div>
+                @endforeach
+
+            </div>
+        </div>
+
+        {{-- ─────────────────────────────────────
              SECTION 3 · Your Location
         ───────────────────────────────────── --}}
         <div class="bg-white rounded-2xl border border-stone-200 shadow-sm mb-6 overflow-hidden">
