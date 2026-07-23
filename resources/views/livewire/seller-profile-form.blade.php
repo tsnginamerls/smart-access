@@ -158,16 +158,16 @@
                             {{-- Live preview of newly selected photo --}}
                             <img src="{{ $photo->temporaryUrl() }}"
                                  alt="Preview"
-                                 class="w-28 h-28 rounded-full object-cover ring-4 ring-orange-400 shadow-lg">
+                                 class="w-20 h-20 rounded-full object-cover ring-2 ring-orange-400 shadow-md">
                             <span class="absolute -bottom-1 left-1/2 -translate-x-1/2 text-[10px] bg-orange-500 text-white px-2 py-0.5 rounded-full font-semibold whitespace-nowrap">New preview</span>
                         @elseif($currentPhoto)
                             <img src="{{ asset('storage/' . $currentPhoto) }}"
                                  alt="{{ auth()->user()->name }}"
-                                 class="w-28 h-28 rounded-full object-cover ring-4 ring-orange-500 shadow-lg">
+                                 class="w-20 h-20 rounded-full object-cover ring-2 ring-orange-500 shadow-md">
                         @else
                             {{-- Default silhouette --}}
-                            <div class="w-28 h-28 rounded-full bg-stone-200 ring-4 ring-stone-300 flex items-center justify-center shadow-inner">
-                                <svg class="w-16 h-16 text-stone-400" viewBox="0 0 24 24" fill="currentColor">
+                            <div class="w-20 h-20 rounded-full bg-stone-200 ring-2 ring-stone-300 flex items-center justify-center shadow-inner">
+                                <svg class="w-11 h-11 text-stone-400" viewBox="0 0 24 24" fill="currentColor">
                                     <path d="M12 12c2.7 0 4.8-2.1 4.8-4.8S14.7 2.4 12 2.4 7.2 4.5 7.2 7.2 9.3 12 12 12zm0 2.4c-3.2 0-9.6 1.6-9.6 4.8v2.4h19.2v-2.4c0-3.2-6.4-4.8-9.6-4.8z"/>
                                 </svg>
                             </div>
