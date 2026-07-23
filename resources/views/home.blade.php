@@ -1,33 +1,73 @@
 <x-layouts.app title="Home">
 
     {{-- Hero --}}
-    <section class="relative overflow-hidden bg-gradient-to-br from-orange-600 via-orange-600 to-amber-500 text-white py-20 sm:py-28 px-4">
-        {{-- Background pattern --}}
-        <div class="absolute inset-0 opacity-10" style="background-image:radial-gradient(circle at 20% 50%, white 1px, transparent 1px),radial-gradient(circle at 80% 20%, white 1px, transparent 1px); background-size: 40px 40px;"></div>
+    <section class="relative overflow-hidden text-white" style="min-height: 88vh; display: flex; align-items: center;">
 
-        <div class="relative max-w-5xl mx-auto text-center">
-            <span class="inline-block bg-white/20 text-white text-xs font-semibold px-4 py-1.5 rounded-full mb-5 backdrop-blur-sm border border-white/30">
-                🇵🇭 Carrascal · Cantilan · Madrid · Carmen · Lanuza, Surigao del Sur
-            </span>
-            <h1 class="text-4xl sm:text-5xl lg:text-6xl font-bold mb-5 leading-tight">
-                Authentic Local<br>
-                <span class="text-amber-200">Marketplace</span>
-            </h1>
-            <p class="text-orange-100 text-lg sm:text-xl mb-10 max-w-2xl mx-auto leading-relaxed">
-                Fresh produce, handcrafted delicacies, and woven goods — directly from the makers of Surigao del Sur.
-            </p>
-            <div class="flex flex-col sm:flex-row gap-3 justify-center">
-                <a href="{{ route('catalog') }}"
-                   class="bg-white text-orange-700 font-semibold px-8 py-3.5 rounded-xl hover:bg-orange-50 active:scale-95 transition-all shadow-lg shadow-orange-900/20 flex items-center justify-center gap-2">
-                    <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 6h16M4 10h16M4 14h16M4 18h16"/></svg>
-                    Browse Products
-                </a>
-                <a href="{{ route('marketplace.map') }}"
-                   class="border-2 border-white/50 text-white font-semibold px-8 py-3.5 rounded-xl hover:bg-white/10 active:scale-95 transition-all flex items-center justify-center gap-2 backdrop-blur-sm">
-                    <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M17.657 16.657L13.414 20.9a1.998 1.998 0 01-2.827 0l-4.244-4.243a8 8 0 1111.314 0z"/></svg>
-                    View Seller Map
-                </a>
+        {{-- Background photo --}}
+        <div class="absolute inset-0">
+            <img src="{{ asset('images/hero-bg.png') }}"
+                 alt="Smart Market — Authentic Local Marketplace"
+                 class="w-full h-full object-cover object-center">
+            {{-- Gradient overlay: dark on left for readability, subtle tint overall --}}
+            <div class="absolute inset-0" style="background: linear-gradient(105deg, rgba(15,10,5,0.72) 0%, rgba(15,10,5,0.55) 45%, rgba(15,10,5,0.30) 100%);"></div>
+            {{-- Subtle vignette --}}
+            <div class="absolute inset-0" style="background: radial-gradient(ellipse at 60% 50%, transparent 30%, rgba(0,0,0,0.35) 100%);"></div>
+        </div>
+
+        {{-- Content --}}
+        <div class="relative w-full max-w-6xl mx-auto px-5 sm:px-8 py-24 sm:py-32">
+            <div class="max-w-xl">
+
+                {{-- Location badge --}}
+                <span class="inline-flex items-center gap-2 bg-white/15 text-white/90 text-xs font-semibold px-4 py-2 rounded-full mb-6 backdrop-blur-sm border border-white/20 shadow-sm">
+                    <span class="text-base leading-none">🇵🇭</span>
+                    Carrascal · Cantilan · Madrid · Carmen · Lanuza, Surigao del Sur
+                </span>
+
+                {{-- Headline --}}
+                <h1 class="font-extrabold leading-tight mb-5"
+                    style="font-size: clamp(2.4rem, 5vw, 3.75rem); text-shadow: 0 2px 24px rgba(0,0,0,0.45);">
+                    Authentic Local<br>
+                    <span style="color: #fbbf24; text-shadow: 0 2px 24px rgba(0,0,0,0.5);">Marketplace</span>
+                </h1>
+
+                {{-- Sub-text --}}
+                <p class="text-white/85 text-lg sm:text-xl mb-10 leading-relaxed max-w-md"
+                   style="text-shadow: 0 1px 8px rgba(0,0,0,0.5);">
+                    Fresh produce, handcrafted delicacies, and woven goods — directly from the makers of Surigao del Sur.
+                </p>
+
+                {{-- CTA buttons --}}
+                <div class="flex flex-col sm:flex-row gap-3">
+                    <a href="{{ route('catalog') }}"
+                       class="inline-flex items-center justify-center gap-2.5 bg-orange-500 hover:bg-orange-600 active:scale-95 text-white font-bold px-8 py-4 rounded-2xl transition-all shadow-xl shadow-orange-900/30 text-base">
+                        <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 6h16M4 10h16M4 14h16M4 18h16"/></svg>
+                        Browse Products
+                    </a>
+                    <a href="{{ route('marketplace.map') }}"
+                       class="inline-flex items-center justify-center gap-2.5 bg-white/15 hover:bg-white/25 active:scale-95 border border-white/30 text-white font-semibold px-8 py-4 rounded-2xl transition-all backdrop-blur-sm text-base">
+                        <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M17.657 16.657L13.414 20.9a1.998 1.998 0 01-2.827 0l-4.244-4.243a8 8 0 1111.314 0z"/></svg>
+                        View Seller Map
+                    </a>
+                </div>
+
+                {{-- Trust chips --}}
+                <div class="flex flex-wrap gap-3 mt-9">
+                    @foreach(['🛡️ LGU-Verified Sellers', '📦 Direct from Farmers', '📲 SMS Order Alerts'] as $chip)
+                        <span class="inline-flex items-center gap-1.5 bg-black/30 backdrop-blur-sm text-white/80 text-xs font-medium px-3.5 py-1.5 rounded-full border border-white/15">
+                            {{ $chip }}
+                        </span>
+                    @endforeach
+                </div>
+
             </div>
+        </div>
+
+        {{-- Scroll hint --}}
+        <div class="absolute bottom-6 left-1/2 -translate-x-1/2 flex flex-col items-center gap-1 animate-bounce opacity-60">
+            <svg class="w-5 h-5 text-white" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 9l-7 7-7-7"/>
+            </svg>
         </div>
     </section>
 
