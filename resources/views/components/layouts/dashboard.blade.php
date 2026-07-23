@@ -71,11 +71,45 @@
             </button>
         </div>
 
+        {{-- Profile section --}}
+        @php
+            $authUser   = auth()->user();
+            $sellerObj  = ($authUser->role === 'seller') ? ($authUser->seller ?? null) : null;
+            $profilePhoto = $sellerObj?->profile_photo
+                            ?? ($authUser->avatar ?? null);
+        @endphp
+        <div class="px-4 py-4 border-b border-stone-800 shrink-0">
+            <div class="flex items-center gap-3">
+                {{-- Avatar --}}
+                @if($profilePhoto)
+                    <img src="{{ asset('storage/' . $profilePhoto) }}"
+                         alt="{{ $authUser->name }}"
+                         class="w-12 h-12 rounded-full object-cover ring-2 ring-orange-500 shrink-0">
+                @else
+                    <div class="w-12 h-12 rounded-full bg-stone-700 ring-2 ring-stone-600 flex items-center justify-center shrink-0">
+                        {{-- Facebook-style default silhouette --}}
+                        <svg class="w-8 h-8 text-stone-400" viewBox="0 0 24 24" fill="currentColor">
+                            <path d="M12 12c2.7 0 4.8-2.1 4.8-4.8S14.7 2.4 12 2.4 7.2 4.5 7.2 7.2 9.3 12 12 12zm0 2.4c-3.2 0-9.6 1.6-9.6 4.8v2.4h19.2v-2.4c0-3.2-6.4-4.8-9.6-4.8z"/>
+                        </svg>
+                    </div>
+                @endif
+                {{-- Name + role/business --}}
+                <div class="flex-1 min-w-0">
+                    <p class="text-sm font-bold text-white leading-tight truncate">{{ $authUser->name }}</p>
+                    <p class="text-xs text-stone-400 leading-tight mt-0.5 truncate">
+                        {{ $sellerObj?->business_name
+                            ?? $authUser->email
+                            ?? $authUser->phone }}
+                    </p>
+                </div>
+            </div>
+        </div>
+
         {{-- Role chip --}}
-        <div class="px-4 pt-4 pb-2 shrink-0">
+        <div class="px-4 pt-3 pb-1.5 shrink-0">
             <span class="inline-flex items-center gap-1.5 text-[9px] font-bold uppercase tracking-[0.15em] text-orange-400 bg-orange-500/10 border border-orange-500/20 rounded-md px-2 py-1">
                 <svg class="w-1.5 h-1.5 fill-current" viewBox="0 0 6 6"><circle cx="3" cy="3" r="3"/></svg>
-                {{ auth()->user()->role }}
+                {{ $authUser->role }}
             </span>
         </div>
 
@@ -92,12 +126,20 @@
         {{-- User footer --}}
         <div class="p-3 border-t border-stone-800 shrink-0">
             <div class="flex items-center gap-2.5 p-2 rounded-xl hover:bg-stone-800 transition-colors">
-                <div class="w-7 h-7 rounded-lg bg-stone-700 flex items-center justify-center text-stone-200 font-bold text-xs shrink-0">
-                    {{ strtoupper(substr(auth()->user()->name, 0, 1)) }}
-                </div>
+                @if($profilePhoto)
+                    <img src="{{ asset('storage/' . $profilePhoto) }}"
+                         alt="{{ $authUser->name }}"
+                         class="w-7 h-7 rounded-lg object-cover shrink-0">
+                @else
+                    <div class="w-7 h-7 rounded-lg bg-stone-700 flex items-center justify-center shrink-0">
+                        <svg class="w-5 h-5 text-stone-400" viewBox="0 0 24 24" fill="currentColor">
+                            <path d="M12 12c2.7 0 4.8-2.1 4.8-4.8S14.7 2.4 12 2.4 7.2 4.5 7.2 7.2 9.3 12 12 12zm0 2.4c-3.2 0-9.6 1.6-9.6 4.8v2.4h19.2v-2.4c0-3.2-6.4-4.8-9.6-4.8z"/>
+                        </svg>
+                    </div>
+                @endif
                 <div class="flex-1 min-w-0">
-                    <p class="text-xs font-semibold text-stone-200 truncate leading-none">{{ auth()->user()->name }}</p>
-                    <p class="text-[10px] text-stone-500 truncate leading-none mt-0.5">{{ auth()->user()->email ?? auth()->user()->phone }}</p>
+                    <p class="text-xs font-semibold text-stone-200 truncate leading-none">{{ $authUser->name }}</p>
+                    <p class="text-[10px] text-stone-500 truncate leading-none mt-0.5">{{ $authUser->email ?? $authUser->phone }}</p>
                 </div>
                 <form method="POST" action="{{ route('logout') }}">
                     @csrf
