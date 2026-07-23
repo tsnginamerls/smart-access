@@ -109,11 +109,33 @@
                     </div>
                     <div>
                         <h3 class="text-sm font-semibold text-stone-800">Location</h3>
-                        <p class="text-xs text-stone-400">Click the map or drag the pin to update your location</p>
+                        <p class="text-xs text-stone-400">Tap the map or drag the pin to update your location</p>
                     </div>
                 </div>
                 <div class="p-6 space-y-4">
-                    <div id="profile-map" class="w-full rounded-xl border border-stone-200 overflow-hidden" style="height:280px;"></div>
+
+                    {{-- Instruction tip --}}
+                    <div class="flex items-start gap-2.5 bg-blue-50 border border-blue-100 rounded-xl px-4 py-3">
+                        <svg class="w-4 h-4 text-blue-500 shrink-0 mt-0.5" fill="currentColor" viewBox="0 0 20 20"><path fill-rule="evenodd" d="M18 10a8 8 0 11-16 0 8 8 0 0116 0zm-7-4a1 1 0 11-2 0 1 1 0 012 0zM9 9a1 1 0 000 2v3a1 1 0 001 1h1a1 1 0 100-2v-3a1 1 0 00-1-1H9z" clip-rule="evenodd"/></svg>
+                        <p class="text-xs text-blue-800 leading-relaxed">
+                            <strong>Tap anywhere on the map</strong> or <strong>drag the orange pin</strong> to set your exact stall or farm location.
+                        </p>
+                    </div>
+
+                    {{-- Map — wire:ignore keeps Livewire from destroying the Leaflet instance on re-render --}}
+                    <div wire:ignore id="profile-map" style="height:340px;width:100%;border-radius:12px;border:2px solid #e7e5e4;overflow:hidden;"></div>
+
+                    {{-- Locate-me button --}}
+                    <button type="button" id="profile-locate-btn" onclick="profileLocateMe()"
+                            class="w-full flex items-center justify-center gap-2 border border-stone-300 bg-stone-50 hover:bg-orange-50 hover:border-orange-300 text-stone-600 hover:text-orange-700 text-sm font-semibold py-3 rounded-xl transition-all disabled:opacity-60 disabled:cursor-not-allowed">
+                        <svg class="w-4 h-4 shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 8c-2.21 0-4 1.79-4 4s1.79 4 4 4 4-1.79 4-4-1.79-4-4-4zm8.94 3A8.994 8.994 0 0013 3.06V1h-2v2.06A8.994 8.994 0 003.06 11H1v2h2.06A8.994 8.994 0 0011 20.94V23h2v-2.06A8.994 8.994 0 0020.94 13H23v-2h-2.06z"/></svg>
+                        <span id="profile-locate-text">Use my current location</span>
+                    </button>
+                    <p id="profile-map-notice" style="display:none" class="text-xs text-amber-700 bg-amber-50 border border-amber-200 rounded-xl px-3 py-2 text-center">
+                        Map is still loading — please wait a moment and try again.
+                    </p>
+
+                    {{-- Coordinate readouts --}}
                     <div class="grid grid-cols-2 gap-3">
                         <div>
                             <label class="block text-xs font-medium text-stone-500 mb-1.5">Latitude</label>
@@ -126,6 +148,7 @@
                                    class="w-full border border-stone-200 rounded-xl px-4 py-2.5 text-sm bg-stone-50 font-mono text-stone-500">
                         </div>
                     </div>
+
                     <div>
                         <label class="block text-sm font-medium text-stone-700 mb-1.5">Street / Sitio Address</label>
                         <input wire:model="address" type="text" placeholder="e.g. Sitio Maharlika, Poblacion"
@@ -233,21 +256,205 @@
 </div>
 
 <script>
+/* ── Alpine component: manages lat/lng display + boots the map ── */
 function profileMap(initLat, initLng) {
     return {
-        lat: initLat, lng: initLng,
+        lat: initLat || '',
+        lng: initLng || '',
+        _built: false,
         init() {
-            this.$nextTick(() => {
-                if (window.initPickerMap) {
-                    window.initPickerMap('profile-map', initLat || null, initLng || null, (lat, lng) => {
-                        this.lat = lat;
-                        this.lng = lng;
-                        @this.set('lat', lat);
-                        @this.set('lng', lng);
-                    });
-                }
+            var self = this;
+
+            /* Inject Leaflet CSS once (no z-index override — let Leaflet control its own layers) */
+            if (!document.getElementById('sm-leaflet-css')) {
+                var css = document.createElement('link');
+                css.id  = 'sm-leaflet-css';
+                css.rel = 'stylesheet';
+                css.href = 'https://cdn.jsdelivr.net/npm/leaflet@1.9.4/dist/leaflet.min.css';
+                document.head.appendChild(css);
+
+                var st = document.createElement('style');
+                /* border-radius applied to the map wrapper, not leaflet-container, to avoid clipping tiles */
+                st.textContent = '#profile-map .leaflet-container{border-radius:10px}';
+                document.head.appendChild(st);
+            }
+
+            if (typeof L !== 'undefined') {
+                /* Leaflet already loaded (e.g. register page was open) */
+                setTimeout(function () { self._buildMap(); }, 50);
+                return;
+            }
+
+            if (!document.getElementById('sm-leaflet-js')) {
+                var js  = document.createElement('script');
+                js.id   = 'sm-leaflet-js';
+                js.src  = 'https://cdn.jsdelivr.net/npm/leaflet@1.9.4/dist/leaflet.min.js';
+                js.onload = function () { self._buildMap(); };
+                document.head.appendChild(js);
+            }
+        },
+
+        _buildMap() {
+            if (this._built) return;
+            this._built = true;
+
+            var self = this;
+            var hasCoords = initLat && initLng && parseFloat(initLat) !== 0 && parseFloat(initLng) !== 0;
+            var lat = hasCoords ? parseFloat(initLat) : 9.23;
+            var lng = hasCoords ? parseFloat(initLng) : 126.05;
+
+            var map = L.map('profile-map', {
+                center: [lat, lng],
+                zoom:   hasCoords ? 16 : 12,
+                zoomControl: true,
+                scrollWheelZoom: true,
             });
+
+            /* Primary: OpenStreetMap (no API key, always works) */
+            var osm = L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', {
+                attribution: '© <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> contributors',
+                maxZoom: 19,
+            }).addTo(map);
+
+            /* Satellite layer toggle */
+            var sat = L.tileLayer(
+                'https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/{z}/{y}/{x}',
+                { attribution: 'Imagery © Esri', maxZoom: 18, maxNativeZoom: 17 }
+            );
+
+            L.control.layers(
+                { '🗺 Street': osm, '🛰 Satellite': sat },
+                {}, { collapsed: false, position: 'topright' }
+            ).addTo(map);
+
+            /* Orange teardrop pin */
+            var pin = L.divIcon({
+                className: '',
+                html: '<div style="width:30px;height:30px;background:#ea580c;border:3px solid #fff;' +
+                      'border-radius:50% 50% 50% 0;transform:rotate(-45deg);' +
+                      'box-shadow:0 4px 14px rgba(0,0,0,.4);"></div>',
+                iconSize: [30, 30], iconAnchor: [15, 30], popupAnchor: [0, -36],
+            });
+
+            var marker = L.marker([lat, lng], { draggable: true, icon: pin }).addTo(map);
+
+            /* Shared pin-placement logic */
+            function placePin(latlng, skipSync) {
+                marker.setLatLng(latlng);
+                var latVal = latlng.lat.toFixed(7);
+                var lngVal = latlng.lng.toFixed(7);
+                self.lat = latVal;
+                self.lng = lngVal;
+                if (!skipSync) {
+                    /* wire:ignore on the map div keeps Livewire from destroying it on re-render */
+                    @this.set('lat', latVal);
+                    @this.set('lng', lngVal);
+                }
+                marker.bindPopup(
+                    '<div style="font-size:13px;font-weight:700;text-align:center;padding:2px 4px;">' +
+                    '📍 Location pinned!<br>' +
+                    '<span style="font-size:11px;color:#16a34a;font-weight:500;">✓ Click Save Profile to save</span></div>'
+                ).openPopup();
+            }
+
+            map.on('click', function (e) { placePin(e.latlng); });
+            marker.on('dragend', function (e) { placePin(e.target.getLatLng()); });
+
+            /* Show the right initial popup */
+            if (hasCoords) {
+                marker.bindPopup(
+                    '<div style="font-size:13px;font-weight:700;text-align:center;padding:2px 4px;">' +
+                    '📍 Your saved location<br>' +
+                    '<span style="font-size:11px;color:#78716c;font-weight:400;">Drag or tap map to adjust</span></div>'
+                ).openPopup();
+            } else {
+                marker.bindPopup(
+                    '<div style="font-size:13px;font-weight:700;text-align:center;padding:2px 4px;">' +
+                    'Tap the map or drag the pin<br>' +
+                    '<span style="font-size:11px;color:#78716c;font-weight:400;">to set your exact location</span></div>'
+                ).openPopup();
+            }
+
+            /* Force tile repaint — needed when container was hidden/zero-size during init */
+            [100, 300, 700, 1500].forEach(function (ms) {
+                setTimeout(function () { map.invalidateSize(true); }, ms);
+            });
+
+            /* Expose to locate-me button */
+            window._profileMap      = map;
+            window._profileMarker   = marker;
+            window._placeProfilePin = placePin;
         }
+    }
+}
+
+/* ── "Use my current location" button ── */
+function profileLocateMe() {
+    var btn = document.getElementById('profile-locate-btn');
+    var txt = document.getElementById('profile-locate-text');
+    if (!btn || btn.disabled) return;
+
+    if (!window._profileMap) {
+        var notice = document.getElementById('profile-map-notice');
+        if (notice) { notice.style.display = 'block'; }
+        return;
+    }
+
+    btn.disabled    = true;
+    txt.textContent = 'Detecting location…';
+
+    function reset() {
+        btn.disabled    = false;
+        txt.textContent = 'Use my current location';
+    }
+
+    function pinAndFly(lat, lng, popup) {
+        var latlng = L.latLng(lat, lng);
+        /* Place pin first (syncs coordinates to Livewire) */
+        window._placeProfilePin(latlng, false);
+        /* Then animate the map — wire:ignore keeps the map alive through the Livewire re-render */
+        window._profileMap.flyTo(latlng, 15, { animate: true, duration: 1.0 });
+        if (popup) {
+            setTimeout(function () {
+                window._profileMarker
+                    .bindPopup('<div style="font-size:13px;font-weight:700;text-align:center;padding:2px 4px;">' + popup + '</div>')
+                    .openPopup();
+            }, 1200);
+        }
+        reset();
+    }
+
+    function ipFallback() {
+        fetch('https://ipapi.co/json/')
+            .then(function (r) { return r.json(); })
+            .then(function (d) {
+                if (d && d.latitude && d.longitude) {
+                    pinAndFly(d.latitude, d.longitude,
+                        '📍 Approximate location<br>' +
+                        '<span style="font-size:11px;color:#b45309;font-weight:500;">IP-based · drag pin to exact spot</span>');
+                } else {
+                    reset();
+                    alert('Could not detect your location automatically.\nPlease tap the map to place your pin.');
+                }
+            })
+            .catch(function () {
+                reset();
+                alert('Could not detect your location.\nPlease tap the map to place your pin.');
+            });
+    }
+
+    if (navigator.geolocation) {
+        navigator.geolocation.getCurrentPosition(
+            function (pos) {
+                pinAndFly(pos.coords.latitude, pos.coords.longitude,
+                    '📍 Your GPS location<br>' +
+                    '<span style="font-size:11px;color:#16a34a;font-weight:500;">✓ Drag to fine-tune if needed</span>');
+            },
+            function () { ipFallback(); },
+            { enableHighAccuracy: true, timeout: 10000, maximumAge: 0 }
+        );
+    } else {
+        ipFallback();
     }
 }
 </script>

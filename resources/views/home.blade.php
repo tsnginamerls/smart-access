@@ -113,18 +113,59 @@
     </section>
 
     {{-- Category Quick Links --}}
-    <section class="bg-white border-y border-stone-200 py-10">
+    <section class="bg-stone-50 border-y border-stone-200 py-12">
         <div class="max-w-7xl mx-auto px-4">
-            <div class="flex items-center justify-between mb-5">
-                <h2 class="text-lg font-bold text-stone-800">Shop by Category</h2>
-                <a href="{{ route('catalog') }}" class="text-sm text-orange-600 hover:underline font-medium">Browse all →</a>
+            <div class="flex items-center justify-between mb-6">
+                <div>
+                    <h2 class="text-xl font-bold text-stone-800">Shop by Category</h2>
+                    <p class="text-stone-500 text-sm mt-0.5">Explore products from local makers</p>
+                </div>
+                <a href="{{ route('catalog') }}" class="text-sm font-semibold text-orange-600 hover:text-orange-700 flex items-center gap-1 transition-colors">
+                    Browse all
+                    <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5l7 7-7 7"/></svg>
+                </a>
             </div>
-            <div class="grid grid-cols-2 sm:grid-cols-4 lg:grid-cols-8 gap-2">
-                @foreach(\App\Models\Category::where('active', true)->get() as $cat)
+            <div class="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 gap-4">
+                @foreach(\App\Models\Category::where('active', true)->withCount('products')->get() as $cat)
+                    @php
+                        $sample = $cat->products()->whereNotNull('thumbnail')->latest()->first();
+                    @endphp
                     <a href="{{ route('catalog') }}?categoryId={{ $cat->id }}"
-                       class="flex flex-col items-center gap-2 p-3 rounded-xl border border-transparent hover:bg-orange-50 hover:text-orange-700 hover:border-orange-200 hover:shadow-sm transition-all text-stone-600 group active:scale-95">
-                        <span class="text-2xl sm:text-3xl leading-none">{{ $cat->icon }}</span>
-                        <span class="text-xs font-medium text-center leading-tight">{{ $cat->name_en }}</span>
+                       class="group relative rounded-2xl overflow-hidden shadow-sm hover:shadow-xl transition-all duration-300 active:scale-[0.98]"
+                       style="aspect-ratio: 4/3;">
+                        {{-- Background image or gradient fallback --}}
+                        @if($sample?->thumbnail)
+                            <img src="{{ asset('storage/' . $sample->thumbnail) }}"
+                                 alt="{{ $cat->name_en }}"
+                                 class="absolute inset-0 w-full h-full object-cover group-hover:scale-110 transition-transform duration-500 ease-out">
+                        @else
+                            <div class="absolute inset-0 bg-gradient-to-br from-orange-100 to-amber-200 flex items-center justify-center">
+                                <span class="text-6xl opacity-60">{{ $cat->icon }}</span>
+                            </div>
+                        @endif
+
+                        {{-- Dark gradient overlay for text legibility --}}
+                        <div class="absolute inset-0 bg-gradient-to-t from-black/75 via-black/20 to-black/5 group-hover:from-black/85 transition-all duration-300"></div>
+
+                        {{-- Top-right: product count badge --}}
+                        @if($cat->products_count > 0)
+                            <div class="absolute top-3 right-3 bg-white/20 backdrop-blur-sm border border-white/30 text-white text-[11px] font-bold px-2 py-1 rounded-full">
+                                {{ $cat->products_count }} {{ Str::plural('item', $cat->products_count) }}
+                            </div>
+                        @endif
+
+                        {{-- Bottom: icon + name --}}
+                        <div class="absolute bottom-0 left-0 right-0 p-4">
+                            <div class="flex items-end gap-2.5">
+                                <span class="text-2xl leading-none drop-shadow-lg">{{ $cat->icon }}</span>
+                                <div>
+                                    <p class="text-white font-bold text-sm leading-tight drop-shadow-md">{{ $cat->name_en }}</p>
+                                    @if($cat->products_count === 0)
+                                        <p class="text-white/60 text-[11px] mt-0.5">Coming soon</p>
+                                    @endif
+                                </div>
+                            </div>
+                        </div>
                     </a>
                 @endforeach
             </div>

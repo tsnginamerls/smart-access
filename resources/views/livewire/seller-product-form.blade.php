@@ -197,36 +197,77 @@
             </div>
         </div>
 
-        {{-- Section: Seasonal --}}
+        {{-- Section: Harvest Calendar --}}
+        @php
+            $hMonths = [1=>'Jan',2=>'Feb',3=>'Mar',4=>'Apr',5=>'May',6=>'Jun',
+                        7=>'Jul',8=>'Aug',9=>'Sep',10=>'Oct',11=>'Nov',12=>'Dec'];
+            $hSetCount = collect($harvestSchedule)->filter(fn($v) => ($v['availability'] ?? 'none') !== 'none')->count();
+        @endphp
         <div class="bg-white rounded-2xl border border-stone-200 shadow-sm overflow-hidden">
             <div class="flex items-center gap-3 px-6 py-4 bg-stone-50 border-b border-stone-100">
-                <div class="w-8 h-8 bg-orange-100 rounded-lg flex items-center justify-center shrink-0">
-                    <svg class="w-4 h-4 text-orange-600" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M8 7V3m8 4V3m-9 8h10M5 21h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v12a2 2 0 002 2z"/></svg>
+                <div class="w-8 h-8 bg-green-100 rounded-lg flex items-center justify-center shrink-0 text-base leading-none">🌾</div>
+                <div class="flex-1">
+                    <h3 class="text-sm font-semibold text-stone-800">Harvest Calendar</h3>
+                    <p class="text-xs text-stone-400">Tell buyers which months this product is available — enables the harvest alert feature</p>
                 </div>
-                <div>
-                    <h3 class="text-sm font-semibold text-stone-800">Seasonal Availability</h3>
-                    <p class="text-xs text-stone-400">Mark if this product is only available during certain months</p>
-                </div>
+                @if($hSetCount > 0)
+                    <span class="text-xs font-semibold bg-green-100 text-green-700 px-2.5 py-1 rounded-full">{{ $hSetCount }} months set</span>
+                @endif
             </div>
             <div class="p-6 space-y-4">
-                <div class="flex items-center gap-2">
-                    <input wire:model.live="seasonal" type="checkbox" id="seasonal" class="accent-orange-600 w-4 h-4">
-                    <label for="seasonal" class="text-sm font-medium text-stone-700 cursor-pointer">This is a seasonal product</label>
+
+                {{-- How-to tip --}}
+                <div class="flex items-start gap-2.5 bg-green-50 border border-green-100 rounded-xl px-4 py-3">
+                    <svg class="w-4 h-4 text-green-600 shrink-0 mt-0.5" fill="currentColor" viewBox="0 0 20 20"><path fill-rule="evenodd" d="M18 10a8 8 0 11-16 0 8 8 0 0116 0zm-7-4a1 1 0 11-2 0 1 1 0 012 0zM9 9a1 1 0 000 2v3a1 1 0 001 1h1a1 1 0 100-2v-3a1 1 0 00-1-1H9z" clip-rule="evenodd"/></svg>
+                    <p class="text-xs text-green-800 leading-relaxed">
+                        <strong>Tap each month</strong> to cycle its status:
+                        <span class="inline-flex items-center gap-1 mx-1 px-1.5 py-0.5 bg-green-200 text-green-800 rounded font-semibold">✓ In Season</span> →
+                        <span class="inline-flex items-center gap-1 mx-1 px-1.5 py-0.5 bg-amber-200 text-amber-800 rounded font-semibold">⚠ Limited</span> →
+                        <span class="inline-flex items-center gap-1 mx-1 px-1.5 py-0.5 bg-stone-200 text-stone-600 rounded font-semibold">Not Set</span>.
+                        Buyers can set SMS alerts for months you mark here.
+                    </p>
                 </div>
-                @if($seasonal)
-                    <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
-                        <div>
-                            <label class="block text-sm font-medium text-stone-700 mb-1.5">Season Start</label>
-                            <input wire:model="season_start" type="date"
-                                   class="w-full border border-stone-300 rounded-xl px-4 py-2.5 text-sm focus:outline-none focus:ring-2 focus:ring-orange-400 focus:border-transparent">
-                        </div>
-                        <div>
-                            <label class="block text-sm font-medium text-stone-700 mb-1.5">Season End</label>
-                            <input wire:model="season_end" type="date"
-                                   class="w-full border border-stone-300 rounded-xl px-4 py-2.5 text-sm focus:outline-none focus:ring-2 focus:ring-orange-400 focus:border-transparent">
-                        </div>
-                    </div>
-                @endif
+
+                {{-- 12-month grid --}}
+                <div class="grid grid-cols-3 sm:grid-cols-4 gap-2">
+                    @foreach($hMonths as $m => $abbr)
+                        @php
+                            $avail = $harvestSchedule[$m]['availability'] ?? 'none';
+                            $isInSeason = $avail === 'in_season';
+                            $isLimited  = $avail === 'limited';
+                            $isNow      = now()->month === $m;
+                        @endphp
+                        <button type="button"
+                                wire:click="cycleHarvestMonth({{ $m }})"
+                                class="relative rounded-xl px-3 py-3 text-center transition-all active:scale-95 border-2 select-none
+                                    {{ $isInSeason ? 'bg-green-50 border-green-400 text-green-800' :
+                                       ($isLimited  ? 'bg-amber-50 border-amber-400 text-amber-800' :
+                                                      'bg-stone-50 border-stone-200 text-stone-400 hover:border-stone-300') }}">
+                            @if($isNow)
+                                <span class="absolute top-1 right-1.5 w-1.5 h-1.5 rounded-full bg-blue-500"></span>
+                            @endif
+                            <span class="block text-xs font-bold">{{ $abbr }}</span>
+                            <span class="block text-[10px] mt-0.5 font-semibold leading-tight">
+                                @if($isInSeason) ✓ In Season
+                                @elseif($isLimited) ⚠ Limited
+                                @else — @endif
+                            </span>
+                        </button>
+                    @endforeach
+                </div>
+
+                {{-- Legend --}}
+                <div class="flex flex-wrap gap-3 text-xs text-stone-500 pt-1">
+                    <span class="flex items-center gap-1.5">
+                        <span class="w-3 h-3 rounded-sm bg-green-400 inline-block"></span> In Season — buyers can order normally
+                    </span>
+                    <span class="flex items-center gap-1.5">
+                        <span class="w-3 h-3 rounded-sm bg-amber-400 inline-block"></span> Limited — low supply, order fast
+                    </span>
+                    <span class="flex items-center gap-1.5">
+                        <span class="w-1.5 h-1.5 rounded-full bg-blue-500 inline-block"></span> Current month
+                    </span>
+                </div>
             </div>
         </div>
 

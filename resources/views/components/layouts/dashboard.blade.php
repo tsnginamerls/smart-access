@@ -8,6 +8,7 @@
     <style>[x-cloak]{display:none!important}</style>
     @vite(['resources/css/app.css', 'resources/js/app.js'])
     @livewireStyles
+    @stack('head')
 </head>
 <body class="h-full bg-stone-50 font-sans antialiased">
 
@@ -191,6 +192,7 @@
 </div>
 
 @livewireScripts
+@stack('scripts')
 <script>
 function toastManager() {
     return {

@@ -69,7 +69,17 @@
                     </svg>
                 </div>
                 <p class="text-stone-600 font-semibold text-sm">No products in season this month</p>
-                <p class="text-stone-400 text-xs mt-1">Try a different month or set alerts to be notified</p>
+                <p class="text-stone-400 text-xs mt-1 mb-5">Check another month, or browse all tracked products below</p>
+                {{-- Alert explanation for empty state --}}
+                <div class="inline-flex items-start gap-3 bg-orange-50 border border-orange-200 rounded-2xl px-5 py-4 text-left max-w-sm mx-auto">
+                    <svg class="w-5 h-5 text-orange-500 shrink-0 mt-0.5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 17h5l-1.405-1.405A2.032 2.032 0 0118 14.158V11a6.002 6.002 0 00-4-5.659V5a2 2 0 10-4 0v.341C7.67 6.165 6 8.388 6 11v3.159c0 .538-.214 1.055-.595 1.436L4 17h5m6 0v1a3 3 0 11-6 0v-1m6 0H9"/>
+                    </svg>
+                    <div>
+                        <p class="text-sm font-bold text-orange-800 mb-0.5">Want to be notified?</p>
+                        <p class="text-xs text-orange-700 leading-relaxed">Use the <strong>🔔 Get SMS Alert</strong> button on any product below to subscribe. We'll text you when it's back in season.</p>
+                    </div>
+                </div>
             </div>
         @else
             <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
@@ -78,9 +88,9 @@
                         $entry = $product->harvestCalendar->firstWhere('month', $selectedMonth);
                         $isAlerted = in_array($product->id, $alertedIds);
                     @endphp
-                    <div class="bg-white rounded-2xl border border-stone-200 overflow-hidden hover:border-green-200 hover:shadow-md transition-all">
+                    <div class="bg-white rounded-2xl border {{ $isAlerted ? 'border-orange-300 shadow-md shadow-orange-50' : 'border-stone-200' }} overflow-hidden hover:shadow-md transition-all">
                         {{-- Availability badge strip --}}
-                        <div class="h-1 w-full {{ $entry->availability === 'in_season' ? 'bg-green-500' : 'bg-amber-400' }}"></div>
+                        <div class="h-1.5 w-full {{ $entry->availability === 'in_season' ? 'bg-green-500' : 'bg-amber-400' }}"></div>
                         <div class="p-4">
                             <div class="flex items-start gap-3 mb-3">
                                 @if($product->thumbnail)
@@ -99,29 +109,31 @@
                                     <p class="text-xs text-stone-400 mt-0.5">by {{ $product->seller->user->name }}</p>
                                     <span class="inline-block mt-1 px-2 py-0.5 rounded-full text-[11px] font-bold
                                         {{ $entry->availability === 'in_season' ? 'bg-green-100 text-green-700' : 'bg-amber-100 text-amber-700' }}">
-                                        {{ $entry->availability === 'in_season' ? '✓ In Season' : '⚠ Limited' }}
+                                        {{ $entry->availability === 'in_season' ? '✓ In Season' : '⚠ Limited Supply' }}
                                     </span>
                                 </div>
                             </div>
+
                             @if($entry->note)
                                 <p class="text-xs text-stone-500 bg-stone-50 rounded-lg px-3 py-2 mb-3 italic">"{{ $entry->note }}"</p>
                             @endif
-                            <div class="flex items-center gap-2">
-                                <a href="{{ route('products.show', $product) }}"
-                                   class="flex-1 text-center text-xs font-semibold py-2 bg-green-600 text-white rounded-lg hover:bg-green-700 transition-colors">
-                                    View Product
-                                </a>
-                                <button wire:click="toggleAlert({{ $product->id }})"
-                                        class="p-2 rounded-lg border transition-all
-                                               {{ $isAlerted
-                                                   ? 'bg-orange-50 border-orange-200 text-orange-600'
-                                                   : 'border-stone-200 text-stone-400 hover:border-orange-200 hover:text-orange-500' }}"
-                                        title="{{ $isAlerted ? 'Remove alert' : 'Set harvest alert' }}">
-                                    <svg class="w-4 h-4" fill="{{ $isAlerted ? 'currentColor' : 'none' }}" stroke="currentColor" viewBox="0 0 24 24">
-                                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 17h5l-1.405-1.405A2.032 2.032 0 0118 14.158V11a6.002 6.002 0 00-4-5.659V5a2 2 0 10-4 0v.341C7.67 6.165 6 8.388 6 11v3.159c0 .538-.214 1.055-.595 1.436L4 17h5m6 0v1a3 3 0 11-6 0v-1m6 0H9"/>
-                                    </svg>
-                                </button>
-                            </div>
+
+                            {{-- Alert button — full width, prominent --}}
+                            <button wire:click="toggleAlert({{ $product->id }})"
+                                    class="w-full flex items-center justify-center gap-2 py-2.5 rounded-xl font-semibold text-sm transition-all active:scale-95 mb-2
+                                           {{ $isAlerted
+                                               ? 'bg-orange-500 text-white shadow-sm shadow-orange-200'
+                                               : 'bg-orange-50 border border-orange-200 text-orange-700 hover:bg-orange-500 hover:text-white hover:border-orange-500' }}">
+                                <svg class="w-4 h-4 shrink-0" fill="{{ $isAlerted ? 'currentColor' : 'none' }}" stroke="currentColor" viewBox="0 0 24 24">
+                                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 17h5l-1.405-1.405A2.032 2.032 0 0118 14.158V11a6.002 6.002 0 00-4-5.659V5a2 2 0 10-4 0v.341C7.67 6.165 6 8.388 6 11v3.159c0 .538-.214 1.055-.595 1.436L4 17h5m6 0v1a3 3 0 11-6 0v-1m6 0H9"/>
+                                </svg>
+                                {{ $isAlerted ? '🔔 SMS Alert On — tap to remove' : '🔔 Get SMS Alert' }}
+                            </button>
+
+                            <a href="{{ route('products.show', $product) }}"
+                               class="block w-full text-center text-xs font-semibold py-2 border border-stone-200 text-stone-600 rounded-xl hover:bg-stone-50 transition-colors">
+                                View Product →
+                            </a>
                         </div>
                     </div>
                 @endforeach

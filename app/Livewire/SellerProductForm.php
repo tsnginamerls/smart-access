@@ -31,6 +31,7 @@ class SellerProductForm extends Component
     public bool $seasonal = false;
     public string $season_start = '';
     public string $season_end = '';
+    public array $harvestSchedule = [];  // [1..12 => ['availability' => 'none|in_season|limited', 'note' => '']]
     public $images = [];
     public array $existingImages = [];   // [{id, path, url}] from DB (edit mode)
     public string $successMessage = '';
@@ -43,8 +44,13 @@ class SellerProductForm extends Component
     {
         $this->productId = $productId;
 
+        // Default: all 12 months set to 'none'
+        $this->harvestSchedule = collect(range(1, 12))
+            ->mapWithKeys(fn ($m) => [$m => ['availability' => 'none', 'note' => '']])
+            ->toArray();
+
         if ($productId) {
-            $product = Product::with('allVariants')
+            $product = Product::with(['allVariants', 'harvestCalendar'])
                 ->where('id', $productId)
                 ->where('seller_id', Auth::user()->seller->id)
                 ->firstOrFail();
@@ -64,6 +70,14 @@ class SellerProductForm extends Component
                 'season_start'   => $product->season_start?->toDateString() ?? '',
                 'season_end'     => $product->season_end?->toDateString() ?? '',
             ]);
+
+            // Load existing harvest calendar entries
+            foreach ($product->harvestCalendar as $entry) {
+                $this->harvestSchedule[$entry->month] = [
+                    'availability' => $entry->availability,
+                    'note'         => $entry->note ?? '',
+                ];
+            }
 
             $this->existingImages = $product->images()
                 ->select('id', 'path', 'sort_order')
@@ -90,6 +104,16 @@ class SellerProductForm extends Component
         if (empty($this->variants)) {
             $this->addVariantRow();
         }
+    }
+
+    public function cycleHarvestMonth(int $month): void
+    {
+        $current = $this->harvestSchedule[$month]['availability'] ?? 'none';
+        $this->harvestSchedule[$month]['availability'] = match ($current) {
+            'none'      => 'in_season',
+            'in_season' => 'limited',
+            default     => 'none',
+        };
     }
 
     public function addVariantRow(): void
@@ -245,6 +269,23 @@ class SellerProductForm extends Component
                 }
             }
         }
+
+        // Sync harvest calendar — replace all entries for this product
+        \App\Models\HarvestCalendar::where('product_id', $product->id)->delete();
+        $harvestMonthsSet = 0;
+        foreach ($this->harvestSchedule as $month => $data) {
+            if (($data['availability'] ?? 'none') !== 'none') {
+                \App\Models\HarvestCalendar::create([
+                    'product_id'   => $product->id,
+                    'month'        => $month,
+                    'availability' => $data['availability'],
+                    'note'         => $data['note'] ?: null,
+                ]);
+                $harvestMonthsSet++;
+            }
+        }
+        // Auto-flag as seasonal when harvest months are configured
+        $product->update(['seasonal' => $harvestMonthsSet > 0]);
 
         $this->successMessage = 'Product saved successfully.';
         $this->redirect(route('seller.products'));
