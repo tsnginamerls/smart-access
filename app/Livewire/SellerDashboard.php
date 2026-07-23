@@ -84,6 +84,23 @@ class SellerDashboard extends Component
             ->take(15)
             ->get();
 
-        return view('livewire.seller-dashboard', compact('seller', 'earnings', 'pendingItems'));
+        // Product health stats
+        $products = \App\Models\Product::where('seller_id', $seller->id)->withTrashed(false)->get();
+        $productStats = [
+            'total'     => $products->count(),
+            'active'    => $products->where('active', true)->count(),
+            'hidden'    => $products->where('active', false)->count(),
+            'low_stock' => $products->where('active', true)->where('stock', '>', 0)->where('stock', '<=', 5)->count(),
+            'sold_out'  => $products->where('active', true)->where('stock', 0)->count(),
+        ];
+
+        // Orders in progress (confirmed or ready but not completed)
+        $inProgressCount = OrderItem::where('seller_id', $seller->id)
+            ->whereIn('seller_status', ['confirmed', 'ready'])
+            ->count();
+
+        return view('livewire.seller-dashboard', compact(
+            'seller', 'earnings', 'pendingItems', 'productStats', 'inProgressCount'
+        ));
     }
 }

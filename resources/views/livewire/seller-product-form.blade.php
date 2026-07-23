@@ -232,24 +232,97 @@
                 <div class="w-8 h-8 bg-orange-100 rounded-lg flex items-center justify-center shrink-0">
                     <svg class="w-4 h-4 text-orange-600" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5" d="M4 16l4.586-4.586a2 2 0 012.828 0L16 16m-2-2l1.586-1.586a2 2 0 012.828 0L20 14m-6-6h.01M6 20h12a2 2 0 002-2V6a2 2 0 00-2-2H6a2 2 0 00-2 2v12a2 2 0 002 2z"/></svg>
                 </div>
-                <div>
+                <div class="flex-1">
                     <h3 class="text-sm font-semibold text-stone-800">Product Photos</h3>
-                    <p class="text-xs text-stone-400">Upload up to 5 images — PNG or JPG, max 5 MB each</p>
+                    <p class="text-xs text-stone-400">Add as many photos as you want — PNG or JPG, max 5 MB each</p>
                 </div>
+                @php $totalPhotos = count($existingImages) + count($images); @endphp
+                @if($totalPhotos > 0)
+                    <span class="text-xs font-semibold bg-orange-100 text-orange-700 px-2.5 py-1 rounded-full">
+                        {{ $totalPhotos }} {{ $totalPhotos === 1 ? 'photo' : 'photos' }}
+                    </span>
+                @endif
             </div>
-            <div class="p-6">
-                <label for="product-images"
-                       class="flex flex-col items-center justify-center border-2 border-dashed border-stone-300 rounded-xl p-8 text-center cursor-pointer hover:border-orange-400 hover:bg-orange-50/40 transition-all group">
-                    <div class="w-12 h-12 bg-stone-100 group-hover:bg-orange-100 rounded-xl flex items-center justify-center mb-3 transition-colors">
-                        <svg class="w-6 h-6 text-stone-400 group-hover:text-orange-500 transition-colors" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5" d="M7 16a4 4 0 01-.88-7.903A5 5 0 1115.9 6L16 6a5 5 0 011 9.9M15 13l-3-3m0 0l-3 3m3-3v12"/>
-                        </svg>
+            <div class="p-6 space-y-4">
+
+                {{-- Existing saved images (edit mode) --}}
+                @if(! empty($existingImages))
+                    <div>
+                        <p class="text-xs font-semibold text-stone-500 uppercase tracking-wide mb-2">Saved Photos</p>
+                        <div class="grid grid-cols-3 sm:grid-cols-4 md:grid-cols-5 gap-3">
+                            @foreach($existingImages as $i => $img)
+                                <div class="relative group aspect-square">
+                                    <img src="{{ $img['url'] }}" alt="Product photo"
+                                         class="w-full h-full object-cover rounded-xl border border-stone-200">
+                                    @if($i === 0)
+                                        <span class="absolute bottom-1.5 left-1.5 text-[10px] bg-orange-500 text-white px-1.5 py-0.5 rounded-full font-semibold leading-none">Cover</span>
+                                    @endif
+                                    <button type="button"
+                                            wire:click="removeExistingImage({{ $img['id'] }})"
+                                            wire:confirm="Remove this photo? This cannot be undone."
+                                            class="absolute top-1.5 right-1.5 w-6 h-6 bg-red-500 hover:bg-red-600 text-white rounded-full
+                                                   flex items-center justify-center opacity-0 group-hover:opacity-100 transition-opacity shadow-md"
+                                            title="Remove photo">
+                                        <svg class="w-3 h-3" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="3" d="M6 18L18 6M6 6l12 12"/></svg>
+                                    </button>
+                                </div>
+                            @endforeach
+                        </div>
                     </div>
-                    <p class="text-sm font-medium text-stone-700 mb-0.5">Click to upload product photos</p>
-                    <p class="text-xs text-stone-400">or drag and drop here</p>
-                    <input wire:model="images" id="product-images" type="file" multiple accept="image/*" class="sr-only">
-                </label>
-                @error('images.*')<p class="text-red-500 text-xs mt-2">{{ $message }}</p>@enderror
+                @endif
+
+                {{-- Newly selected images (not yet saved) --}}
+                @if(! empty($images))
+                    <div>
+                        <p class="text-xs font-semibold text-stone-500 uppercase tracking-wide mb-2">
+                            New Photos <span class="normal-case font-normal text-stone-400">(will be saved when you click {{ $productId ? 'Save Changes' : 'Create Product' }})</span>
+                        </p>
+                        <div class="grid grid-cols-3 sm:grid-cols-4 md:grid-cols-5 gap-3">
+                            @foreach($images as $i => $image)
+                                <div class="relative group aspect-square">
+                                    <img src="{{ $image->temporaryUrl() }}" alt="New photo {{ $i + 1 }}"
+                                         class="w-full h-full object-cover rounded-xl border-2 border-orange-300">
+                                    @if($i === 0 && empty($existingImages))
+                                        <span class="absolute bottom-1.5 left-1.5 text-[10px] bg-orange-500 text-white px-1.5 py-0.5 rounded-full font-semibold leading-none">Cover</span>
+                                    @endif
+                                    <span class="absolute top-1.5 left-1.5 text-[10px] bg-black/50 text-white px-1.5 py-0.5 rounded-full font-medium leading-none">New</span>
+                                    <button type="button"
+                                            wire:click="removeImage({{ $i }})"
+                                            class="absolute top-1.5 right-1.5 w-6 h-6 bg-red-500 hover:bg-red-600 text-white rounded-full
+                                                   flex items-center justify-center opacity-0 group-hover:opacity-100 transition-opacity shadow-md"
+                                            title="Remove">
+                                        <svg class="w-3 h-3" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="3" d="M6 18L18 6M6 6l12 12"/></svg>
+                                    </button>
+                                </div>
+                            @endforeach
+                        </div>
+                    </div>
+                @endif
+
+                {{-- Upload area --}}
+                <div wire:loading.class="opacity-50 pointer-events-none" wire:target="images">
+                    <label for="product-images"
+                           class="flex flex-col items-center justify-center border-2 border-dashed border-stone-300 rounded-xl p-6 text-center cursor-pointer hover:border-orange-400 hover:bg-orange-50/40 transition-all group">
+                        <div class="w-10 h-10 bg-stone-100 group-hover:bg-orange-100 rounded-xl flex items-center justify-center mb-2 transition-colors">
+                            <svg class="w-5 h-5 text-stone-400 group-hover:text-orange-500 transition-colors" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5" d="M7 16a4 4 0 01-.88-7.903A5 5 0 1115.9 6L16 6a5 5 0 011 9.9M15 13l-3-3m0 0l-3 3m3-3v12"/>
+                            </svg>
+                        </div>
+                        <p class="text-sm font-medium text-stone-700 mb-0.5">
+                            {{ $totalPhotos > 0 ? 'Add more photos' : 'Click to upload product photos' }}
+                        </p>
+                        <p class="text-xs text-stone-400">Select one or many — no limit</p>
+                        <input wire:model="images" id="product-images" type="file" multiple accept="image/*" class="sr-only">
+                    </label>
+                </div>
+
+                {{-- Upload progress --}}
+                <div wire:loading wire:target="images" class="flex items-center gap-2 text-orange-600 text-sm">
+                    <svg class="animate-spin w-4 h-4" fill="none" viewBox="0 0 24 24"><circle class="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" stroke-width="4"></circle><path class="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4z"></path></svg>
+                    Uploading photos…
+                </div>
+
+                @error('images.*')<p class="text-red-500 text-xs">{{ $message }}</p>@enderror
             </div>
         </div>
 

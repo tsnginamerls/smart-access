@@ -32,6 +32,7 @@ class SellerProductForm extends Component
     public string $season_start = '';
     public string $season_end = '';
     public $images = [];
+    public array $existingImages = [];   // [{id, path, url}] from DB (edit mode)
     public string $successMessage = '';
 
     // Variants
@@ -64,6 +65,16 @@ class SellerProductForm extends Component
                 'season_end'     => $product->season_end?->toDateString() ?? '',
             ]);
 
+            $this->existingImages = $product->images()
+                ->select('id', 'path', 'sort_order')
+                ->get()
+                ->map(fn ($img) => [
+                    'id'   => $img->id,
+                    'path' => $img->path,
+                    'url'  => asset('storage/' . $img->path),
+                ])
+                ->toArray();
+
             if ($product->allVariants->isNotEmpty()) {
                 $this->hasVariants = true;
                 $this->variants = $product->allVariants->map(fn ($v) => [
@@ -95,6 +106,34 @@ class SellerProductForm extends Component
         if (empty($this->variants)) {
             $this->addVariantRow();
         }
+    }
+
+    public function removeImage(int $index): void
+    {
+        array_splice($this->images, $index, 1);
+    }
+
+    public function removeExistingImage(int $imageId): void
+    {
+        $image = \App\Models\ProductImage::where('id', $imageId)
+            ->whereHas('product', fn ($q) => $q->where('seller_id', Auth::user()->seller->id))
+            ->firstOrFail();
+
+        Storage::disk('public')->delete($image->path);
+
+        // If this was the thumbnail, clear it
+        if ($image->product->thumbnail === $image->path) {
+            $next = \App\Models\ProductImage::where('product_id', $image->product_id)
+                ->where('id', '!=', $imageId)
+                ->orderBy('sort_order')
+                ->first();
+            $image->product->update(['thumbnail' => $next?->path]);
+        }
+
+        $image->delete();
+        $this->existingImages = array_values(
+            array_filter($this->existingImages, fn ($img) => $img['id'] !== $imageId)
+        );
     }
 
     public function save(): void
@@ -193,12 +232,13 @@ class SellerProductForm extends Component
         }
 
         if (! empty($this->images)) {
+            $offset = \App\Models\ProductImage::where('product_id', $product->id)->count();
             foreach ($this->images as $index => $image) {
                 $path = $image->store("products/{$product->id}", 'public');
                 \App\Models\ProductImage::create([
                     'product_id' => $product->id,
                     'path'       => $path,
-                    'sort_order' => $index,
+                    'sort_order' => $offset + $index,
                 ]);
                 if ($index === 0 && ! $product->thumbnail) {
                     $product->update(['thumbnail' => $path]);
