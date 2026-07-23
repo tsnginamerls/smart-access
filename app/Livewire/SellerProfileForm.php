@@ -3,50 +3,120 @@
 namespace App\Livewire;
 
 use Illuminate\Support\Facades\Auth;
+use Illuminate\Support\Facades\Hash;
+use Illuminate\Support\Facades\Storage;
 use Livewire\Component;
+use Livewire\WithFileUploads;
 
 class SellerProfileForm extends Component
 {
+    use WithFileUploads;
+
+    // Personal info
+    public string $name         = '';
+    public string $email        = '';
+    public string $phone        = '';
+    public string $new_password = '';
+    public string $confirm_password = '';
+
+    // Business info
     public string $business_name = '';
-    public string $bio = '';
+    public string $bio           = '';
+    public string $gcash_number  = '';
+
+    // Location
     public string $address = '';
-    public string $lat = '';
-    public string $lng = '';
-    public string $gcash_number = '';
+    public string $lat     = '';
+    public string $lng     = '';
+
+    // Profile photo
+    public $photo = null;           // new upload (TemporaryUploadedFile)
+    public ?string $currentPhoto = null;  // path already saved in DB
+
     public string $successMessage = '';
 
     public function mount(): void
     {
-        $seller = Auth::user()->seller;
+        $user   = Auth::user();
+        $seller = $user->seller;
+
+        $this->name  = $user->name ?? '';
+        $this->email = $user->email ?? '';
+        $this->phone = $user->phone ?? '';
+
         $this->business_name = $seller->business_name ?? '';
         $this->bio           = $seller->bio ?? '';
+        $this->gcash_number  = $seller->gcash_number ?? '';
         $this->address       = $seller->address ?? '';
         $this->lat           = $seller->latitude ?? '';
         $this->lng           = $seller->longitude ?? '';
-        $this->gcash_number  = $seller->gcash_number ?? '';
+        $this->currentPhoto  = $seller->profile_photo ?? null;
+    }
+
+    public function removePhoto(): void
+    {
+        if ($this->currentPhoto) {
+            Storage::disk('public')->delete($this->currentPhoto);
+            Auth::user()->seller->update(['profile_photo' => null]);
+            $this->currentPhoto = null;
+        }
+        $this->photo = null;
     }
 
     public function save(): void
     {
-        $this->validate([
-            'business_name' => 'nullable|string|max:255',
-            'bio'           => 'nullable|string',
-            'address'       => 'nullable|string|max:500',
-            'lat'           => 'nullable|numeric',
-            'lng'           => 'nullable|numeric',
-            'gcash_number'  => 'nullable|string|max:20',
-        ]);
+        $user = Auth::user();
 
-        Auth::user()->seller->update([
+        $rules = [
+            'name'             => 'required|string|max:255',
+            'email'            => 'nullable|email|max:255|unique:users,email,' . $user->id,
+            'phone'            => 'nullable|string|max:20',
+            'business_name'    => 'nullable|string|max:255',
+            'bio'              => 'nullable|string',
+            'gcash_number'     => 'nullable|string|max:20',
+            'address'          => 'nullable|string|max:500',
+            'lat'              => 'nullable|numeric',
+            'lng'              => 'nullable|numeric',
+            'photo'            => 'nullable|image|max:5120',
+            'new_password'     => 'nullable|min:8',
+            'confirm_password' => 'nullable|same:new_password',
+        ];
+
+        $this->validate($rules);
+
+        // Personal info
+        $userUpdates = ['name' => $this->name];
+        if ($this->email) $userUpdates['email'] = $this->email;
+        if ($this->phone) $userUpdates['phone'] = $this->phone;
+        if ($this->new_password) {
+            $userUpdates['password'] = Hash::make($this->new_password);
+        }
+        $user->update($userUpdates);
+
+        // Profile photo
+        if ($this->photo) {
+            if ($this->currentPhoto) {
+                Storage::disk('public')->delete($this->currentPhoto);
+            }
+            $path = $this->photo->store('sellers/photos', 'public');
+            $this->currentPhoto = $path;
+            $this->photo = null;
+        }
+
+        // Seller info
+        $user->seller->update([
+            'profile_photo' => $this->currentPhoto,
             'business_name' => $this->business_name ?: null,
             'bio'           => $this->bio ?: null,
+            'gcash_number'  => $this->gcash_number ?: null,
             'address'       => $this->address ?: null,
             'latitude'      => $this->lat ?: null,
             'longitude'     => $this->lng ?: null,
-            'gcash_number'  => $this->gcash_number ?: null,
         ]);
 
-        $this->successMessage = 'Profile updated!';
+        $this->new_password     = '';
+        $this->confirm_password = '';
+        $this->successMessage   = 'Profile updated successfully!';
     }
 
     public function render()
