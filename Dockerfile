@@ -42,16 +42,13 @@ COPY --from=composer:2 /usr/bin/composer /usr/bin/composer
 
 WORKDIR /var/www/html
 
-# Copy application source
+# Copy application source (includes pre-built public/build assets)
 COPY . .
 
 # Remove any local .env so it does not leak into the image
 RUN rm -f .env
 
-# Build frontend assets (runs on Linux so glob scanning works correctly)
-RUN npm ci && npm run build && rm -rf node_modules
-
-# Install PHP dependencies
+# Install PHP dependencies (frontend already built locally and committed)
 RUN composer install --no-dev --optimize-autoloader --no-interaction
 
 # Permissions
