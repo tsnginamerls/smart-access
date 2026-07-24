@@ -1,4 +1,4 @@
-const CACHE_NAME = 'smart-market-v1';
+const CACHE_NAME = 'smart-market-v3';
 const OFFLINE_URL = '/offline';
 
 const PRECACHE = [
