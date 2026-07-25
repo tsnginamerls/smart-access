@@ -5,6 +5,7 @@ RUN apk add --no-cache \
     nginx \
     supervisor \
     curl \
+    ca-certificates \
     git \
     nodejs \
     npm \

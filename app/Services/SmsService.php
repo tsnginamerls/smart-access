@@ -19,43 +19,20 @@ class SmsService
 
     public function send(string $phone, string $message): bool
     {
-        // Use Semaphore if API key is configured
-        if (!empty($this->apiKey)) {
-            try {
-                $response = Http::post("{$this->baseUrl}/messages", [
-                    'apikey'     => $this->apiKey,
-                    'number'     => $this->normalizePhone($phone),
-                    'message'    => $message,
-                    'sendername' => $this->senderName,
-                ]);
-                return $response->successful();
-            } catch (\Throwable $e) {
-                Log::error("Semaphore SMS failed: {$e->getMessage()}");
-            }
+        if (empty($this->apiKey)) {
+            return false;
         }
 
-        // Free fallback: ntfy.sh push notification (no account or key required)
-        return $this->sendViaNtfy($phone, $message);
-    }
-
-    public function ntfyTopic(string $phone): string
-    {
-        return 'sm-otp-' . preg_replace('/\D/', '', $phone);
-    }
-
-    private function sendViaNtfy(string $phone, string $message): bool
-    {
         try {
-            Http::withHeaders([
-                'Title'    => 'Smart Market OTP',
-                'Priority' => 'high',
-                'Tags'     => 'key,lock',
-            ])->post('https://ntfy.sh/' . $this->ntfyTopic($phone), $message);
-
-            Log::info("ntfy OTP sent → topic: " . $this->ntfyTopic($phone));
-            return true;
+            $response = Http::timeout(15)->post("{$this->baseUrl}/messages", [
+                'apikey'     => $this->apiKey,
+                'number'     => $this->normalizePhone($phone),
+                'message'    => $message,
+                'sendername' => $this->senderName,
+            ]);
+            return $response->successful();
         } catch (\Throwable $e) {
-            Log::error("ntfy send failed: {$e->getMessage()}");
+            Log::error("Semaphore SMS failed: {$e->getMessage()}");
             return false;
         }
     }

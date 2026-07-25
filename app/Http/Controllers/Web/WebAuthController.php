@@ -10,6 +10,7 @@ use App\Services\OtpService;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\Hash;
+use Illuminate\Support\Facades\Log;
 use Illuminate\Validation\ValidationException;
 
 class WebAuthController extends Controller
@@ -132,47 +133,22 @@ class WebAuthController extends Controller
     {
         $request->validate(['phone' => 'required|string']);
 
-        $code = $this->otp->send($request->phone);
+        try {
+            $code = $this->otp->send($request->phone);
+        } catch (\Throwable $e) {
+            Log::error("OTP send failed: {$e->getMessage()}");
+            return back()->withErrors(['phone' => 'Could not generate OTP. Please try again.']);
+        }
 
         $flash = [
             'otp_sent'  => true,
             'otp_phone' => $request->phone,
         ];
 
-        // When no Semaphore key, try email delivery instead
+        // If Semaphore is configured it already delivered the SMS via OtpService.
+        // When no key is set just show the code on screen (demo / staging mode).
         if (empty(config('services.semaphore.key'))) {
-            $user = User::where('phone', $request->phone)->first();
-
-            if ($user && $user->email && config('mail.default') === 'smtp') {
-                try {
-                    \Illuminate\Support\Facades\Mail::send([], [], function ($m) use ($user, $code) {
-                        $m->to($user->email, $user->name)
-                          ->subject('Your Smart Market OTP Code')
-                          ->html(
-                              '<div style="font-family:sans-serif;max-width:400px;margin:0 auto;padding:32px;">'
-                              . '<div style="background:#ea580c;color:white;text-align:center;padding:20px;border-radius:12px 12px 0 0;">'
-                              . '<h2 style="margin:0;">Smart Market</h2></div>'
-                              . '<div style="background:#fff;border:1px solid #e7e5e4;border-top:none;padding:32px;border-radius:0 0 12px 12px;text-align:center;">'
-                              . '<p style="color:#57534e;margin-top:0;">Hello ' . htmlspecialchars($user->name) . ', your OTP login code is:</p>'
-                              . '<div style="font-size:40px;font-weight:900;letter-spacing:10px;color:#ea580c;margin:24px 0;">' . $code . '</div>'
-                              . '<p style="color:#a8a29e;font-size:13px;">Valid for 10 minutes. Do not share this code with anyone.</p>'
-                              . '</div></div>'
-                          );
-                    });
-                    $flash['otp_email_sent'] = true;
-                    $atPos   = strpos($user->email, '@');
-                    $visible = min(3, $atPos);
-                    $flash['otp_email_hint'] = substr($user->email, 0, $visible)
-                        . str_repeat('*', max(0, $atPos - $visible))
-                        . substr($user->email, $atPos);
-                } catch (\Throwable $e) {
-                    // Email failed — fall back to showing code on screen
-                    $flash['otp_dev_code'] = $code;
-                }
-            } else {
-                // No email on file or mail not configured — show on screen
-                $flash['otp_dev_code'] = $code;
-            }
+            $flash['otp_dev_code'] = $code;
         }
 
         return back()->with($flash);
