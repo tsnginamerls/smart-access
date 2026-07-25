@@ -16,7 +16,7 @@ services:
       - key: APP_KEY
         sync: false   # Set manually in Render dashboard — do NOT regenerate
       - key: APP_URL
-        sync: false   # Set to your Render URL after first deploy e.g. https://smart-market.onrender.com
+        value: "https://smart-market-mgsl.onrender.com"
 
       # Database — auto-filled from the PostgreSQL service below
       - key: DB_CONNECTION

@@ -15,6 +15,10 @@ return Application::configure(basePath: dirname(__DIR__))
         health: '/up',
     )
     ->withMiddleware(function (Middleware $middleware): void {
+        // Render.com terminates SSL at the proxy; trust X-Forwarded-Proto so Laravel
+        // generates https:// URLs for all assets instead of http://.
+        $middleware->trustProxies(at: '*');
+
         $middleware->alias([
             'role'             => RoleMiddleware::class,
             'seller.approved'  => SellerApprovedMiddleware::class,

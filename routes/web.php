@@ -10,23 +10,6 @@ use Illuminate\Support\Facades\Route;
 // Health check for Render (no DB, no view — just confirms PHP is alive)
 Route::get('/health', fn () => response('OK', 200));
 
-// Temporary CSS debug — remove after confirming fix
-Route::get('/debug-vite', function () {
-    $manifest = public_path('build/manifest.json');
-    $exists = file_exists($manifest);
-    $content = $exists ? json_decode(file_get_contents($manifest), true) : null;
-    $cssFile = $content['resources/css/app.css']['file'] ?? 'NOT FOUND';
-    $cssPath = public_path('build/' . $cssFile);
-    return response()->json([
-        'manifest_exists' => $exists,
-        'css_entry'       => $cssFile,
-        'css_file_exists' => file_exists($cssPath),
-        'app_env'         => app()->environment(),
-        'public_path'     => public_path(),
-        'vite_hot'        => file_exists(public_path('hot')),
-    ]);
-});
-
 // Public pages
 Route::get('/', fn () => view('home'))->name('home');
 Route::get('/marketplace/map', fn () => view('marketplace.map'))->name('marketplace.map');
