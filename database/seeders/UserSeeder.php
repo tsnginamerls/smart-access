@@ -37,17 +37,29 @@ class UserSeeder extends Seeder
             ]
         );
 
-        Seller::firstOrCreate(
+        $demoSeller = Seller::firstOrCreate(
             ['user_id' => $sellerUser->id],
             [
-                'business_name' => 'Maria\'s Delicacies',
-                'bio'           => 'Homemade local delicacies made with love.',
-                'lgu_verified'  => true,
-                'verified_by'   => $admin->id,
-                'verified_at'   => now(),
+                'business_name'   => 'Maria\'s Delicacies',
+                'bio'             => 'Homemade local delicacies made with love.',
+                'lgu_verified'    => true,
+                'verified_by'     => $admin->id,
+                'verified_at'     => now(),
                 'capacity_status' => 'available',
+                'latitude'        => 9.2372,
+                'longitude'       => 125.9753,
+                'address'         => 'Barangay Poblacion, Carrascal, Surigao del Sur',
             ]
         );
+
+        // Backfill location if the record already existed without coordinates
+        if (! $demoSeller->latitude) {
+            $demoSeller->update([
+                'latitude'  => 9.2372,
+                'longitude' => 125.9753,
+                'address'   => 'Barangay Poblacion, Carrascal, Surigao del Sur',
+            ]);
+        }
 
         // Demo buyer
         User::firstOrCreate(

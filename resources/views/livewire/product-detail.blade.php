@@ -13,14 +13,32 @@
 
         {{-- Image Gallery --}}
         <div>
+            @php
+                $imgs       = $product->images;
+                $firstImg   = $imgs->isNotEmpty() ? asset('storage/' . $imgs->first()->path) : null;
+                $thumbUrl   = $product->thumbnail ? asset('storage/' . $product->thumbnail) : null;
+                $primarySrc = $firstImg ?: $thumbUrl;
+                $emoji      = $product->category->icon ?? '🛍️';
+            @endphp
             <div class="relative overflow-hidden rounded-2xl bg-stone-100 aspect-square border border-stone-200 shadow-sm">
-                @if($product->images->isNotEmpty())
-                    <img :src="activeImg || '{{ asset('storage/' . $product->images->first()->path) }}'"
+                @if($primarySrc)
+                    <img :src="activeImg || '{{ $primarySrc }}'"
                          alt="{{ $product->name_en }}"
-                         class="w-full h-full object-cover">
+                         class="w-full h-full object-cover"
+                         id="prod-main-img"
+                         onerror="(function(img){
+                             var t='{{ $thumbUrl }}';
+                             var fb=document.getElementById('prod-img-fb');
+                             img.onerror=null;
+                             if(t&&img.src!==t){img.src=t;img.onerror=function(){img.onerror=null;img.style.display='none';if(fb)fb.style.display='flex';};}
+                             else{img.style.display='none';if(fb)fb.style.display='flex';}
+                         })(this)">
+                    <div id="prod-img-fb" class="w-full h-full items-center justify-center text-7xl" style="display:none">
+                        {{ $emoji }}
+                    </div>
                 @else
                     <div class="w-full h-full flex items-center justify-center text-7xl">
-                        {{ $product->category->icon ?? '🛍️' }}
+                        {{ $emoji }}
                     </div>
                 @endif
 

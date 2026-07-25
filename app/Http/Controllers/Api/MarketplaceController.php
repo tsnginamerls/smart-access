@@ -10,22 +10,28 @@ class MarketplaceController extends Controller
 {
     public function mapData(): JsonResponse
     {
-        $sellers = Seller::with(['user.barangay', 'products' => fn ($q) => $q->where('active', true)])
+        $sellers = Seller::with([
+                'user.barangay',
+                'products' => fn ($q) => $q->where('active', true)->with('reviews'),
+            ])
             ->where('lgu_verified', true)
             ->whereNotNull('latitude')
             ->whereNotNull('longitude')
             ->get()
             ->map(fn ($s) => [
-                'id'            => $s->id,
-                'user_name'     => $s->user->name,
-                'business_name' => $s->business_name,
-                'barangay'      => $s->user->barangay?->name,
-                'address'       => $s->address,
-                'latitude'      => (float) $s->latitude,
-                'longitude'     => (float) $s->longitude,
-                'lgu_verified'  => $s->lgu_verified,
-                'product_count' => $s->products->count(),
-                'avg_rating'    => round($s->products->flatMap->reviews->avg('rating') ?? 0, 1),
+                'id'              => $s->id,
+                'user_name'       => $s->user->name,
+                'business_name'   => $s->business_name,
+                'barangay'        => $s->user->barangay?->name,
+                'address'         => $s->address,
+                'latitude'        => (float) $s->latitude,
+                'longitude'       => (float) $s->longitude,
+                'lgu_verified'    => $s->lgu_verified,
+                'product_count'   => $s->products->count(),
+                'avg_rating'      => round(
+                    $s->products->flatMap(fn ($p) => $p->reviews)->avg('rating') ?? 0,
+                    1
+                ),
                 'capacity_status' => $s->capacity_status,
             ]);
 

@@ -52,26 +52,38 @@ class WebAuthController extends Controller
             'avatar'      => 'nullable|image|mimes:jpeg,png,jpg,webp|max:2048',
         ]);
 
-        $user = User::create([
-            'name'        => $data['name'],
-            'phone'       => $data['phone'],
-            'email'       => $data['email'] ?? null,
-            'password'    => $data['password'],
-            'role'        => $data['role'],
-            'barangay_id' => $data['barangay_id'] ?? null,
-            'avatar'      => $request->hasFile('avatar')
-                                 ? $request->file('avatar')->store('avatars', 'public')
-                                 : null,
-        ]);
+        try {
+            $user = User::create([
+                'name'        => $data['name'],
+                'phone'       => $data['phone'],
+                'email'       => $data['email'] ?? null,
+                'password'    => $data['password'],
+                'role'        => $data['role'],
+                'barangay_id' => $data['barangay_id'] ?? null,
+                'avatar'      => $request->hasFile('avatar')
+                                     ? $request->file('avatar')->store('avatars', 'public')
+                                     : null,
+            ]);
 
-        if ($user->isSeller()) {
-            Seller::create(['user_id' => $user->id]);
+            if ($user->isSeller()) {
+                Seller::create(['user_id' => $user->id]);
+            }
+
+            Auth::login($user);
+            $request->session()->regenerate();
+
+            return $this->redirectByRole($user);
+        } catch (\Throwable $e) {
+            Log::error('Register failed: ' . $e->getMessage(), [
+                'file' => $e->getFile(),
+                'line' => $e->getLine(),
+                'name' => $data['name'] ?? null,
+                'role' => $data['role'] ?? null,
+            ]);
+            return back()->withInput()->withErrors([
+                'general' => 'Registration failed (' . class_basename($e) . '). Please try again or contact support.',
+            ]);
         }
-
-        Auth::login($user);
-        $request->session()->regenerate();
-
-        return $this->redirectByRole($user);
     }
 
     public function registerSellerPost(Request $request)

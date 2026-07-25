@@ -6,6 +6,7 @@ use App\Models\Barangay;
 use App\Models\Category;
 use App\Models\AuthenticitySeal;
 use App\Models\Product;
+use App\Models\ProductImage;
 use App\Models\Review;
 use App\Models\Seller;
 use App\Models\User;
@@ -183,6 +184,13 @@ class ProductSeeder extends Seeder
             if (! $product->thumbnail) {
                 $product->update(['thumbnail' => $data['thumbnail']]);
             }
+
+            // Ensure product_images record 0 points to the seed image.
+            // updateOrCreate repairs stale paths left by previous deploys.
+            ProductImage::updateOrCreate(
+                ['product_id' => $product->id, 'sort_order' => 0],
+                ['path' => $data['thumbnail']]
+            );
 
             // Generate authenticity seal + QR for each product
             if (! $product->authenticitySeal) {

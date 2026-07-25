@@ -299,16 +299,29 @@
             },
 
             async init() {
+                // Abort fetch after 10 s so the spinner never hangs forever
+                const ctrl = typeof AbortController !== 'undefined' ? new AbortController() : null;
+                const tid  = setTimeout(() => ctrl && ctrl.abort(), 10000);
                 try {
-                    const res = await fetch('/api/marketplace/map');
+                    const res = await fetch('/api/marketplace/map', ctrl ? { signal: ctrl.signal } : {});
+                    clearTimeout(tid);
                     this.sellers = await res.json();
                 } catch (e) {
+                    clearTimeout(tid);
                     this.sellers = [];
                 }
                 this.loading = false;
                 await this.$nextTick();
-                this.mapInstance = window.initMarketplaceMap('marketplace-map', this.sellers);
-                window._mapInstance = this.mapInstance;
+                // Retry in case map.js module hasn't executed yet (module timing edge case)
+                const tryInit = (attempts) => {
+                    if (typeof window.initMarketplaceMap === 'function') {
+                        this.mapInstance = window.initMarketplaceMap('marketplace-map', this.sellers);
+                        window._mapInstance = this.mapInstance;
+                    } else if (attempts > 0) {
+                        setTimeout(() => tryInit(attempts - 1), 100);
+                    }
+                };
+                tryInit(10);
             },
 
             focusSeller(seller) {
