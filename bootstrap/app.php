@@ -32,6 +32,19 @@ return Application::configure(basePath: dirname(__DIR__))
         ]);
     })
     ->withExceptions(function (Exceptions $exceptions): void {
+        // Log every HTTP 500 with full trace so Render's stderr shows the real cause.
+        $exceptions->report(function (\Throwable $e) {
+            if (! ($e instanceof \Illuminate\Validation\ValidationException)
+                && ! ($e instanceof \Illuminate\Auth\AuthenticationException)
+                && ! ($e instanceof \Symfony\Component\HttpKernel\Exception\HttpException)) {
+                \Illuminate\Support\Facades\Log::error(
+                    class_basename($e) . ': ' . $e->getMessage(),
+                    ['file' => $e->getFile(), 'line' => $e->getLine(),
+                     'trace' => implode("\n", array_slice(explode("\n", $e->getTraceAsString()), 0, 12))]
+                );
+            }
+        });
+
         $exceptions->shouldRenderJsonWhen(
             fn (Request $request) => $request->is('api/*'),
         );

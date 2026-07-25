@@ -80,9 +80,9 @@ class WebAuthController extends Controller
                 'name' => $data['name'] ?? null,
                 'role' => $data['role'] ?? null,
             ]);
-            return back()->withInput()->withErrors([
-                'general' => 'Registration failed (' . class_basename($e) . '). Please try again or contact support.',
-            ]);
+            return redirect()->route('register')
+                ->withInput()
+                ->withErrors(['general' => 'Registration failed (' . class_basename($e) . '). Please try again.']);
         }
     }
 
@@ -147,23 +147,26 @@ class WebAuthController extends Controller
 
         try {
             $code = $this->otp->send($request->phone);
+
+            $flash = [
+                'otp_sent'  => true,
+                'otp_phone' => $request->phone,
+            ];
+
+            // No SMS key → show code on screen (demo / staging mode)
+            if (empty(config('services.semaphore.key'))) {
+                $flash['otp_dev_code'] = $code;
+            }
+
+            return redirect()->route('login')->with($flash);
         } catch (\Throwable $e) {
-            Log::error("OTP send failed: {$e->getMessage()}");
-            return back()->withErrors(['phone' => 'Could not generate OTP. Please try again.']);
+            Log::error('OTP send failed: ' . $e->getMessage(), [
+                'file'  => $e->getFile(),
+                'line'  => $e->getLine(),
+                'phone' => $request->phone,
+            ]);
+            return redirect()->route('login')->withErrors(['phone' => 'Could not send OTP. Please try again.']);
         }
-
-        $flash = [
-            'otp_sent'  => true,
-            'otp_phone' => $request->phone,
-        ];
-
-        // If Semaphore is configured it already delivered the SMS via OtpService.
-        // When no key is set just show the code on screen (demo / staging mode).
-        if (empty(config('services.semaphore.key'))) {
-            $flash['otp_dev_code'] = $code;
-        }
-
-        return back()->with($flash);
     }
 
     public function otpVerifyPost(Request $request)
