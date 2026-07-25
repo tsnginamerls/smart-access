@@ -40,6 +40,7 @@ class ProductSeeder extends Seeder
                 'stock'        => 80,
                 'category_slug' => 'delicacies',
                 'featured'     => true,
+                'thumbnail'    => 'seed/bibingka.jpg',
             ],
             [
                 'name_en'      => 'Palapa Woven Basket',
@@ -51,6 +52,7 @@ class ProductSeeder extends Seeder
                 'stock'        => 25,
                 'category_slug' => 'handicrafts',
                 'featured'     => true,
+                'thumbnail'    => 'seed/basket.jpg',
             ],
             [
                 'name_en'      => 'Kakanin Suman',
@@ -62,6 +64,7 @@ class ProductSeeder extends Seeder
                 'stock'        => 120,
                 'category_slug' => 'delicacies',
                 'featured'     => false,
+                'thumbnail'    => 'seed/suman.jpg',
             ],
             [
                 'name_en'      => 'Wild Forest Honey',
@@ -73,6 +76,7 @@ class ProductSeeder extends Seeder
                 'stock'        => 40,
                 'category_slug' => 'honey',
                 'featured'     => true,
+                'thumbnail'    => 'seed/honey.jpg',
             ],
             [
                 'name_en'      => 'Virgin Coconut Oil (250ml)',
@@ -84,6 +88,7 @@ class ProductSeeder extends Seeder
                 'stock'        => 60,
                 'category_slug' => 'coconut',
                 'featured'     => false,
+                'thumbnail'    => 'seed/coconut-oil.jpg',
             ],
             [
                 'name_en'      => 'Abaca Wall Decor',
@@ -95,6 +100,7 @@ class ProductSeeder extends Seeder
                 'stock'        => 15,
                 'category_slug' => 'woven',
                 'featured'     => true,
+                'thumbnail'    => 'seed/abaca.jpg',
             ],
             [
                 'name_en'      => 'Pickled Papaya (Atsara)',
@@ -106,6 +112,7 @@ class ProductSeeder extends Seeder
                 'stock'        => 90,
                 'category_slug' => 'preserved',
                 'featured'     => false,
+                'thumbnail'    => 'seed/atsara.jpg',
             ],
             [
                 'name_en'      => 'Bamboo Serving Tray',
@@ -117,6 +124,7 @@ class ProductSeeder extends Seeder
                 'stock'        => 18,
                 'category_slug' => 'bamboo',
                 'featured'     => false,
+                'thumbnail'    => 'seed/bamboo.webp',
             ],
             [
                 'name_en'      => 'Organic Sweet Potato',
@@ -128,6 +136,7 @@ class ProductSeeder extends Seeder
                 'stock'        => 200,
                 'category_slug' => 'produce',
                 'featured'     => false,
+                'thumbnail'    => 'seed/kamote.jpg',
             ],
             [
                 'name_en'      => 'Coconut Vinegar (500ml)',
@@ -139,6 +148,7 @@ class ProductSeeder extends Seeder
                 'stock'        => 75,
                 'category_slug' => 'preserved',
                 'featured'     => false,
+                'thumbnail'    => 'seed/vinegar.jpg',
             ],
         ];
 
@@ -165,8 +175,14 @@ class ProductSeeder extends Seeder
                     'active'         => true,
                     'featured'       => $data['featured'],
                     'seasonal'       => false,
+                    'thumbnail'      => $data['thumbnail'],
                 ]
             );
+
+            // Backfill thumbnail on existing records that don't have one
+            if (! $product->thumbnail) {
+                $product->update(['thumbnail' => $data['thumbnail']]);
+            }
 
             // Generate authenticity seal + QR for each product
             if (! $product->authenticitySeal) {

@@ -3,6 +3,10 @@ set -e
 
 cd /var/www/html
 
+echo "[start] Copying seed product images to storage..."
+mkdir -p storage/app/public/seed
+cp -n public/images/seed/* storage/app/public/seed/ 2>/dev/null || true
+
 echo "[start] Creating storage symlink..."
 php artisan storage:link --force 2>/dev/null || true
 
