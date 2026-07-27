@@ -154,17 +154,12 @@
                             </div>
                         @endif
 
-                        {{-- Bottom: icon + name --}}
+                        {{-- Bottom: name --}}
                         <div class="absolute bottom-0 left-0 right-0 p-4">
-                            <div class="flex items-end gap-2.5">
-                                <span class="text-2xl leading-none drop-shadow-lg">{{ $cat->icon }}</span>
-                                <div>
-                                    <p class="text-white font-bold text-sm leading-tight drop-shadow-md">{{ $cat->name_en }}</p>
-                                    @if($cat->products_count === 0)
-                                        <p class="text-white/60 text-[11px] mt-0.5">Coming soon</p>
-                                    @endif
-                                </div>
-                            </div>
+                            <p class="text-white font-bold text-sm leading-tight drop-shadow-md">{{ $cat->name_en }}</p>
+                            @if($cat->products_count === 0)
+                                <p class="text-white/60 text-[11px] mt-0.5">Coming soon</p>
+                            @endif
                         </div>
                     </a>
                 @endforeach

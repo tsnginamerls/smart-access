@@ -22,7 +22,8 @@
             @endphp
             <div class="relative overflow-hidden rounded-2xl bg-stone-100 aspect-square border border-stone-200 shadow-sm">
                 @if($primarySrc)
-                    <img :src="activeImg || '{{ $primarySrc }}'"
+                    <img src="{{ $primarySrc }}"
+                         :src="activeImg || '{{ $primarySrc }}'"
                          alt="{{ $product->name_en }}"
                          class="w-full h-full object-cover"
                          id="prod-main-img"

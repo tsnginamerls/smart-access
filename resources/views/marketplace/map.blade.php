@@ -7,6 +7,7 @@
     @vite(['resources/css/app.css', 'resources/js/app.js', 'resources/js/map.js'])
     @livewireStyles
     <style>
+        [x-cloak] { display: none !important; }
         .leaflet-popup-content-wrapper { border-radius: 12px !important; box-shadow: 0 8px 24px rgba(0,0,0,.18) !important; }
         .leaflet-popup-tip-container   { display: none !important; }
         .leaflet-container             { cursor: grab; font-family: system-ui, sans-serif; }
@@ -132,7 +133,7 @@
                     <div id="marketplace-map"></div>
 
                     {{-- Loading overlay --}}
-                    <div x-show="loading"
+                    <div x-show="loading" x-cloak
                          class="absolute inset-0 bg-stone-100/80 flex items-center justify-center z-[1000] rounded-2xl">
                         <div class="text-center">
                             <div class="w-10 h-10 border-4 border-orange-500 border-t-transparent rounded-full animate-spin mx-auto mb-2"></div>
