@@ -54,17 +54,17 @@ class WebAuthController extends Controller
 
     public function registerPost(Request $request)
     {
-        $data = $request->validate([
-            'name'        => 'required|string|max:255',
-            'phone'       => 'required|string|unique:users,phone',
-            'email'       => 'nullable|email|unique:users,email',
-            'password'    => 'required|string|min:8|confirmed',
-            'role'        => 'required|in:buyer,seller',
-            'barangay_id' => 'nullable|exists:barangays,id',
-            'avatar'      => 'nullable|image|mimes:jpeg,png,jpg,webp|max:2048',
-        ]);
-
         try {
+            $data = $request->validate([
+                'name'        => 'required|string|max:255',
+                'phone'       => 'required|string|unique:users,phone',
+                'email'       => 'nullable|email|unique:users,email',
+                'password'    => 'required|string|min:8|confirmed',
+                'role'        => 'required|in:buyer,seller',
+                'barangay_id' => 'nullable|exists:barangays,id',
+                'avatar'      => 'nullable|image|mimes:jpeg,png,jpg,webp|max:2048',
+            ]);
+
             $user = User::create([
                 'name'        => $data['name'],
                 'phone'       => $data['phone'],
@@ -85,12 +85,13 @@ class WebAuthController extends Controller
             $request->session()->regenerate();
 
             return $this->redirectByRole($user);
+        } catch (ValidationException $e) {
+            throw $e; // normal field errors — let framework redirect back with messages
         } catch (\Throwable $e) {
             Log::error('Register failed: ' . $e->getMessage(), [
-                'file' => $e->getFile(),
-                'line' => $e->getLine(),
-                'name' => $data['name'] ?? null,
-                'role' => $data['role'] ?? null,
+                'file'  => $e->getFile(),
+                'line'  => $e->getLine(),
+                'phone' => $request->input('phone'),
             ]);
             return redirect()->route('register')
                 ->withInput()
@@ -100,23 +101,23 @@ class WebAuthController extends Controller
 
     public function registerSellerPost(Request $request)
     {
-        $data = $request->validate([
-            'name'                   => 'required|string|max:255',
-            'phone'                  => 'required|string|unique:users,phone',
-            'password'               => 'required|string|min:8|confirmed',
-            'barangay_id'            => 'required|exists:barangays,id',
-            'business_name'          => 'required|string|max:255',
-            'bio'                    => 'required|string|max:1000',
-            'latitude'               => 'required|numeric',
-            'longitude'              => 'required|numeric',
-            'address'                => 'required|string|max:500',
-            'avatar'                 => 'nullable|image|mimes:jpeg,png,jpg,webp|max:2048',
-            'dti_cert'               => 'nullable|file|mimes:jpeg,png,jpg,pdf|max:5120',
-            'sanitary_permit'        => 'nullable|file|mimes:jpeg,png,jpg,pdf|max:5120',
-            'barangay_clearance'     => 'nullable|file|mimes:jpeg,png,jpg,pdf|max:5120',
-        ]);
-
         try {
+            $data = $request->validate([
+                'name'               => 'required|string|max:255',
+                'phone'              => 'required|string|unique:users,phone',
+                'password'           => 'required|string|min:8|confirmed',
+                'barangay_id'        => 'required|exists:barangays,id',
+                'business_name'      => 'required|string|max:255',
+                'bio'                => 'required|string|max:1000',
+                'latitude'           => 'required|numeric',
+                'longitude'          => 'required|numeric',
+                'address'            => 'required|string|max:500',
+                'avatar'             => 'nullable|image|mimes:jpeg,png,jpg,webp|max:2048',
+                'dti_cert'           => 'nullable|file|mimes:jpeg,png,jpg,pdf|max:5120',
+                'sanitary_permit'    => 'nullable|file|mimes:jpeg,png,jpg,pdf|max:5120',
+                'barangay_clearance' => 'nullable|file|mimes:jpeg,png,jpg,pdf|max:5120',
+            ]);
+
             $user = User::create([
                 'name'        => $data['name'],
                 'phone'       => $data['phone'],
@@ -152,12 +153,13 @@ class WebAuthController extends Controller
             $request->session()->regenerate();
 
             return redirect()->route('seller.pending');
+        } catch (ValidationException $e) {
+            throw $e;
         } catch (\Throwable $e) {
             Log::error('Seller register failed: ' . $e->getMessage(), [
                 'file'  => $e->getFile(),
                 'line'  => $e->getLine(),
-                'name'  => $data['name'] ?? null,
-                'phone' => $data['phone'] ?? null,
+                'phone' => $request->input('phone'),
             ]);
             return redirect()->route('register.seller')
                 ->withInput()
