@@ -1,7 +1,10 @@
 import './bootstrap';
+import Alpine from 'alpinejs';
 
-// Global Alpine component factories — called by x-data in blade templates.
-// Livewire 4 bundles and starts Alpine; do NOT import or start Alpine here.
+// Make Alpine available globally so Livewire can detect and reuse it,
+// and so it's available on every page (guest + authenticated).
+window.Alpine = Alpine;
+Alpine.start();
 
 window.recommendations = function (productId) {
     return {

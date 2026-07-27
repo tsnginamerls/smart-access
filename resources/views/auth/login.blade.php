@@ -43,7 +43,7 @@
         </div>
 
         {{-- Password tab --}}
-        <div x-show="tab==='password'" x-transition:enter="transition ease-out duration-150" x-transition:enter-start="opacity-0" x-transition:enter-end="opacity-100">
+        <div x-show="tab==='password'" x-cloak x-transition:enter="transition ease-out duration-150" x-transition:enter-start="opacity-0" x-transition:enter-end="opacity-100">
             <form method="POST" action="{{ route('login.post') }}" class="space-y-5">
                 @csrf
                 <div>
@@ -90,7 +90,7 @@
         </div>
 
         {{-- OTP tab --}}
-        <div x-show="tab==='otp'" x-transition:enter="transition ease-out duration-150" x-transition:enter-start="opacity-0" x-transition:enter-end="opacity-100"
+        <div x-show="tab==='otp'" x-cloak x-transition:enter="transition ease-out duration-150" x-transition:enter-start="opacity-0" x-transition:enter-end="opacity-100"
              x-data="{ sent: {{ session('otp_sent') ? 'true' : 'false' }} }">
             <div x-show="!sent">
                 <form method="POST" action="{{ route('otp.send') }}" class="space-y-5">

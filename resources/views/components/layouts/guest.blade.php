@@ -7,6 +7,7 @@
     <title>{{ $title ?? 'Welcome' }} — Smart Market</title>
     @vite(['resources/css/app.css', 'resources/js/app.js'])
     @livewireStyles
+    <style>[x-cloak] { display: none !important; }</style>
 </head>
 <body class="h-full bg-gradient-to-br from-orange-50 via-amber-50/40 to-stone-100 font-sans antialiased">
     <div class="min-h-screen flex flex-col justify-center py-12 sm:px-6 lg:px-8">

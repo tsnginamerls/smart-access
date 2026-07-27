@@ -24,20 +24,32 @@ class WebAuthController extends Controller
             'password' => 'required|string',
         ]);
 
-        $user = User::where('email', $data['login'])
-            ->orWhere('phone', $data['login'])
-            ->first();
+        try {
+            $user = User::where('email', $data['login'])
+                ->orWhere('phone', $data['login'])
+                ->first();
 
-        if (! $user || ! Hash::check($data['password'], $user->password)) {
-            throw ValidationException::withMessages(['login' => 'Invalid credentials.']);
+            if (! $user || ! Hash::check($data['password'], $user->password)) {
+                throw ValidationException::withMessages(['login' => 'Invalid credentials.']);
+            }
+
+            Auth::login($user, $request->boolean('remember'));
+            $request->session()->regenerate();
+
+            AuditService::log('auth.login', "User logged in: {$user->name} ({$user->role})", $user);
+
+            return $this->redirectByRole($user);
+        } catch (ValidationException $e) {
+            throw $e; // let the framework handle validation errors normally
+        } catch (\Throwable $e) {
+            Log::error('Login failed: ' . $e->getMessage(), [
+                'file'  => $e->getFile(),
+                'line'  => $e->getLine(),
+                'login' => $data['login'] ?? null,
+            ]);
+            return redirect()->route('login')
+                ->withErrors(['login' => 'Login failed (' . class_basename($e) . '). Please try again.']);
         }
-
-        Auth::login($user, $request->boolean('remember'));
-        $request->session()->regenerate();
-
-        AuditService::log('auth.login', "User logged in: {$user->name} ({$user->role})", $user);
-
-        return $this->redirectByRole($user);
     }
 
     public function registerPost(Request $request)
@@ -104,41 +116,53 @@ class WebAuthController extends Controller
             'barangay_clearance'     => 'nullable|file|mimes:jpeg,png,jpg,pdf|max:5120',
         ]);
 
-        $user = User::create([
-            'name'        => $data['name'],
-            'phone'       => $data['phone'],
-            'password'    => $data['password'],
-            'role'        => 'seller',
-            'barangay_id' => $data['barangay_id'] ?? null,
-            'avatar'      => $request->hasFile('avatar')
-                                 ? $request->file('avatar')->store('avatars', 'public')
-                                 : null,
-        ]);
+        try {
+            $user = User::create([
+                'name'        => $data['name'],
+                'phone'       => $data['phone'],
+                'password'    => $data['password'],
+                'role'        => 'seller',
+                'barangay_id' => $data['barangay_id'] ?? null,
+                'avatar'      => $request->hasFile('avatar')
+                                     ? $request->file('avatar')->store('avatars', 'public')
+                                     : null,
+            ]);
 
-        Seller::create([
-            'user_id'                 => $user->id,
-            'business_name'           => $data['business_name'] ?? null,
-            'bio'                     => $data['bio'] ?? null,
-            'latitude'                => $data['latitude'] ?? null,
-            'longitude'               => $data['longitude'] ?? null,
-            'address'                 => $data['address'] ?? null,
-            'dti_cert_path'           => $request->hasFile('dti_cert')
-                                            ? $request->file('dti_cert')->store('sellers/docs', 'public')
-                                            : null,
-            'sanitary_permit_path'    => $request->hasFile('sanitary_permit')
-                                            ? $request->file('sanitary_permit')->store('sellers/docs', 'public')
-                                            : null,
-            'barangay_clearance_path' => $request->hasFile('barangay_clearance')
-                                            ? $request->file('barangay_clearance')->store('sellers/docs', 'public')
-                                            : null,
-        ]);
+            Seller::create([
+                'user_id'                 => $user->id,
+                'business_name'           => $data['business_name'] ?? null,
+                'bio'                     => $data['bio'] ?? null,
+                'latitude'                => $data['latitude'] ?? null,
+                'longitude'               => $data['longitude'] ?? null,
+                'address'                 => $data['address'] ?? null,
+                'dti_cert_path'           => $request->hasFile('dti_cert')
+                                                ? $request->file('dti_cert')->store('sellers/docs', 'public')
+                                                : null,
+                'sanitary_permit_path'    => $request->hasFile('sanitary_permit')
+                                                ? $request->file('sanitary_permit')->store('sellers/docs', 'public')
+                                                : null,
+                'barangay_clearance_path' => $request->hasFile('barangay_clearance')
+                                                ? $request->file('barangay_clearance')->store('sellers/docs', 'public')
+                                                : null,
+            ]);
 
-        AuditService::log('auth.register', "New seller registered: {$user->name} (phone: {$user->phone})", $user);
+            AuditService::log('auth.register', "New seller registered: {$user->name} (phone: {$user->phone})", $user);
 
-        Auth::login($user);
-        $request->session()->regenerate();
+            Auth::login($user);
+            $request->session()->regenerate();
 
-        return redirect()->route('seller.pending');
+            return redirect()->route('seller.pending');
+        } catch (\Throwable $e) {
+            Log::error('Seller register failed: ' . $e->getMessage(), [
+                'file'  => $e->getFile(),
+                'line'  => $e->getLine(),
+                'name'  => $data['name'] ?? null,
+                'phone' => $data['phone'] ?? null,
+            ]);
+            return redirect()->route('register.seller')
+                ->withInput()
+                ->withErrors(['general' => 'Registration failed (' . class_basename($e) . '). Please try again.']);
+        }
     }
 
     public function otpSendPost(Request $request)
@@ -176,21 +200,33 @@ class WebAuthController extends Controller
             'code'  => 'required|string|size:6',
         ]);
 
-        if (! $this->otp->verify($data['phone'], $data['code'])) {
-            throw ValidationException::withMessages(['code' => 'Invalid or expired OTP.']);
+        try {
+            if (! $this->otp->verify($data['phone'], $data['code'])) {
+                throw ValidationException::withMessages(['code' => 'Invalid or expired OTP.']);
+            }
+
+            $user = User::where('phone', $data['phone'])->first();
+
+            if (! $user) {
+                return redirect()->route('register')->withErrors(['phone' => 'No account found. Please register first.']);
+            }
+
+            $user->update(['phone_verified_at' => now()]);
+            Auth::login($user);
+            $request->session()->regenerate();
+
+            return $this->redirectByRole($user);
+        } catch (ValidationException $e) {
+            throw $e;
+        } catch (\Throwable $e) {
+            Log::error('OTP verify failed: ' . $e->getMessage(), [
+                'file'  => $e->getFile(),
+                'line'  => $e->getLine(),
+                'phone' => $data['phone'] ?? null,
+            ]);
+            return redirect()->route('login')
+                ->withErrors(['code' => 'Verification failed (' . class_basename($e) . '). Please try again.']);
         }
-
-        $user = User::where('phone', $data['phone'])->first();
-
-        if (! $user) {
-            return redirect()->route('register')->withErrors(['phone' => 'No account found. Please register first.']);
-        }
-
-        $user->update(['phone_verified_at' => now()]);
-        Auth::login($user);
-        $request->session()->regenerate();
-
-        return $this->redirectByRole($user);
     }
 
     public function logout(Request $request)
