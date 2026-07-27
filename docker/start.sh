@@ -7,6 +7,10 @@ echo "[start] Copying seed product images to storage..."
 mkdir -p storage/app/public/seed
 cp -n public/images/seed/* storage/app/public/seed/ 2>/dev/null || true
 
+echo "[start] Ensuring writable directories exist..."
+mkdir -p storage/framework/sessions storage/framework/views storage/framework/cache/data
+chmod -R 775 storage
+
 echo "[start] Creating storage symlink..."
 php artisan storage:link --force 2>/dev/null || true
 
@@ -14,7 +18,16 @@ echo "[start] Running database migrations..."
 php artisan migrate --force
 
 echo "[start] Seeding database (skipped if data already exists)..."
-php artisan db:seed --force 2>/dev/null || true
+php artisan db:seed --force 2>&1 || true
+
+echo "[start] Clearing stale caches..."
+php artisan view:clear 2>/dev/null || true
+php artisan route:clear 2>/dev/null || true
+
+# Force session to file-based storage (no DB dependency, works on ephemeral containers)
+export SESSION_DRIVER=file
+# Force all log output to stderr so it appears in Render's log viewer
+export LOG_CHANNEL=stderr
 
 echo "[start] Caching config..."
 php artisan config:cache

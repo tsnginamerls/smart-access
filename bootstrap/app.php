@@ -32,17 +32,24 @@ return Application::configure(basePath: dirname(__DIR__))
         ]);
     })
     ->withExceptions(function (Exceptions $exceptions): void {
-        // Log every HTTP 500 with full trace so Render's stderr shows the real cause.
+        // Log ALL errors to stderr so they always appear in Render's log viewer,
+        // regardless of which LOG_CHANNEL the environment specifies.
         $exceptions->report(function (\Throwable $e) {
-            if (! ($e instanceof \Illuminate\Validation\ValidationException)
-                && ! ($e instanceof \Illuminate\Auth\AuthenticationException)
-                && ! ($e instanceof \Symfony\Component\HttpKernel\Exception\HttpException)) {
-                \Illuminate\Support\Facades\Log::error(
-                    class_basename($e) . ': ' . $e->getMessage(),
-                    ['file' => $e->getFile(), 'line' => $e->getLine(),
-                     'trace' => implode("\n", array_slice(explode("\n", $e->getTraceAsString()), 0, 12))]
-                );
+            if ($e instanceof \Illuminate\Validation\ValidationException
+                || $e instanceof \Illuminate\Auth\AuthenticationException) {
+                return; // these are normal user-flow events, not errors
             }
+            $code = $e instanceof \Symfony\Component\HttpKernel\Exception\HttpException
+                ? $e->getStatusCode() : 0;
+            // Only log non-4xx HTTP exceptions (we want 500s, not 404s or 403s)
+            if ($code >= 400 && $code < 500) {
+                return;
+            }
+            \Illuminate\Support\Facades\Log::channel('stderr')->error(
+                '[' . get_class($e) . '] ' . $e->getMessage(),
+                ['file' => $e->getFile(), 'line' => $e->getLine(),
+                 'trace' => implode("\n", array_slice(explode("\n", $e->getTraceAsString()), 0, 15))]
+            );
         });
 
         $exceptions->shouldRenderJsonWhen(
