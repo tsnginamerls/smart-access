@@ -398,8 +398,10 @@
 
     {{-- QR Seal --}}
     @if($product->authenticitySeal)
-        <div class="mt-10 bg-white border border-stone-200 rounded-2xl p-5 flex items-center gap-5">
-            <img src="{{ asset('storage/qrcodes/' . $product->authenticitySeal->qr_code . '.svg') }}" class="w-20 h-20 rounded-lg" alt="QR Code">
+        <div id="qr-seal-section" class="mt-10 bg-white border border-stone-200 rounded-2xl p-5 flex items-center gap-5">
+            <img src="{{ asset('storage/qrcodes/' . $product->authenticitySeal->qr_code . '.svg') }}"
+                 class="w-20 h-20 rounded-lg" alt="QR Code"
+                 onerror="document.getElementById('qr-seal-section').style.display='none'">
             <div>
                 <p class="font-semibold text-stone-800 text-sm mb-1">Authenticity Seal</p>
                 <p class="text-xs text-stone-500">Scan this QR code to verify the authenticity of this product.</p>

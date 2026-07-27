@@ -192,18 +192,21 @@ class ProductSeeder extends Seeder
                 ['path' => $data['thumbnail']]
             );
 
-            // Generate authenticity seal + QR for each product
-            if (! $product->authenticitySeal) {
+            // Generate authenticity seal + QR for each product.
+            // Always regenerate the SVG file — Render's ephemeral storage loses generated
+            // files on redeploy even when the DB record already exists.
+            $seal = $product->authenticitySeal;
+            if (! $seal) {
                 $qrCode = Str::uuid()->toString();
-                Storage::disk('public')->put(
-                    "qrcodes/{$qrCode}.svg",
-                    QrCode::format('svg')->size(300)->generate(url("/verify/{$qrCode}"))
-                );
-                AuthenticitySeal::create([
+                $seal = AuthenticitySeal::create([
                     'product_id' => $product->id,
                     'qr_code'    => $qrCode,
                 ]);
             }
+            Storage::disk('public')->put(
+                "qrcodes/{$seal->qr_code}.svg",
+                QrCode::format('svg')->size(300)->generate(url("/verify/{$seal->qr_code}"))
+            );
 
             // Seed a couple of reviews per featured product
             if ($data['featured'] && $buyer) {
