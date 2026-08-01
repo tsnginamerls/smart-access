@@ -24,9 +24,11 @@ echo "[start] Clearing stale caches..."
 php artisan view:clear 2>/dev/null || true
 php artisan route:clear 2>/dev/null || true
 
-# Force session to file-based storage (no DB dependency, works on ephemeral containers)
-export SESSION_DRIVER=file
-# Force all log output to stderr so it appears in Render's log viewer
+# Cookie sessions: no filesystem or DB writes — works perfectly on ephemeral containers.
+# File sessions fail when runtime-created dirs are owned by root, not www-data.
+export SESSION_DRIVER=cookie
+export SESSION_ENCRYPT=false
+# All log output to stderr so it appears in Render's log viewer
 export LOG_CHANNEL=stderr
 
 echo "[start] Caching config..."

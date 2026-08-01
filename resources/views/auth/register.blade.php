@@ -1,13 +1,8 @@
 <x-layouts.guest title="Create Account">
 
-    <div class="text-center mb-7">
-        <div class="w-14 h-14 bg-orange-100 rounded-2xl flex items-center justify-center mx-auto mb-4">
-            <svg class="w-7 h-7 text-orange-600" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M18 9v3m0 0v3m0-3h3m-3 0h-3m-2-5a4 4 0 11-8 0 4 4 0 018 0zM3 20a6 6 0 0112 0v1H3v-1z"/>
-            </svg>
-        </div>
-        <h2 class="text-2xl font-bold text-stone-800 mb-1">Create your account</h2>
-        <p class="text-stone-400 text-sm">Join Smart Market as a buyer</p>
+    <div class="mb-7">
+        <h1 class="text-2xl font-bold text-stone-900 tracking-tight mb-1">Create your account</h1>
+        <p class="text-stone-500 text-sm">Join Smart Market as a buyer</p>
     </div>
 
     @if($errors->any())
@@ -208,9 +203,9 @@
         </button>
     </form>
 
-    <div class="mt-7 pt-5 border-t border-stone-100 text-center space-y-2 text-sm text-stone-500">
-        <p>Already have an account? <a href="{{ route('login') }}" class="text-orange-600 font-semibold hover:underline">Sign in</a></p>
-        <p>Selling products? <a href="{{ route('register.seller') }}" class="text-orange-600 font-semibold hover:underline">Register as Seller</a></p>
+    <div class="mt-8 pt-6 border-t border-stone-100 space-y-2.5 text-sm text-stone-500">
+        <p>Already have an account? <a href="{{ route('login') }}" class="text-orange-600 font-semibold hover:text-orange-700 hover:underline">Sign in</a></p>
+        <p>Selling products? <a href="{{ route('register.seller') }}" class="text-orange-600 font-semibold hover:text-orange-700 hover:underline">Register as Seller</a></p>
     </div>
 
 </x-layouts.guest>
