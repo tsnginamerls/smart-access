@@ -27,6 +27,7 @@ php artisan route:clear 2>/dev/null || true
 
 # Cookie sessions: no filesystem or DB writes — works perfectly on ephemeral containers.
 # File sessions fail when runtime-created dirs are owned by root, not www-data.
+export APP_DEBUG=true
 export SESSION_DRIVER=cookie
 export SESSION_ENCRYPT=false
 # All log output to stderr so it appears in Render's log viewer
