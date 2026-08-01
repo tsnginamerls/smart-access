@@ -13,8 +13,8 @@ class SmsService
 
     public function __construct()
     {
-        $this->apiKey = config('services.semaphore.key', '');
-        $this->senderName = config('services.semaphore.sender', 'SmartMkt');
+        $this->apiKey = config('services.semaphore.key') ?? '';
+        $this->senderName = config('services.semaphore.sender') ?? 'SmartMkt';
     }
 
     public function send(string $phone, string $message): bool
