@@ -9,6 +9,7 @@ cp -n public/images/seed/* storage/app/public/seed/ 2>/dev/null || true
 
 echo "[start] Ensuring writable directories exist..."
 mkdir -p storage/framework/sessions storage/framework/views storage/framework/cache/data
+chown -R www-data:www-data storage
 chmod -R 775 storage
 
 echo "[start] Creating storage symlink..."

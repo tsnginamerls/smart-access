@@ -44,7 +44,7 @@ services:
 
       # Session & Cache
       - key: SESSION_DRIVER
-        value: database
+        value: cookie
       - key: SESSION_LIFETIME
         value: 120
       - key: CACHE_STORE

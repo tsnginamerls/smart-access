@@ -55,31 +55,48 @@
             </p>
 
             <ul class="space-y-3">
-                @foreach([
-                    ['M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z', 'Farm-fresh produce, harvested to order'],
-                    ['M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z', 'Authentic handicrafts by local artisans'],
-                    ['M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z', 'LGU-verified sellers you can trust'],
-                    ['M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z', 'Secure GCash payments via PayMongo'],
-                ] as [$path, $label])
                 <li class="flex items-start gap-2.5 text-white/85 text-sm">
                     <svg class="w-4 h-4 text-orange-200 mt-0.5 shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="{{ $path }}"/>
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z"/>
                     </svg>
-                    {{ $label }}
+                    Farm-fresh produce, harvested to order
                 </li>
-                @endforeach
+                <li class="flex items-start gap-2.5 text-white/85 text-sm">
+                    <svg class="w-4 h-4 text-orange-200 mt-0.5 shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z"/>
+                    </svg>
+                    Authentic handicrafts by local artisans
+                </li>
+                <li class="flex items-start gap-2.5 text-white/85 text-sm">
+                    <svg class="w-4 h-4 text-orange-200 mt-0.5 shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z"/>
+                    </svg>
+                    LGU-verified sellers you can trust
+                </li>
+                <li class="flex items-start gap-2.5 text-white/85 text-sm">
+                    <svg class="w-4 h-4 text-orange-200 mt-0.5 shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z"/>
+                    </svg>
+                    Secure GCash payments via PayMongo
+                </li>
             </ul>
         </div>
 
         {{-- Bottom: Stats --}}
         <div class="relative z-10 px-10 py-8 border-t border-white/15">
             <div class="grid grid-cols-3 gap-4">
-                @foreach([['50+','Sellers'],['200+','Products'],['10','Barangays']] as [$n, $l])
                 <div>
-                    <p class="text-2xl font-bold text-white">{{ $n }}</p>
-                    <p class="text-white/50 text-[11px] mt-0.5 font-medium">{{ $l }}</p>
+                    <p class="text-2xl font-bold text-white">50+</p>
+                    <p class="text-white/50 text-[11px] mt-0.5 font-medium">Sellers</p>
                 </div>
-                @endforeach
+                <div>
+                    <p class="text-2xl font-bold text-white">200+</p>
+                    <p class="text-white/50 text-[11px] mt-0.5 font-medium">Products</p>
+                </div>
+                <div>
+                    <p class="text-2xl font-bold text-white">10</p>
+                    <p class="text-white/50 text-[11px] mt-0.5 font-medium">Barangays</p>
+                </div>
             </div>
         </div>
     </aside>
