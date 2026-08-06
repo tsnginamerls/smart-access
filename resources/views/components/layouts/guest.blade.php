@@ -9,34 +9,72 @@
     @livewireStyles
     <style>
         [x-cloak] { display: none !important; }
+
         body {
+            margin: 0;
+            min-height: 100vh;
             background: linear-gradient(135deg, #6b1809 0%, #b83208 55%, #d97706 100%);
+            font-family: ui-sans-serif, system-ui, sans-serif;
+            -webkit-font-smoothing: antialiased;
         }
+
+        .guest-wrap {
+            min-height: 100vh;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            padding: 2.5rem 1rem;
+        }
+
+        .guest-col {
+            width: 100%;
+            max-width: 440px;
+        }
+
+        .guest-card {
+            background: #ffffff;
+            border-radius: 1rem;
+            overflow: hidden;
+            box-shadow:
+                0 24px 64px rgba(0, 0, 0, 0.40),
+                0 4px 16px rgba(0, 0, 0, 0.20);
+        }
+
+        .guest-stripe {
+            height: 3px;
+            background: linear-gradient(90deg, #7f1d1d, #ea580c, #d97706, #0d9488);
+        }
+
+        .guest-body {
+            padding: 2rem;
+        }
+
+        .guest-back {
+            display: block;
+            text-align: center;
+            margin-top: 1.25rem;
+            font-size: 0.75rem;
+            color: rgba(255,255,255,0.45);
+            text-decoration: none;
+            transition: color 0.15s;
+        }
+        .guest-back:hover { color: rgba(255,255,255,0.8); }
     </style>
 </head>
-<body class="min-h-screen font-sans antialiased">
+<body>
 
-    <div class="min-h-screen flex items-center justify-center p-4 py-10">
-        <div class="w-full max-w-[440px]">
+    <div class="guest-wrap">
+        <div class="guest-col">
 
-            {{-- Card --}}
-            <div class="bg-white rounded-2xl overflow-hidden"
-                 style="box-shadow: 0 24px 64px rgba(0,0,0,0.35), 0 4px 16px rgba(0,0,0,0.2);">
-                {{-- Accent stripe --}}
-                <div style="height:3px;background:linear-gradient(90deg,#7f1d1d,#ea580c,#d97706,#0d9488)"></div>
-                {{-- Content --}}
-                <div class="px-8 py-8">
+            <div class="guest-card">
+                <div class="guest-stripe"></div>
+                <div class="guest-body">
                     {{ $slot }}
                 </div>
             </div>
 
-            {{-- Back link --}}
-            <p class="text-center mt-5">
-                <a href="{{ route('home') }}"
-                   class="text-white/50 hover:text-white/80 text-xs transition-colors">
-                    ← Back to Smart Market
-                </a>
-            </p>
+            <a href="{{ route('home') }}" class="guest-back">← Back to Smart Market</a>
+
         </div>
     </div>
 
