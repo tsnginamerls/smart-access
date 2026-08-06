@@ -8,7 +8,7 @@
         </div>
         <div>
             <p class="text-sm font-bold text-stone-900 leading-none">Smart Market</p>
-            <p class="text-[11px] text-stone-400 mt-0.5">Carcanmadcarlan · Surigao del Sur</p>
+            <p class="text-[11px] text-stone-400 mt-0.5">Carrascal · Cantilan · Madrid · Carmen · Lanuza</p>
         </div>
     </div>
 
