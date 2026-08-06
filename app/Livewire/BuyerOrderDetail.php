@@ -16,6 +16,11 @@ class BuyerOrderDetail extends Component
         $this->order = $order->load(['items.product.seller.user', 'pickupPoint', 'buyer']);
     }
 
+    public function refresh(): void
+    {
+        $this->order = $this->order->fresh(['items.product.seller.user', 'pickupPoint', 'buyer']);
+    }
+
     public function render()
     {
         return view('livewire.buyer-order-detail');

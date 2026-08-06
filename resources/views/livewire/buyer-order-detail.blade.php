@@ -1,4 +1,5 @@
-<div x-data="{
+<div @if(!in_array($order->status, ['completed','cancelled'])) wire:poll.10s="refresh" @endif
+     x-data="{
     cancelling: false,
     confirmCancel: false,
     async doCancel() {
