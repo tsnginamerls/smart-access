@@ -1,8 +1,21 @@
 <x-layouts.guest title="Sign In">
 
+    {{-- Brand anchor — adds visual weight so the form doesn't float --}}
+    <div class="flex items-center gap-3 mb-8">
+        <div class="w-10 h-10 bg-orange-600 rounded-xl flex items-center justify-center shadow-sm shadow-orange-200/80 shrink-0">
+            <svg class="w-5 h-5 text-white" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.2" d="M16 11V7a4 4 0 00-8 0v4M5 9h14l1 12H4L5 9z"/>
+            </svg>
+        </div>
+        <div>
+            <p class="text-[11px] font-bold uppercase tracking-widest text-orange-600/80">Smart Market</p>
+            <p class="text-[11px] text-stone-400 leading-none mt-0.5">Carcanmadcarlan, Surigao del Sur</p>
+        </div>
+    </div>
+
     {{-- Heading --}}
     <div class="mb-7">
-        <h1 class="text-2xl font-bold text-stone-900 tracking-tight mb-1">Welcome back</h1>
+        <h1 class="text-[1.75rem] font-bold text-stone-900 tracking-tight leading-tight mb-1.5">Welcome back</h1>
         <p class="text-stone-500 text-sm">Sign in to your Smart Market account</p>
     </div>
 
@@ -25,27 +38,26 @@
         </div>
     @endif
 
-    {{-- Tab + Form --}}
     <div x-data="{ tab: '{{ session('otp_sent') ? 'otp' : 'password' }}', showPass: false }">
 
-        {{-- Tab switcher --}}
-        <div class="flex bg-stone-100 rounded-xl p-1 mb-6 text-sm font-medium gap-1">
+        {{-- Tab switcher — orange underline style --}}
+        <div class="flex border-b border-stone-200 mb-6">
             <button type="button" @click="tab='password'"
                     :class="tab==='password'
-                        ? 'bg-white text-stone-900 shadow-sm font-semibold'
-                        : 'text-stone-500 hover:text-stone-700'"
-                    class="flex-1 py-2.5 rounded-[10px] transition-all duration-150 flex items-center justify-center gap-1.5">
-                <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                        ? 'border-orange-600 text-orange-600 font-semibold'
+                        : 'border-transparent text-stone-400 hover:text-stone-600 font-medium'"
+                    class="flex-1 flex items-center justify-center gap-1.5 py-2.5 text-sm border-b-2 -mb-px transition-colors duration-150">
+                <svg class="w-3.5 h-3.5 shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                     <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 15v2m-6 4h12a2 2 0 002-2v-6a2 2 0 00-2-2H6a2 2 0 00-2 2v6a2 2 0 002 2zm10-10V7a4 4 0 00-8 0v4h8z"/>
                 </svg>
                 Password
             </button>
             <button type="button" @click="tab='otp'"
                     :class="tab==='otp'
-                        ? 'bg-white text-stone-900 shadow-sm font-semibold'
-                        : 'text-stone-500 hover:text-stone-700'"
-                    class="flex-1 py-2.5 rounded-[10px] transition-all duration-150 flex items-center justify-center gap-1.5">
-                <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                        ? 'border-orange-600 text-orange-600 font-semibold'
+                        : 'border-transparent text-stone-400 hover:text-stone-600 font-medium'"
+                    class="flex-1 flex items-center justify-center gap-1.5 py-2.5 text-sm border-b-2 -mb-px transition-colors duration-150">
+                <svg class="w-3.5 h-3.5 shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                     <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M8 10h.01M12 10h.01M16 10h.01M9 16H5a2 2 0 01-2-2V6a2 2 0 012-2h14a2 2 0 012 2v8a2 2 0 01-2 2h-5l-5 5v-5z"/>
                 </svg>
                 OTP (SMS)
@@ -61,7 +73,6 @@
             <form method="POST" action="{{ route('login.post') }}" class="space-y-4">
                 @csrf
 
-                {{-- Email / Phone --}}
                 <div>
                     <label class="block text-sm font-semibold text-stone-700 mb-1.5">Email or Phone</label>
                     <div class="relative">
@@ -73,16 +84,15 @@
                         <input name="login" type="text" value="{{ old('login') }}"
                                placeholder="email@example.com or 09xxxxxxxxx"
                                autocomplete="username"
-                               class="w-full border {{ $errors->has('login') ? 'border-red-400 bg-red-50 focus:ring-red-400' : 'border-stone-200 focus:ring-orange-500' }} rounded-xl pl-10 pr-4 py-3 text-sm bg-stone-50 focus:bg-white focus:outline-none focus:ring-2 focus:border-transparent transition-all"
+                               class="w-full border {{ $errors->has('login') ? 'border-red-400 bg-red-50' : 'border-stone-200 bg-stone-50 focus:bg-white' }} rounded-xl pl-10 pr-4 py-3 text-sm focus:outline-none focus:ring-2 focus:ring-orange-500/30 focus:border-orange-400 transition-all"
                                required autofocus>
                     </div>
                 </div>
 
-                {{-- Password --}}
                 <div>
                     <div class="flex items-center justify-between mb-1.5">
                         <label class="text-sm font-semibold text-stone-700">Password</label>
-                        <a href="{{ route('password.forgot') }}" class="text-xs text-orange-600 hover:text-orange-700 font-medium hover:underline">
+                        <a href="{{ route('password.forgot') }}" class="text-xs text-orange-600 hover:text-orange-700 font-medium">
                             Forgot password?
                         </a>
                     </div>
@@ -95,7 +105,7 @@
                         <input name="password"
                                :type="showPass ? 'text' : 'password'"
                                autocomplete="current-password"
-                               class="w-full border border-stone-200 rounded-xl pl-10 pr-11 py-3 text-sm bg-stone-50 focus:bg-white focus:outline-none focus:ring-2 focus:ring-orange-500 focus:border-transparent transition-all"
+                               class="w-full border border-stone-200 bg-stone-50 focus:bg-white rounded-xl pl-10 pr-11 py-3 text-sm focus:outline-none focus:ring-2 focus:ring-orange-500/30 focus:border-orange-400 transition-all"
                                required>
                         <button type="button" @click="showPass = !showPass"
                                 class="absolute right-3.5 top-1/2 -translate-y-1/2 text-stone-400 hover:text-stone-600 transition-colors p-0.5">
@@ -110,15 +120,14 @@
                     </div>
                 </div>
 
-                {{-- Remember me --}}
-                <div class="flex items-center gap-2">
+                <div class="flex items-center gap-2 pt-0.5">
                     <input type="checkbox" name="remember" id="remember"
                            class="w-4 h-4 accent-orange-600 rounded border-stone-300">
-                    <label for="remember" class="text-sm text-stone-600 cursor-pointer select-none">Keep me signed in</label>
+                    <label for="remember" class="text-sm text-stone-500 cursor-pointer select-none">Keep me signed in</label>
                 </div>
 
                 <button type="submit"
-                        class="w-full bg-orange-600 text-white font-semibold py-3 rounded-xl hover:bg-orange-700 active:scale-[0.98] transition-all shadow-sm shadow-orange-100 text-sm mt-1">
+                        class="w-full bg-orange-600 text-white font-semibold py-3.5 rounded-xl hover:bg-orange-700 active:scale-[0.98] transition-all text-sm shadow-md shadow-orange-500/20 mt-1">
                     Sign In
                 </button>
             </form>
@@ -131,7 +140,6 @@
              x-transition:enter-end="opacity-100 translate-y-0"
              x-data="{ sent: {{ session('otp_sent') ? 'true' : 'false' }} }">
 
-            {{-- Step 1: Enter phone --}}
             <div x-show="!sent">
                 <form method="POST" action="{{ route('otp.send') }}" class="space-y-4">
                     @csrf
@@ -145,22 +153,20 @@
                             </span>
                             <input name="phone" type="tel" placeholder="09xxxxxxxxx"
                                    value="{{ old('phone', session('otp_phone')) }}"
-                                   class="w-full border border-stone-200 rounded-xl pl-10 pr-4 py-3 text-sm bg-stone-50 focus:bg-white focus:outline-none focus:ring-2 focus:ring-orange-500 focus:border-transparent transition-all"
+                                   class="w-full border border-stone-200 bg-stone-50 focus:bg-white rounded-xl pl-10 pr-4 py-3 text-sm focus:outline-none focus:ring-2 focus:ring-orange-500/30 focus:border-orange-400 transition-all"
                                    required>
                         </div>
                         <p class="text-xs text-stone-400 mt-1.5">We'll send a 6-digit code to this number</p>
                     </div>
                     <button type="submit"
-                            class="w-full bg-orange-600 text-white font-semibold py-3 rounded-xl hover:bg-orange-700 active:scale-[0.98] transition-all shadow-sm shadow-orange-100 text-sm">
+                            class="w-full bg-orange-600 text-white font-semibold py-3.5 rounded-xl hover:bg-orange-700 active:scale-[0.98] transition-all text-sm shadow-md shadow-orange-500/20">
                         Send OTP Code
                     </button>
                 </form>
             </div>
 
-            {{-- Step 2: Enter code --}}
             <div x-show="sent">
                 @if(session('otp_sent'))
-                    {{-- Delivery status banner --}}
                     @if(session('otp_dev_code'))
                         <div class="bg-amber-50 border border-amber-200 rounded-xl px-4 py-3 mb-4 text-sm">
                             <p class="text-amber-800 font-semibold mb-2 flex items-center gap-1.5">
@@ -184,13 +190,13 @@
                         <div>
                             <label class="block text-sm font-semibold text-stone-700 mb-1.5">Enter 6-digit code</label>
                             <input name="code" type="text" maxlength="6" placeholder="000000"
-                                   class="w-full border border-stone-200 rounded-xl py-3.5 text-3xl tracking-[0.6em] text-center font-bold font-mono focus:outline-none focus:ring-2 focus:ring-orange-500 focus:border-transparent bg-stone-50 focus:bg-white transition-all"
+                                   class="w-full border border-stone-200 bg-stone-50 focus:bg-white rounded-xl py-3.5 text-3xl tracking-[0.6em] text-center font-bold font-mono focus:outline-none focus:ring-2 focus:ring-orange-500/30 focus:border-orange-400 transition-all"
                                    autocomplete="one-time-code" inputmode="numeric"
                                    x-on:input="if ($event.target.value.length === 6) $event.target.form.submit()">
                             <p class="text-xs text-stone-400 mt-1.5 text-center">Auto-submits when all 6 digits are entered</p>
                         </div>
                         <button type="submit"
-                                class="w-full bg-orange-600 text-white font-semibold py-3 rounded-xl hover:bg-orange-700 active:scale-[0.98] transition-all shadow-sm shadow-orange-100 text-sm">
+                                class="w-full bg-orange-600 text-white font-semibold py-3.5 rounded-xl hover:bg-orange-700 active:scale-[0.98] transition-all text-sm shadow-md shadow-orange-500/20">
                             Verify Code
                         </button>
                     </form>
@@ -200,20 +206,22 @@
 
     </div>
 
-    {{-- Divider + Register links --}}
-    <div class="mt-8 pt-6 border-t border-stone-100 space-y-2.5 text-sm text-stone-500">
-        <p>
-            Don't have an account?
-            <a href="{{ route('register') }}" class="text-orange-600 font-semibold hover:text-orange-700 hover:underline">
-                Register as buyer
-            </a>
-        </p>
-        <p>
-            Are you a seller?
-            <a href="{{ route('register.seller') }}" class="text-orange-600 font-semibold hover:text-orange-700 hover:underline">
-                Register your business
-            </a>
-        </p>
+    {{-- Bottom links --}}
+    <div class="mt-8 pt-6 border-t border-stone-100">
+        <div class="flex flex-col gap-2.5 text-sm">
+            <p class="text-stone-500">
+                Don't have an account?
+                <a href="{{ route('register') }}" class="text-orange-600 font-semibold hover:text-orange-700 ml-0.5">
+                    Register as buyer
+                </a>
+            </p>
+            <p class="text-stone-500">
+                Are you a seller?
+                <a href="{{ route('register.seller') }}" class="text-orange-600 font-semibold hover:text-orange-700 ml-0.5">
+                    Register your business
+                </a>
+            </p>
+        </div>
     </div>
 
 </x-layouts.guest>
