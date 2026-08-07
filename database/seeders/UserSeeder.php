@@ -61,6 +61,64 @@ class UserSeeder extends Seeder
             ]);
         }
 
+        // Demo seller: Violy
+        $violyBarangay = Barangay::where('name', 'Adlay')->first() ?? $barangay;
+        $violyUser = User::firstOrCreate(
+            ['email' => 'violy@gmail.com'],
+            [
+                'name'        => 'Violy Bungcaras',
+                'phone'       => '09333333333',
+                'password'    => Hash::make('password'),
+                'role'        => 'seller',
+                'barangay_id' => $violyBarangay?->id,
+            ]
+        );
+        $violySeller = Seller::firstOrCreate(
+            ['user_id' => $violyUser->id],
+            [
+                'business_name'   => 'Violy made',
+                'bio'             => 'Handcrafted local products from Adlay.',
+                'lgu_verified'    => true,
+                'verified_by'     => $admin->id,
+                'verified_at'     => now()->subMonths(1),
+                'capacity_status' => 'available',
+                'latitude'        => 9.2500,
+                'longitude'       => 125.9800,
+                'address'         => 'Adlay, Carrascal, Surigao del Sur',
+            ]
+        );
+        if (! $violySeller->lgu_verified) {
+            $violySeller->update(['lgu_verified' => true, 'verified_by' => $admin->id, 'verified_at' => now()->subMonths(1)]);
+        }
+
+        // Demo seller: Jovie
+        $jovieUser = User::firstOrCreate(
+            ['email' => 'jovie@gmail.com'],
+            [
+                'name'     => 'jovie',
+                'phone'    => '09444444444',
+                'password' => Hash::make('password'),
+                'role'     => 'seller',
+            ]
+        );
+        $jovieSeller = Seller::firstOrCreate(
+            ['user_id' => $jovieUser->id],
+            [
+                'business_name'   => 'joviewow',
+                'bio'             => 'Local native products and delicacies.',
+                'lgu_verified'    => true,
+                'verified_by'     => $admin->id,
+                'verified_at'     => now()->subMonths(2),
+                'capacity_status' => 'available',
+                'latitude'        => 9.2450,
+                'longitude'       => 125.9700,
+                'address'         => 'Carrascal, Surigao del Sur',
+            ]
+        );
+        if (! $jovieSeller->lgu_verified) {
+            $jovieSeller->update(['lgu_verified' => true, 'verified_by' => $admin->id, 'verified_at' => now()->subMonths(2)]);
+        }
+
         // Demo buyer
         User::firstOrCreate(
             ['email' => 'buyer@smartmarket.ph'],
