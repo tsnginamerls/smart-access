@@ -1,10 +1,7 @@
 import './bootstrap';
-import Alpine from 'alpinejs';
+import { Livewire, Alpine } from '../../vendor/livewire/livewire/dist/livewire.esm';
 
-// Make Alpine available globally so Livewire can detect and reuse it,
-// and so it's available on every page (guest + authenticated).
 window.Alpine = Alpine;
-Alpine.start();
 
 window.recommendations = function (productId) {
     return {
@@ -39,3 +36,5 @@ window.reviewsSection = function (productId, loggedIn) {
         }
     };
 };
+
+Livewire.start();

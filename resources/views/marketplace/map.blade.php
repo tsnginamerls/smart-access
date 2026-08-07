@@ -6,6 +6,7 @@
     <title>Marketplace Map — Smart Market</title>
     @vite(['resources/css/app.css', 'resources/js/app.js', 'resources/js/map.js'])
     @livewireStyles
+    @livewireScriptConfig
     <style>
         [x-cloak] { display: none !important; }
         .leaflet-popup-content-wrapper { border-radius: 12px !important; box-shadow: 0 8px 24px rgba(0,0,0,.18) !important; }
@@ -338,6 +339,6 @@
     }
     </script>
 
-    @livewireScripts
+
 </body>
 </html>

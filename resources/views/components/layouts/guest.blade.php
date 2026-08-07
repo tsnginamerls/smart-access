@@ -7,6 +7,7 @@
     <title>{{ $title ?? 'Welcome' }} — Smart Market</title>
     @vite(['resources/css/app.css', 'resources/js/app.js'])
     @livewireStyles
+    @livewireScriptConfig
     <style>
         [x-cloak] { display: none !important; }
 
@@ -78,6 +79,6 @@
         </div>
     </div>
 
-    @livewireScripts
+
 </body>
 </html>
