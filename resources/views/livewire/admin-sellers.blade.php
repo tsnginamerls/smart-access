@@ -187,175 +187,260 @@
         @endif
     </div>
 
-    {{-- ── Seller Detail Slide-Over Panel ── --}}
-    {{-- CRITICAL FIX: Use x-data + @click.stop on inner panel so clicks inside don't bubble to the backdrop --}}
+    {{-- ── Seller Review Modal (centered) ── --}}
     @if($viewingSeller)
+    @php
+        $s   = $viewingSeller;
+        $docs = [
+            ['path' => $s->dti_cert_path,           'label' => 'DTI Certificate',    'icon' => '🏛'],
+            ['path' => $s->sanitary_permit_path,    'label' => 'Sanitary Permit',    'icon' => '🧾'],
+            ['path' => $s->barangay_clearance_path, 'label' => 'Barangay Clearance', 'icon' => '📋'],
+        ];
+        $imageExts = ['jpg','jpeg','png','gif','webp'];
+    @endphp
+
+    {{-- Backdrop --}}
     <div x-data
          @click="$wire.closeView()"
-         class="fixed inset-0 z-50 flex"
-         style="background:rgba(28,25,23,0.5);backdrop-filter:blur(4px);"
+         @keydown.escape.window="$wire.closeView()"
+         class="fixed inset-0 z-50 flex items-center justify-center p-4 sm:p-6"
+         style="background:rgba(12,10,9,0.65);backdrop-filter:blur(6px);"
          x-transition:enter="transition ease-out duration-200"
          x-transition:enter-start="opacity-0"
-         x-transition:enter-end="opacity-100">
+         x-transition:enter-end="opacity-100"
+         x-transition:leave="transition ease-in duration-150"
+         x-transition:leave-start="opacity-100"
+         x-transition:leave-end="opacity-0">
 
-        {{-- Slide-over panel from right --}}
+        {{-- Modal card --}}
         <div @click.stop
-             class="ml-auto w-full max-w-lg h-full bg-white flex flex-col shadow-2xl"
-             x-transition:enter="transition ease-out duration-300"
-             x-transition:enter-start="translate-x-full"
-             x-transition:enter-end="translate-x-0">
+             class="relative bg-white rounded-2xl w-full max-w-2xl max-h-[92vh] flex flex-col shadow-2xl overflow-hidden"
+             x-transition:enter="transition ease-out duration-200"
+             x-transition:enter-start="opacity-0 scale-95 -translate-y-2"
+             x-transition:enter-end="opacity-100 scale-100 translate-y-0">
 
-            {{-- Header --}}
-            <div class="flex items-center justify-between px-6 py-4 border-b border-stone-100 shrink-0">
-                <div>
-                    <h2 class="text-base font-bold text-stone-900">Seller Registration</h2>
-                    <p class="text-xs text-stone-400 mt-0.5">Review details before approving or rejecting</p>
+            {{-- ── Header ── --}}
+            <div class="shrink-0 flex items-start justify-between gap-4 px-6 pt-5 pb-4 border-b border-stone-100">
+                <div class="flex items-center gap-3">
+                    <div class="w-11 h-11 rounded-full bg-gradient-to-br from-stone-700 to-stone-900 flex items-center justify-center text-white font-black text-base shrink-0">
+                        {{ strtoupper(substr($s->user->name ?? '?', 0, 1)) }}
+                    </div>
+                    <div>
+                        <h2 class="text-base font-bold text-stone-900 leading-tight">{{ $s->user->name }}</h2>
+                        <p class="text-xs text-stone-400 mt-0.5">{{ $s->user->email ?? $s->user->phone }} · Joined {{ $s->created_at->format('M d, Y') }}</p>
+                    </div>
                 </div>
-                <button wire:click="closeView()"
-                        class="w-8 h-8 bg-stone-100 rounded-lg flex items-center justify-center text-stone-500 hover:bg-stone-200 hover:text-stone-700 transition-all">
-                    <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M6 18L18 6M6 6l12 12"/></svg>
-                </button>
-            </div>
-
-            {{-- Scrollable body --}}
-            <div class="flex-1 overflow-y-auto px-6 py-5 space-y-6">
-
-                {{-- Identity card --}}
-                <div class="flex items-center gap-4 p-4 bg-stone-50 rounded-2xl border border-stone-100">
-                    <div class="w-12 h-12 rounded-full bg-gradient-to-br from-stone-700 to-stone-900 flex items-center justify-center text-white font-black text-lg shrink-0">
-                        {{ strtoupper(substr($viewingSeller->user->name ?? '?', 0, 1)) }}
-                    </div>
-                    <div class="flex-1 min-w-0">
-                        <p class="font-bold text-stone-900 text-sm">{{ $viewingSeller->user->name }}</p>
-                        <p class="text-xs text-stone-400 mt-0.5">Registered {{ $viewingSeller->created_at->format('F d, Y') }}</p>
-                    </div>
-                    @if($viewingSeller->lgu_verified)
-                        <span class="inline-flex items-center gap-1.5 text-xs font-bold text-emerald-700 bg-emerald-50 border border-emerald-200 px-3 py-1.5 rounded-full shrink-0">
+                <div class="flex items-center gap-2 shrink-0">
+                    @if($s->lgu_verified)
+                        <span class="inline-flex items-center gap-1 text-xs font-bold text-emerald-700 bg-emerald-50 border border-emerald-200 px-2.5 py-1 rounded-full">
                             <svg class="w-3 h-3" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M5 13l4 4L19 7"/></svg>
                             Verified
                         </span>
-                    @elseif($viewingSeller->rejection_reason)
-                        <span class="inline-flex items-center gap-1.5 text-xs font-bold text-red-700 bg-red-50 border border-red-200 px-3 py-1.5 rounded-full shrink-0">Rejected</span>
+                    @elseif($s->rejection_reason)
+                        <span class="text-xs font-bold text-red-700 bg-red-50 border border-red-200 px-2.5 py-1 rounded-full">Rejected</span>
                     @else
-                        <span class="inline-flex items-center gap-1.5 text-xs font-bold text-amber-700 bg-amber-50 border border-amber-200 px-3 py-1.5 rounded-full shrink-0">
+                        <span class="inline-flex items-center gap-1 text-xs font-bold text-amber-700 bg-amber-50 border border-amber-200 px-2.5 py-1 rounded-full">
                             <span class="w-1.5 h-1.5 rounded-full bg-amber-500 animate-pulse"></span>
                             Pending
                         </span>
                     @endif
+                    <button wire:click="closeView()"
+                            class="w-8 h-8 bg-stone-100 hover:bg-stone-200 rounded-lg flex items-center justify-center text-stone-500 hover:text-stone-800 transition-colors ml-1">
+                        <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M6 18L18 6M6 6l12 12"/></svg>
+                    </button>
                 </div>
+            </div>
 
-                {{-- Contact --}}
-                <div>
-                    <p class="text-[10px] font-bold text-stone-400 uppercase tracking-widest mb-3">Contact Information</p>
-                    <div class="grid grid-cols-2 gap-2.5">
+            {{-- ── Scrollable body ── --}}
+            <div class="flex-1 overflow-y-auto">
+
+                {{-- ── Section 1: Identity & Contact ── --}}
+                <div class="px-6 pt-5 pb-4">
+                    <p class="text-[10px] font-bold text-stone-400 uppercase tracking-widest mb-3">Identity &amp; Contact</p>
+                    <div class="grid grid-cols-2 sm:grid-cols-4 gap-2">
                         @foreach([
-                            ['Phone', $viewingSeller->user->phone ?? '—'],
-                            ['Email', $viewingSeller->user->email ?? '—'],
-                            ['Barangay', $viewingSeller->user->barangay?->name ?? '—'],
-                            ['Seller ID', '#' . $viewingSeller->id],
-                        ] as [$label, $value])
-                            <div class="bg-stone-50 rounded-xl p-3">
-                                <p class="text-[10px] text-stone-400 mb-1">{{ $label }}</p>
-                                <p class="text-sm font-semibold text-stone-800 truncate">{{ $value }}</p>
+                            ['Phone',    $s->user->phone    ?? '—'],
+                            ['Email',    $s->user->email    ?? '—'],
+                            ['Barangay', $s->user->barangay?->name ?? '—'],
+                            ['Seller ID','#' . $s->id],
+                        ] as [$lbl, $val])
+                            <div class="bg-stone-50 rounded-xl p-3 min-w-0">
+                                <p class="text-[10px] text-stone-400 mb-0.5">{{ $lbl }}</p>
+                                <p class="text-xs font-semibold text-stone-800 truncate">{{ $val }}</p>
                             </div>
                         @endforeach
                     </div>
                 </div>
 
-                {{-- Business --}}
-                <div>
-                    <p class="text-[10px] font-bold text-stone-400 uppercase tracking-widest mb-3">Business Details</p>
-                    <div class="space-y-2.5">
+                <div class="border-t border-stone-50"></div>
+
+                {{-- ── Section 2: Business Details ── --}}
+                <div class="px-6 pt-5 pb-4 space-y-3">
+                    <p class="text-[10px] font-bold text-stone-400 uppercase tracking-widest">Business Details</p>
+
+                    <div class="grid grid-cols-2 gap-2">
+                        <div class="bg-stone-50 rounded-xl p-3 col-span-2 sm:col-span-1">
+                            <p class="text-[10px] text-stone-400 mb-0.5">Business Name</p>
+                            <p class="text-sm font-bold text-stone-900">{{ $s->business_name ?? '—' }}</p>
+                        </div>
                         <div class="bg-stone-50 rounded-xl p-3">
-                            <p class="text-[10px] text-stone-400 mb-1">Business Name</p>
-                            <p class="text-sm font-semibold text-stone-800">{{ $viewingSeller->business_name ?? '—' }}</p>
+                            <p class="text-[10px] text-stone-400 mb-0.5">Capacity</p>
+                            <p class="text-sm font-semibold text-stone-800 capitalize">{{ $s->capacity_status ?? 'available' }}</p>
                         </div>
-                        @if($viewingSeller->bio)
+                        @if($s->gcash_number)
                             <div class="bg-stone-50 rounded-xl p-3">
-                                <p class="text-[10px] text-stone-400 mb-1">Bio</p>
-                                <p class="text-sm text-stone-700 leading-relaxed">{{ $viewingSeller->bio }}</p>
+                                <p class="text-[10px] text-stone-400 mb-0.5">GCash</p>
+                                <p class="text-sm font-semibold text-stone-800 font-mono">{{ $s->gcash_number }}</p>
                             </div>
                         @endif
-                        @if($viewingSeller->address)
-                            <div class="bg-stone-50 rounded-xl p-3">
-                                <p class="text-[10px] text-stone-400 mb-1">Address</p>
-                                <p class="text-sm text-stone-700">{{ $viewingSeller->address }}</p>
+                        @if($s->bank_name)
+                            <div class="bg-stone-50 rounded-xl p-3 col-span-2">
+                                <p class="text-[10px] text-stone-400 mb-0.5">Bank</p>
+                                <p class="text-sm font-semibold text-stone-800">{{ $s->bank_name }} — {{ $s->bank_account_name }} ({{ $s->bank_account_number }})</p>
                             </div>
                         @endif
-                        <div class="grid grid-cols-2 gap-2.5">
-                            <div class="bg-stone-50 rounded-xl p-3">
-                                <p class="text-[10px] text-stone-400 mb-1">Capacity</p>
-                                <p class="text-sm font-semibold text-stone-800 capitalize">{{ $viewingSeller->capacity_status ?? 'available' }}</p>
-                            </div>
-                            @if($viewingSeller->gcash_number)
-                                <div class="bg-stone-50 rounded-xl p-3">
-                                    <p class="text-[10px] text-stone-400 mb-1">GCash</p>
-                                    <p class="text-sm font-semibold text-stone-800 font-mono">{{ $viewingSeller->gcash_number }}</p>
-                                </div>
-                            @endif
-                        </div>
                     </div>
+
+                    @if($s->bio)
+                        <div class="bg-stone-50 rounded-xl px-4 py-3">
+                            <p class="text-[10px] text-stone-400 mb-1">Bio</p>
+                            <p class="text-sm text-stone-700 leading-relaxed">{{ $s->bio }}</p>
+                        </div>
+                    @endif
                 </div>
 
-                {{-- Documents --}}
-                @if($viewingSeller->dti_cert_path || $viewingSeller->sanitary_permit_path || $viewingSeller->barangay_clearance_path)
-                    <div>
-                        <p class="text-[10px] font-bold text-stone-400 uppercase tracking-widest mb-3">Accreditation Documents</p>
-                        <div class="space-y-2">
-                            @foreach([
-                                ['path' => $viewingSeller->dti_cert_path,           'label' => 'DTI Certificate'],
-                                ['path' => $viewingSeller->sanitary_permit_path,    'label' => 'Sanitary Permit'],
-                                ['path' => $viewingSeller->barangay_clearance_path, 'label' => 'Barangay Clearance'],
-                            ] as $doc)
-                                @if($doc['path'])
-                                    <a href="{{ asset('storage/' . $doc['path']) }}" target="_blank"
-                                       class="flex items-center gap-3 px-4 py-3 bg-emerald-50 border border-emerald-200 rounded-xl text-sm font-semibold text-emerald-700 hover:bg-emerald-100 transition-colors">
-                                        <svg class="w-4 h-4 shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z"/></svg>
-                                        {{ $doc['label'] }}
-                                        <svg class="w-3.5 h-3.5 ml-auto text-emerald-500" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M10 6H6a2 2 0 00-2 2v10a2 2 0 002 2h10a2 2 0 002-2v-4M14 4h6m0 0v6m0-6L10 14"/></svg>
-                                    </a>
+                <div class="border-t border-stone-50"></div>
+
+                {{-- ── Section 3: Location & Map ── --}}
+                <div class="px-6 pt-5 pb-4 space-y-3">
+                    <p class="text-[10px] font-bold text-stone-400 uppercase tracking-widest">Location</p>
+
+                    @if($s->address)
+                        <div class="flex items-start gap-2 text-sm text-stone-700">
+                            <svg class="w-4 h-4 text-stone-400 mt-0.5 shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M17.657 16.657L13.414 20.9a1.998 1.998 0 01-2.827 0l-4.244-4.243a8 8 0 1111.314 0z"/><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 11a3 3 0 11-6 0 3 3 0 016 0z"/></svg>
+                            {{ $s->address }}
+                        </div>
+                    @endif
+
+                    @if($s->hasLocation())
+                        {{-- Leaflet map — wire:ignore prevents Livewire morphing from destroying the map instance --}}
+                        <div wire:ignore
+                             x-data="{
+                                 init() {
+                                     this.$nextTick(() => {
+                                         if (typeof L === 'undefined') return;
+                                         const lat = {{ (float) $s->latitude }};
+                                         const lng = {{ (float) $s->longitude }};
+                                         const map = L.map(this.$el, {
+                                             center: [lat, lng],
+                                             zoom: 15,
+                                             scrollWheelZoom: false,
+                                             zoomControl: true,
+                                             attributionControl: true,
+                                         });
+                                         L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', {
+                                             attribution: '© <a href=\'https://www.openstreetmap.org/copyright\'>OpenStreetMap</a>'
+                                         }).addTo(map);
+                                         L.marker([lat, lng])
+                                             .addTo(map)
+                                             .bindPopup('{{ addslashes($s->business_name ?? $s->user->name) }}')
+                                             .openPopup();
+                                     });
+                                 }
+                             }"
+                             class="w-full rounded-xl overflow-hidden border border-stone-200 shadow-sm"
+                             style="height:220px">
+                        </div>
+                        <p class="text-[10px] text-stone-400 font-mono">{{ number_format($s->latitude, 6) }}, {{ number_format($s->longitude, 6) }}</p>
+                    @else
+                        <div class="bg-stone-50 border border-stone-200 border-dashed rounded-xl py-6 text-center">
+                            <p class="text-sm text-stone-400">No location pin submitted</p>
+                        </div>
+                    @endif
+                </div>
+
+                <div class="border-t border-stone-50"></div>
+
+                {{-- ── Section 4: Documents ── --}}
+                <div class="px-6 pt-5 pb-4">
+                    <p class="text-[10px] font-bold text-stone-400 uppercase tracking-widest mb-3">Accreditation Documents</p>
+
+                    @php $hasAnyDoc = collect($docs)->contains(fn($d) => !empty($d['path'])); @endphp
+
+                    @if($hasAnyDoc)
+                        <div class="space-y-3">
+                            @foreach($docs as $doc)
+                                @if(!empty($doc['path']))
+                                    @php
+                                        $url = asset('storage/' . $doc['path']);
+                                        $ext = strtolower(pathinfo($doc['path'], PATHINFO_EXTENSION));
+                                        $isImage = in_array($ext, $imageExts);
+                                    @endphp
+                                    <div class="border border-stone-200 rounded-xl overflow-hidden">
+                                        {{-- Image preview --}}
+                                        @if($isImage)
+                                            <a href="{{ $url }}" target="_blank" title="Open full size">
+                                                <img src="{{ $url }}" alt="{{ $doc['label'] }}"
+                                                     class="w-full max-h-52 object-cover hover:opacity-90 transition-opacity">
+                                            </a>
+                                        @endif
+                                        {{-- File link row --}}
+                                        <a href="{{ $url }}" target="_blank"
+                                           class="flex items-center gap-3 px-4 py-3 {{ $isImage ? 'border-t border-stone-100' : '' }} hover:bg-stone-50 transition-colors group">
+                                            <span class="text-lg leading-none">{{ $doc['icon'] }}</span>
+                                            <span class="flex-1 text-sm font-semibold text-stone-700 group-hover:text-orange-700 transition-colors">{{ $doc['label'] }}</span>
+                                            @if(!$isImage)
+                                                <span class="text-[10px] font-bold uppercase text-stone-400 bg-stone-100 px-2 py-0.5 rounded">{{ strtoupper($ext) }}</span>
+                                            @endif
+                                            <svg class="w-3.5 h-3.5 text-stone-400 group-hover:text-orange-500 transition-colors shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M10 6H6a2 2 0 00-2 2v10a2 2 0 002 2h10a2 2 0 002-2v-4M14 4h6m0 0v6m0-6L10 14"/></svg>
+                                        </a>
+                                    </div>
                                 @endif
                             @endforeach
                         </div>
+                    @else
+                        <div class="bg-stone-50 border border-stone-200 border-dashed rounded-xl py-6 text-center">
+                            <p class="text-sm text-stone-400">No documents uploaded</p>
+                        </div>
+                    @endif
+                </div>
+
+                {{-- ── Rejection reason (if previously rejected) ── --}}
+                @if(!$s->lgu_verified && $s->rejection_reason)
+                    <div class="mx-6 mb-4 bg-red-50 border border-red-200 rounded-xl p-4">
+                        <p class="text-[10px] font-bold text-red-600 uppercase tracking-widest mb-2">Previous Rejection</p>
+                        <p class="text-sm text-red-800 leading-relaxed">{{ $s->rejection_reason }}</p>
                     </div>
                 @endif
 
-                {{-- Rejection reason (past) --}}
-                @if(!$viewingSeller->lgu_verified && $viewingSeller->rejection_reason)
-                    <div class="bg-red-50 border border-red-200 rounded-xl p-4">
-                        <p class="text-[10px] font-bold text-red-600 uppercase tracking-widest mb-2">Previous Rejection Reason</p>
-                        <p class="text-sm text-red-800 leading-relaxed">{{ $viewingSeller->rejection_reason }}</p>
-                    </div>
-                @endif
-
-                {{-- Verification info --}}
-                @if($viewingSeller->lgu_verified && $viewingSeller->verifier)
-                    <div class="bg-emerald-50 border border-emerald-200 rounded-xl p-4">
-                        <p class="text-[10px] font-bold text-emerald-700 uppercase tracking-widest mb-3">Verification Details</p>
+                {{-- ── Verification record (if approved) ── --}}
+                @if($s->lgu_verified && $s->verifier)
+                    <div class="mx-6 mb-4 bg-emerald-50 border border-emerald-200 rounded-xl p-4">
+                        <p class="text-[10px] font-bold text-emerald-700 uppercase tracking-widest mb-3">Verification Record</p>
                         <div class="grid grid-cols-2 gap-3">
                             <div>
                                 <p class="text-[10px] text-emerald-600 mb-0.5">Approved by</p>
-                                <p class="text-sm font-bold text-emerald-800">{{ $viewingSeller->verifier->name }}</p>
+                                <p class="text-sm font-bold text-emerald-800">{{ $s->verifier->name }}</p>
                             </div>
                             <div>
                                 <p class="text-[10px] text-emerald-600 mb-0.5">Approved on</p>
-                                <p class="text-sm font-bold text-emerald-800">{{ $viewingSeller->verified_at?->format('M d, Y') ?? '—' }}</p>
+                                <p class="text-sm font-bold text-emerald-800">{{ $s->verified_at?->format('M d, Y') ?? '—' }}</p>
                             </div>
                         </div>
                     </div>
                 @endif
 
-                {{-- Reject form --}}
-                @if($showRejectForm && $rejectingId === $viewingSeller->id)
-                    <div class="bg-red-50 border border-red-200 rounded-xl p-4">
+                {{-- ── Rejection form (inline) ── --}}
+                @if($showRejectForm && $rejectingId === $s->id)
+                    <div class="mx-6 mb-4 bg-red-50 border border-red-200 rounded-xl p-4">
                         <p class="text-[10px] font-bold text-red-600 uppercase tracking-widest mb-3">Write Rejection Reason</p>
                         <textarea wire:model="rejectionReason" rows="3"
                                   placeholder="Explain why this seller application is being rejected…"
-                                  class="w-full border border-red-200 rounded-xl px-3 py-2.5 text-sm bg-white focus:outline-none focus:ring-2 focus:ring-red-400 resize-none"></textarea>
-                        @error('rejectionReason') <p class="text-xs text-red-600 mt-1">{{ $message }}</p> @enderror
-                        <div class="flex gap-2 mt-3">
+                                  class="w-full border border-red-200 rounded-xl px-3 py-2.5 text-sm bg-white focus:outline-none focus:ring-2 focus:ring-red-400 resize-none mb-3"></textarea>
+                        @error('rejectionReason') <p class="text-xs text-red-600 -mt-2 mb-2">{{ $message }}</p> @enderror
+                        <div class="flex gap-2">
                             <button wire:click="$set('showRejectForm', false)"
-                                    class="flex-1 py-2.5 border border-stone-200 bg-white text-stone-600 text-sm font-semibold rounded-xl hover:bg-stone-50">
+                                    class="flex-1 py-2.5 border border-stone-200 bg-white text-stone-600 text-sm font-semibold rounded-xl hover:bg-stone-50 transition-colors">
                                 Cancel
                             </button>
                             <button wire:click="submitRejection()"
@@ -366,44 +451,48 @@
                         </div>
                     </div>
                 @endif
-            </div>
 
-            {{-- Footer actions (sticky) --}}
-            <div class="shrink-0 px-6 py-4 border-t border-stone-100 bg-white flex gap-3">
+            </div>{{-- /scrollable body --}}
+
+            {{-- ── Sticky footer: actions ── --}}
+            <div class="shrink-0 flex items-center gap-2 px-6 py-4 border-t border-stone-100 bg-white">
                 <button wire:click="closeView()"
-                        class="px-5 py-3 border border-stone-200 text-stone-600 text-sm font-semibold rounded-xl hover:bg-stone-50 transition-colors">
+                        class="px-4 py-2.5 border border-stone-200 text-stone-600 text-sm font-semibold rounded-xl hover:bg-stone-50 transition-colors">
                     Close
                 </button>
 
-                <div class="flex-1 flex gap-2">
-                    @if(!$viewingSeller->lgu_verified)
-                        <button wire:click="verify({{ $viewingSeller->id }})" wire:loading.attr="disabled" wire:target="verify({{ $viewingSeller->id }})"
-                                class="flex-1 flex items-center justify-center gap-2 py-3 bg-emerald-600 text-white text-sm font-bold rounded-xl hover:bg-emerald-700 transition-colors disabled:opacity-60">
-                            <span wire:loading.remove wire:target="verify({{ $viewingSeller->id }})">
-                                <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M5 13l4 4L19 7"/></svg>
-                            </span>
-                            <span wire:loading wire:target="verify({{ $viewingSeller->id }})">
-                                <svg class="animate-spin w-4 h-4" fill="none" viewBox="0 0 24 24"><circle class="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" stroke-width="4"/><path class="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4z"/></svg>
-                            </span>
-                            <span wire:loading.remove wire:target="verify({{ $viewingSeller->id }})">Approve Seller</span>
-                            <span wire:loading wire:target="verify({{ $viewingSeller->id }})">Approving…</span>
-                        </button>
-                        <button wire:click="openRejectForm({{ $viewingSeller->id }})"
-                                class="flex items-center justify-center gap-1.5 px-5 py-3 border border-red-200 bg-white text-red-600 text-sm font-bold rounded-xl hover:bg-red-50 transition-colors">
-                            <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"/></svg>
+                <div class="flex-1 flex justify-end gap-2">
+                    @if(!$s->lgu_verified)
+                        <button wire:click="openRejectForm({{ $s->id }})"
+                                class="flex items-center gap-1.5 px-4 py-2.5 border border-red-200 bg-white text-red-600 text-sm font-semibold rounded-xl hover:bg-red-50 transition-colors">
+                            <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"/></svg>
                             Reject
                         </button>
+                        <button wire:click="verify({{ $s->id }})"
+                                wire:loading.attr="disabled" wire:target="verify({{ $s->id }})"
+                                class="flex items-center gap-2 px-5 py-2.5 bg-emerald-600 text-white text-sm font-bold rounded-xl hover:bg-emerald-700 transition-colors disabled:opacity-60">
+                            <span wire:loading.remove wire:target="verify({{ $s->id }})">
+                                <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M5 13l4 4L19 7"/></svg>
+                            </span>
+                            <span wire:loading wire:target="verify({{ $s->id }})">
+                                <svg class="animate-spin w-4 h-4" fill="none" viewBox="0 0 24 24"><circle class="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" stroke-width="4"/><path class="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4z"/></svg>
+                            </span>
+                            <span wire:loading.remove wire:target="verify({{ $s->id }})">Approve Seller</span>
+                            <span wire:loading wire:target="verify({{ $s->id }})">Approving…</span>
+                        </button>
                     @else
-                        <button wire:click="unverify({{ $viewingSeller->id }})" wire:loading.attr="disabled" wire:target="unverify({{ $viewingSeller->id }})"
-                                class="flex-1 flex items-center justify-center gap-2 py-3 border border-red-200 bg-white text-red-600 text-sm font-bold rounded-xl hover:bg-red-50 transition-colors disabled:opacity-60">
-                            <span wire:loading.remove wire:target="unverify({{ $viewingSeller->id }})">Revoke Approval</span>
-                            <span wire:loading wire:target="unverify({{ $viewingSeller->id }})">Revoking…</span>
+                        <button wire:click="unverify({{ $s->id }})"
+                                wire:loading.attr="disabled" wire:target="unverify({{ $s->id }})"
+                                class="flex items-center gap-2 px-5 py-2.5 border border-red-200 bg-white text-red-600 text-sm font-bold rounded-xl hover:bg-red-50 transition-colors disabled:opacity-60">
+                            <span wire:loading.remove wire:target="unverify({{ $s->id }})">Revoke Approval</span>
+                            <span wire:loading wire:target="unverify({{ $s->id }})">Revoking…</span>
                         </button>
                     @endif
                 </div>
             </div>
-        </div>
-    </div>
+
+        </div>{{-- /modal card --}}
+    </div>{{-- /backdrop --}}
     @endif
 
 </div>

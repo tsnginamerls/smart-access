@@ -8,6 +8,13 @@ $navLinks = [
 ];
 @endphp
 
+@push('head')
+<link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" crossorigin="">
+@endpush
+@push('scripts')
+<script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js" crossorigin=""></script>
+@endpush
+
 <x-layouts.dashboard title="Manage Sellers">
     <x-slot:sidebar>
         @foreach($navLinks as $link)
