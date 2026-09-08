@@ -10,6 +10,40 @@ use Illuminate\Support\Facades\Route;
 // Health check for Render (no DB, no view — just confirms PHP is alive)
 Route::get('/health', fn () => response('OK', 200));
 
+// TEMP diagnostic route — times raw file I/O to isolate a production upload hang.
+// Remove once the logo upload issue is resolved.
+Route::get('/__diag/write-test', function () {
+    $t0 = microtime(true);
+    $out = ['php_start_to_route' => round((microtime(true) - LARAVEL_START) * 1000, 1) . 'ms'];
+
+    $t1 = microtime(true);
+    \Illuminate\Support\Facades\Storage::disk('public')->put('branding/__diag.txt', 'diag-' . time());
+    $out['storage_disk_public_write'] = round((microtime(true) - $t1) * 1000, 1) . 'ms';
+
+    $t2 = microtime(true);
+    $exists = \Illuminate\Support\Facades\Storage::disk('public')->exists('branding/__diag.txt');
+    $out['storage_disk_public_read_check'] = round((microtime(true) - $t2) * 1000, 1) . 'ms';
+    $out['read_check_result'] = $exists;
+
+    $t3 = microtime(true);
+    \Illuminate\Support\Facades\Storage::disk('public')->delete('branding/__diag.txt');
+    $out['storage_disk_public_delete'] = round((microtime(true) - $t3) * 1000, 1) . 'ms';
+
+    $t4 = microtime(true);
+    $tmpDir = storage_path('app/livewire-tmp');
+    $out['livewire_tmp_dir_exists'] = is_dir($tmpDir);
+    $out['livewire_tmp_dir_writable'] = is_dir($tmpDir) ? is_writable($tmpDir) : 'dir does not exist';
+    if (! is_dir($tmpDir)) {
+        @mkdir($tmpDir, 0775, true);
+        $out['livewire_tmp_dir_created'] = is_dir($tmpDir);
+    }
+    $out['livewire_tmp_check_time'] = round((microtime(true) - $t4) * 1000, 1) . 'ms';
+
+    $out['total_time'] = round((microtime(true) - $t0) * 1000, 1) . 'ms';
+
+    return response()->json($out);
+});
+
 // Public pages
 Route::get('/', fn () => view('home'))->name('home');
 Route::get('/marketplace/map', fn () => view('marketplace.map'))->name('marketplace.map');
