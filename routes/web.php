@@ -10,6 +10,16 @@ use Illuminate\Support\Facades\Route;
 // Health check for Render (no DB, no view — just confirms PHP is alive)
 Route::get('/health', fn () => response('OK', 200));
 
+// TEMP: replicates Livewire's exact throttle:60,1 middleware to test whether
+// the file-cache rate limiter's lock acquisition is what's hanging.
+Route::get('/__diag/throttle-test', function () {
+    $t0 = microtime(true);
+    return response()->json([
+        'reached_handler_after' => round((microtime(true) - LARAVEL_START) * 1000, 1) . 'ms',
+        'cache_default' => config('cache.default'),
+    ]);
+})->middleware('throttle:60,1');
+
 // TEMP diagnostic route — times raw file I/O to isolate a production upload hang.
 // Remove once the logo upload issue is resolved.
 Route::get('/__diag/write-test', function () {
