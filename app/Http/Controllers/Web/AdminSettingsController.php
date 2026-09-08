@@ -34,23 +34,39 @@ class AdminSettingsController extends Controller
         ]);
 
         // TEMP: production's default log channel is stderr (see render.yaml),
-        // so a failure here never reaches storage/logs/laravel.log where the
-        // admin Error Logs page reads from. Force this one path onto the
-        // 'single' file channel so a real 500 here is actually diagnosable.
-        // Remove this try/catch once the cause is found.
+        // so nothing here reaches storage/logs/laravel.log where the admin
+        // Error Logs page reads from. Force this whole path onto the
+        // 'single' file channel, with per-step timing, so a mysterious slow
+        // 500 here is actually diagnosable. Remove once the cause is found.
+        $log = Log::channel('single');
+        $t0 = microtime(true);
+        $mark = fn (string $step) => $log->info("Logo upload step: {$step}", [
+            'elapsed_s' => round(microtime(true) - $t0, 2),
+            'memory_mb' => round(memory_get_usage(true) / 1048576, 1),
+            'peak_mb'   => round(memory_get_peak_usage(true) / 1048576, 1),
+        ]);
+
         try {
+            $mark('validated');
+
             $settings = SiteSetting::current();
+            $mark('fetched current settings');
 
             if ($settings->logo_path) {
                 Storage::disk('public')->delete($settings->logo_path);
+                $mark('deleted old logo');
             }
 
             $path = $request->file('logo')->store('branding', 'public');
+            $mark('stored new file: ' . $path);
+
             $settings->update(['logo_path' => $path]);
+            $mark('updated DB row');
 
             AuditService::log('settings.updated', 'Admin updated the site logo.', $settings);
+            $mark('wrote audit log');
         } catch (Throwable $e) {
-            Log::channel('single')->error('Logo upload failed: ' . $e->getMessage(), [
+            $log->error('Logo upload failed: ' . $e->getMessage(), [
                 'exception' => get_class($e),
                 'file' => $e->getFile() . ':' . $e->getLine(),
                 'trace' => $e->getTraceAsString(),
