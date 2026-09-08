@@ -18,8 +18,11 @@ php artisan storage:link --force 2>/dev/null || true
 echo "[start] Running database migrations..."
 php artisan migrate --force
 
-echo "[start] Seeding database (skipped if data already exists)..."
-php artisan db:seed --force 2>&1 || true
+# Seeding is a one-time setup step, not a boot step — it ran dozens of
+# "does this record already exist?" queries against Postgres on EVERY
+# cold start, which was adding real, avoidable latency to every wake-up
+# for zero benefit once the data exists. Seed manually once via Render's
+# shell (`php artisan db:seed --force`) instead of on every boot.
 
 echo "[start] Clearing stale caches..."
 php artisan view:clear 2>/dev/null || true
@@ -32,8 +35,10 @@ export SESSION_ENCRYPT=false
 # All log output to stderr so it appears in Render's log viewer
 export LOG_CHANNEL=stderr
 
-echo "[start] Caching config..."
+echo "[start] Caching config and routes..."
 php artisan config:cache
+php artisan route:cache
+php artisan view:cache
 
 echo "[start] Starting PHP-FPM and Nginx..."
 exec /usr/bin/supervisord -c /etc/supervisor/conf.d/supervisord.conf

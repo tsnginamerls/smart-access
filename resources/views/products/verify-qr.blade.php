@@ -44,7 +44,8 @@
                 @if($seal->product->thumbnail)
                     <img src="{{ asset('storage/' . $seal->product->thumbnail) }}"
                          class="w-16 h-16 rounded-xl object-cover border {{ $seal->isVerified() ? 'border-green-200' : 'border-amber-200' }} shrink-0"
-                         alt="{{ $seal->product->name_en }}">
+                         alt="{{ $seal->product->name_en }}"
+                         loading="lazy" decoding="async">
                 @else
                     <div class="w-16 h-16 rounded-xl {{ $seal->isVerified() ? 'bg-green-100' : 'bg-amber-100' }} flex items-center justify-center text-3xl shrink-0">
                         {{ $seal->product->category->icon ?? '🛍️' }}

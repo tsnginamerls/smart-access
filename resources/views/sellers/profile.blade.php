@@ -127,7 +127,7 @@
                     <template x-for="product in data?.seller?.products ?? []" :key="product.id">
                         <a :href="'/products/' + product.id" class="bg-white rounded-2xl border border-stone-200 overflow-hidden hover:shadow-md hover:border-orange-200 transition-all group">
                             <template x-if="product.thumbnail">
-                                <img :src="'/storage/' + product.thumbnail" class="w-full aspect-square object-cover group-hover:scale-105 transition-transform duration-300">
+                                <img :src="'/storage/' + product.thumbnail" class="w-full aspect-square object-cover group-hover:scale-105 transition-transform duration-300" loading="lazy" decoding="async">
                             </template>
                             <template x-if="!product.thumbnail">
                                 <div class="w-full aspect-square bg-orange-50 flex items-center justify-center text-3xl">🛒</div>

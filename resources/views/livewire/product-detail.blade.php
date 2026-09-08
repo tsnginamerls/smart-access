@@ -27,6 +27,7 @@
                          alt="{{ $product->name_en }}"
                          class="w-full h-full object-cover"
                          id="prod-main-img"
+                         fetchpriority="high" decoding="async"
                          onerror="(function(img){
                              var t='{{ $thumbUrl }}';
                              var fb=document.getElementById('prod-img-fb');
@@ -61,7 +62,7 @@
                         <button @click="activeImg = '{{ asset('storage/' . $img->path) }}'"
                                 :class="activeImg === '{{ asset('storage/' . $img->path) }}' ? 'ring-2 ring-orange-500' : 'ring-1 ring-stone-200'"
                                 class="w-16 h-16 rounded-lg overflow-hidden shrink-0 transition-all hover:ring-2 hover:ring-orange-400">
-                            <img src="{{ asset('storage/' . $img->path) }}" class="w-full h-full object-cover">
+                            <img src="{{ asset('storage/' . $img->path) }}" class="w-full h-full object-cover" loading="lazy" decoding="async">
                         </button>
                     @endforeach
                 </div>
@@ -272,7 +273,7 @@
                         <a :href="'/products/' + p.id"
                            class="bg-white rounded-xl border border-stone-200 overflow-hidden hover:shadow-md hover:-translate-y-0.5 transition-all group">
                             <template x-if="p.thumbnail">
-                                <img :src="'/storage/' + p.thumbnail" class="w-full aspect-square object-cover group-hover:scale-105 transition-transform duration-300">
+                                <img :src="'/storage/' + p.thumbnail" class="w-full aspect-square object-cover group-hover:scale-105 transition-transform duration-300" loading="lazy" decoding="async">
                             </template>
                             <template x-if="!p.thumbnail">
                                 <div class="w-full aspect-square bg-orange-50 flex items-center justify-center text-2xl">🛍️</div>
@@ -401,6 +402,7 @@
         <div id="qr-seal-section" class="mt-10 bg-white border border-stone-200 rounded-2xl p-5 flex items-center gap-5">
             <img src="{{ asset('storage/qrcodes/' . $product->authenticitySeal->qr_code . '.svg') }}"
                  class="w-20 h-20 rounded-lg" alt="QR Code"
+                 loading="lazy" decoding="async"
                  onerror="document.getElementById('qr-seal-section').style.display='none'">
             <div>
                 <p class="font-semibold text-stone-800 text-sm mb-1">Authenticity Seal</p>

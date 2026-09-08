@@ -7,7 +7,8 @@
         <div class="absolute inset-0">
             <img src="{{ asset('images/hero-bg.png') }}"
                  alt="Smart Market — Authentic Local Marketplace"
-                 class="w-full h-full object-cover object-center">
+                 class="w-full h-full object-cover object-center"
+                 fetchpriority="high" decoding="async">
             {{-- Dark left-side overlay for text legibility --}}
             <div class="absolute inset-0" style="background: linear-gradient(105deg, rgba(10,6,2,0.78) 0%, rgba(10,6,2,0.60) 50%, rgba(10,6,2,0.25) 100%);"></div>
         </div>
@@ -137,7 +138,8 @@
                         @if($sample?->thumbnail)
                             <img src="{{ asset('storage/' . $sample->thumbnail) }}"
                                  alt="{{ $cat->name_en }}"
-                                 class="absolute inset-0 w-full h-full object-cover group-hover:scale-110 transition-transform duration-500 ease-out">
+                                 class="absolute inset-0 w-full h-full object-cover group-hover:scale-110 transition-transform duration-500 ease-out"
+                                 loading="lazy" decoding="async">
                         @else
                             <div class="absolute inset-0 bg-gradient-to-br from-orange-100 to-amber-200 flex items-center justify-center">
                                 <span class="text-6xl opacity-60">{{ $cat->icon }}</span>

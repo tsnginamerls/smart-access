@@ -35,7 +35,7 @@
                 @endphp
                 <div class="p-4 flex gap-3">
                     @if($product->thumbnail)
-                        <img src="{{ asset('storage/' . $product->thumbnail) }}" class="w-12 h-12 rounded-xl object-cover shrink-0 border border-stone-100">
+                        <img src="{{ asset('storage/' . $product->thumbnail) }}" class="w-12 h-12 rounded-xl object-cover shrink-0 border border-stone-100" loading="lazy" decoding="async">
                     @else
                         <div class="w-12 h-12 rounded-xl bg-stone-100 flex items-center justify-center text-lg shrink-0">
                             {{ $product->category->icon ?? '📦' }}
@@ -95,7 +95,8 @@
                                 <div class="flex items-center gap-3">
                                     @if($product->thumbnail)
                                         <img src="{{ asset('storage/' . $product->thumbnail) }}"
-                                             class="w-9 h-9 rounded-xl object-cover shrink-0 border border-stone-100">
+                                             class="w-9 h-9 rounded-xl object-cover shrink-0 border border-stone-100"
+                                             loading="lazy" decoding="async">
                                     @else
                                         <div class="w-9 h-9 rounded-xl bg-stone-100 flex items-center justify-center text-sm shrink-0">
                                             {{ $product->category->icon ?? '📦' }}

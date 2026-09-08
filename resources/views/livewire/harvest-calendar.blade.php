@@ -95,7 +95,8 @@
                             <div class="flex items-start gap-3 mb-3">
                                 @if($product->thumbnail)
                                     <img src="{{ asset('storage/' . $product->thumbnail) }}"
-                                         class="w-14 h-14 rounded-xl object-cover shrink-0">
+                                         class="w-14 h-14 rounded-xl object-cover shrink-0"
+                                         loading="lazy" decoding="async">
                                 @else
                                     <div class="w-14 h-14 rounded-xl bg-green-50 flex items-center justify-center shrink-0 text-xl">
                                         {{ $product->category?->icon ?? '🌿' }}

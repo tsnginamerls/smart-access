@@ -303,7 +303,8 @@
                             @foreach($existingImages as $i => $img)
                                 <div class="relative group aspect-square">
                                     <img src="{{ $img['url'] }}" alt="Product photo"
-                                         class="w-full h-full object-cover rounded-xl border border-stone-200">
+                                         class="w-full h-full object-cover rounded-xl border border-stone-200"
+                                         loading="lazy" decoding="async">
                                     @if($i === 0)
                                         <span class="absolute bottom-1.5 left-1.5 text-[10px] bg-orange-500 text-white px-1.5 py-0.5 rounded-full font-semibold leading-none">Cover</span>
                                     @endif

@@ -35,7 +35,8 @@
                                 {{-- Product image --}}
                                 @if($item->product->thumbnail)
                                     <img src="{{ asset('storage/' . $item->product->thumbnail) }}"
-                                         class="w-20 h-20 rounded-xl object-cover shrink-0 border border-stone-100">
+                                         class="w-20 h-20 rounded-xl object-cover shrink-0 border border-stone-100"
+                                         loading="lazy" decoding="async">
                                 @else
                                     <div class="w-20 h-20 rounded-xl bg-gradient-to-br from-orange-50 to-amber-50 flex items-center justify-center text-2xl shrink-0 border border-orange-100">
                                         {{ $item->product->category->icon ?? '🛒' }}

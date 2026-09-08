@@ -137,7 +137,8 @@
                             @if($product->thumbnail)
                                 <img src="{{ asset('storage/' . $product->thumbnail) }}"
                                      alt="{{ $product->name_en }}"
-                                     class="w-full aspect-square object-cover group-hover:scale-105 transition-transform duration-300">
+                                     class="w-full aspect-square object-cover group-hover:scale-105 transition-transform duration-300"
+                                     loading="lazy" decoding="async">
                             @else
                                 <div class="w-full aspect-square bg-gradient-to-br from-orange-50 to-amber-50 flex items-center justify-center text-5xl">
                                     {{ $product->category->icon ?? '🛍️' }}

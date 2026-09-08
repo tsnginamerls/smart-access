@@ -133,7 +133,7 @@
             @foreach($order->items as $item)
                 <div class="px-5 py-4 flex gap-4">
                     @if($item->product->thumbnail)
-                        <img src="{{ asset('storage/' . $item->product->thumbnail) }}" class="w-14 h-14 rounded-lg object-cover shrink-0">
+                        <img src="{{ asset('storage/' . $item->product->thumbnail) }}" class="w-14 h-14 rounded-lg object-cover shrink-0" loading="lazy" decoding="async">
                     @else
                         <div class="w-14 h-14 rounded-lg bg-orange-50 flex items-center justify-center text-xl shrink-0">🛒</div>
                     @endif

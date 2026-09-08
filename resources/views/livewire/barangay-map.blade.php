@@ -23,7 +23,7 @@
                 @foreach($selectedBarangay->products->take(5) as $product)
                     <a href="{{ route('products.show', $product) }}" class="block">
                         @if($product->thumbnail)
-                            <img src="{{ asset('storage/' . $product->thumbnail) }}" class="rounded-lg aspect-square object-cover w-full">
+                            <img src="{{ asset('storage/' . $product->thumbnail) }}" class="rounded-lg aspect-square object-cover w-full" loading="lazy" decoding="async">
                         @else
                             <div class="rounded-lg aspect-square bg-white border border-orange-100 flex items-center justify-center text-2xl">🛒</div>
                         @endif
