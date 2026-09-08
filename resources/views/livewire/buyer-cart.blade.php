@@ -28,7 +28,7 @@
 
                 <div class="space-y-3">
                     @foreach($items as $item)
-                        <div class="bg-white rounded-2xl border border-stone-200 p-4 flex flex-col sm:flex-row gap-3 sm:gap-4 hover:border-orange-200 transition-colors group">
+                        <div class="bg-white rounded-2xl border border-stone-200 shadow-sm p-4 flex flex-col sm:flex-row gap-3 sm:gap-4 hover:border-orange-200 hover:shadow transition-all group">
 
                             {{-- Top row: image + info --}}
                             <div class="flex gap-3 flex-1 min-w-0">
@@ -80,9 +80,12 @@
                                 </div>
 
                                 {{-- Line total --}}
-                                <p class="text-xs font-bold text-stone-600 tabular-nums">
-                                    ₱{{ number_format($item->effectivePrice() * $item->qty, 2) }}
-                                </p>
+                                <div class="text-right sm:text-right">
+                                    <p class="text-[10px] text-stone-400 uppercase tracking-wide leading-none mb-1">Item total</p>
+                                    <p class="text-sm font-bold text-stone-800 tabular-nums">
+                                        ₱{{ number_format($item->effectivePrice() * $item->qty, 2) }}
+                                    </p>
+                                </div>
                             </div>
                         </div>
                     @endforeach
@@ -90,9 +93,11 @@
             </div>
 
             {{-- Order Summary --}}
-            <div class="bg-white rounded-2xl border border-stone-200 p-5 h-fit sticky top-20">
-                <h2 class="font-bold text-stone-800 mb-4 flex items-center gap-2">
-                    <svg class="w-4 h-4 text-stone-400" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5H7a2 2 0 00-2 2v12a2 2 0 002 2h10a2 2 0 002-2V7a2 2 0 00-2-2h-2M9 5a2 2 0 002 2h2a2 2 0 002-2M9 5a2 2 0 012-2h2a2 2 0 012 2"/></svg>
+            <div class="bg-white rounded-2xl border border-stone-200 shadow-sm p-5 h-fit sticky top-20">
+                <h2 class="font-bold text-stone-800 mb-4 flex items-center gap-2 pb-4 border-b border-stone-100">
+                    <span class="w-7 h-7 rounded-lg bg-orange-50 flex items-center justify-center shrink-0">
+                        <svg class="w-4 h-4 text-orange-500" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5H7a2 2 0 00-2 2v12a2 2 0 002 2h10a2 2 0 002-2V7a2 2 0 00-2-2h-2M9 5a2 2 0 002 2h2a2 2 0 002-2M9 5a2 2 0 012-2h2a2 2 0 012 2"/></svg>
+                    </span>
                     Order Summary
                 </h2>
 
@@ -209,9 +214,9 @@
                 @endif
 
                 {{-- Pickup Time Slot --}}
-                <div class="mb-4 bg-orange-50 border border-orange-100 rounded-xl p-4 space-y-3">
+                <div class="mb-4 bg-stone-50 border border-stone-200 rounded-xl p-4 space-y-3">
                     <div class="flex items-center gap-2">
-                        <svg class="w-4 h-4 text-orange-500 shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                        <svg class="w-4 h-4 text-stone-400 shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                             <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M8 7V3m8 4V3m-9 8h10M5 21h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v12a2 2 0 002 2z"/>
                         </svg>
                         <p class="text-sm font-semibold text-stone-700">Schedule Pick-up <span class="text-stone-400 font-normal text-xs">(optional)</span></p>
