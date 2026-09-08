@@ -21,6 +21,31 @@ Route::get('/__diag/upload-debug-log', function () {
     return response(file_get_contents($path), 200)->header('Content-Type', 'text/plain');
 })->middleware(['auth', 'role:admin']);
 
+// TEMP: isolates whether storage/logs is writable at all in production,
+// independent of the upload flow — returns pass/fail + the actual PHP
+// warning immediately in the response, rather than relying on the write
+// itself succeeding to report back.
+Route::get('/__diag/test-log-write', function () {
+    $dir = storage_path('logs');
+    $path = $dir . '/upload-debug.log';
+
+    error_clear_last();
+    $result = @file_put_contents($path, '[diag] test write ' . now() . "\n", FILE_APPEND | LOCK_EX);
+    $err = error_get_last();
+
+    return response()->json([
+        'dir' => $dir,
+        'dir_exists' => is_dir($dir),
+        'dir_writable' => is_writable($dir),
+        'dir_owner' => function_exists('posix_getpwuid') ? (posix_getpwuid(fileowner($dir))['name'] ?? fileowner($dir)) : fileowner($dir),
+        'php_process_uid' => function_exists('posix_geteuid') ? posix_geteuid() : null,
+        'php_process_user' => function_exists('posix_getpwuid') ? (posix_getpwuid(posix_geteuid())['name'] ?? null) : null,
+        'file_exists_before' => file_exists($path),
+        'write_result' => $result,
+        'write_error' => $err,
+    ]);
+})->middleware(['auth', 'role:admin']);
+
 // Public pages
 Route::get('/', fn () => view('home'))->name('home');
 Route::get('/marketplace/map', fn () => view('marketplace.map'))->name('marketplace.map');
