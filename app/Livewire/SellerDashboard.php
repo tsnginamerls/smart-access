@@ -77,9 +77,13 @@ class SellerDashboard extends Component
             ", [$today, $weekStart, $monthStart])
             ->first();
 
+        // whereHas('order') excludes items whose parent order no longer exists
+        // (e.g. soft-deleted) — without it, $item->order is null and the view's
+        // $item->order->order_number / ->buyer->name crash the whole page.
         $pendingItems = OrderItem::with(['order.buyer', 'product'])
             ->where('seller_id', $seller->id)
             ->where('seller_status', 'pending')
+            ->whereHas('order')
             ->latest()
             ->take(15)
             ->get();

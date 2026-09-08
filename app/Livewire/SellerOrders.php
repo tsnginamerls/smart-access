@@ -39,6 +39,10 @@ class SellerOrders extends Component
         $item->update(['seller_status' => 'ready']);
 
         $order = $item->order;
+        if (! $order) {
+            $this->dispatch('toast', message: 'That order no longer exists.', type: 'error');
+            return;
+        }
         $this->propagateOrderStatus($order->id);
         $order->refresh();
 
@@ -128,8 +132,12 @@ class SellerOrders extends Component
 
     public function render()
     {
+        // whereHas('order') excludes items whose parent order no longer exists
+        // (e.g. soft-deleted) — the view accesses $item->order->... directly
+        // and would crash on a null relation otherwise.
         $items = OrderItem::with(['order.buyer', 'product'])
             ->where('seller_id', Auth::user()->seller->id)
+            ->whereHas('order')
             ->when($this->filter !== 'all', fn ($q) => $q->where('seller_status', $this->filter))
             ->latest()
             ->paginate(20);
