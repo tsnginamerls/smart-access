@@ -81,13 +81,22 @@ class SellerDashboardController extends Controller
             ->take(5)
             ->get();
 
+        // Grouped in PHP rather than SQL — substr(created_at, 1, 7) works on
+        // SQLite (dates stored as text) but PostgreSQL doesn't implicitly
+        // cast a timestamp column to text for substr().
         $monthlyRevenue = OrderItem::where('seller_id', $seller->id)
             ->whereHas('order', fn ($q) => $q->where('status', 'completed'))
-            ->selectRaw("substr(created_at, 1, 7) as month, SUM(subtotal) as revenue, COUNT(*) as orders")
-            ->groupBy('month')
-            ->orderBy('month')
+            ->get(['subtotal', 'created_at'])
+            ->groupBy(fn ($item) => $item->created_at->format('Y-m'))
+            ->map(fn ($group, $month) => [
+                'month'   => $month,
+                'revenue' => $group->sum('subtotal'),
+                'orders'  => $group->count(),
+            ])
+            ->sortByDesc('month')
             ->take(6)
-            ->get();
+            ->sortBy('month')
+            ->values();
 
         $lowStock = Product::where('seller_id', $seller->id)
             ->where('active', true)

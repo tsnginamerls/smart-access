@@ -46,13 +46,24 @@ class SellerTrends extends Component
             ->get();
 
         // ── Monthly Revenue (last 6 months) ────────────────────────────────
+        // Grouped in PHP rather than SQL — substr(created_at, 1, 7) worked on
+        // SQLite (where dates are stored as text) but PostgreSQL doesn't
+        // implicitly cast a timestamp column to text for substr(), so this
+        // query threw in production. Also fixes take(6) previously grabbing
+        // the *oldest* 6 months with revenue instead of the most recent 6.
         $monthlyRevenue = OrderItem::where('seller_id', $seller->id)
             ->whereHas('order', fn ($q) => $q->whereIn('status', ['completed', 'ready']))
-            ->selectRaw("substr(created_at, 1, 7) as month, SUM(subtotal) as revenue, COUNT(*) as orders")
-            ->groupBy('month')
-            ->orderBy('month')
+            ->get(['subtotal', 'created_at'])
+            ->groupBy(fn ($item) => $item->created_at->format('Y-m'))
+            ->map(fn ($group, $month) => (object) [
+                'month'   => $month,
+                'revenue' => $group->sum('subtotal'),
+                'orders'  => $group->count(),
+            ])
+            ->sortByDesc('month')
             ->take(6)
-            ->get();
+            ->sortBy('month')
+            ->values();
 
         // ── Low Stock ──────────────────────────────────────────────────────
         $lowStock = Product::where('seller_id', $seller->id)
