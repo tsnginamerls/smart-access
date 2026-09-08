@@ -29,7 +29,8 @@
     <div class="grid grid-cols-2 xl:grid-cols-4 gap-4 mb-5">
 
         {{-- Revenue --}}
-        <div class="col-span-2 xl:col-span-1 bg-white rounded-2xl border border-stone-200 p-5 shadow-sm">
+        <a href="{{ route('admin.analytics') }}"
+           class="col-span-2 xl:col-span-1 bg-white rounded-2xl border border-stone-200 p-5 shadow-sm hover:shadow-md hover:border-orange-200 transition-all cursor-pointer">
             <div class="flex items-start justify-between gap-2 mb-4">
                 <p class="text-xs font-semibold uppercase tracking-wide text-stone-400">Revenue</p>
                 <div class="w-8 h-8 bg-orange-50 rounded-lg flex items-center justify-center shrink-0">
@@ -40,10 +41,11 @@
             </div>
             <p class="text-2xl font-black text-stone-900 leading-none mb-1.5">₱{{ number_format($stats['total_revenue'], 0) }}</p>
             <p class="text-xs text-stone-400">{{ number_format($stats['completed_orders']) }} completed orders</p>
-        </div>
+        </a>
 
         {{-- Orders --}}
-        <div class="bg-white rounded-2xl border border-stone-200 p-5 shadow-sm">
+        <a href="{{ route('admin.analytics') }}"
+           class="bg-white rounded-2xl border border-stone-200 p-5 shadow-sm hover:shadow-md hover:border-orange-200 transition-all cursor-pointer">
             <div class="flex items-start justify-between gap-2 mb-4">
                 <p class="text-xs font-semibold uppercase tracking-wide text-stone-400">Orders</p>
                 <div class="w-8 h-8 bg-blue-50 rounded-lg flex items-center justify-center shrink-0">
@@ -58,10 +60,11 @@
             @else
                 <p class="text-xs text-stone-400">All fulfilled</p>
             @endif
-        </div>
+        </a>
 
         {{-- Sellers --}}
-        <div class="bg-white rounded-2xl border border-stone-200 p-5 shadow-sm">
+        <a href="{{ route('admin.sellers') }}"
+           class="bg-white rounded-2xl border border-stone-200 p-5 shadow-sm hover:shadow-md hover:border-orange-200 transition-all cursor-pointer">
             <div class="flex items-start justify-between gap-2 mb-4">
                 <p class="text-xs font-semibold uppercase tracking-wide text-stone-400">Sellers</p>
                 <div class="w-8 h-8 bg-violet-50 rounded-lg flex items-center justify-center shrink-0">
@@ -77,10 +80,11 @@
                     <span class="text-xs font-medium text-orange-700 bg-orange-50 border border-orange-100 rounded-md px-1.5 py-0.5 animate-pulse">{{ $stats['pending_sellers'] }} pending</span>
                 @endif
             </div>
-        </div>
+        </a>
 
         {{-- Buyers --}}
-        <div class="bg-white rounded-2xl border border-stone-200 p-5 shadow-sm">
+        <a href="{{ route('admin.analytics') }}"
+           class="bg-white rounded-2xl border border-stone-200 p-5 shadow-sm hover:shadow-md hover:border-orange-200 transition-all cursor-pointer">
             <div class="flex items-start justify-between gap-2 mb-4">
                 <p class="text-xs font-semibold uppercase tracking-wide text-stone-400">Buyers</p>
                 <div class="w-8 h-8 bg-emerald-50 rounded-lg flex items-center justify-center shrink-0">
@@ -91,7 +95,7 @@
             </div>
             <p class="text-2xl font-black text-stone-900 leading-none mb-1.5">{{ number_format($stats['total_buyers']) }}</p>
             <p class="text-xs text-stone-400">{{ number_format($stats['total_products']) }} products listed</p>
-        </div>
+        </a>
     </div>
 
     {{-- Bottom row --}}
