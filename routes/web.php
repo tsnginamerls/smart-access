@@ -11,17 +11,6 @@ use Illuminate\Support\Facades\Route;
 // Health check for Render (no DB, no view — just confirms PHP is alive)
 Route::get('/health', fn () => response('OK', 200));
 
-// TEMP: inspects site_settings for the duplicate-row bug fixed alongside
-// this route (SiteSetting::current() used to insert a fresh row every time
-// its cache went cold instead of reusing the real one). Remove once
-// production's data is confirmed clean.
-Route::get('/__diag/site-settings', function () {
-    return response()->json([
-        'rows' => \Illuminate\Support\Facades\DB::table('site_settings')->orderBy('id')->get(),
-        'cache' => \Illuminate\Support\Facades\Cache::get('site_settings'),
-    ]);
-})->middleware(['auth', 'role:admin']);
-
 // Public pages
 Route::get('/', fn () => view('home'))->name('home');
 Route::get('/marketplace/map', fn () => view('marketplace.map'))->name('marketplace.map');
