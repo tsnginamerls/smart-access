@@ -7,7 +7,9 @@ use App\Models\SiteSetting;
 use App\Services\AuditService;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\Log;
 use Illuminate\Support\Facades\Storage;
+use Throwable;
 
 /**
  * Handles the site logo upload as a plain HTML form POST (full page reload),
@@ -31,16 +33,30 @@ class AdminSettingsController extends Controller
             'logo' => 'required|image|mimes:png,jpg,jpeg,svg,webp|max:2048',
         ]);
 
-        $settings = SiteSetting::current();
+        // TEMP: production's default log channel is stderr (see render.yaml),
+        // so a failure here never reaches storage/logs/laravel.log where the
+        // admin Error Logs page reads from. Force this one path onto the
+        // 'single' file channel so a real 500 here is actually diagnosable.
+        // Remove this try/catch once the cause is found.
+        try {
+            $settings = SiteSetting::current();
 
-        if ($settings->logo_path) {
-            Storage::disk('public')->delete($settings->logo_path);
+            if ($settings->logo_path) {
+                Storage::disk('public')->delete($settings->logo_path);
+            }
+
+            $path = $request->file('logo')->store('branding', 'public');
+            $settings->update(['logo_path' => $path]);
+
+            AuditService::log('settings.updated', 'Admin updated the site logo.', $settings);
+        } catch (Throwable $e) {
+            Log::channel('single')->error('Logo upload failed: ' . $e->getMessage(), [
+                'exception' => get_class($e),
+                'file' => $e->getFile() . ':' . $e->getLine(),
+                'trace' => $e->getTraceAsString(),
+            ]);
+            throw $e;
         }
-
-        $path = $request->file('logo')->store('branding', 'public');
-        $settings->update(['logo_path' => $path]);
-
-        AuditService::log('settings.updated', 'Admin updated the site logo.', $settings);
 
         return redirect()->route('admin.settings')->with('status', 'Logo updated.');
     }
