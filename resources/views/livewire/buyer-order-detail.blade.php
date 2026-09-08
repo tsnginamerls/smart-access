@@ -142,12 +142,16 @@
                         @if($item->variant_label)
                             <span class="inline-block text-xs bg-orange-100 text-orange-700 px-2 py-0.5 rounded-full font-medium">{{ $item->variant_label }}</span>
                         @endif
-                        <p class="text-xs text-stone-400">by
+                        <p class="text-xs text-stone-400 flex items-center flex-wrap gap-x-1">
+                            by
                             <a href="{{ route('messages.start', $item->seller->user_id) }}"
-                               class="text-orange-600 hover:underline font-medium">
+                               class="text-stone-600 hover:text-orange-600 font-medium hover:underline">
                                 {{ $item->seller->user->name }}
                             </a>
-                            <span class="ml-1 text-orange-500">· 💬 Message</span>
+                            <a href="{{ route('messages.start', $item->seller->user_id) }}"
+                               class="inline-flex items-center gap-1 text-orange-600 hover:text-orange-700 hover:underline font-medium">
+                                · 💬 Message
+                            </a>
                         </p>
                         <p class="text-xs text-stone-500 mt-1">{{ $item->qty }} × ₱{{ number_format($item->unit_price, 2) }}</p>
                     </div>
