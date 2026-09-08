@@ -5,6 +5,8 @@ namespace App\Livewire;
 use App\Models\CartItem;
 use App\Models\Order;
 use App\Models\PickupPoint;
+use App\Models\Product;
+use App\Models\ProductVariant;
 use Carbon\Carbon;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\DB;
@@ -12,6 +14,23 @@ use Livewire\Component;
 
 class BuyerCart extends Component
 {
+    // Sentinel id for the synthetic, never-persisted "Buy Now" line item —
+    // negative so it can never collide with a real cart_items auto-increment id.
+    private const BUY_NOW_ID = -1;
+
+    // 'cart' = selectable item list; 'checkout' = pickup/payment/place-order
+    public string $step = 'cart';
+
+    /** @var int[] */
+    public array $selectedItemIds = [];
+
+    // True when this page load came from a product page's "Buy Now" button —
+    // the saved cart is never touched in this mode.
+    public bool $buyNowMode = false;
+    public ?int $buyNowProductId = null;
+    public ?int $buyNowVariantId = null;
+    public int $buyNowQty = 1;
+
     public string $paymentMethod = 'cod';
     public ?int $pickupPointId = null;
     public string $notes = '';
@@ -19,10 +38,53 @@ class BuyerCart extends Component
     public string $scheduledDate = '';
     public string $scheduledSlot = '';
 
+    public function mount(): void
+    {
+        if ($payload = session()->pull('buy_now')) {
+            $this->buyNowMode       = true;
+            $this->buyNowProductId  = $payload['product_id'];
+            $this->buyNowVariantId  = $payload['variant_id'];
+            $this->buyNowQty        = $payload['qty'];
+            $this->selectedItemIds  = [self::BUY_NOW_ID];
+            $this->step              = 'checkout';
+            return;
+        }
+
+        // Default to everything selected, matching typical cart UX.
+        $this->selectedItemIds = CartItem::where('user_id', Auth::id())->pluck('id')->all();
+    }
+
+    /**
+     * The items this page is working with — real CartItem rows for a normal
+     * checkout, or one unsaved, in-memory CartItem for Buy Now (never
+     * written to cart_items, so the buyer's saved cart stays untouched).
+     */
+    private function resolveItems(): \Illuminate\Support\Collection
+    {
+        if ($this->buyNowMode) {
+            $item = new CartItem([
+                'user_id'    => Auth::id(),
+                'product_id' => $this->buyNowProductId,
+                'variant_id' => $this->buyNowVariantId,
+                'qty'        => $this->buyNowQty,
+            ]);
+            $item->id = self::BUY_NOW_ID;
+            $item->setRelation('product', Product::with(['seller.user', 'category', 'images'])->find($this->buyNowProductId));
+            $item->setRelation('variant', $this->buyNowVariantId ? ProductVariant::find($this->buyNowVariantId) : null);
+
+            return $item->product ? collect([$item]) : collect();
+        }
+
+        return CartItem::with(['product.seller.user', 'product.category', 'product.images', 'variant'])
+            ->where('user_id', Auth::id())
+            ->get();
+    }
+
     public function updateQty(int $itemId, int $qty): void
     {
         if ($qty < 1) {
             CartItem::where('id', $itemId)->where('user_id', Auth::id())->delete();
+            $this->selectedItemIds = array_values(array_diff($this->selectedItemIds, [$itemId]));
             return;
         }
         CartItem::where('id', $itemId)->where('user_id', Auth::id())->update(['qty' => $qty]);
@@ -31,95 +93,213 @@ class BuyerCart extends Component
     public function remove(int $itemId): void
     {
         CartItem::where('id', $itemId)->where('user_id', Auth::id())->delete();
+        $this->selectedItemIds = array_values(array_diff($this->selectedItemIds, [$itemId]));
+    }
+
+    /** Check/uncheck every item belonging to one seller. */
+    public function toggleSeller(array $sellerItemIds): void
+    {
+        $allSelected = empty(array_diff($sellerItemIds, $this->selectedItemIds));
+
+        $this->selectedItemIds = $allSelected
+            ? array_values(array_diff($this->selectedItemIds, $sellerItemIds))
+            : array_values(array_unique([...$this->selectedItemIds, ...$sellerItemIds]));
+    }
+
+    /** The global "All" checkbox in the sticky bar. */
+    public function toggleAll(): void
+    {
+        $allIds = CartItem::where('user_id', Auth::id())->pluck('id')->all();
+        $allSelected = empty(array_diff($allIds, $this->selectedItemIds));
+
+        $this->selectedItemIds = $allSelected ? [] : $allIds;
+    }
+
+    public function proceedToCheckout(): void
+    {
+        if (empty($this->selectedItemIds)) {
+            $this->message = 'Select at least one item to check out.';
+            return;
+        }
+        $this->message = '';
+        $this->step = 'checkout';
+    }
+
+    public function backToCart(): void
+    {
+        // Buy Now has no real cart selection to go back to — send them shopping instead.
+        if ($this->buyNowMode) {
+            $this->redirect(route('catalog'));
+            return;
+        }
+        $this->step = 'cart';
+        $this->message = '';
     }
 
     public function checkout(): void
     {
-        $items = CartItem::with(['product.seller', 'variant'])->where('user_id', Auth::id())->get();
+        $items = $this->buyNowMode
+            ? $this->resolveItems()
+            : CartItem::with(['product.seller', 'variant'])
+                ->where('user_id', Auth::id())
+                ->whereIn('id', $this->selectedItemIds)
+                ->get();
 
         if ($items->isEmpty()) {
-            $this->message = 'Your cart is empty.';
+            $this->message = 'Select at least one item to check out.';
+            $this->step = 'cart';
             return;
         }
 
-        $subtotal = $items->sum(fn ($i) => $i->effectivePrice() * $i->qty);
+        $hasPickupPoints = PickupPoint::where('active', true)->exists();
+        if ($hasPickupPoints && ! $this->pickupPointId) {
+            $this->message = 'Please select a pick-up point before placing your order.';
+            return;
+        }
+
+        if (! in_array($this->paymentMethod, ['cod', 'gcash', 'bank_transfer'], true)) {
+            $this->message = 'Please select a payment method.';
+            return;
+        }
 
         try {
-        $order = DB::transaction(function () use ($items, $subtotal) {
-            // Guard stock under concurrency — lock rows before checking
-            foreach ($items as $item) {
-                if ($item->variant_id) {
-                    $stock = \App\Models\ProductVariant::lockForUpdate()->find($item->variant_id)?->stock ?? 0;
-                } else {
-                    $stock = \App\Models\Product::lockForUpdate()->find($item->product_id)?->stock ?? 0;
+            $orders = DB::transaction(function () use ($items) {
+                // Guard stock under concurrency — lock rows before checking
+                foreach ($items as $item) {
+                    if ($item->variant_id) {
+                        $stock = ProductVariant::lockForUpdate()->find($item->variant_id)?->stock ?? 0;
+                    } else {
+                        $stock = Product::lockForUpdate()->find($item->product_id)?->stock ?? 0;
+                    }
+
+                    if ($stock < $item->qty) {
+                        throw new \RuntimeException("Sorry, \"{$item->product->name_en}\" only has {$stock} unit(s) left in stock.");
+                    }
                 }
 
-                if ($stock < $item->qty) {
-                    throw new \RuntimeException("Sorry, \"{$item->product->name_en}\" only has {$stock} unit(s) left in stock.");
+                $scheduledAt = null;
+                if ($this->scheduledDate && $this->scheduledSlot) {
+                    $scheduledAt = Carbon::parse("{$this->scheduledDate} {$this->scheduledSlot}");
                 }
-            }
 
-            $scheduledAt = null;
-            if ($this->scheduledDate && $this->scheduledSlot) {
-                $scheduledAt = Carbon::parse("{$this->scheduledDate} {$this->scheduledSlot}");
-            }
+                // One order per seller — the buyer may have selected items
+                // from several shops in a single checkout.
+                $bySeller = $items->groupBy(fn ($i) => $i->product->seller_id);
+                $createdOrders = collect();
 
-            $order = Order::create([
-                'buyer_id'            => Auth::id(),
-                'pickup_point_id'     => $this->pickupPointId ?: null,
-                'payment_method'      => $this->paymentMethod,
-                'notes'               => $this->notes,
-                'scheduled_pickup_at' => $scheduledAt,
-                'subtotal'            => $subtotal,
-                'total'               => $subtotal,
-            ]);
+                foreach ($bySeller as $sellerId => $sellerItems) {
+                    $subtotal = $sellerItems->sum(fn ($i) => $i->effectivePrice() * $i->qty);
 
-            foreach ($items as $item) {
-                $price = $item->effectivePrice();
-                $order->items()->create([
-                    'product_id'    => $item->product_id,
-                    'variant_id'    => $item->variant_id,
-                    'variant_label' => $item->variant?->label,
-                    'seller_id'     => $item->product->seller_id,
-                    'qty'           => $item->qty,
-                    'unit_price'    => $price,
-                    'subtotal'      => $price * $item->qty,
-                ]);
+                    $order = Order::create([
+                        'buyer_id'            => Auth::id(),
+                        'pickup_point_id'     => $this->pickupPointId ?: null,
+                        'payment_method'      => $this->paymentMethod,
+                        'notes'               => $this->notes,
+                        'scheduled_pickup_at' => $scheduledAt,
+                        'subtotal'            => $subtotal,
+                        'total'               => $subtotal,
+                    ]);
 
-                if ($item->variant_id) {
-                    $item->variant->decrement('stock', $item->qty);
-                } else {
-                    $item->product->decrement('stock', $item->qty);
+                    foreach ($sellerItems as $item) {
+                        $price = $item->effectivePrice();
+                        $order->items()->create([
+                            'product_id'    => $item->product_id,
+                            'variant_id'    => $item->variant_id,
+                            'variant_label' => $item->variant?->label,
+                            'seller_id'     => $item->product->seller_id,
+                            'qty'           => $item->qty,
+                            'unit_price'    => $price,
+                            'subtotal'      => $price * $item->qty,
+                        ]);
+
+                        if ($item->variant_id) {
+                            $item->variant->decrement('stock', $item->qty);
+                        } else {
+                            $item->product->decrement('stock', $item->qty);
+                        }
+                    }
+
+                    $createdOrders->push($order);
                 }
-            }
 
-            CartItem::where('user_id', Auth::id())->delete();
+                // Link sub-orders together when the checkout spans multiple sellers
+                if ($createdOrders->count() > 1) {
+                    $rootId = $createdOrders->first()->id;
+                    Order::whereIn('id', $createdOrders->pluck('id'))
+                        ->update(['is_group_order' => true, 'group_order_id' => $rootId]);
+                }
 
-            return $order;
-        });
+                // Buy Now never touched cart_items in the first place — nothing to remove there.
+                // Otherwise, only remove the items the buyer actually checked out; the rest stay in the cart.
+                if (! $this->buyNowMode) {
+                    CartItem::where('user_id', Auth::id())->whereIn('id', $items->pluck('id'))->delete();
+                }
 
+                return $createdOrders;
+            });
         } catch (\RuntimeException $e) {
             $this->message = $e->getMessage();
             return;
         }
 
-        // Online payments go straight to the PayMongo checkout page
+        $rootOrder = $orders->first();
+
+        // Online payments go straight to the PayMongo checkout page (one payment covers the whole group)
         if ($this->paymentMethod === 'gcash') {
-            $this->redirect(route('buyer.pay', $order));
-        } else {
-            $this->redirect(route('buyer.order-detail', $order));
+            $this->redirect(route('buyer.pay', $rootOrder));
+            return;
         }
+
+        $message = $orders->count() > 1
+            ? "{$orders->count()} orders placed (one per seller)! We'll text you when each is ready for pick-up."
+            : "Order #{$rootOrder->order_number} placed successfully! We'll text you when it's ready for pick-up.";
+
+        session()->flash('status', $message);
+        $this->redirect(route('buyer.order-detail', $rootOrder));
     }
 
     public function render()
     {
-        $items = CartItem::with(['product.seller.user', 'product.images', 'variant'])
-            ->where('user_id', Auth::id())
-            ->get();
+        $items = $this->resolveItems();
 
-        $total = $items->sum(fn ($i) => $i->effectivePrice() * $i->qty);
+        $selectedItems = $this->buyNowMode ? $items : $items->whereIn('id', $this->selectedItemIds);
+        $total = $selectedItems->sum(fn ($i) => $i->effectivePrice() * $i->qty);
+
         $pickupPoints = PickupPoint::where('active', true)->get();
+        $selectedPickupPoint = $this->pickupPointId
+            ? $pickupPoints->firstWhere('id', $this->pickupPointId)
+            : null;
 
-        return view('livewire.buyer-cart', compact('items', 'total', 'pickupPoints'));
+        // Group ALL cart items by seller for the selectable cart view
+        $itemsBySeller = $items->groupBy(fn ($i) => $i->product->seller_id)
+            ->map(function ($group) {
+                $ids = $group->pluck('id')->all();
+                $selectedCount = count(array_intersect($ids, $this->selectedItemIds));
+
+                return [
+                    'seller'        => $group->first()->product->seller,
+                    'items'         => $group,
+                    'itemIds'       => $ids,
+                    'allSelected'   => $selectedCount === count($ids),
+                    'someSelected'  => $selectedCount > 0 && $selectedCount < count($ids),
+                ];
+            });
+
+        $allItemIds = $items->pluck('id')->all();
+        $allSelected = count($this->selectedItemIds) > 0 && empty(array_diff($allItemIds, $this->selectedItemIds));
+        $someSelected = count($this->selectedItemIds) > 0 && ! $allSelected;
+
+        // Only used once we've moved to the checkout step
+        $checkoutItemsBySeller = $selectedItems->groupBy(fn ($i) => $i->product->seller_id)
+            ->map(fn ($group) => [
+                'seller' => $group->first()->product->seller,
+                'items'  => $group,
+                'total'  => $group->sum(fn ($i) => $i->effectivePrice() * $i->qty),
+            ]);
+
+        return view('livewire.buyer-cart', compact(
+            'items', 'total', 'pickupPoints', 'selectedPickupPoint',
+            'itemsBySeller', 'allSelected', 'someSelected', 'checkoutItemsBySeller'
+        ));
     }
 }

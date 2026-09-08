@@ -27,20 +27,31 @@ class PaymentController extends Controller
     {
         abort_if($order->buyer_id !== $request->user()->id, 403);
 
-        if ($order->payment_status === 'paid') {
+        // A checkout split across sellers produces one Order per seller,
+        // linked via group_order_id — one payment covers the whole group.
+        $groupOrders = $order->is_group_order
+            ? Order::where('group_order_id', $order->group_order_id)->get()
+            : collect([$order]);
+
+        if ($groupOrders->every(fn ($o) => $o->payment_status === 'paid')) {
             return redirect()->route('buyer.order-detail', $order)
                 ->with('status', 'This order is already paid.');
         }
 
+        $groupTotal = $groupOrders->sum('total');
+
         // Demo/sandbox fallback when no key is configured
         if (empty($this->secretKey)) {
-            $order->update(['payment_status' => 'paid']);
+            Order::whereIn('id', $groupOrders->pluck('id'))->update(['payment_status' => 'paid']);
             return redirect()->route('buyer.order-detail', $order)
                 ->with('status', 'Payment recorded (demo mode — add PAYMONGO_SECRET_KEY to .env for real GCash checkout).');
         }
 
         try {
             $buyer = $request->user();
+            $label = $groupOrders->count() > 1
+                ? "Orders " . $groupOrders->pluck('order_number')->implode(', ')
+                : "Order #{$order->order_number}";
 
             $response = Http::withBasicAuth($this->secretKey, '')
                 ->post("{$this->baseUrl}/checkout_sessions", [
@@ -54,15 +65,15 @@ class PaymentController extends Controller
                             'line_items' => [
                                 [
                                     'currency' => 'PHP',
-                                    'amount'   => (int) ($order->total * 100),
-                                    'name'     => "Smart Market — Order #{$order->order_number}",
+                                    'amount'   => (int) round($groupTotal * 100),
+                                    'name'     => "Smart Market — {$label}",
                                     'quantity' => 1,
                                 ],
                             ],
                             'payment_method_types' => ['gcash', 'card'],
                             'success_url'          => route('buyer.payment.callback', $order),
                             'cancel_url'           => route('buyer.order-detail', $order) . '?payment=cancelled',
-                            'description'          => "Order {$order->order_number} via Smart Market",
+                            'description'          => "{$label} via Smart Market",
                             'statement_descriptor' => 'SMART MARKET',
                             'metadata'             => [
                                 'order_id'     => (string) $order->id,
@@ -83,7 +94,10 @@ class PaymentController extends Controller
             $sessionId   = $response->json('data.id');
             $checkoutUrl = $response->json('data.attributes.checkout_url');
 
-            $order->update(['paymongo_payment_intent_id' => $sessionId]);
+            // Same session id on every order in the group, so the webhook's
+            // existing "update all orders matching this session" logic
+            // naturally marks the whole group paid at once.
+            Order::whereIn('id', $groupOrders->pluck('id'))->update(['paymongo_payment_intent_id' => $sessionId]);
 
             return redirect()->away($checkoutUrl);
 
@@ -101,6 +115,10 @@ class PaymentController extends Controller
     {
         abort_if($order->buyer_id !== $request->user()->id, 403);
 
+        $groupOrders = $order->is_group_order
+            ? Order::where('group_order_id', $order->group_order_id)->get()
+            : collect([$order]);
+
         // Already confirmed (webhook may have arrived first)
         if ($order->payment_status === 'paid') {
             return redirect()->route('buyer.order-detail', $order)
@@ -117,7 +135,7 @@ class PaymentController extends Controller
                     $paymentStatus  = $response->json('data.attributes.payment_intent.attributes.status');
 
                     if ($sessionStatus === 'completed' || $paymentStatus === 'succeeded') {
-                        $order->update([
+                        Order::whereIn('id', $groupOrders->pluck('id'))->update([
                             'payment_status' => 'paid',
                             'status'         => 'confirmed',
                             'confirmed_at'   => now(),
