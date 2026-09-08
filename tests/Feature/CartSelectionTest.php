@@ -99,12 +99,13 @@ class CartSelectionTest extends TestCase
         $this->assertEquals($orders[0]->id, $orders[1]->group_order_id, 'child order should point to root');
         $this->assertEquals(100.0, (float) $orders[0]->total);
         $this->assertEquals(250.0, (float) $orders[1]->total);
-        $this->assertDatabaseCount('cart_items', 0);
+        // Both cart items stay put — checking out doesn't clear the cart.
+        $this->assertDatabaseCount('cart_items', 2);
 
-        echo "\nPASS: 2 sub-orders created ({$orders[0]->order_number}, {$orders[1]->order_number}), linked via group_order_id={$orders[0]->group_order_id}\n";
+        echo "\nPASS: 2 sub-orders created ({$orders[0]->order_number}, {$orders[1]->order_number}), linked via group_order_id={$orders[0]->group_order_id}, cart items retained\n";
     }
 
-    public function test_checkout_only_removes_selected_items_leaves_rest_in_cart(): void
+    public function test_checkout_only_orders_selected_items_but_keeps_everything_in_the_cart(): void
     {
         $buyer = User::factory()->create(['role' => 'buyer']);
         $p1 = $this->makeSellerProduct('Seller A', price: 100);
@@ -120,9 +121,38 @@ class CartSelectionTest extends TestCase
             ->call('checkout')
             ->assertSet('message', '');
 
+        // Only the selected item was ordered...
         $this->assertDatabaseCount('orders', 1);
-        $this->assertDatabaseCount('cart_items', 1); // item 2 must remain
+        $this->assertDatabaseCount('order_items', 1);
+        $this->assertDatabaseHas('order_items', ['product_id' => $p1->id]);
+        $this->assertDatabaseMissing('order_items', ['product_id' => $p2->id]);
+
+        // ...but BOTH cart items remain, including the one that was just ordered.
+        $this->assertDatabaseCount('cart_items', 2);
+        $this->assertDatabaseHas('cart_items', ['id' => $i1->id]);
         $this->assertDatabaseHas('cart_items', ['id' => $i2->id]);
-        $this->assertDatabaseMissing('cart_items', ['id' => $i1->id]);
+    }
+
+    public function test_reordering_the_same_item_creates_a_second_independent_order(): void
+    {
+        $buyer = User::factory()->create(['role' => 'buyer']);
+        $p1 = $this->makeSellerProduct('Seller A', stock: 10, price: 100);
+        $i1 = CartItem::create(['user_id' => $buyer->id, 'product_id' => $p1->id, 'qty' => 1]);
+        $point = PickupPoint::create(['name' => 'Test Point', 'address' => 'Somewhere', 'active' => true]);
+
+        $component = Livewire::actingAs($buyer)->test(BuyerCart::class)
+            ->set('pickupPointId', $point->id)
+            ->set('paymentMethod', 'cod');
+
+        $component->call('checkout')->assertSet('message', '');
+        $this->assertDatabaseCount('orders', 1);
+        $this->assertEquals(9, $p1->fresh()->stock);
+
+        // The cart item is still there (and still selected) — order it again.
+        $component->call('checkout')->assertSet('message', '');
+
+        $this->assertDatabaseCount('orders', 2);
+        $this->assertDatabaseCount('cart_items', 1);
+        $this->assertEquals(8, $p1->fresh()->stock, 'stock should decrement again for the second order');
     }
 }

@@ -67,10 +67,12 @@ class CheckoutFlowTest extends TestCase
             ->assertSet('message', '');
 
         $this->assertDatabaseCount('orders', 1);
-        $this->assertDatabaseCount('cart_items', 0);
+        // The checked-out item stays in the cart so the buyer can reorder it easily.
+        $this->assertDatabaseCount('cart_items', 1);
         $this->assertEquals(7, $product->fresh()->stock);
 
         $order = \App\Models\Order::first();
-        echo "\nPASS: order {$order->order_number} created, total=₱{$order->total}, pickup_point_id={$order->pickup_point_id}\n";
+        $this->assertDatabaseCount('order_items', 1);
+        echo "\nPASS: order {$order->order_number} created, total=₱{$order->total}, pickup_point_id={$order->pickup_point_id}, cart item retained\n";
     }
 }

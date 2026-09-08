@@ -229,11 +229,11 @@ class BuyerCart extends Component
                         ->update(['is_group_order' => true, 'group_order_id' => $rootId]);
                 }
 
-                // Buy Now never touched cart_items in the first place — nothing to remove there.
-                // Otherwise, only remove the items the buyer actually checked out; the rest stay in the cart.
-                if (! $this->buyNowMode) {
-                    CartItem::where('user_id', Auth::id())->whereIn('id', $items->pluck('id'))->delete();
-                }
+                // Deliberately NOT deleting checked-out cart items — they stay in the
+                // cart so the buyer can easily reorder later. (Buy Now never wrote to
+                // cart_items in the first place, so there's nothing to keep or remove
+                // there either way.) The order + order_items above are the actual
+                // record of the purchase; the cart is just a shopping list.
 
                 return $createdOrders;
             });
