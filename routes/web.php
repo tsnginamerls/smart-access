@@ -46,6 +46,40 @@ Route::get('/__diag/test-log-write', function () {
     ]);
 })->middleware(['auth', 'role:admin']);
 
+// TEMP: bare-bones multipart upload acceptor, no business logic, no other
+// middleware beyond auth — isolates whether ANY route accepting a file
+// upload fails with the same real-world image, or whether it's specific
+// to AdminSettingsController::uploadLogo(). Every line is wrapped so we
+// get a JSON answer back even if something explodes mid-way.
+Route::post('/__diag/generic-upload-test', function (\Illuminate\Http\Request $request) {
+    $out = [
+        'reached_closure' => true,
+        'content_length_header' => $request->header('Content-Length'),
+        'has_file' => $request->hasFile('file'),
+    ];
+
+    if ($request->hasFile('file')) {
+        $file = $request->file('file');
+        $out['file_is_valid'] = $file->isValid();
+        $out['file_error_code'] = $file->getError();
+        $out['file_size_bytes'] = $file->getSize();
+        $out['file_mime'] = $file->getMimeType();
+        $out['file_real_path_exists'] = $file->getRealPath() ? file_exists($file->getRealPath()) : false;
+
+        try {
+            $path = $file->store('branding-diag', 'public');
+            $out['store_succeeded'] = true;
+            $out['store_path'] = $path;
+            \Illuminate\Support\Facades\Storage::disk('public')->delete($path);
+        } catch (\Throwable $e) {
+            $out['store_succeeded'] = false;
+            $out['store_error'] = get_class($e) . ': ' . $e->getMessage();
+        }
+    }
+
+    return response()->json($out);
+})->middleware(['auth', 'role:admin']);
+
 // Public pages
 Route::get('/', fn () => view('home'))->name('home');
 Route::get('/marketplace/map', fn () => view('marketplace.map'))->name('marketplace.map');
