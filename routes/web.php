@@ -11,6 +11,16 @@ use Illuminate\Support\Facades\Route;
 // Health check for Render (no DB, no view — just confirms PHP is alive)
 Route::get('/health', fn () => response('OK', 200));
 
+// TEMP: reads the raw, framework-independent debug log written by
+// AdminSettingsController::uploadLogo() — see that method's docblock.
+Route::get('/__diag/upload-debug-log', function () {
+    $path = storage_path('logs/upload-debug.log');
+    if (! file_exists($path)) {
+        return response("no debug log file yet at {$path}", 200)->header('Content-Type', 'text/plain');
+    }
+    return response(file_get_contents($path), 200)->header('Content-Type', 'text/plain');
+})->middleware(['auth', 'role:admin']);
+
 // Public pages
 Route::get('/', fn () => view('home'))->name('home');
 Route::get('/marketplace/map', fn () => view('marketplace.map'))->name('marketplace.map');

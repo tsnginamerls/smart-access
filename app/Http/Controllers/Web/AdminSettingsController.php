@@ -7,7 +7,6 @@ use App\Models\SiteSetting;
 use App\Services\AuditService;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
-use Illuminate\Support\Facades\Log;
 use Illuminate\Support\Facades\Storage;
 use Throwable;
 
@@ -29,24 +28,31 @@ class AdminSettingsController extends Controller
 {
     public function uploadLogo(Request $request): RedirectResponse
     {
-        $request->validate([
-            'logo' => 'required|image|mimes:png,jpg,jpeg,svg,webp|max:2048',
-        ]);
-
-        // TEMP: production's default log channel is stderr (see render.yaml),
-        // so nothing here reaches storage/logs/laravel.log where the admin
-        // Error Logs page reads from. Force this whole path onto the
-        // 'single' file channel, with per-step timing, so a mysterious slow
-        // 500 here is actually diagnosable. Remove once the cause is found.
-        $log = Log::channel('single');
+        // TEMP: writes raw, framework-independent markers to their own file
+        // (bypassing the Log facade/channel config entirely, in case that
+        // itself is the thing failing silently in production) so a
+        // mysterious 500 here is actually diagnosable. Remove once the
+        // cause is found. Read via GET /__diag/upload-debug-log.
+        $debugPath = storage_path('logs/upload-debug.log');
         $t0 = microtime(true);
-        $mark = fn (string $step) => $log->info("Logo upload step: {$step}", [
-            'elapsed_s' => round(microtime(true) - $t0, 2),
-            'memory_mb' => round(memory_get_usage(true) / 1048576, 1),
-            'peak_mb'   => round(memory_get_peak_usage(true) / 1048576, 1),
-        ]);
+        $mark = function (string $step) use ($debugPath, $t0) {
+            $line = sprintf(
+                "[%s] %s | elapsed=%ss mem=%sMB peak=%sMB\n",
+                date('Y-m-d H:i:s'),
+                $step,
+                round(microtime(true) - $t0, 2),
+                round(memory_get_usage(true) / 1048576, 1),
+                round(memory_get_peak_usage(true) / 1048576, 1)
+            );
+            @file_put_contents($debugPath, $line, FILE_APPEND | LOCK_EX);
+        };
+
+        $mark('uploadLogo() entered');
 
         try {
+            $request->validate([
+                'logo' => 'required|image|mimes:png,jpg,jpeg,svg,webp|max:2048',
+            ]);
             $mark('validated');
 
             $settings = SiteSetting::current();
@@ -66,11 +72,8 @@ class AdminSettingsController extends Controller
             AuditService::log('settings.updated', 'Admin updated the site logo.', $settings);
             $mark('wrote audit log');
         } catch (Throwable $e) {
-            $log->error('Logo upload failed: ' . $e->getMessage(), [
-                'exception' => get_class($e),
-                'file' => $e->getFile() . ':' . $e->getLine(),
-                'trace' => $e->getTraceAsString(),
-            ]);
+            $mark('EXCEPTION: ' . get_class($e) . ': ' . $e->getMessage() . ' @ ' . $e->getFile() . ':' . $e->getLine());
+            @file_put_contents($debugPath, $e->getTraceAsString() . "\n", FILE_APPEND | LOCK_EX);
             throw $e;
         }
 
