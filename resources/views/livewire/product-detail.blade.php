@@ -199,17 +199,33 @@
 
                     </div>
 
-                    <button wire:click="addToCart" wire:loading.attr="disabled" wire:loading.class="opacity-70 cursor-wait"
-                            class="w-full bg-orange-600 text-white font-semibold py-3.5 rounded-xl hover:bg-orange-700 active:scale-[0.98] transition-all flex items-center justify-center gap-2">
-                        <span wire:loading.remove wire:target="addToCart">
-                            <svg class="w-4 h-4 inline mr-1" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M3 3h2l.4 2M7 13h10l4-8H5.4M7 13L5.4 5M7 13l-2.293 2.293c-.63.63-.184 1.707.707 1.707H17m0 0a2 2 0 100 4 2 2 0 000-4zm-8 2a2 2 0 11-4 0 2 2 0 014 0z"/></svg>
-                            Add to Cart
-                        </span>
-                        <span wire:loading wire:target="addToCart" class="flex items-center gap-2">
-                            <svg class="animate-spin w-4 h-4" fill="none" viewBox="0 0 24 24"><circle class="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" stroke-width="4"></circle><path class="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4z"></path></svg>
-                            Adding…
-                        </span>
-                    </button>
+                    <div class="flex flex-col sm:flex-row gap-3">
+                        {{-- Buy Now — top/primary, highest-intent action --}}
+                        <button wire:click="buyNow" wire:loading.attr="disabled" wire:loading.class="opacity-70 cursor-wait" wire:target="buyNow,addToCart"
+                                class="w-full sm:flex-1 bg-orange-600 text-white font-bold py-3.5 rounded-xl hover:bg-orange-700 active:scale-[0.98] transition-all flex items-center justify-center gap-2 shadow-sm shadow-orange-200 disabled:opacity-70">
+                            <span wire:loading.remove wire:target="buyNow">
+                                <svg class="w-4 h-4 inline mr-1" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13 10V3L4 14h7v7l9-11h-7z"/></svg>
+                                Buy Now
+                            </span>
+                            <span wire:loading wire:target="buyNow" class="flex items-center gap-2">
+                                <svg class="animate-spin w-4 h-4" fill="none" viewBox="0 0 24 24"><circle class="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" stroke-width="4"></circle><path class="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4z"></path></svg>
+                                Redirecting…
+                            </span>
+                        </button>
+
+                        {{-- Add to Cart — secondary, muted vs. Buy Now --}}
+                        <button wire:click="addToCart" wire:loading.attr="disabled" wire:loading.class="opacity-70 cursor-wait" wire:target="buyNow,addToCart"
+                                class="w-full sm:flex-1 bg-orange-50 text-orange-700 font-semibold py-3.5 rounded-xl border border-orange-200 hover:bg-orange-100 active:scale-[0.98] transition-all flex items-center justify-center gap-2 disabled:opacity-70">
+                            <span wire:loading.remove wire:target="addToCart">
+                                <svg class="w-4 h-4 inline mr-1" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M3 3h2l.4 2M7 13h10l4-8H5.4M7 13L5.4 5M7 13l-2.293 2.293c-.63.63-.184 1.707.707 1.707H17m0 0a2 2 0 100 4 2 2 0 000-4zm-8 2a2 2 0 11-4 0 2 2 0 014 0z"/></svg>
+                                Add to Cart
+                            </span>
+                            <span wire:loading wire:target="addToCart" class="flex items-center gap-2">
+                                <svg class="animate-spin w-4 h-4" fill="none" viewBox="0 0 24 24"><circle class="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" stroke-width="4"></circle><path class="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4z"></path></svg>
+                                Adding…
+                            </span>
+                        </button>
+                    </div>
 
                     {{-- Message Seller --}}
                     @auth

@@ -16,12 +16,12 @@ class ProductDetail extends Component
     public bool $alertSet = false;
     public ?int $selectedVariantId = null;
 
-    public function mount(): void
+    public function mount(?Product $product = null): void
     {
         $this->product = Product::with([
             'seller.user', 'barangay', 'category', 'images',
             'authenticitySeal.verifier', 'harvestCalendar', 'variants',
-        ])->findOrFail(request()->route('product'));
+        ])->findOrFail($product?->id ?? request()->route('product'));
 
         if (Auth::check()) {
             $this->alertSet = HarvestAlert::where('product_id', $this->product->id)
@@ -110,6 +110,42 @@ class ProductDetail extends Component
         }
 
         $this->dispatch('toast', message: 'Added to cart!', type: 'success');
+    }
+
+    /**
+     * Skip the saved cart entirely — stash just this product/variant/qty in
+     * the session and send the buyer straight to checkout. Nothing is
+     * written to cart_items, so the buyer's actual cart is untouched.
+     */
+    public function buyNow(): void
+    {
+        if (! Auth::check()) {
+            $this->redirect(route('login'));
+            return;
+        }
+
+        if (! Auth::user()->isBuyer()) {
+            $this->dispatch('toast', message: 'Only buyer accounts can check out.', type: 'error');
+            return;
+        }
+
+        if ($this->product->variants->isNotEmpty() && ! $this->selectedVariantId) {
+            $this->dispatch('toast', message: 'Please select a variant first.', type: 'error');
+            return;
+        }
+
+        if (! $this->isAvailable()) {
+            $this->dispatch('toast', message: 'This product is out of stock.', type: 'error');
+            return;
+        }
+
+        session(['buy_now' => [
+            'product_id' => $this->product->id,
+            'variant_id' => $this->selectedVariantId,
+            'qty'        => $this->qty,
+        ]]);
+
+        $this->redirect(route('buyer.cart'));
     }
 
     public function toggleAlert(): void
