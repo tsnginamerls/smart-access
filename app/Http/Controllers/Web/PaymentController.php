@@ -61,7 +61,7 @@ class PaymentController extends Controller
                             ],
                             'payment_method_types' => ['gcash', 'card'],
                             'success_url'          => route('buyer.payment.callback', $order),
-                            'cancel_url'           => route('buyer.order-detail', $order),
+                            'cancel_url'           => route('buyer.order-detail', $order) . '?payment=cancelled',
                             'description'          => "Order {$order->order_number} via Smart Market",
                             'statement_descriptor' => 'SMART MARKET',
                             'metadata'             => [
@@ -144,7 +144,15 @@ class PaymentController extends Controller
         $signature = $request->header('Paymongo-Signature');
         $secret    = config('services.paymongo.webhook_secret', '');
 
-        if ($secret && $signature) {
+        // Once a webhook secret is configured, EVERY request must carry a
+        // valid signature — a missing header is rejected, not silently
+        // allowed through (that was the bug: it only checked when both a
+        // secret AND a signature happened to be present).
+        if ($secret) {
+            if (! $signature) {
+                return response('Unauthorized', 401);
+            }
+
             [$timestamp, $testSig, $liveSig] = array_pad(explode(',', $signature, 3), 3, '');
             $t   = str_replace('t=', '', $timestamp);
             $sig = str_replace('te=', '', $testSig) ?: str_replace('li=', '', $liveSig ?? '');
