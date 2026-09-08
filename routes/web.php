@@ -11,38 +11,6 @@ use Illuminate\Support\Facades\Route;
 // Health check for Render (no DB, no view — just confirms PHP is alive)
 Route::get('/health', fn () => response('OK', 200));
 
-// TEMP: lists a buyer's orders by name, for cleaning up leftover test
-// orders in production before a demo. Read-only. Remove after cleanup.
-Route::get('/__diag/buyer-orders', function (\Illuminate\Http\Request $request) {
-    $name = $request->query('name', '');
-    $buyers = \App\Models\User::where('role', 'buyer')->where('name', 'like', "%{$name}%")->get();
-
-    return response()->json($buyers->map(function ($buyer) {
-        return [
-            'buyer_id' => $buyer->id,
-            'buyer_name' => $buyer->name,
-            'buyer_email' => $buyer->email,
-            'orders' => \App\Models\Order::where('buyer_id', $buyer->id)
-                ->withCount('items')
-                ->orderByDesc('created_at')
-                ->get(['id', 'order_number', 'status', 'total', 'created_at']),
-        ];
-    }));
-})->middleware(['auth', 'role:admin']);
-
-// TEMP: soft-deletes specific orders by id (reversible — Order uses
-// SoftDeletes). Remove after cleanup.
-Route::post('/__diag/buyer-orders/delete', function (\Illuminate\Http\Request $request) {
-    $ids = $request->input('ids', []);
-    $deleted = \App\Models\Order::whereIn('id', $ids)->get();
-    \App\Models\Order::whereIn('id', $ids)->delete();
-
-    return response()->json([
-        'deleted_count' => $deleted->count(),
-        'deleted_order_numbers' => $deleted->pluck('order_number'),
-    ]);
-})->middleware(['auth', 'role:admin']);
-
 // Public pages
 Route::get('/', fn () => view('home'))->name('home');
 Route::get('/marketplace/map', fn () => view('marketplace.map'))->name('marketplace.map');
