@@ -14,9 +14,9 @@
                 </svg>
             </div>
             <div class="relative text-center">
-                <div class="inline-flex items-center justify-center w-16 h-16 bg-white rounded-2xl mb-4 shadow-md">
+                <div class="inline-flex items-center justify-center w-16 h-16 bg-white rounded-full mb-4 shadow-md">
                     @if($site->logo_path)
-                        <img src="{{ $site->logoUrl() }}" alt="{{ $site->site_name }}" class="w-12 h-12 object-contain">
+                        <img src="{{ $site->logoUrl() }}" alt="{{ $site->site_name }}" class="w-16 h-16 rounded-full object-cover">
                     @else
                         @if(file_exists(public_path('images/logo.svg')))
                             <img src="{{ asset('images/logo.svg') }}" alt="{{ $site->site_name }}" class="w-12 h-12 object-contain">

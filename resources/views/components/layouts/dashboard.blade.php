@@ -62,7 +62,7 @@
         <div class="h-14 px-4 flex items-center justify-between border-b border-stone-800 shrink-0">
             <a href="{{ route('home') }}" class="flex items-center gap-2.5 min-w-0">
                 @if($site->logo_path)
-                    <img src="{{ $site->logoUrl() }}" alt="{{ $site->site_name }}" class="h-7 w-auto max-w-[28px] object-contain rounded-lg shrink-0">
+                    <img src="{{ $site->logoUrl() }}" alt="{{ $site->site_name }}" class="h-7 w-7 rounded-full object-cover shrink-0">
                 @else
                     <div class="w-7 h-7 bg-orange-500 rounded-lg flex items-center justify-center shrink-0">
                         <svg class="w-3.5 h-3.5 text-white" fill="none" stroke="currentColor" viewBox="0 0 24 24">

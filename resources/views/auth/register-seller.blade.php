@@ -26,7 +26,7 @@
     <div class="max-w-2xl mx-auto flex items-center justify-between">
         <a href="{{ route('home') }}" class="flex items-center gap-2.5 group">
             @if($site->logo_path)
-                <img src="{{ $site->logoUrl() }}" alt="{{ $site->site_name }}" class="h-8 w-auto object-contain">
+                <img src="{{ $site->logoUrl() }}" alt="{{ $site->site_name }}" class="h-8 w-8 rounded-full object-cover shrink-0">
             @else
                 @if(file_exists(public_path('images/logo.png')) || file_exists(public_path('images/logo.svg')))
                     <img src="{{ asset(file_exists(public_path('images/logo.svg')) ? 'images/logo.svg' : 'images/logo.png') }}"
