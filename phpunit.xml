@@ -28,6 +28,11 @@
         <env name="DB_URL" value=""/>
         <env name="MAIL_MAILER" value="array"/>
         <env name="QUEUE_CONNECTION" value="sync"/>
+        <!-- Empty by default so the test suite never makes real external calls
+             to PayMongo; tests that need the "configured" path set this
+             explicitly via config() within the test itself. -->
+        <env name="PAYMONGO_SECRET_KEY" value=""/>
+        <env name="PAYMONGO_WEBHOOK_SECRET" value=""/>
         <env name="SESSION_DRIVER" value="array"/>
         <env name="PULSE_ENABLED" value="false"/>
         <env name="TELESCOPE_ENABLED" value="false"/>
