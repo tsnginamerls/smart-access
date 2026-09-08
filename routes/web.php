@@ -10,6 +10,15 @@ use Illuminate\Support\Facades\Route;
 // Health check for Render (no DB, no view — just confirms PHP is alive)
 Route::get('/health', fn () => response('OK', 200));
 
+// TEMP: returns a genuinely valid signed Livewire upload URL for THIS server
+// (the prefix/signature are derived from this server's own APP_KEY, so a
+// URL generated locally is meaningless against production and vice versa).
+Route::get('/__diag/signed-upload-url', function () {
+    return response()->json([
+        'url' => \Livewire\Facades\GenerateSignedUploadUrlFacade::forLocal(),
+    ]);
+})->middleware(['auth', 'role:admin']);
+
 // TEMP: replicates Livewire's exact throttle:60,1 middleware to test whether
 // the file-cache rate limiter's lock acquisition is what's hanging.
 Route::get('/__diag/throttle-test', function () {
