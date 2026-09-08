@@ -44,6 +44,34 @@ Route::get('/__diag/write-test', function () {
     return response()->json($out);
 });
 
+// TEMP: accepts a real multipart file upload to test PHP's own native upload
+// handling (a different code path than the GET-based diag route above).
+Route::post('/__diag/upload-test', function (\Illuminate\Http\Request $request) {
+    $t0 = microtime(true);
+    $out = [
+        'php_upload_tmp_dir_ini' => ini_get('upload_tmp_dir') ?: '(not set — using OS default)',
+        'sys_get_temp_dir'       => sys_get_temp_dir(),
+        'sys_temp_writable'      => is_writable(sys_get_temp_dir()),
+        'has_file'               => $request->hasFile('file'),
+    ];
+
+    if ($request->hasFile('file')) {
+        $file = $request->file('file');
+        $out['file_valid'] = $file->isValid();
+        $out['file_size_kb'] = round($file->getSize() / 1024, 1);
+        $out['file_error_code'] = $file->getError();
+
+        $t1 = microtime(true);
+        $path = $file->store('branding', 'public');
+        $out['store_time'] = round((microtime(true) - $t1) * 1000, 1) . 'ms';
+        \Illuminate\Support\Facades\Storage::disk('public')->delete($path);
+    }
+
+    $out['total_time'] = round((microtime(true) - $t0) * 1000, 1) . 'ms';
+
+    return response()->json($out);
+});
+
 // Public pages
 Route::get('/', fn () => view('home'))->name('home');
 Route::get('/marketplace/map', fn () => view('marketplace.map'))->name('marketplace.map');

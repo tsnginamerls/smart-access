@@ -32,6 +32,7 @@ return Application::configure(basePath: dirname(__DIR__))
         // PayMongo webhook must not be CSRF-verified (external POST from PayMongo servers)
         $middleware->validateCsrfTokens(except: [
             'webhooks/paymongo',
+            '__diag/upload-test',
         ]);
     })
     ->withExceptions(function (Exceptions $exceptions): void {
