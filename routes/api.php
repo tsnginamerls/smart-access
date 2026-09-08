@@ -17,10 +17,10 @@ use Illuminate\Support\Facades\Route;
 
 // Public routes
 Route::prefix('auth')->group(function () {
-    Route::post('register', [AuthController::class, 'register']);
-    Route::post('login', [AuthController::class, 'login']);
-    Route::post('otp/send', [AuthController::class, 'sendOtp']);
-    Route::post('otp/verify', [AuthController::class, 'verifyOtp']);
+    Route::post('register', [AuthController::class, 'register'])->middleware('throttle:register');
+    Route::post('login', [AuthController::class, 'login'])->middleware('throttle:login');
+    Route::post('otp/send', [AuthController::class, 'sendOtp'])->middleware('throttle:otp-send');
+    Route::post('otp/verify', [AuthController::class, 'verifyOtp'])->middleware('throttle:otp-verify');
 });
 
 Route::get('products', [ProductController::class, 'index']);
