@@ -6,17 +6,17 @@ use App\Models\SiteSetting;
 use App\Services\AuditService;
 use Illuminate\Support\Facades\Storage;
 use Livewire\Component;
-use Livewire\WithFileUploads;
 
 class AdminSettings extends Component
 {
-    use WithFileUploads;
-
     public string $site_name = '';
     public string $tagline = '';
 
-    public $logo = null;              // new upload (TemporaryUploadedFile)
-    public ?string $currentLogo = null; // path already saved in DB
+    // Logo path already saved in DB. The logo is uploaded via a plain HTML
+    // form + AdminSettingsController::uploadLogo(), not through Livewire —
+    // see that controller's docblock for why. removeLogo() below is
+    // unaffected since deleting doesn't involve a file upload.
+    public ?string $currentLogo = null;
 
     public function mount(): void
     {
@@ -35,7 +35,6 @@ class AdminSettings extends Component
 
         SiteSetting::current()->update(['logo_path' => null]);
         $this->currentLogo = null;
-        $this->logo = null;
 
         AuditService::log('settings.logo_removed', 'Admin removed the site logo (reverted to default).');
         $this->dispatch('toast', message: 'Logo removed — using default.', type: 'warning');
@@ -46,23 +45,13 @@ class AdminSettings extends Component
         $this->validate([
             'site_name' => 'required|string|max:255',
             'tagline'   => 'nullable|string|max:255',
-            'logo'      => 'nullable|image|max:2048',
         ]);
 
         $settings = SiteSetting::current();
 
-        if ($this->logo) {
-            if ($this->currentLogo) {
-                Storage::disk('public')->delete($this->currentLogo);
-            }
-            $this->currentLogo = $this->logo->store('branding', 'public');
-            $this->logo = null;
-        }
-
         $settings->update([
             'site_name' => $this->site_name,
             'tagline'   => $this->tagline ?: null,
-            'logo_path' => $this->currentLogo,
         ]);
 
         AuditService::log('settings.updated', 'Admin updated site branding settings.', $settings, [

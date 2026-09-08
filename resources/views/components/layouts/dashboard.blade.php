@@ -216,6 +216,16 @@ function toastManager() {
         }
     }
 }
+@if(session('status'))
+document.addEventListener('DOMContentLoaded', () => {
+    window.dispatchEvent(new CustomEvent('toast', { detail: { message: @json(session('status')), type: 'success' } }));
+});
+@endif
+@if(session('error'))
+document.addEventListener('DOMContentLoaded', () => {
+    window.dispatchEvent(new CustomEvent('toast', { detail: { message: @json(session('error')), type: 'error' } }));
+});
+@endif
 </script>
 </body>
 </html>

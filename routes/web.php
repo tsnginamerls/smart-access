@@ -1,6 +1,7 @@
 <?php
 
 use App\Http\Controllers\Api\ProductController;
+use App\Http\Controllers\Web\AdminSettingsController;
 use App\Http\Controllers\Web\MessageController;
 use App\Http\Controllers\Web\PasswordResetController;
 use App\Http\Controllers\Web\PaymentController;
@@ -9,87 +10,6 @@ use Illuminate\Support\Facades\Route;
 
 // Health check for Render (no DB, no view — just confirms PHP is alive)
 Route::get('/health', fn () => response('OK', 200));
-
-// TEMP: returns a genuinely valid signed Livewire upload URL for THIS server
-// (the prefix/signature are derived from this server's own APP_KEY, so a
-// URL generated locally is meaningless against production and vice versa).
-Route::get('/__diag/signed-upload-url', function () {
-    return response()->json([
-        'url' => \Livewire\Facades\GenerateSignedUploadUrlFacade::forLocal(),
-    ]);
-})->middleware(['auth', 'role:admin']);
-
-// TEMP: replicates Livewire's exact throttle:60,1 middleware to test whether
-// the file-cache rate limiter's lock acquisition is what's hanging.
-Route::get('/__diag/throttle-test', function () {
-    $t0 = microtime(true);
-    return response()->json([
-        'reached_handler_after' => round((microtime(true) - LARAVEL_START) * 1000, 1) . 'ms',
-        'cache_default' => config('cache.default'),
-    ]);
-})->middleware('throttle:60,1');
-
-// TEMP diagnostic route — times raw file I/O to isolate a production upload hang.
-// Remove once the logo upload issue is resolved.
-Route::get('/__diag/write-test', function () {
-    $t0 = microtime(true);
-    $out = ['php_start_to_route' => round((microtime(true) - LARAVEL_START) * 1000, 1) . 'ms'];
-
-    $t1 = microtime(true);
-    \Illuminate\Support\Facades\Storage::disk('public')->put('branding/__diag.txt', 'diag-' . time());
-    $out['storage_disk_public_write'] = round((microtime(true) - $t1) * 1000, 1) . 'ms';
-
-    $t2 = microtime(true);
-    $exists = \Illuminate\Support\Facades\Storage::disk('public')->exists('branding/__diag.txt');
-    $out['storage_disk_public_read_check'] = round((microtime(true) - $t2) * 1000, 1) . 'ms';
-    $out['read_check_result'] = $exists;
-
-    $t3 = microtime(true);
-    \Illuminate\Support\Facades\Storage::disk('public')->delete('branding/__diag.txt');
-    $out['storage_disk_public_delete'] = round((microtime(true) - $t3) * 1000, 1) . 'ms';
-
-    $t4 = microtime(true);
-    $tmpDir = storage_path('app/livewire-tmp');
-    $out['livewire_tmp_dir_exists'] = is_dir($tmpDir);
-    $out['livewire_tmp_dir_writable'] = is_dir($tmpDir) ? is_writable($tmpDir) : 'dir does not exist';
-    if (! is_dir($tmpDir)) {
-        @mkdir($tmpDir, 0775, true);
-        $out['livewire_tmp_dir_created'] = is_dir($tmpDir);
-    }
-    $out['livewire_tmp_check_time'] = round((microtime(true) - $t4) * 1000, 1) . 'ms';
-
-    $out['total_time'] = round((microtime(true) - $t0) * 1000, 1) . 'ms';
-
-    return response()->json($out);
-});
-
-// TEMP: accepts a real multipart file upload to test PHP's own native upload
-// handling (a different code path than the GET-based diag route above).
-Route::post('/__diag/upload-test', function (\Illuminate\Http\Request $request) {
-    $t0 = microtime(true);
-    $out = [
-        'php_upload_tmp_dir_ini' => ini_get('upload_tmp_dir') ?: '(not set — using OS default)',
-        'sys_get_temp_dir'       => sys_get_temp_dir(),
-        'sys_temp_writable'      => is_writable(sys_get_temp_dir()),
-        'has_file'               => $request->hasFile('file'),
-    ];
-
-    if ($request->hasFile('file')) {
-        $file = $request->file('file');
-        $out['file_valid'] = $file->isValid();
-        $out['file_size_kb'] = round($file->getSize() / 1024, 1);
-        $out['file_error_code'] = $file->getError();
-
-        $t1 = microtime(true);
-        $path = $file->store('branding', 'public');
-        $out['store_time'] = round((microtime(true) - $t1) * 1000, 1) . 'ms';
-        \Illuminate\Support\Facades\Storage::disk('public')->delete($path);
-    }
-
-    $out['total_time'] = round((microtime(true) - $t0) * 1000, 1) . 'ms';
-
-    return response()->json($out);
-});
 
 // Public pages
 Route::get('/', fn () => view('home'))->name('home');
@@ -174,6 +94,7 @@ Route::middleware('auth')->group(function () {
         Route::get('/products', fn () => view('admin.products'))->name('products');
         Route::get('/audit-log', fn () => view('admin.audit-log'))->name('audit-log');
         Route::get('/settings', fn () => view('admin.settings'))->name('settings');
+        Route::post('/settings/logo', [AdminSettingsController::class, 'uploadLogo'])->name('settings.logo.upload');
         Route::get('/system-health', fn () => view('admin.system-health'))->name('system-health');
         Route::get('/error-logs', fn () => view('admin.error-logs'))->name('error-logs');
     });

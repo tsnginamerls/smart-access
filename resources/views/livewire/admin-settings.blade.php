@@ -33,7 +33,7 @@
             </div>
 
             <div class="flex justify-end">
-                <button wire:click="save" wire:loading.attr="disabled" wire:target="save,logo"
+                <button wire:click="save" wire:loading.attr="disabled" wire:target="save"
                         class="bg-orange-600 text-white rounded-xl px-6 py-2.5 font-semibold text-sm hover:bg-orange-700 active:scale-95 transition-all disabled:opacity-60 disabled:pointer-events-none">
                     <span wire:loading.remove wire:target="save">Save Settings</span>
                     <span wire:loading wire:target="save">Saving…</span>
@@ -57,13 +57,9 @@
                 </div>
                 <div class="p-6 flex flex-col items-center gap-4">
 
-                    {{-- Current / preview logo --}}
+                    {{-- Current logo --}}
                     <div class="relative">
-                        @if($logo)
-                            <img src="{{ $logo->temporaryUrl() }}" alt="Preview"
-                                 class="h-20 w-auto max-w-[200px] object-contain rounded-lg ring-2 ring-orange-400 p-2">
-                            <span class="absolute -bottom-1 left-1/2 -translate-x-1/2 text-[10px] bg-orange-500 text-white px-2 py-0.5 rounded-full font-semibold whitespace-nowrap">New preview</span>
-                        @elseif($currentLogo)
+                        @if($currentLogo)
                             <img src="{{ asset('storage/' . $currentLogo) }}" alt="{{ $site_name }}"
                                  class="h-20 w-auto max-w-[200px] object-contain rounded-lg ring-2 ring-orange-500 p-2">
                         @else
@@ -73,25 +69,28 @@
                         @endif
                     </div>
 
-                    {{-- Upload button --}}
-                    <div class="w-full space-y-2" wire:loading.class="opacity-50 pointer-events-none" wire:target="logo">
+                    {{-- Upload — a plain form submit (full page reload on select), not a
+                         Livewire upload. See AdminSettingsController::uploadLogo() for why. --}}
+                    <form method="POST" action="{{ route('admin.settings.logo.upload') }}" enctype="multipart/form-data" class="w-full space-y-2" id="logo-form">
+                        @csrf
                         <label for="logo-input"
                                class="flex items-center justify-center gap-2 w-full border-2 border-dashed border-stone-300 hover:border-orange-400 hover:bg-orange-50/40 rounded-xl px-4 py-3 cursor-pointer transition-all group">
                             <svg class="w-4 h-4 text-stone-400 group-hover:text-orange-500 transition-colors" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5" d="M7 16a4 4 0 01-.88-7.903A5 5 0 1115.9 6L16 6a5 5 0 011 9.9M15 13l-3-3m0 0l-3 3m3-3v12"/></svg>
-                            <span class="text-sm font-medium text-stone-600 group-hover:text-orange-600 transition-colors">
-                                {{ $currentLogo || $logo ? 'Change logo' : 'Upload logo' }}
+                            <span class="text-sm font-medium text-stone-600 group-hover:text-orange-600 transition-colors" id="logo-input-label">
+                                {{ $currentLogo ? 'Change logo' : 'Upload logo' }}
                             </span>
-                            <input wire:model="logo" id="logo-input" type="file" accept="image/*" class="sr-only">
+                            <input name="logo" id="logo-input" type="file" accept="image/png,image/jpeg,image/svg+xml,image/webp" class="sr-only"
+                                   onchange="document.getElementById('logo-input-label').textContent='Uploading…'; this.form.submit();">
                         </label>
-                        @error('logo')<p class="text-red-500 text-xs text-center">{{ $message }}</p>@enderror
+                    </form>
+                    @error('logo')<p class="text-red-500 text-xs text-center -mt-2">{{ $message }}</p>@enderror
 
-                        @if($currentLogo)
-                            <button wire:click="removeLogo" wire:confirm="Remove the custom logo and revert to the default?"
-                                    class="w-full text-center text-xs font-medium text-red-500 hover:text-red-600 transition-colors py-1">
-                                Remove custom logo
-                            </button>
-                        @endif
-                    </div>
+                    @if($currentLogo)
+                        <button wire:click="removeLogo" wire:confirm="Remove the custom logo and revert to the default?"
+                                class="w-full text-center text-xs font-medium text-red-500 hover:text-red-600 transition-colors py-1 -mt-2">
+                            Remove custom logo
+                        </button>
+                    @endif
                 </div>
             </div>
         </div>{{-- /RIGHT COLUMN --}}
