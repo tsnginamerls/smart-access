@@ -1,10 +1,13 @@
+@php
+    $site = \App\Models\SiteSetting::current();
+@endphp
 <!DOCTYPE html>
 <html lang="en" class="h-full">
 <head>
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
     <meta name="csrf-token" content="{{ csrf_token() }}">
-    <title>Seller Registration — Smart Market</title>
+    <title>Seller Registration — {{ $site->site_name }}</title>
     @vite(['resources/css/app.css', 'resources/js/app.js'])
     <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/leaflet@1.9.4/dist/leaflet.min.css">
     <style>
@@ -22,14 +25,18 @@
 <header class="bg-white border-b border-stone-200 px-4 py-3 sticky top-0 z-50 shadow-sm">
     <div class="max-w-2xl mx-auto flex items-center justify-between">
         <a href="{{ route('home') }}" class="flex items-center gap-2.5 group">
-            @if(file_exists(public_path('images/logo.png')) || file_exists(public_path('images/logo.svg')))
-                <img src="{{ asset(file_exists(public_path('images/logo.svg')) ? 'images/logo.svg' : 'images/logo.png') }}"
-                     alt="Smart Market" class="h-8 w-auto object-contain">
+            @if($site->logo_path)
+                <img src="{{ $site->logoUrl() }}" alt="{{ $site->site_name }}" class="h-8 w-auto object-contain">
             @else
-                <div class="w-8 h-8 bg-orange-600 rounded-xl flex items-center justify-center shadow-sm">
-                    <svg class="w-4 h-4 text-white" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M16 11V7a4 4 0 00-8 0v4M5 9h14l1 12H4L5 9z"/></svg>
-                </div>
-                <span class="font-bold text-stone-800 text-base">Smart<span class="text-orange-600">Market</span></span>
+                @if(file_exists(public_path('images/logo.png')) || file_exists(public_path('images/logo.svg')))
+                    <img src="{{ asset(file_exists(public_path('images/logo.svg')) ? 'images/logo.svg' : 'images/logo.png') }}"
+                         alt="{{ $site->site_name }}" class="h-8 w-auto object-contain">
+                @else
+                    <div class="w-8 h-8 bg-orange-600 rounded-xl flex items-center justify-center shadow-sm">
+                        <svg class="w-4 h-4 text-white" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M16 11V7a4 4 0 00-8 0v4M5 9h14l1 12H4L5 9z"/></svg>
+                    </div>
+                    <span class="font-bold text-stone-800 text-base">{{ $site->site_name }}</span>
+                @endif
             @endif
         </a>
         <a href="{{ route('login') }}"

@@ -1,3 +1,6 @@
+@php
+    $site = \App\Models\SiteSetting::current();
+@endphp
 <x-layouts.app title="Barangays">
     <div class="max-w-7xl mx-auto px-4 py-8">
 
@@ -12,14 +15,20 @@
             </div>
             <div class="relative text-center">
                 <div class="inline-flex items-center justify-center w-16 h-16 bg-white rounded-2xl mb-4 shadow-md">
-                    @if(file_exists(public_path('images/logo.svg')))
-                        <img src="{{ asset('images/logo.svg') }}" alt="Smart Market" class="w-12 h-12 object-contain">
-                    @elseif(file_exists(public_path('images/logo.png')))
-                        <img src="{{ asset('images/logo.png') }}" alt="Smart Market" class="w-12 h-12 object-contain">
+                    @if($site->logo_path)
+                        <img src="{{ $site->logoUrl() }}" alt="{{ $site->site_name }}" class="w-12 h-12 object-contain">
                     @else
-                        <svg class="w-8 h-8 text-orange-600" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M16 11V7a4 4 0 00-8 0v4M5 9h14l1 12H4L5 9z"/>
-                        </svg>
+                        @if(file_exists(public_path('images/logo.svg')))
+                            <img src="{{ asset('images/logo.svg') }}" alt="{{ $site->site_name }}" class="w-12 h-12 object-contain">
+                        @else
+                            @if(file_exists(public_path('images/logo.png')))
+                                <img src="{{ asset('images/logo.png') }}" alt="{{ $site->site_name }}" class="w-12 h-12 object-contain">
+                            @else
+                                <svg class="w-8 h-8 text-orange-600" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M16 11V7a4 4 0 00-8 0v4M5 9h14l1 12H4L5 9z"/>
+                                </svg>
+                            @endif
+                        @endif
                     @endif
                 </div>
                 <h1 class="text-2xl sm:text-3xl font-bold text-white mb-2">Shop by Barangay</h1>

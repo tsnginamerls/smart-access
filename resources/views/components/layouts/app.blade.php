@@ -1,10 +1,13 @@
+@php
+    $site = \App\Models\SiteSetting::current();
+@endphp
 <!DOCTYPE html>
 <html lang="{{ str_replace('_', '-', app()->getLocale()) }}" class="h-full">
 <head>
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
     <meta name="csrf-token" content="{{ csrf_token() }}">
-    <title>{{ $title ?? config('app.name') }} — Smart Market</title>
+    <title>{{ $title ?? config('app.name') }} — {{ $site->site_name }}</title>
     <meta name="description" content="Local delicacies and handicrafts from Surigao del Sur">
     <meta name="theme-color" content="#f4891a">
     <link rel="manifest" href="/manifest.json">
@@ -49,16 +52,24 @@
 
                 {{-- Logo --}}
                 <a href="{{ route('home') }}" class="flex items-center gap-2 shrink-0">
-                    @if(file_exists(public_path('images/logo.png')) || file_exists(public_path('images/logo.svg')))
-                        <img src="{{ asset(file_exists(public_path('images/logo.svg')) ? 'images/logo.svg' : 'images/logo.png') }}"
-                             alt="Smart Market"
+                    @if($site->logo_path)
+                        <img src="{{ $site->logoUrl() }}"
+                             alt="{{ $site->site_name }}"
                              class="h-9 w-auto max-w-[180px] object-contain">
                     @else
-                        <div class="w-8 h-8 bg-orange-600 rounded-lg flex items-center justify-center">
-                            <svg class="w-5 h-5 text-white" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M16 11V7a4 4 0 00-8 0v4M5 9h14l1 12H4L5 9z"/></svg>
-                        </div>
-                        <span class="text-lg font-bold text-stone-800">Smart<span class="text-orange-600">Market</span></span>
-                        <span class="hidden sm:inline text-xs text-stone-400 font-normal">Surigao del Sur</span>
+                        @if(file_exists(public_path('images/logo.png')) || file_exists(public_path('images/logo.svg')))
+                            <img src="{{ asset(file_exists(public_path('images/logo.svg')) ? 'images/logo.svg' : 'images/logo.png') }}"
+                                 alt="{{ $site->site_name }}"
+                                 class="h-9 w-auto max-w-[180px] object-contain">
+                        @else
+                            <div class="w-8 h-8 bg-orange-600 rounded-lg flex items-center justify-center">
+                                <svg class="w-5 h-5 text-white" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M16 11V7a4 4 0 00-8 0v4M5 9h14l1 12H4L5 9z"/></svg>
+                            </div>
+                            <span class="text-lg font-bold text-stone-800">{{ $site->site_name }}</span>
+                        @endif
+                    @endif
+                    @if($site->tagline)
+                        <span class="hidden sm:inline text-xs text-stone-400 font-normal">{{ $site->tagline }}</span>
                     @endif
                 </a>
 
@@ -260,10 +271,14 @@
                 {{-- Brand --}}
                 <div class="sm:col-span-2 lg:col-span-1">
                     <div class="flex items-center gap-2.5 mb-3">
-                        <div class="w-8 h-8 bg-orange-600 rounded-lg flex items-center justify-center shrink-0">
-                            <svg class="w-4 h-4 text-white" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M16 11V7a4 4 0 00-8 0v4M5 9h14l1 12H4L5 9z"/></svg>
-                        </div>
-                        <p class="text-base font-bold text-white">SmartMarket</p>
+                        @if($site->logo_path)
+                            <img src="{{ $site->logoUrl() }}" alt="{{ $site->site_name }}" class="h-8 w-auto max-w-[140px] object-contain" loading="lazy" decoding="async">
+                        @else
+                            <div class="w-8 h-8 bg-orange-600 rounded-lg flex items-center justify-center shrink-0">
+                                <svg class="w-4 h-4 text-white" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M16 11V7a4 4 0 00-8 0v4M5 9h14l1 12H4L5 9z"/></svg>
+                            </div>
+                            <p class="text-base font-bold text-white">{{ $site->site_name }}</p>
+                        @endif
                     </div>
                     <p class="text-sm text-stone-500 leading-relaxed">Supporting local farmers and artisans of Carcanmadcarlan, Surigao del Sur.</p>
                 </div>
@@ -309,7 +324,7 @@
 
             </div>
             <div class="border-t border-stone-800 pt-6 flex flex-col sm:flex-row items-center justify-between gap-3 text-xs text-stone-600">
-                <p>&copy; {{ date('Y') }} Smart Market. All rights reserved.</p>
+                <p>&copy; {{ date('Y') }} {{ $site->site_name }}. All rights reserved.</p>
                 <p>Carrascal &middot; Cantilan &middot; Madrid &middot; Carmen &middot; Lanuza, Surigao del Sur</p>
             </div>
         </div>

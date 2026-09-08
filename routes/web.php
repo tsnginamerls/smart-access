@@ -24,22 +24,22 @@ Route::get('/sellers/{seller}', fn (\App\Models\Seller $seller) => view('sellers
 // Auth pages
 Route::middleware('guest')->group(function () {
     Route::get('/login', fn () => view('auth.login'))->name('login');
-    Route::post('/login', [WebAuthController::class, 'loginPost'])->name('login.post');
+    Route::post('/login', [WebAuthController::class, 'loginPost'])->name('login.post')->middleware('throttle:login');
 
     Route::get('/register', fn () => view('auth.register'))->name('register');
-    Route::post('/register', [WebAuthController::class, 'registerPost'])->name('register.post');
+    Route::post('/register', [WebAuthController::class, 'registerPost'])->name('register.post')->middleware('throttle:register');
 
     Route::get('/register/seller', fn () => view('auth.register-seller'))->name('register.seller');
-    Route::post('/register/seller', [WebAuthController::class, 'registerSellerPost'])->name('register.seller.post');
+    Route::post('/register/seller', [WebAuthController::class, 'registerSellerPost'])->name('register.seller.post')->middleware('throttle:register');
 
-    Route::post('/otp/send', [WebAuthController::class, 'otpSendPost'])->name('otp.send');
-    Route::post('/otp/verify', [WebAuthController::class, 'otpVerifyPost'])->name('otp.verify');
+    Route::post('/otp/send', [WebAuthController::class, 'otpSendPost'])->name('otp.send')->middleware('throttle:otp-send');
+    Route::post('/otp/verify', [WebAuthController::class, 'otpVerifyPost'])->name('otp.verify')->middleware('throttle:otp-verify');
 
     // Password reset via SMS OTP
     Route::get('/forgot-password', [PasswordResetController::class, 'showForgotForm'])->name('password.forgot');
-    Route::post('/forgot-password', [PasswordResetController::class, 'sendOtp'])->name('password.forgot.send');
+    Route::post('/forgot-password', [PasswordResetController::class, 'sendOtp'])->name('password.forgot.send')->middleware('throttle:otp-send');
     Route::get('/reset-password', [PasswordResetController::class, 'showResetForm'])->name('password.reset.form');
-    Route::post('/reset-password', [PasswordResetController::class, 'reset'])->name('password.reset');
+    Route::post('/reset-password', [PasswordResetController::class, 'reset'])->name('password.reset')->middleware('throttle:otp-verify');
 });
 
 // PayMongo webhook — no auth, no CSRF (external POST from PayMongo servers)
@@ -92,5 +92,8 @@ Route::middleware('auth')->group(function () {
         Route::get('/analytics', fn () => view('admin.analytics'))->name('analytics');
         Route::get('/products', fn () => view('admin.products'))->name('products');
         Route::get('/audit-log', fn () => view('admin.audit-log'))->name('audit-log');
+        Route::get('/settings', fn () => view('admin.settings'))->name('settings');
+        Route::get('/system-health', fn () => view('admin.system-health'))->name('system-health');
+        Route::get('/error-logs', fn () => view('admin.error-logs'))->name('error-logs');
     });
 });

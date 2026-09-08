@@ -1,10 +1,13 @@
+@php
+    $site = \App\Models\SiteSetting::current();
+@endphp
 <!DOCTYPE html>
 <html lang="{{ str_replace('_', '-', app()->getLocale()) }}" class="h-full">
 <head>
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
     <meta name="csrf-token" content="{{ csrf_token() }}">
-    <title>{{ $title ?? 'Dashboard' }} — Smart Market</title>
+    <title>{{ $title ?? 'Dashboard' }} — {{ $site->site_name }}</title>
     <style>[x-cloak]{display:none!important}</style>
     @vite(['resources/css/app.css', 'resources/js/app.js'])
     @livewireStyles
@@ -58,13 +61,17 @@
         {{-- Brand --}}
         <div class="h-14 px-4 flex items-center justify-between border-b border-stone-800 shrink-0">
             <a href="{{ route('home') }}" class="flex items-center gap-2.5 min-w-0">
-                <div class="w-7 h-7 bg-orange-500 rounded-lg flex items-center justify-center shrink-0">
-                    <svg class="w-3.5 h-3.5 text-white" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M16 11V7a4 4 0 00-8 0v4M5 9h14l1 12H4L5 9z"/>
-                    </svg>
-                </div>
+                @if($site->logo_path)
+                    <img src="{{ $site->logoUrl() }}" alt="{{ $site->site_name }}" class="h-7 w-auto max-w-[28px] object-contain rounded-lg shrink-0">
+                @else
+                    <div class="w-7 h-7 bg-orange-500 rounded-lg flex items-center justify-center shrink-0">
+                        <svg class="w-3.5 h-3.5 text-white" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M16 11V7a4 4 0 00-8 0v4M5 9h14l1 12H4L5 9z"/>
+                        </svg>
+                    </div>
+                @endif
                 <div class="min-w-0">
-                    <p class="text-sm font-bold text-white leading-none tracking-tight">Smart Market</p>
+                    <p class="text-sm font-bold text-white leading-none tracking-tight">{{ $site->site_name }}</p>
                     <p class="text-[9px] text-stone-600 leading-none mt-0.5 uppercase tracking-widest">Admin Panel</p>
                 </div>
             </a>
