@@ -53,10 +53,16 @@ RUN rm -f .env
 RUN composer install --no-dev --optimize-autoloader --no-interaction
 
 # Permissions
+# nginx-client-body and nginx-fastcgi are where nginx spills request/response
+# buffers too big to hold in memory (see docker/nginx.conf) — nginx does not
+# create these itself, and without them any request body over ~8-16K fails
+# with a bare 500 before ever reaching PHP-FPM.
 RUN chown -R www-data:www-data /var/www/html \
  && chmod -R 755 /var/www/html/storage \
  && chmod -R 755 /var/www/html/bootstrap/cache \
- && mkdir -p /var/log/nginx /var/log/supervisor /run/nginx
+ && mkdir -p /var/log/nginx /var/log/supervisor /run/nginx \
+    /tmp/nginx-client-body /tmp/nginx-fastcgi \
+ && chown -R www-data:www-data /tmp/nginx-client-body /tmp/nginx-fastcgi
 
 # Copy runtime config files
 COPY docker/nginx.conf /etc/nginx/nginx.conf
