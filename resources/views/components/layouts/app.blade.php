@@ -77,7 +77,7 @@
                 <div class="hidden md:flex items-center gap-1 text-sm">
                     <a href="{{ route('catalog') }}"
                        class="px-4 py-2 rounded-full font-medium transition-all {{ request()->routeIs('catalog') ? 'bg-orange-600 text-white font-semibold shadow-sm' : 'text-stone-600 hover:text-orange-600 hover:bg-orange-50' }}">
-                        Products
+                        {{ __('nav.products') }}
                     </a>
                 </div>
 
@@ -193,12 +193,24 @@
                         </div>
                     @else
                         <a href="{{ route('login') }}" class="text-sm font-medium text-stone-600 hover:text-orange-600 px-3 py-2.5 rounded-lg hover:bg-stone-100 transition-colors min-h-[44px] inline-flex items-center">
-                            Login
+                            {{ __('nav.login') }}
                         </a>
                         <a href="{{ route('register') }}" class="bg-orange-600 text-white rounded-xl px-5 py-2.5 font-semibold text-sm hover:bg-orange-700 active:scale-95 transition-all">
-                            Register
+                            {{ __('nav.register') }}
                         </a>
                     @endauth
+
+                    {{-- Language toggle (Bisaya / English), remembered in session --}}
+                    <div class="hidden sm:flex items-center bg-stone-100 rounded-full p-0.5 text-xs font-semibold shrink-0">
+                        <a href="{{ route('locale.switch', 'bsy') }}"
+                           class="px-2.5 py-1 rounded-full transition-colors {{ app()->getLocale() === 'bsy' ? 'bg-white text-orange-600 shadow-sm' : 'text-stone-500 hover:text-stone-700' }}">
+                            {{ __('nav.locale_bsy') }}
+                        </a>
+                        <a href="{{ route('locale.switch', 'en') }}"
+                           class="px-2.5 py-1 rounded-full transition-colors {{ app()->getLocale() === 'en' ? 'bg-white text-orange-600 shadow-sm' : 'text-stone-500 hover:text-stone-700' }}">
+                            {{ __('nav.locale_en') }}
+                        </a>
+                    </div>
 
                     {{-- Mobile menu toggle --}}
                     <button @click="mobileOpen = !mobileOpen"
@@ -221,8 +233,20 @@
              class="md:hidden border-t border-stone-100 bg-white px-4 py-3 space-y-1">
             <a href="{{ route('catalog') }}" class="flex items-center gap-3 px-3 py-2.5 rounded-xl text-sm font-medium transition-colors {{ request()->routeIs('catalog') ? 'bg-orange-50 text-orange-700 font-semibold' : 'text-stone-700 hover:bg-orange-50 hover:text-orange-700' }}">
                 <svg class="w-4 h-4 shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 6h16M4 10h16M4 14h16M4 18h16"/></svg>
-                Products
+                {{ __('nav.products') }}
             </a>
+
+            {{-- Language toggle --}}
+            <div class="flex items-center gap-2 px-3 pt-2">
+                <a href="{{ route('locale.switch', 'bsy') }}"
+                   class="flex-1 text-center py-2 rounded-xl text-sm font-semibold transition-colors {{ app()->getLocale() === 'bsy' ? 'bg-orange-600 text-white' : 'bg-stone-100 text-stone-600' }}">
+                    {{ __('nav.locale_bsy') }}
+                </a>
+                <a href="{{ route('locale.switch', 'en') }}"
+                   class="flex-1 text-center py-2 rounded-xl text-sm font-semibold transition-colors {{ app()->getLocale() === 'en' ? 'bg-orange-600 text-white' : 'bg-stone-100 text-stone-600' }}">
+                    {{ __('nav.locale_en') }}
+                </a>
+            </div>
         </div>
     </nav>
 
@@ -246,48 +270,48 @@
                             <p class="text-base font-bold text-white">{{ $site->site_name }}</p>
                         @endif
                     </div>
-                    <p class="text-sm text-stone-500 leading-relaxed">Supporting local farmers and artisans of Carcanmadcarlan, Surigao del Sur.</p>
+                    <p class="text-sm text-stone-500 leading-relaxed">{{ __('nav.footer_tagline') }}</p>
                 </div>
 
                 {{-- Marketplace --}}
                 <div>
-                    <p class="text-stone-300 text-xs uppercase font-bold tracking-widest mb-4">Marketplace</p>
+                    <p class="text-stone-300 text-xs uppercase font-bold tracking-widest mb-4">{{ __('nav.footer_marketplace') }}</p>
                     <ul class="space-y-2.5 text-sm">
-                        <li><a href="{{ route('catalog') }}" class="hover:text-orange-400 transition-colors">Browse Products</a></li>
-                        <li><a href="{{ route('harvest.calendar') }}" class="hover:text-orange-400 transition-colors">Harvest Calendar</a></li>
+                        <li><a href="{{ route('catalog') }}" class="hover:text-orange-400 transition-colors">{{ __('nav.footer_browse_products') }}</a></li>
+                        <li><a href="{{ route('harvest.calendar') }}" class="hover:text-orange-400 transition-colors">{{ __('nav.footer_harvest_calendar') }}</a></li>
                     </ul>
                 </div>
 
                 {{-- For Sellers --}}
                 <div>
-                    <p class="text-stone-300 text-xs uppercase font-bold tracking-widest mb-4">For Sellers</p>
+                    <p class="text-stone-300 text-xs uppercase font-bold tracking-widest mb-4">{{ __('nav.footer_for_sellers') }}</p>
                     <ul class="space-y-2.5 text-sm">
-                        <li><a href="{{ route('register.seller') }}" class="hover:text-orange-400 transition-colors">Join as Seller</a></li>
+                        <li><a href="{{ route('register.seller') }}" class="hover:text-orange-400 transition-colors">{{ __('nav.footer_join_as_seller') }}</a></li>
                     </ul>
                 </div>
 
                 {{-- Account --}}
                 <div>
-                    <p class="text-stone-300 text-xs uppercase font-bold tracking-widest mb-4">Account</p>
+                    <p class="text-stone-300 text-xs uppercase font-bold tracking-widest mb-4">{{ __('nav.footer_account') }}</p>
                     <ul class="space-y-2.5 text-sm">
                         @auth
                             @if(auth()->user()->isBuyer())
-                                <li><a href="{{ route('buyer.dashboard') }}" class="hover:text-orange-400 transition-colors">My Dashboard</a></li>
-                                <li><a href="{{ route('buyer.orders') }}" class="hover:text-orange-400 transition-colors">My Orders</a></li>
+                                <li><a href="{{ route('buyer.dashboard') }}" class="hover:text-orange-400 transition-colors">{{ __('nav.footer_my_dashboard') }}</a></li>
+                                <li><a href="{{ route('buyer.orders') }}" class="hover:text-orange-400 transition-colors">{{ __('nav.footer_my_orders') }}</a></li>
                             @endif
                             @if(auth()->user()->isSeller())
-                                <li><a href="{{ route('seller.dashboard') }}" class="hover:text-orange-400 transition-colors">Seller Dashboard</a></li>
+                                <li><a href="{{ route('seller.dashboard') }}" class="hover:text-orange-400 transition-colors">{{ __('nav.footer_seller_dashboard') }}</a></li>
                             @endif
                         @else
-                            <li><a href="{{ route('login') }}" class="hover:text-orange-400 transition-colors">Login</a></li>
-                            <li><a href="{{ route('register') }}" class="hover:text-orange-400 transition-colors">Create Account</a></li>
+                            <li><a href="{{ route('login') }}" class="hover:text-orange-400 transition-colors">{{ __('nav.footer_login') }}</a></li>
+                            <li><a href="{{ route('register') }}" class="hover:text-orange-400 transition-colors">{{ __('nav.footer_create_account') }}</a></li>
                         @endauth
                     </ul>
                 </div>
 
             </div>
             <div class="border-t border-stone-800 pt-6 flex flex-col sm:flex-row items-center justify-between gap-3 text-xs text-stone-600">
-                <p>&copy; {{ date('Y') }} {{ $site->site_name }}. All rights reserved.</p>
+                <p>&copy; {{ date('Y') }} {{ $site->site_name }}. {{ __('nav.footer_rights') }}</p>
                 <p>Carrascal &middot; Cantilan &middot; Madrid &middot; Carmen &middot; Lanuza, Surigao del Sur</p>
             </div>
         </div>

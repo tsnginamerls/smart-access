@@ -2,6 +2,7 @@
 
 use App\Http\Controllers\Api\ProductController;
 use App\Http\Controllers\Web\AdminSettingsController;
+use App\Http\Controllers\Web\LocaleController;
 use App\Http\Controllers\Web\MessageController;
 use App\Http\Controllers\Web\PasswordResetController;
 use App\Http\Controllers\Web\PaymentController;
@@ -10,6 +11,9 @@ use Illuminate\Support\Facades\Route;
 
 // Health check for Render (no DB, no view — just confirms PHP is alive)
 Route::get('/health', fn () => response('OK', 200));
+
+// UI language toggle (Bisaya / English), remembered in session
+Route::get('/locale/{locale}', [LocaleController::class, 'switch'])->name('locale.switch');
 
 // Public pages
 Route::get('/', fn () => view('home'))->name('home');
