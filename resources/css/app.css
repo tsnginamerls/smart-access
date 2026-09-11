@@ -25,3 +25,17 @@
     --color-lgu-600: #146040;
     --color-lgu-700: #0e4830;
 }
+
+/* Accessibility: "Large text" mode (panel feedback item 8 - older users need
+   bigger, more legible text). Tailwind's font-size and spacing utilities are
+   rem-based, so bumping the root font-size scales all of them proportionally
+   without touching individual templates. Toggled via the SetTextSize
+   middleware and the text-size.switch route, mirroring the EN/BSY locale
+   toggle. */
+html.text-size-large {
+    font-size: 118%;
+}
+
+html.text-size-large body {
+    line-height: 1.6;
+}

@@ -66,6 +66,7 @@ php artisan storage:link
 - **SMS alerts** fire on order creation and harvest season changes via `SmsService`
 - **QR codes** generated at product creation time, stored in `public/storage/qrcodes/`
 - **Multilingual** product fields: `name_en`, `name_fil`, `name_bisaya` — locale resolved via `app()->getLocale()`
+- **Text-size accessibility toggle** (Normal / Large): session-based preference, same pattern as the EN/BSY locale toggle — `SetTextSize` middleware + `TextSizeController` + `/text-size/{size}` route. Applied as a `text-size-large` class on `<html>` across all three layouts (`app`, `guest`, `dashboard`); scales root `font-size` so Tailwind's rem-based utilities grow proportionally everywhere without per-template changes. See `resources/css/app.css`.
 
 ## Unique Features
 | Feature | Implementation |
@@ -76,6 +77,7 @@ php artisan storage:link
 | Government ID Verification | `id_*` columns on `users` + admin review at `/admin/buyers` and `/admin/sellers` |
 | SMS Order Alerts | `SmsService::send()` called in `OrderController::store()` |
 | OTP Login | `OtpService` + `otp_codes` table |
+| Text-Size Accessibility Toggle | `SetTextSize` middleware + `/text-size/{size}` route, session-based |
 
 > The Barangay map/directory and Impact Tracker features were removed. The
 > `barangays` / `impact_stats` tables and the vestigial `barangay_id` columns
