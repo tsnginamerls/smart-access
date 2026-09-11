@@ -86,7 +86,6 @@
                     <tr class="border-b border-stone-100 bg-stone-50/80">
                         <th class="px-5 py-3.5 text-left text-[11px] font-bold text-stone-400 uppercase tracking-wider">Seller</th>
                         <th class="px-5 py-3.5 text-left text-[11px] font-bold text-stone-400 uppercase tracking-wider">Business</th>
-                        <th class="px-5 py-3.5 text-left text-[11px] font-bold text-stone-400 uppercase tracking-wider hidden md:table-cell">Barangay</th>
                         <th class="px-5 py-3.5 text-left text-[11px] font-bold text-stone-400 uppercase tracking-wider hidden lg:table-cell">Joined</th>
                         <th class="px-5 py-3.5 text-left text-[11px] font-bold text-stone-400 uppercase tracking-wider">Status</th>
                         <th class="px-5 py-3.5 text-right text-[11px] font-bold text-stone-400 uppercase tracking-wider">Actions</th>
@@ -108,13 +107,6 @@
                             </td>
                             <td class="px-5 py-4">
                                 <p class="font-medium text-stone-700">{{ $seller->business_name ?? '—' }}</p>
-                            </td>
-                            <td class="px-5 py-4 hidden md:table-cell">
-                                @if($seller->user->barangay)
-                                    <span class="text-xs font-medium text-stone-600 bg-stone-100 px-2.5 py-1 rounded-lg">{{ $seller->user->barangay->name }}</span>
-                                @else
-                                    <span class="text-xs text-stone-400">—</span>
-                                @endif
                             </td>
                             <td class="px-5 py-4 hidden lg:table-cell">
                                 <span class="text-xs text-stone-400">{{ $seller->created_at->format('M d, Y') }}</span>
@@ -167,7 +159,7 @@
                         </tr>
                     @empty
                         <tr>
-                            <td colspan="6" class="px-5 py-20 text-center">
+                            <td colspan="5" class="px-5 py-20 text-center">
                                 <div class="w-14 h-14 bg-stone-100 rounded-2xl flex items-center justify-center mx-auto mb-3">
                                     <svg class="w-7 h-7 text-stone-300" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5" d="M17 20h5v-2a3 3 0 00-5.356-1.857M17 20H7m10 0v-2c0-.656-.126-1.283-.356-1.857M7 20H2v-2a3 3 0 015.356-1.857M7 20v-2c0-.656.126-1.283.356-1.857m0 0a5.002 5.002 0 019.288 0M15 7a3 3 0 11-6 0 3 3 0 016 0z"/></svg>
                                 </div>
@@ -261,7 +253,7 @@
                         @foreach([
                             ['Phone',    $s->user->phone    ?? '—'],
                             ['Email',    $s->user->email    ?? '—'],
-                            ['Barangay', $s->user->barangay?->name ?? '—'],
+                            ['Address',  $s->address        ?? '—'],
                             ['Seller ID','#' . $s->id],
                         ] as [$lbl, $val])
                             <div class="bg-stone-50 rounded-xl p-3 min-w-0">

@@ -12,11 +12,12 @@ class SecurityHeaders
      * Adds baseline security response headers to every request.
      *
      * Deliberately does NOT set a Content-Security-Policy: this app loads
-     * Leaflet/maps and geolocation lookups from several CDNs (unpkg,
-     * jsdelivr, arcgisonline, openstreetmap, ipapi) plus Alpine.js inline
-     * expressions, and a hand-tuned CSP needs to allowlist all of that
-     * carefully — get it wrong and the barangay map silently breaks. Ship
-     * that separately, tested against every map-bearing page first.
+     * Leaflet (the seller-profile location map) and geolocation lookups
+     * from several CDNs (unpkg, jsdelivr, arcgisonline, openstreetmap,
+     * ipapi) plus Alpine.js inline expressions, and a hand-tuned CSP needs
+     * to allowlist all of that carefully — get it wrong and the map
+     * silently breaks. Ship that separately, tested against every
+     * map-bearing page first.
      */
     public function handle(Request $request, Closure $next): Response
     {

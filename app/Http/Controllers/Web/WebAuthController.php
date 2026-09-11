@@ -61,7 +61,6 @@ class WebAuthController extends Controller
                 'email'       => 'nullable|email|unique:users,email',
                 'password'    => 'required|string|min:8|confirmed',
                 'role'        => 'required|in:buyer,seller',
-                'barangay_id' => 'nullable|exists:barangays,id',
                 'avatar'      => 'nullable|image|mimes:jpeg,png,jpg,webp|max:2048',
             ]);
 
@@ -71,7 +70,6 @@ class WebAuthController extends Controller
                 'email'       => $data['email'] ?? null,
                 'password'    => $data['password'],
                 'role'        => $data['role'],
-                'barangay_id' => $data['barangay_id'] ?? null,
                 'avatar'      => $request->hasFile('avatar')
                                      ? $request->file('avatar')->store('avatars', 'public')
                                      : null,
@@ -106,7 +104,6 @@ class WebAuthController extends Controller
                 'name'               => 'required|string|max:255',
                 'phone'              => 'required|string|unique:users,phone',
                 'password'           => 'required|string|min:8|confirmed',
-                'barangay_id'        => 'required|exists:barangays,id',
                 'business_name'      => 'required|string|max:255',
                 'bio'                => 'required|string|max:1000',
                 'latitude'           => 'required|numeric',
@@ -123,7 +120,6 @@ class WebAuthController extends Controller
                 'phone'       => $data['phone'],
                 'password'    => $data['password'],
                 'role'        => 'seller',
-                'barangay_id' => $data['barangay_id'] ?? null,
                 'avatar'      => $request->hasFile('avatar')
                                      ? $request->file('avatar')->store('avatars', 'public')
                                      : null,

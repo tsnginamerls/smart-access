@@ -68,13 +68,15 @@ php artisan storage:link
 ## Unique Features
 | Feature | Implementation |
 |---|---|
-| Barangay Map Catalog | `BarangayMap` Livewire component with product panel |
 | Authenticity Seal | `AuthenticitySeal` model + QR via `simplesoftwareio` |
 | Harvest Calendar | `harvest_calendar` table + `HarvestAlert` subscriptions |
 | Co-op Group Orders | `is_group_order` + `group_order_id` on `orders` table |
-| Impact Tracker | `impact_stats` table, aggregated in `ImpactController` |
 | SMS Order Alerts | `SmsService::send()` called in `OrderController::store()` |
 | OTP Login | `OtpService` + `otp_codes` table |
+
+> The Barangay map/directory and Impact Tracker features were removed. The
+> `barangays` / `impact_stats` tables and the vestigial `barangay_id` columns
+> on `users` / `products` / `pickup_points` remain in the schema but are unused.
 
 ## Database
 All migrations in `database/migrations/` ordered by timestamp prefix. Run order:

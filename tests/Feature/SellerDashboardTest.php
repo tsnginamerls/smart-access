@@ -2,7 +2,6 @@
 
 namespace Tests\Feature;
 
-use App\Models\Barangay;
 use App\Models\Category;
 use App\Models\Order;
 use App\Models\OrderItem;
@@ -35,12 +34,10 @@ class SellerDashboardTest extends TestCase
     private function makeProduct(Seller $seller): Product
     {
         $category = Category::create(['name_en' => 'Test', 'name_fil' => 'Test', 'name_bisaya' => 'Test', 'slug' => 'test-' . uniqid()]);
-        $barangay = Barangay::create(['name' => 'Test Barangay', 'municipality' => 'Test', 'province' => 'Test']);
 
         return Product::create([
             'seller_id' => $seller->id,
             'category_id' => $category->id,
-            'barangay_id' => $barangay->id,
             'name_en' => 'Test Product', 'name_fil' => 'Test', 'name_bisaya' => 'Test',
             'description_en' => 'x', 'price' => 100, 'stock' => 3, 'active' => true, 'unit' => 'piece',
         ]);

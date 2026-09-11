@@ -19,7 +19,7 @@ class ProductDetail extends Component
     public function mount(?Product $product = null): void
     {
         $this->product = Product::with([
-            'seller.user', 'barangay', 'category', 'images',
+            'seller.user', 'category', 'images',
             'authenticitySeal.verifier', 'harvestCalendar', 'variants',
         ])->findOrFail($product?->id ?? request()->route('product'));
 

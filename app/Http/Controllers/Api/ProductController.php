@@ -13,9 +13,8 @@ class ProductController extends Controller
 {
     public function index(Request $request): JsonResponse
     {
-        $products = Product::with(['seller.user', 'category', 'barangay', 'images', 'authenticitySeal'])
+        $products = Product::with(['seller.user', 'category', 'images', 'authenticitySeal'])
             ->where('active', true)
-            ->when($request->barangay_id, fn ($q) => $q->where('barangay_id', $request->barangay_id))
             ->when($request->category_id, fn ($q) => $q->where('category_id', $request->category_id))
             ->when($request->seasonal, fn ($q) => $q->where('seasonal', true))
             ->when($request->featured, fn ($q) => $q->where('featured', true))
@@ -32,7 +31,7 @@ class ProductController extends Controller
 
     public function show(Product $product): JsonResponse
     {
-        $product->load(['seller.user', 'category', 'barangay', 'images', 'authenticitySeal.verifier', 'harvestCalendar']);
+        $product->load(['seller.user', 'category', 'images', 'authenticitySeal.verifier', 'harvestCalendar']);
         return response()->json($product);
     }
 
@@ -65,7 +64,7 @@ class ProductController extends Controller
 
     public function verifyQr(Request $request, string $qrCode)
     {
-        $seal = AuthenticitySeal::with(['product.seller.user', 'product.barangay', 'product.category', 'verifier'])
+        $seal = AuthenticitySeal::with(['product.seller.user', 'product.category', 'verifier'])
             ->where('qr_code', $qrCode)
             ->firstOrFail();
 

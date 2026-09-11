@@ -2,7 +2,6 @@
 
 namespace Database\Seeders;
 
-use App\Models\Barangay;
 use App\Models\Seller;
 use App\Models\User;
 use Illuminate\Database\Seeder;
@@ -12,8 +11,6 @@ class UserSeeder extends Seeder
 {
     public function run(): void
     {
-        $barangay = Barangay::first();
-
         // Admin
         $admin = User::firstOrCreate(
             ['email' => 'admin@smartmarket.ph'],
@@ -33,7 +30,6 @@ class UserSeeder extends Seeder
                 'phone'       => '09111111111',
                 'password'    => Hash::make('password'),
                 'role'        => 'seller',
-                'barangay_id' => $barangay?->id,
             ]
         );
 
@@ -62,7 +58,6 @@ class UserSeeder extends Seeder
         }
 
         // Demo seller: Violy
-        $violyBarangay = Barangay::where('name', 'Adlay')->first() ?? $barangay;
         $violyUser = User::firstOrCreate(
             ['email' => 'violy@gmail.com'],
             [
@@ -70,7 +65,6 @@ class UserSeeder extends Seeder
                 'phone'       => '09333333333',
                 'password'    => Hash::make('password'),
                 'role'        => 'seller',
-                'barangay_id' => $violyBarangay?->id,
             ]
         );
         $violySeller = Seller::firstOrCreate(

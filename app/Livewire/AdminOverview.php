@@ -2,7 +2,6 @@
 
 namespace App\Livewire;
 
-use App\Models\ImpactStat;
 use App\Models\Order;
 use App\Models\Product;
 use App\Models\Seller;
@@ -25,8 +24,7 @@ class AdminOverview extends Component
                 'pending_orders'   => Order::where('status', 'pending')->count(),
                 'total_revenue'    => Order::where('status', 'completed')->sum('total'),
             ],
-            'impact' => ImpactStat::totals(),
-            'recentSellers' => Seller::with('user.barangay')
+            'recentSellers' => Seller::with('user')
                 ->where('lgu_verified', false)->latest()->take(5)->get(),
         ]);
     }

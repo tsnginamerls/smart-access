@@ -11,7 +11,7 @@ class AdminSellerController extends Controller
 {
     public function index(Request $request): JsonResponse
     {
-        $sellers = Seller::with(['user.barangay'])
+        $sellers = Seller::with(['user'])
             ->when($request->verified !== null, fn ($q) => $q->where('lgu_verified', $request->verified))
             ->latest()
             ->paginate(20);

@@ -161,8 +161,8 @@
                                 @endif
                             </div>
                             <div class="flex items-center gap-1 mt-1.5">
-                                <svg class="w-3 h-3 text-stone-300 shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M17.657 16.657L13.414 20.9a1.998 1.998 0 01-2.827 0l-4.244-4.243a8 8 0 1111.314 0z"/></svg>
-                                <p class="text-xs text-stone-400 truncate">{{ $product->barangay->name }}</p>
+                                <svg class="w-3 h-3 text-stone-300 shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M3 21h18M5 21V7l8-4v18M19 21V11l-6-3"/></svg>
+                                <p class="text-xs text-stone-400 truncate">{{ $product->seller->business_name ?? $product->seller->user->name }}</p>
                             </div>
                         </div>
                         </a>

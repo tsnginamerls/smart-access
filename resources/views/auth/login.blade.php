@@ -14,7 +14,7 @@
 
     {{-- Heading --}}
     <h1 class="text-[1.45rem] font-bold text-stone-900 tracking-tight mb-0.5">Welcome back</h1>
-    <p class="text-stone-500 text-[0.8125rem] mb-6">Sign in to buy fresh, local, and handcrafted goods from your barangay.</p>
+    <p class="text-stone-500 text-[0.8125rem] mb-6">Sign in to buy fresh, local, and handcrafted goods from your community.</p>
 
     {{-- Alerts --}}
     @if($errors->any())

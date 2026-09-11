@@ -2,7 +2,6 @@
 
 namespace Database\Seeders;
 
-use App\Models\Barangay;
 use App\Models\Category;
 use App\Models\AuthenticitySeal;
 use App\Models\Product;
@@ -21,14 +20,12 @@ class ProductSeeder extends Seeder
     {
         $seller  = Seller::first();
         $buyer   = User::where('role', 'buyer')->first();
-        $barangay = Barangay::first();
 
-        if (! $seller || ! $barangay) {
+        if (! $seller) {
             return;
         }
 
         $categories = Category::pluck('id', 'slug');
-        $barangays  = Barangay::pluck('id')->shuffle();
 
         $products = [
             [
@@ -156,14 +153,12 @@ class ProductSeeder extends Seeder
         foreach ($products as $i => $data) {
             $slug = $data['category_slug'];
             $catId = $categories[$slug] ?? $categories['delicacies'];
-            $bar   = $barangays[$i % count($barangays)];
 
             $product = Product::firstOrCreate(
                 ['name_en' => $data['name_en'], 'seller_id' => $seller->id],
                 [
                     'seller_id'      => $seller->id,
                     'category_id'    => $catId,
-                    'barangay_id'    => $bar,
                     'name_en'        => $data['name_en'],
                     'name_fil'       => $data['name_fil'],
                     'name_bisaya'    => $data['name_bisaya'],

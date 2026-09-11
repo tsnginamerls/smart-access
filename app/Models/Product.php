@@ -13,7 +13,7 @@ class Product extends Model
     use SoftDeletes;
 
     protected $fillable = [
-        'seller_id', 'category_id', 'barangay_id',
+        'seller_id', 'category_id',
         'name_en', 'name_fil', 'name_bisaya',
         'description_en', 'description_fil', 'description_bisaya',
         'story', 'price', 'stock', 'min_order', 'max_order',
@@ -41,11 +41,6 @@ class Product extends Model
     public function category(): BelongsTo
     {
         return $this->belongsTo(Category::class);
-    }
-
-    public function barangay(): BelongsTo
-    {
-        return $this->belongsTo(Barangay::class);
     }
 
     public function images(): HasMany

@@ -17,7 +17,7 @@ class SellerProductController extends Controller
 {
     public function index(Request $request): JsonResponse
     {
-        $products = Product::with(['category', 'barangay', 'images'])
+        $products = Product::with(['category', 'images'])
             ->where('seller_id', $request->user()->seller->id)
             ->latest()
             ->paginate(20);
@@ -29,7 +29,6 @@ class SellerProductController extends Controller
     {
         $data = $request->validate([
             'category_id'        => 'required|exists:categories,id',
-            'barangay_id'        => 'required|exists:barangays,id',
             'name_en'            => 'required|string|max:255',
             'name_fil'           => 'nullable|string|max:255',
             'name_bisaya'        => 'nullable|string|max:255',
@@ -94,7 +93,7 @@ class SellerProductController extends Controller
     public function show(Request $request, Product $product): JsonResponse
     {
         $this->authorizeProduct($request, $product);
-        return response()->json($product->load(['images', 'authenticitySeal', 'harvestCalendar', 'category', 'barangay']));
+        return response()->json($product->load(['images', 'authenticitySeal', 'harvestCalendar', 'category']));
     }
 
     public function update(Request $request, Product $product): JsonResponse

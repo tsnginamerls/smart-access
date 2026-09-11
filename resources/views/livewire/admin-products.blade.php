@@ -75,7 +75,6 @@
                     <tr class="border-b border-stone-100 bg-stone-50/60">
                         <th class="px-5 py-3 text-left text-[11px] font-semibold text-stone-500 uppercase tracking-wider">Product</th>
                         <th class="px-5 py-3 text-left text-[11px] font-semibold text-stone-500 uppercase tracking-wider">Seller</th>
-                        <th class="px-5 py-3 text-left text-[11px] font-semibold text-stone-500 uppercase tracking-wider">Barangay</th>
                         <th class="px-5 py-3 text-right text-[11px] font-semibold text-stone-500 uppercase tracking-wider">Price</th>
                         <th class="px-5 py-3 text-center text-[11px] font-semibold text-stone-500 uppercase tracking-wider">Stock</th>
                         <th class="px-5 py-3 text-center text-[11px] font-semibold text-stone-500 uppercase tracking-wider">Seal</th>
@@ -111,9 +110,6 @@
                                 </div>
                             </td>
                             <td class="px-5 py-3.5 text-stone-700 text-xs font-medium">{{ $product->seller->user->name }}</td>
-                            <td class="px-5 py-3.5">
-                                <span class="text-xs font-medium text-stone-600 bg-stone-100 px-2.5 py-1 rounded-lg">{{ $product->barangay->name }}</span>
-                            </td>
                             <td class="px-5 py-3.5 text-right font-bold text-stone-900 text-sm">₱{{ number_format($product->price, 2) }}</td>
                             <td class="px-5 py-3.5 text-center">
                                 <span class="text-xs font-bold px-2.5 py-1 rounded-lg {{ $stockStyle }}">{{ $stock }}</span>
@@ -143,7 +139,7 @@
                         </tr>
                     @empty
                         <tr>
-                            <td colspan="7" class="px-5 py-16 text-center">
+                            <td colspan="6" class="px-5 py-16 text-center">
                                 <div class="w-12 h-12 bg-stone-100 rounded-full flex items-center justify-center mx-auto mb-3">
                                     <svg class="w-6 h-6 text-stone-400" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5" d="M20 7l-8-4-8 4m16 0l-8 4m8-4v10l-8 4m0-10L4 7m8 4v10M4 7v10l8 4"/></svg>
                                 </div>

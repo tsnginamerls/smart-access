@@ -28,13 +28,13 @@
             <p class="text-stone-500 text-sm mt-1">Total Spent</p>
         </div>
 
-        <a href="{{ route('marketplace.map') }}"
+        <a href="{{ route('harvest.calendar') }}"
            class="bg-white rounded-2xl border border-stone-200 p-5 hover:border-stone-300 hover:shadow-md hover:-translate-y-0.5 transition-all group">
             <div class="w-9 h-9 rounded-xl bg-stone-100 flex items-center justify-center mb-3">
-                <svg class="w-5 h-5 text-stone-500" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M17.657 16.657L13.414 20.9a1.998 1.998 0 01-2.827 0l-4.244-4.243a8 8 0 1111.314 0z"/></svg>
+                <svg class="w-5 h-5 text-stone-500" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M8 7V3m8 4V3m-9 8h10M5 21h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v12a2 2 0 002 2z"/></svg>
             </div>
-            <p class="text-xl font-bold text-stone-600">Sellers Map</p>
-            <p class="text-stone-500 text-sm mt-1">Find Local Sellers</p>
+            <p class="text-xl font-bold text-stone-600">Harvest Calendar</p>
+            <p class="text-stone-500 text-sm mt-1">See what's in season</p>
         </a>
     </div>
 
@@ -116,8 +116,8 @@
                             </div>
                         @endif
                         <div class="p-3">
-                            <p class="text-sm font-semibold text-stone-800 truncate">{{ $product->name_en }}</p>
-                            <p class="text-xs text-stone-400 truncate mt-0.5">{{ $product->barangay->name }}</p>
+                            <p class="text-sm font-semibold text-stone-800 truncate">{{ $product->name_bisaya ?: $product->name_en }}</p>
+                            <p class="text-xs text-stone-400 truncate mt-0.5">{{ $product->seller->business_name ?? $product->seller->user->name }}</p>
                             <p class="text-orange-600 font-bold text-sm mt-1.5">₱{{ number_format($product->price, 2) }}</p>
                         </div>
                     </a>

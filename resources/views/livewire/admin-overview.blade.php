@@ -99,34 +99,10 @@
     </div>
 
     {{-- Bottom row --}}
-    <div class="grid grid-cols-1 lg:grid-cols-5 gap-5">
-
-        {{-- Community Impact --}}
-        <div class="lg:col-span-2 bg-stone-900 rounded-2xl p-5">
-            <div class="flex items-center gap-2 mb-5">
-                <svg class="w-3.5 h-3.5 text-orange-400" fill="currentColor" viewBox="0 0 24 24">
-                    <path d="M12 21.35l-1.45-1.32C5.4 15.36 2 12.28 2 8.5 2 5.42 4.42 3 7.5 3c1.74 0 3.41.81 4.5 2.09C13.09 3.81 14.76 3 16.5 3 19.58 3 22 5.42 22 8.5c0 3.78-3.4 6.86-8.55 11.54L12 21.35z"/>
-                </svg>
-                <p class="text-xs font-bold uppercase tracking-widest text-orange-400">Community Impact</p>
-            </div>
-            <dl class="space-y-0">
-                <div class="flex items-center justify-between py-3 border-b border-stone-800">
-                    <dt class="text-sm text-stone-400">Families Supported</dt>
-                    <dd class="text-lg font-black text-white">{{ number_format($impact['families']) }}</dd>
-                </div>
-                <div class="flex items-center justify-between py-3 border-b border-stone-800">
-                    <dt class="text-sm text-stone-400">Total Earnings</dt>
-                    <dd class="text-lg font-black text-orange-400">₱{{ number_format($impact['earnings'], 0) }}</dd>
-                </div>
-                <div class="flex items-center justify-between py-3">
-                    <dt class="text-sm text-stone-400">Orders Completed</dt>
-                    <dd class="text-lg font-black text-white">{{ number_format($impact['orders']) }}</dd>
-                </div>
-            </dl>
-        </div>
+    <div class="grid grid-cols-1 gap-5">
 
         {{-- Pending Sellers --}}
-        <div class="lg:col-span-3 bg-white rounded-2xl border border-stone-200 shadow-sm overflow-hidden">
+        <div class="bg-white rounded-2xl border border-stone-200 shadow-sm overflow-hidden">
             <div class="px-5 py-3.5 border-b border-stone-100 flex items-center justify-between">
                 <div class="flex items-center gap-2">
                     <h3 class="font-semibold text-sm text-stone-800">Awaiting Verification</h3>
@@ -158,7 +134,6 @@
                                 <p class="text-sm font-semibold text-stone-800 truncate">{{ $seller->user->name }}</p>
                                 <p class="text-xs text-stone-400 truncate">
                                     {{ $seller->business_name ?? 'No business name' }}
-                                    @if($seller->user->barangay) · {{ $seller->user->barangay->name }}@endif
                                 </p>
                             </div>
                             <p class="text-xs text-stone-400 shrink-0 hidden sm:block">{{ $seller->created_at->format('M d') }}</p>

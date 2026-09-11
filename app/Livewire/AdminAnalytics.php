@@ -2,7 +2,6 @@
 
 namespace App\Livewire;
 
-use App\Models\ImpactStat;
 use App\Models\Order;
 use App\Models\OrderItem;
 use App\Models\Product;
@@ -47,7 +46,6 @@ class AdminAnalytics extends Component
                 'total_revenue'    => Order::where('status', 'completed')->sum('total'),
             ],
             'topProducts'      => $topProducts,
-            'monthlyStats'     => ImpactStat::orderBy('year')->orderBy('month')->get(),
             'revenueTimeline'  => $revenueTimeline,
         ]);
     }

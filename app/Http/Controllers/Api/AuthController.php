@@ -24,7 +24,6 @@ class AuthController extends Controller
             'phone'       => 'required|string|unique:users,phone',
             'password'    => 'required|string|min:8|confirmed',
             'role'        => 'required|in:buyer,seller',
-            'barangay_id' => 'nullable|exists:barangays,id',
         ]);
 
         $user = User::create([
@@ -33,7 +32,6 @@ class AuthController extends Controller
             'phone'       => $data['phone'],
             'password'    => $data['password'],
             'role'        => $data['role'],
-            'barangay_id' => $data['barangay_id'] ?? null,
         ]);
 
         if ($user->isSeller()) {
@@ -43,7 +41,7 @@ class AuthController extends Controller
         $token = $user->createToken('api-token')->plainTextToken;
 
         return response()->json([
-            'user'  => $user->load('barangay', 'seller'),
+            'user'  => $user->load('seller'),
             'token' => $token,
         ], 201);
     }
@@ -69,7 +67,7 @@ class AuthController extends Controller
         $token = $user->createToken('api-token')->plainTextToken;
 
         return response()->json([
-            'user'  => $user->load('barangay', 'seller'),
+            'user'  => $user->load('seller'),
             'token' => $token,
         ]);
     }
@@ -108,6 +106,6 @@ class AuthController extends Controller
 
     public function me(Request $request): JsonResponse
     {
-        return response()->json($request->user()->load('barangay', 'seller'));
+        return response()->json($request->user()->load('seller'));
     }
 }

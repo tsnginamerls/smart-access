@@ -192,29 +192,6 @@
                     @error('phone') <p class="mt-1 text-xs text-red-600">{{ $message }}</p> @enderror
                 </div>
 
-                {{-- Barangay --}}
-                <div>
-                    <label class="block text-xs font-bold text-stone-700 mb-1.5 uppercase tracking-wide">
-                        Barangay <span class="text-orange-500">*</span>
-                    </label>
-                    <div class="relative">
-                        <div class="absolute left-3.5 top-1/2 -translate-y-1/2 text-stone-400 pointer-events-none">
-                            <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M17.657 16.657L13.414 20.9a1.998 1.998 0 01-2.827 0l-4.244-4.243a8 8 0 1111.314 0z"/><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 11a3 3 0 11-6 0 3 3 0 016 0z"/></svg>
-                        </div>
-                        <select name="barangay_id" required
-                                class="w-full border {{ $errors->has('barangay_id') ? 'border-red-400 bg-red-50' : 'border-stone-300 bg-white' }} rounded-xl pl-10 pr-10 py-3 text-base focus:outline-none focus:ring-2 focus:ring-orange-400 focus:border-transparent transition-all appearance-none">
-                            <option value="">— Select your barangay —</option>
-                            @foreach(\App\Models\Barangay::orderBy('name')->get() as $b)
-                                <option value="{{ $b->id }}" {{ old('barangay_id') == $b->id ? 'selected' : '' }}>{{ $b->name }}</option>
-                            @endforeach
-                        </select>
-                        <div class="absolute right-3.5 top-1/2 -translate-y-1/2 text-stone-400 pointer-events-none">
-                            <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 9l-7 7-7-7"/></svg>
-                        </div>
-                    </div>
-                    @error('barangay_id') <p class="mt-1 text-xs text-red-600">{{ $message }}</p> @enderror
-                </div>
-
                 {{-- Password --}}
                 <div>
                     <label class="block text-xs font-bold text-stone-700 mb-1.5 uppercase tracking-wide">

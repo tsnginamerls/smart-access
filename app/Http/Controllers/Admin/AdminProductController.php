@@ -12,7 +12,7 @@ class AdminProductController extends Controller
 {
     public function index(Request $request): JsonResponse
     {
-        $products = Product::with(['seller.user', 'category', 'barangay', 'authenticitySeal'])
+        $products = Product::with(['seller.user', 'category', 'authenticitySeal'])
             ->when($request->featured, fn ($q) => $q->where('featured', true))
             ->latest()
             ->paginate(30);

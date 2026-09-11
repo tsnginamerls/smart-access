@@ -4,7 +4,6 @@ namespace App\Models;
 
 use Database\Factories\UserFactory;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
-use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Database\Eloquent\Relations\HasMany;
 use Illuminate\Database\Eloquent\Relations\HasOne;
 use Illuminate\Database\Eloquent\SoftDeletes;
@@ -18,7 +17,7 @@ class User extends Authenticatable
     use HasApiTokens, HasFactory, Notifiable, SoftDeletes;
 
     protected $fillable = [
-        'name', 'email', 'phone', 'password', 'role', 'barangay_id', 'avatar',
+        'name', 'email', 'phone', 'password', 'role', 'avatar',
         'phone_verified_at',
     ];
 
@@ -36,11 +35,6 @@ class User extends Authenticatable
     public function isBuyer(): bool { return $this->role === 'buyer'; }
     public function isSeller(): bool { return $this->role === 'seller'; }
     public function isAdmin(): bool { return $this->role === 'admin'; }
-
-    public function barangay(): BelongsTo
-    {
-        return $this->belongsTo(Barangay::class);
-    }
 
     public function seller(): HasOne
     {

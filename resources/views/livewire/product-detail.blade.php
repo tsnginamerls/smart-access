@@ -126,7 +126,7 @@
             <div class="grid grid-cols-2 gap-3 mb-5 text-sm bg-stone-50 rounded-xl p-3 border border-stone-100">
                 <div class="flex items-center gap-2 text-stone-600">
                     <svg class="w-4 h-4 text-stone-400 shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M17.657 16.657L13.414 20.9a1.998 1.998 0 01-2.827 0l-4.244-4.243a8 8 0 1111.314 0z"/></svg>
-                    <span class="truncate">{{ $product->barangay->name }}</span>
+                    <span class="truncate">{{ $product->seller->address ?? 'Surigao del Sur' }}</span>
                 </div>
                 <div class="flex items-center gap-2 text-stone-600">
                     <svg class="w-4 h-4 text-stone-400 shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M16 7a4 4 0 11-8 0 4 4 0 018 0zM12 14a7 7 0 00-7 7h14a7 7 0 00-7-7z"/></svg>

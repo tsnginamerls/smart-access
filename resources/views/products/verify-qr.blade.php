@@ -78,19 +78,6 @@
                 </div>
 
                 <div class="flex items-center gap-4">
-                    <div class="w-9 h-9 rounded-xl bg-stone-100 flex items-center justify-center shrink-0">
-                        <svg class="w-4 h-4 text-stone-500" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M17.657 16.657L13.414 20.9a1.998 1.998 0 01-2.827 0l-4.244-4.243a8 8 0 1111.314 0z"/>
-                        </svg>
-                    </div>
-                    <div>
-                        <p class="text-xs text-stone-400 font-semibold uppercase tracking-wider mb-0.5">Origin</p>
-                        <p class="text-sm font-semibold text-stone-700">{{ $seal->product->barangay->name }}</p>
-                        <p class="text-xs text-stone-500">{{ $seal->product->barangay->municipality }}, {{ $seal->product->barangay->province }}</p>
-                    </div>
-                </div>
-
-                <div class="flex items-center gap-4">
                     <div class="w-9 h-9 rounded-xl {{ $seal->isVerified() ? 'bg-green-100' : 'bg-amber-100' }} flex items-center justify-center shrink-0">
                         @if($seal->isVerified())
                             <svg class="w-4 h-4 text-green-600" fill="currentColor" viewBox="0 0 20 20">

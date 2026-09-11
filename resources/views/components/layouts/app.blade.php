@@ -79,18 +79,6 @@
                        class="px-4 py-2 rounded-full font-medium transition-all {{ request()->routeIs('catalog') ? 'bg-orange-600 text-white font-semibold shadow-sm' : 'text-stone-600 hover:text-orange-600 hover:bg-orange-50' }}">
                         Products
                     </a>
-                    <a href="{{ route('marketplace.map') }}"
-                       class="px-4 py-2 rounded-full font-medium transition-all {{ request()->routeIs('marketplace.map') ? 'bg-orange-600 text-white font-semibold shadow-sm' : 'text-stone-600 hover:text-orange-600 hover:bg-orange-50' }}">
-                        Map
-                    </a>
-                    <a href="{{ route('barangays') }}"
-                       class="px-4 py-2 rounded-full font-medium transition-all {{ request()->routeIs('barangays') ? 'bg-orange-600 text-white font-semibold shadow-sm' : 'text-stone-600 hover:text-orange-600 hover:bg-orange-50' }}">
-                        Barangays
-                    </a>
-                    <a href="{{ route('impact') }}"
-                       class="px-4 py-2 rounded-full font-medium transition-all {{ request()->routeIs('impact') ? 'bg-orange-600 text-white font-semibold shadow-sm' : 'text-stone-600 hover:text-orange-600 hover:bg-orange-50' }}">
-                        Impact
-                    </a>
                 </div>
 
                 {{-- Right Actions --}}
@@ -235,18 +223,6 @@
                 <svg class="w-4 h-4 shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 6h16M4 10h16M4 14h16M4 18h16"/></svg>
                 Products
             </a>
-            <a href="{{ route('marketplace.map') }}" class="flex items-center gap-3 px-3 py-2.5 rounded-xl text-sm font-medium transition-colors {{ request()->routeIs('marketplace.map') ? 'bg-orange-50 text-orange-700 font-semibold' : 'text-stone-700 hover:bg-orange-50 hover:text-orange-700' }}">
-                <svg class="w-4 h-4 shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M17.657 16.657L13.414 20.9a1.998 1.998 0 01-2.827 0l-4.244-4.243a8 8 0 1111.314 0z"/><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 11a3 3 0 11-6 0 3 3 0 016 0z"/></svg>
-                Marketplace Map
-            </a>
-            <a href="{{ route('barangays') }}" class="flex items-center gap-3 px-3 py-2.5 rounded-xl text-sm font-medium transition-colors {{ request()->routeIs('barangays') ? 'bg-orange-50 text-orange-700 font-semibold' : 'text-stone-700 hover:bg-orange-50 hover:text-orange-700' }}">
-                <svg class="w-4 h-4 shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M3 7v10a2 2 0 002 2h14a2 2 0 002-2V9a2 2 0 00-2-2h-6l-2-2H5a2 2 0 00-2 2z"/></svg>
-                Barangays
-            </a>
-            <a href="{{ route('impact') }}" class="flex items-center gap-3 px-3 py-2.5 rounded-xl text-sm font-medium transition-colors {{ request()->routeIs('impact') ? 'bg-orange-50 text-orange-700 font-semibold' : 'text-stone-700 hover:bg-orange-50 hover:text-orange-700' }}">
-                <svg class="w-4 h-4 shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13 7h8m0 0v8m0-8l-8 8-4-4-6 6"/></svg>
-                Impact
-            </a>
         </div>
     </nav>
 
@@ -278,9 +254,7 @@
                     <p class="text-stone-300 text-xs uppercase font-bold tracking-widest mb-4">Marketplace</p>
                     <ul class="space-y-2.5 text-sm">
                         <li><a href="{{ route('catalog') }}" class="hover:text-orange-400 transition-colors">Browse Products</a></li>
-                        <li><a href="{{ route('marketplace.map') }}" class="hover:text-orange-400 transition-colors">Barangay Map</a></li>
-                        <li><a href="{{ route('barangays') }}" class="hover:text-orange-400 transition-colors">Barangays</a></li>
-                        <li><a href="{{ route('impact') }}" class="hover:text-orange-400 transition-colors">Impact Tracker</a></li>
+                        <li><a href="{{ route('harvest.calendar') }}" class="hover:text-orange-400 transition-colors">Harvest Calendar</a></li>
                     </ul>
                 </div>
 
@@ -289,7 +263,6 @@
                     <p class="text-stone-300 text-xs uppercase font-bold tracking-widest mb-4">For Sellers</p>
                     <ul class="space-y-2.5 text-sm">
                         <li><a href="{{ route('register.seller') }}" class="hover:text-orange-400 transition-colors">Join as Seller</a></li>
-                        <li><a href="{{ route('impact') }}" class="hover:text-orange-400 transition-colors">Impact</a></li>
                     </ul>
                 </div>
 

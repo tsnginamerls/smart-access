@@ -20,7 +20,7 @@ class AdminProducts extends Component
 
     public function render()
     {
-        $products = Product::with(['seller.user', 'category', 'barangay', 'authenticitySeal'])
+        $products = Product::with(['seller.user', 'category', 'authenticitySeal'])
             ->when($this->search, fn ($q) => $q->where('name_en', 'like', "%{$this->search}%"))
             ->latest()
             ->paginate(20);

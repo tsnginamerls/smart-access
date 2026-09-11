@@ -4,7 +4,6 @@ namespace Tests\Feature;
 
 use App\Livewire\BuyerCart;
 use App\Livewire\ProductDetail;
-use App\Models\Barangay;
 use App\Models\CartItem;
 use App\Models\Category;
 use App\Models\Order;
@@ -22,13 +21,12 @@ class BuyNowTest extends TestCase
 
     private function makeProduct(int $stock = 10, float $price = 150): Product
     {
-        $barangay = Barangay::create(['name' => 'Test Barangay ' . uniqid(), 'municipality' => 'Test', 'province' => 'Surigao del Sur']);
-        $sellerUser = User::factory()->create(['role' => 'seller', 'barangay_id' => $barangay->id]);
+        $sellerUser = User::factory()->create(['role' => 'seller']);
         $seller = Seller::create(['user_id' => $sellerUser->id, 'business_name' => 'Test Seller']);
         $category = Category::create(['name_en' => 'Test Category', 'slug' => 'cat-' . uniqid(), 'active' => true]);
 
         return Product::create([
-            'seller_id' => $seller->id, 'category_id' => $category->id, 'barangay_id' => $barangay->id,
+            'seller_id' => $seller->id, 'category_id' => $category->id,
             'name_en' => 'Buy Now Test Product', 'price' => $price, 'stock' => $stock, 'active' => true,
         ]);
     }

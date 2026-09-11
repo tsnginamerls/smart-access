@@ -12,7 +12,6 @@ class ProductGrid extends Component
     use WithPagination;
 
     public string $search = '';
-    public ?int $barangayId = null;
     public ?int $categoryId = null;
     public bool $seasonal = false;
     public bool $featured = false;
@@ -22,10 +21,9 @@ class ProductGrid extends Component
     public string $sortBy = 'latest';
     public string $title = 'Products';
 
-    protected $queryString = ['search', 'barangayId', 'categoryId', 'seasonal', 'inStockOnly', 'minPrice', 'maxPrice', 'sortBy'];
+    protected $queryString = ['search', 'categoryId', 'seasonal', 'inStockOnly', 'minPrice', 'maxPrice', 'sortBy'];
 
     public function updatingSearch(): void { $this->resetPage(); }
-    public function updatingBarangayId(): void { $this->resetPage(); }
     public function updatingCategoryId(): void { $this->resetPage(); }
     public function updatingInStockOnly(): void { $this->resetPage(); }
     public function updatingMinPrice(): void { $this->resetPage(); }
@@ -36,7 +34,6 @@ class ProductGrid extends Component
     {
         $this->search = '';
         $this->categoryId = null;
-        $this->barangayId = null;
         $this->seasonal = false;
         $this->inStockOnly = false;
         $this->minPrice = '';
@@ -47,7 +44,7 @@ class ProductGrid extends Component
 
     public function render()
     {
-        $query = Product::with(['seller.user', 'barangay', 'category', 'images'])
+        $query = Product::with(['seller.user', 'category', 'images'])
             ->where('active', true)
             ->when($this->search, fn ($q) => $q->where(function ($q) {
                 $q->where('name_en', 'like', "%{$this->search}%")
@@ -55,7 +52,6 @@ class ProductGrid extends Component
                   ->orWhere('name_bisaya', 'like', "%{$this->search}%")
                   ->orWhere('description_en', 'like', "%{$this->search}%");
             }))
-            ->when($this->barangayId, fn ($q) => $q->where('barangay_id', $this->barangayId))
             ->when($this->categoryId, fn ($q) => $q->where('category_id', $this->categoryId))
             ->when($this->seasonal, fn ($q) => $q->where('seasonal', true))
             ->when($this->featured, fn ($q) => $q->where('featured', true))

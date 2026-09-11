@@ -3,7 +3,6 @@
 namespace App\Http\Controllers\Admin;
 
 use App\Http\Controllers\Controller;
-use App\Models\ImpactStat;
 use App\Models\Order;
 use App\Models\OrderItem;
 use App\Models\Product;
@@ -37,8 +36,6 @@ class AdminAnalyticsController extends Controller
                 'total_revenue'         => number_format(Order::where('status', 'completed')->sum('total'), 2),
             ],
             'top_products'   => $topProducts,
-            'impact'         => ImpactStat::totals(),
-            'monthly_stats'  => ImpactStat::orderBy('year')->orderBy('month')->get(),
         ]);
     }
 }

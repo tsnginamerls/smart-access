@@ -2,7 +2,6 @@
 
 namespace App\Livewire;
 
-use App\Models\Barangay;
 use App\Models\Category;
 use App\Models\Product;
 use App\Models\ProductVariant;
@@ -27,7 +26,6 @@ class SellerProductForm extends Component
     public string $stock = '';
     public int $min_order = 1;
     public ?int $category_id = null;
-    public ?int $barangay_id = null;
     public bool $seasonal = false;
     public string $season_start = '';
     public string $season_end = '';
@@ -65,7 +63,6 @@ class SellerProductForm extends Component
                 'stock'          => $product->stock,
                 'min_order'      => $product->min_order,
                 'category_id'    => $product->category_id,
-                'barangay_id'    => $product->barangay_id,
                 'seasonal'       => $product->seasonal,
                 'season_start'   => $product->season_start?->toDateString() ?? '',
                 'season_end'     => $product->season_end?->toDateString() ?? '',
@@ -165,7 +162,6 @@ class SellerProductForm extends Component
         $rules = [
             'name_en'     => 'required|string|max:255',
             'category_id' => 'required|exists:categories,id',
-            'barangay_id' => 'required|exists:barangays,id',
             'images.*'    => 'nullable|image|max:2048',
         ];
 
@@ -191,7 +187,6 @@ class SellerProductForm extends Component
             'stock'          => $this->hasVariants ? 0 : $this->stock,
             'min_order'      => $this->min_order,
             'category_id'    => $this->category_id,
-            'barangay_id'    => $this->barangay_id,
             'seasonal'       => $this->seasonal,
             'season_start'   => $this->seasonal && $this->season_start ? $this->season_start : null,
             'season_end'     => $this->seasonal && $this->season_end ? $this->season_end : null,
@@ -295,7 +290,6 @@ class SellerProductForm extends Component
     {
         return view('livewire.seller-product-form', [
             'categories' => Category::where('active', true)->orderBy('name_en')->get(),
-            'barangays'  => Barangay::orderBy('name')->get(),
         ]);
     }
 }

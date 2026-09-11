@@ -105,7 +105,7 @@ class AdminSellers extends Component
 
     public function render()
     {
-        $sellers = Seller::with(['user.barangay', 'verifier'])
+        $sellers = Seller::with(['user', 'verifier'])
             ->when($this->filter === 'verified', fn ($q) => $q->where('lgu_verified', true))
             ->when($this->filter === 'pending',  fn ($q) => $q->where('lgu_verified', false))
             ->when($this->search, function ($q) {
@@ -120,7 +120,7 @@ class AdminSellers extends Component
             ->paginate(15);
 
         $viewingSeller = $this->viewingId
-            ? Seller::with(['user.barangay', 'verifier'])->find($this->viewingId)
+            ? Seller::with(['user', 'verifier'])->find($this->viewingId)
             : null;
 
         return view('livewire.admin-sellers', compact('sellers', 'viewingSeller'));

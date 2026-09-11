@@ -45,11 +45,11 @@
                         <svg class="w-5 h-5 shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 6h16M4 10h16M4 14h16M4 18h16"/></svg>
                         Browse Products
                     </a>
-                    <a href="{{ route('marketplace.map') }}"
+                    <a href="{{ route('harvest.calendar') }}"
                        class="inline-flex items-center justify-center gap-2.5 bg-white/15 hover:bg-white/25 active:scale-95 border border-white/35 text-white font-semibold rounded-2xl transition-all backdrop-blur-sm"
                        style="padding: 14px 36px; font-size: 1rem; letter-spacing: 0.01em;">
-                        <svg class="w-5 h-5 shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M17.657 16.657L13.414 20.9a1.998 1.998 0 01-2.827 0l-4.244-4.243a8 8 0 1111.314 0z"/></svg>
-                        View Seller Map
+                        <svg class="w-5 h-5 shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M8 7V3m8 4V3m-9 8h10M5 21h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v12a2 2 0 002 2z"/></svg>
+                        Harvest Calendar
                     </a>
                 </div>
 
@@ -70,31 +70,6 @@
             <svg class="w-6 h-6 text-white" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                 <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 9l-7 7-7-7"/>
             </svg>
-        </div>
-    </section>
-
-    {{-- Impact Counter --}}
-    <section class="bg-stone-900 text-white py-12" x-data="impactCounter()">
-        <div class="max-w-5xl mx-auto px-4">
-            <p class="text-center text-stone-500 text-xs font-semibold uppercase tracking-widest mb-8">Real Impact in Surigao del Sur</p>
-            <div class="grid grid-cols-2 md:grid-cols-4 gap-px bg-stone-700 rounded-2xl overflow-hidden">
-                <div class="bg-stone-900 px-6 py-8 text-center">
-                    <div class="text-3xl sm:text-4xl font-bold text-orange-400 tabular-nums mb-2" x-text="display.families"></div>
-                    <div class="text-stone-400 text-sm leading-tight">Families<br>Supported</div>
-                </div>
-                <div class="bg-stone-900 px-6 py-8 text-center">
-                    <div class="text-3xl sm:text-4xl font-bold text-orange-400 tabular-nums mb-2" x-text="display.earnings"></div>
-                    <div class="text-stone-400 text-sm leading-tight">Total<br>Earnings</div>
-                </div>
-                <div class="bg-stone-900 px-6 py-8 text-center">
-                    <div class="text-3xl sm:text-4xl font-bold text-orange-400 tabular-nums mb-2" x-text="display.orders"></div>
-                    <div class="text-stone-400 text-sm leading-tight">Orders<br>Completed</div>
-                </div>
-                <div class="bg-stone-900 px-6 py-8 text-center">
-                    <div class="text-3xl sm:text-4xl font-bold text-orange-400 tabular-nums mb-2" x-text="display.sellers"></div>
-                    <div class="text-stone-400 text-sm leading-tight">LGU-Verified<br>Sellers</div>
-                </div>
-            </div>
         </div>
     </section>
 
@@ -223,40 +198,5 @@
             </a>
         </div>
     </section>
-
-    <script>
-    function impactCounter() {
-        function animateCount(from, to, setter, prefix = '', suffix = '') {
-            const dur = 1200, step = 16;
-            let current = from, start = null;
-            const tick = ts => {
-                if (!start) start = ts;
-                const prog = Math.min((ts - start) / dur, 1);
-                const eased = 1 - Math.pow(1 - prog, 3);
-                current = Math.floor(from + (to - from) * eased);
-                setter(prefix + current.toLocaleString() + suffix);
-                if (prog < 1) requestAnimationFrame(tick);
-                else setter(prefix + to.toLocaleString() + suffix);
-            };
-            requestAnimationFrame(tick);
-        }
-        return {
-            display: { families: '—', earnings: '—', orders: '—', sellers: '—' },
-            init() {
-                fetch('/api/impact')
-                    .then(r => r.json())
-                    .then(d => {
-                        animateCount(0, d.families_supported, v => this.display.families = v);
-                        animateCount(0, parseFloat(d.total_earnings), v => this.display.earnings = '₱' + v.toLocaleString());
-                        animateCount(0, d.orders_completed, v => this.display.orders = v);
-                        animateCount(0, d.active_sellers, v => this.display.sellers = v);
-                    })
-                    .catch(() => {
-                        this.display = { families: '0', earnings: '₱0', orders: '0', sellers: '0' };
-                    });
-            }
-        }
-    }
-    </script>
 
 </x-layouts.app>

@@ -4,9 +4,7 @@ use App\Http\Controllers\Api\AuthController;
 use App\Http\Controllers\Api\ProductController;
 use App\Http\Controllers\Api\OrderController;
 use App\Http\Controllers\Api\CartController;
-use App\Http\Controllers\Api\BarangayController;
 use App\Http\Controllers\Api\HarvestCalendarController;
-use App\Http\Controllers\Api\ImpactController;
 use App\Http\Controllers\Seller\SellerProductController;
 use App\Http\Controllers\Seller\SellerOrderController;
 use App\Http\Controllers\Seller\SellerDashboardController;
@@ -25,10 +23,7 @@ Route::prefix('auth')->group(function () {
 
 Route::get('products', [ProductController::class, 'index']);
 Route::get('products/{product}', [ProductController::class, 'show']);
-Route::get('barangays', [BarangayController::class, 'index']);
-Route::get('impact', [ImpactController::class, 'totals']);
 Route::get('harvest-calendar/{product}', [HarvestCalendarController::class, 'show']);
-Route::get('marketplace/map', [\App\Http\Controllers\Api\MarketplaceController::class, 'mapData']);
 Route::get('sellers/{seller}', [\App\Http\Controllers\Api\MarketplaceController::class, 'sellerProfile']);
 Route::get('products/{product}/recommendations', [ProductController::class, 'recommendations']);
 

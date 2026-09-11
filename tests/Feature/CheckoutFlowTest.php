@@ -3,7 +3,6 @@
 namespace Tests\Feature;
 
 use App\Livewire\BuyerCart;
-use App\Models\Barangay;
 use App\Models\CartItem;
 use App\Models\Category;
 use App\Models\PickupPoint;
@@ -20,15 +19,13 @@ class CheckoutFlowTest extends TestCase
 
     private function makeProduct(int $stock = 10, float $price = 100): Product
     {
-        $barangay = Barangay::create(['name' => 'Test Barangay', 'municipality' => 'Test', 'province' => 'Surigao del Sur']);
-        $sellerUser = User::factory()->create(['role' => 'seller', 'barangay_id' => $barangay->id]);
+        $sellerUser = User::factory()->create(['role' => 'seller']);
         $seller = Seller::create(['user_id' => $sellerUser->id, 'business_name' => 'Test Seller Co']);
         $category = Category::create(['name_en' => 'Test Category', 'slug' => 'test-category-' . uniqid(), 'active' => true]);
 
         return Product::create([
             'seller_id' => $seller->id,
             'category_id' => $category->id,
-            'barangay_id' => $barangay->id,
             'name_en' => 'Test Product',
             'price' => $price,
             'stock' => $stock,
