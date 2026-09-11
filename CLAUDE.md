@@ -67,7 +67,7 @@ php artisan storage:link
 - **QR codes** generated at product creation time, stored in `public/storage/qrcodes/`
 - **Multilingual** product fields: `name_en`, `name_fil`, `name_bisaya` — locale resolved via `app()->getLocale()`
 - **Text-size accessibility toggle** (Normal / Large): session-based preference, same pattern as the EN/BSY locale toggle — `SetTextSize` middleware + `TextSizeController` + `/text-size/{size}` route. Applied as a `text-size-large` class on `<html>` across all three layouts (`app`, `guest`, `dashboard`); scales root `font-size` so Tailwind's rem-based utilities grow proportionally everywhere without per-template changes. See `resources/css/app.css`.
-- **Product view tracking**: every product-page visit (buyer via `user_id`, guest via `session_id`) is logged to `product_views` — see `ProductView::record()` (called from `ProductDetail::mount()` and `Api\ProductController::show()`, with a 10-minute per-identity de-dupe window). Feeds `Product::recentlyViewedFor()` (the homepage "Recently Viewed" rail, `GET /api/products/recently-viewed`) and will feed a future "Trending" products query.
+- **Product view tracking**: every product-page visit (buyer via `user_id`, guest via `session_id`) is logged to `product_views` — see `ProductView::record()` (called from `ProductDetail::mount()` and `Api\ProductController::show()`, with a 10-minute per-identity de-dupe window). Feeds `Product::recentlyViewedFor()` (the homepage "Recently Viewed" rail, `GET /api/products/recently-viewed`) and `Product::trending()` (the homepage "Trending Now" section — a views + orders\*5 weighted score over a rolling 7-day window, cached 15 min via `Cache::remember()`). Trending is additive to the admin-toggled `featured` flag, not a replacement.
 
 ## Unique Features
 | Feature | Implementation |
@@ -80,6 +80,7 @@ php artisan storage:link
 | OTP Login | `OtpService` + `otp_codes` table |
 | Text-Size Accessibility Toggle | `SetTextSize` middleware + `/text-size/{size}` route, session-based |
 | Recently Viewed | `product_views` table + `ProductView::record()` + `Product::recentlyViewedFor()` |
+| Trending Products | `Product::trending()` — cached weighted score from `product_views` + `order_items` |
 
 > The Barangay map/directory and Impact Tracker features were removed. The
 > `barangays` / `impact_stats` tables and the vestigial `barangay_id` columns

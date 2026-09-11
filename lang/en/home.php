@@ -25,6 +25,9 @@ return [
     'featured_products_sub' => 'Handpicked from local makers',
     'view_all' => 'View all',
 
+    'trending_now' => 'Trending Now',
+    'trending_subtitle' => 'What buyers are viewing and ordering most this week',
+
     'recently_viewed' => 'Recently Viewed',
 
     'shop_by_category' => 'Shop by Category',

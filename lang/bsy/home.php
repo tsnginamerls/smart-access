@@ -25,6 +25,9 @@ return [
     'featured_products_sub' => 'Pinili gikan sa lokal nga mga tighimo',
     'view_all' => 'Tan-awa Tanan',
 
+    'trending_now' => 'Uso Karon',
+    'trending_subtitle' => 'Ang kanunay gitan-aw ug gi-order sa mga mamalitay niining semanaha',
+
     'recently_viewed' => 'Bag-o Lang Nimong Gitan-aw',
 
     'shop_by_category' => 'Pamalit base sa Kategoriya',

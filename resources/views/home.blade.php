@@ -1,5 +1,12 @@
 <x-layouts.app title="Home">
 
+    @php
+        // Panel feedback item 9: data-driven "Trending" products, additive
+        // to (not a replacement for) the admin-curated Featured section
+        // above. See Product::trending().
+        $trending = \App\Models\Product::trending();
+    @endphp
+
     {{-- Hero --}}
     <section class="relative overflow-hidden text-white" style="min-height: 90vh;">
 
@@ -87,6 +94,35 @@
         </div>
         <livewire:product-grid :featured="true" />
     </section>
+
+    {{-- Trending Now (panel feedback item 9) --}}
+    @if($trending->isNotEmpty())
+        <section class="max-w-7xl mx-auto px-4 pb-12">
+            <div class="mb-5">
+                <h2 class="text-xl font-bold text-stone-800 flex items-center gap-2">
+                    <svg class="w-5 h-5 text-orange-600" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13 7h8m0 0v8m0-8l-8 8-4-4-6 6"/></svg>
+                    {{ __('home.trending_now') }}
+                </h2>
+                <p class="text-stone-500 text-sm mt-1">{{ __('home.trending_subtitle') }}</p>
+            </div>
+            <div class="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-6 gap-3">
+                @foreach($trending as $p)
+                    <a href="{{ route('products.show', $p) }}"
+                       class="bg-white rounded-xl border border-stone-200 overflow-hidden hover:shadow-md hover:-translate-y-0.5 transition-all group">
+                        @if($p->thumbnail)
+                            <img src="{{ asset('storage/' . $p->thumbnail) }}" class="w-full aspect-square object-cover group-hover:scale-105 transition-transform duration-300" loading="lazy" decoding="async">
+                        @else
+                            <div class="w-full aspect-square bg-orange-50 flex items-center justify-center text-2xl">🛍️</div>
+                        @endif
+                        <div class="p-2">
+                            <p class="text-xs font-semibold text-stone-700 truncate">{{ $p->localized_name }}</p>
+                            <p class="text-orange-600 font-bold text-xs mt-0.5">₱{{ number_format($p->price, 2) }}</p>
+                        </div>
+                    </a>
+                @endforeach
+            </div>
+        </section>
+    @endif
 
     {{-- Recently Viewed (panel feedback item 7) --}}
     <section class="max-w-7xl mx-auto px-4" x-data="recentlyViewed()">
