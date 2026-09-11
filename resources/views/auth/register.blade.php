@@ -8,18 +8,18 @@
         </div>
         <div>
             <p class="text-sm font-bold text-stone-900 leading-none">Smart Market</p>
-            <p class="text-[11px] text-stone-400 mt-0.5">Join your local marketplace</p>
+            <p class="text-[11px] text-stone-400 mt-0.5">{{ __('auth.join_marketplace') }}</p>
         </div>
     </div>
 
     {{-- Heading --}}
-    <h1 class="text-[1.45rem] font-bold text-stone-900 tracking-tight mb-0.5">Create your account</h1>
-    <p class="text-stone-500 text-[0.8125rem] mb-6">Takes less than a minute — start browsing or start selling.</p>
+    <h1 class="text-[1.45rem] font-bold text-stone-900 tracking-tight mb-0.5">{{ __('auth.create_account_heading') }}</h1>
+    <p class="text-stone-500 text-[0.8125rem] mb-6">{{ __('auth.create_account_subtitle') }}</p>
 
     {{-- Errors --}}
     @if($errors->any())
         <div class="bg-red-50 border border-red-200 text-red-700 rounded-xl px-4 py-3 mb-5 text-sm">
-            <p class="font-semibold mb-1 text-xs uppercase tracking-wide">Please fix the following</p>
+            <p class="font-semibold mb-1 text-xs uppercase tracking-wide">{{ __('auth.fix_following') }}</p>
             <ul class="space-y-0.5 pl-4 list-disc text-[0.8125rem]">
                 @foreach($errors->all() as $error)
                     <li>{{ $error }}</li>
@@ -32,11 +32,11 @@
     <div class="flex bg-stone-100 rounded-xl p-1 mb-6 gap-1">
         <a href="{{ route('register') }}"
            class="flex-1 py-2 rounded-[10px] text-sm font-semibold text-center bg-stone-900 text-white shadow-sm transition-all">
-            Buyer
+            {{ __('auth.tab_buyer') }}
         </a>
         <a href="{{ route('register.seller') }}"
            class="flex-1 py-2 rounded-[10px] text-sm font-medium text-center text-stone-500 hover:text-stone-700 transition-colors">
-            Seller
+            {{ __('auth.tab_seller') }}
         </a>
     </div>
 
@@ -56,7 +56,7 @@
         {{-- Full name --}}
         <div>
             <label class="block text-[0.8125rem] font-semibold text-stone-700 mb-1.5">
-                Full name <span class="text-orange-500">*</span>
+                {{ __('auth.full_name') }} <span class="text-orange-500">*</span>
             </label>
             <div class="relative">
                 <span class="absolute left-3 top-1/2 -translate-y-1/2 text-stone-400 pointer-events-none">
@@ -75,7 +75,7 @@
         <div class="grid grid-cols-2 gap-3">
             <div>
                 <label class="block text-[0.8125rem] font-semibold text-stone-700 mb-1.5">
-                    Phone <span class="text-orange-500">*</span>
+                    {{ __('auth.phone') }} <span class="text-orange-500">*</span>
                 </label>
                 <div class="relative">
                     <span class="absolute left-3 top-1/2 -translate-y-1/2 text-stone-400 pointer-events-none">
@@ -90,7 +90,7 @@
             </div>
             <div>
                 <label class="block text-[0.8125rem] font-semibold text-stone-700 mb-1.5">
-                    Email <span class="text-stone-400 font-normal text-[10px]">(optional)</span>
+                    {{ __('auth.email_optional') }} <span class="text-stone-400 font-normal text-[10px]">{{ __('auth.optional') }}</span>
                 </label>
                 <div class="relative">
                     <span class="absolute left-3 top-1/2 -translate-y-1/2 text-stone-400 pointer-events-none">
@@ -109,7 +109,7 @@
         {{-- Password --}}
         <div>
             <label class="block text-[0.8125rem] font-semibold text-stone-700 mb-1.5">
-                Password <span class="text-orange-500">*</span>
+                {{ __('auth.password') }} <span class="text-orange-500">*</span>
             </label>
             <div class="relative">
                 <span class="absolute left-3 top-1/2 -translate-y-1/2 text-stone-400 pointer-events-none">
@@ -135,7 +135,7 @@
         {{-- Confirm password --}}
         <div>
             <label class="block text-[0.8125rem] font-semibold text-stone-700 mb-1.5">
-                Confirm password <span class="text-orange-500">*</span>
+                {{ __('auth.confirm_password') }} <span class="text-orange-500">*</span>
             </label>
             <div class="relative">
                 <span class="absolute left-3 top-1/2 -translate-y-1/2 text-stone-400 pointer-events-none">
@@ -165,14 +165,14 @@
         <button type="submit"
                 class="w-full text-white font-semibold py-3 rounded-xl text-sm transition-all hover:opacity-90 active:scale-[0.98] mt-1"
                 style="background:linear-gradient(135deg,#9a3412 0%,#ea580c 100%)">
-            Create account
+            {{ __('auth.create_account_btn') }}
         </button>
     </form>
 
     {{-- Sign-in link --}}
     <p class="text-center text-stone-500 text-sm mt-5">
-        Already have an account?
-        <a href="{{ route('login') }}" class="text-orange-600 font-semibold hover:text-orange-700">Sign in</a>
+        {{ __('auth.already_have_account') }}
+        <a href="{{ route('login') }}" class="text-orange-600 font-semibold hover:text-orange-700">{{ __('auth.sign_in') }}</a>
     </p>
 
 </x-layouts.guest>

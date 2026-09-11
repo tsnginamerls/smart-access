@@ -13,8 +13,8 @@
     </div>
 
     {{-- Heading --}}
-    <h1 class="text-[1.45rem] font-bold text-stone-900 tracking-tight mb-0.5">Welcome back</h1>
-    <p class="text-stone-500 text-[0.8125rem] mb-6">Sign in to buy fresh, local, and handcrafted goods from your community.</p>
+    <h1 class="text-[1.45rem] font-bold text-stone-900 tracking-tight mb-0.5">{{ __('auth.welcome_back') }}</h1>
+    <p class="text-stone-500 text-[0.8125rem] mb-6">{{ __('auth.signin_subtitle') }}</p>
 
     {{-- Alerts --}}
     @if($errors->any())
@@ -45,7 +45,7 @@
                 <svg class="w-3.5 h-3.5 shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                     <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 15v2m-6 4h12a2 2 0 002-2v-6a2 2 0 00-2-2H6a2 2 0 00-2 2v6a2 2 0 002 2zm10-10V7a4 4 0 00-8 0v4h8z"/>
                 </svg>
-                Password
+                {{ __('auth.tab_password') }}
             </button>
             <button type="button" @click="tab='otp'"
                     :class="tab==='otp' ? 'bg-stone-900 text-white shadow-sm font-semibold' : 'text-stone-500 hover:text-stone-700 font-medium'"
@@ -53,7 +53,7 @@
                 <svg class="w-3.5 h-3.5 shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                     <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M8 10h.01M12 10h.01M16 10h.01M9 16H5a2 2 0 01-2-2V6a2 2 0 012-2h14a2 2 0 012 2v8a2 2 0 01-2 2h-5l-5 5v-5z"/>
                 </svg>
-                OTP · SMS
+                {{ __('auth.tab_otp') }}
             </button>
         </div>
 
@@ -67,7 +67,7 @@
                 @csrf
 
                 <div>
-                    <label class="block text-[0.8125rem] font-semibold text-stone-700 mb-1.5">Email or phone</label>
+                    <label class="block text-[0.8125rem] font-semibold text-stone-700 mb-1.5">{{ __('auth.email_or_phone') }}</label>
                     <div class="relative">
                         <span class="absolute left-3 top-1/2 -translate-y-1/2 text-stone-400 pointer-events-none">
                             <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
@@ -83,7 +83,7 @@
                 </div>
 
                 <div>
-                    <label class="block text-[0.8125rem] font-semibold text-stone-700 mb-1.5">Password</label>
+                    <label class="block text-[0.8125rem] font-semibold text-stone-700 mb-1.5">{{ __('auth.password') }}</label>
                     <div class="relative">
                         <span class="absolute left-3 top-1/2 -translate-y-1/2 text-stone-400 pointer-events-none">
                             <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
@@ -110,17 +110,17 @@
                 <div class="flex items-center justify-between">
                     <label class="flex items-center gap-2 cursor-pointer select-none">
                         <input type="checkbox" name="remember" class="w-4 h-4 accent-orange-600 rounded border-stone-300">
-                        <span class="text-sm text-stone-500">Keep me signed in</span>
+                        <span class="text-sm text-stone-500">{{ __('auth.keep_signed_in') }}</span>
                     </label>
                     <a href="{{ route('password.forgot') }}" class="text-xs text-orange-600 hover:text-orange-700 font-medium">
-                        Forgot password?
+                        {{ __('auth.forgot_password') }}
                     </a>
                 </div>
 
                 <button type="submit"
                         class="w-full text-white font-semibold py-3 rounded-xl text-sm transition-all hover:opacity-90 active:scale-[0.98]"
                         style="background:linear-gradient(135deg,#9a3412 0%,#ea580c 100%)">
-                    Sign in
+                    {{ __('auth.sign_in_btn') }}
                 </button>
             </form>
         </div>
@@ -136,7 +136,7 @@
                 <form method="POST" action="{{ route('otp.send') }}" class="space-y-4">
                     @csrf
                     <div>
-                        <label class="block text-[0.8125rem] font-semibold text-stone-700 mb-1.5">Phone number</label>
+                        <label class="block text-[0.8125rem] font-semibold text-stone-700 mb-1.5">{{ __('auth.phone_number') }}</label>
                         <div class="relative">
                             <span class="absolute left-3 top-1/2 -translate-y-1/2 text-stone-400 pointer-events-none">
                                 <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
@@ -148,12 +148,12 @@
                                    class="w-full border border-stone-200 rounded-xl pl-9 pr-3 py-2.5 text-sm focus:outline-none focus:ring-2 focus:ring-orange-500/20 focus:border-orange-400 transition-all"
                                    required>
                         </div>
-                        <p class="text-xs text-stone-400 mt-1">We'll send a 6-digit code to this number</p>
+                        <p class="text-xs text-stone-400 mt-1">{{ __('auth.otp_send_hint') }}</p>
                     </div>
                     <button type="submit"
                             class="w-full text-white font-semibold py-3 rounded-xl text-sm transition-all hover:opacity-90 active:scale-[0.98]"
                             style="background:linear-gradient(135deg,#9a3412 0%,#ea580c 100%)">
-                        Send OTP code
+                        {{ __('auth.send_otp_btn') }}
                     </button>
                 </form>
             </div>
@@ -166,7 +166,7 @@
                                 <svg class="w-4 h-4 shrink-0" fill="currentColor" viewBox="0 0 20 20">
                                     <path fill-rule="evenodd" d="M8.257 3.099c.765-1.36 2.722-1.36 3.486 0l5.58 9.92c.75 1.334-.213 2.98-1.742 2.98H4.42c-1.53 0-2.493-1.646-1.743-2.98l5.58-9.92zM11 13a1 1 0 11-2 0 1 1 0 012 0zm-1-8a1 1 0 00-1 1v3a1 1 0 002 0V6a1 1 0 00-1-1z" clip-rule="evenodd"/>
                                 </svg>
-                                Test mode — your OTP code
+                                {{ __('auth.test_mode_otp') }}
                             </p>
                             <div class="text-3xl font-black tracking-[0.4em] text-amber-700 text-center py-2 font-mono">
                                 {{ session('otp_dev_code') }}
@@ -178,7 +178,7 @@
                                 <path d="M2 5a2 2 0 012-2h7a2 2 0 012 2v4a2 2 0 01-2 2H9l-3 3v-3H4a2 2 0 01-2-2V5z"/>
                                 <path d="M15 7v2a4 4 0 01-4 4H9.828l-1.766 1.767c.28.149.599.233.938.233h2l3 3v-3h2a2 2 0 002-2V9a2 2 0 00-2-2h-1z"/>
                             </svg>
-                            Code sent to <strong class="ml-1">{{ session('otp_phone') }}</strong>
+                            {{ __('auth.code_sent_to') }} <strong class="ml-1">{{ session('otp_phone') }}</strong>
                         </div>
                     @endif
 
@@ -186,17 +186,17 @@
                         @csrf
                         <input type="hidden" name="phone" value="{{ session('otp_phone') }}">
                         <div>
-                            <label class="block text-[0.8125rem] font-semibold text-stone-700 mb-1.5">Enter 6-digit code</label>
+                            <label class="block text-[0.8125rem] font-semibold text-stone-700 mb-1.5">{{ __('auth.enter_code') }}</label>
                             <input name="code" type="text" maxlength="6" placeholder="000000"
                                    class="w-full border border-stone-200 rounded-xl py-3.5 text-3xl tracking-[0.6em] text-center font-bold font-mono focus:outline-none focus:ring-2 focus:ring-orange-500/20 focus:border-orange-400 transition-all"
                                    autocomplete="one-time-code" inputmode="numeric"
                                    x-on:input="if ($event.target.value.length === 6) $event.target.form.submit()">
-                            <p class="text-xs text-stone-400 mt-1 text-center">Auto-submits when all 6 digits are entered</p>
+                            <p class="text-xs text-stone-400 mt-1 text-center">{{ __('auth.auto_submit_hint') }}</p>
                         </div>
                         <button type="submit"
                                 class="w-full text-white font-semibold py-3 rounded-xl text-sm transition-all hover:opacity-90 active:scale-[0.98]"
                                 style="background:linear-gradient(135deg,#9a3412 0%,#ea580c 100%)">
-                            Verify code
+                            {{ __('auth.verify_code_btn') }}
                         </button>
                     </form>
                 @endif
@@ -208,12 +208,12 @@
     {{-- Register links --}}
     <div class="mt-5 pt-5 border-t border-stone-100 space-y-1.5 text-sm text-center">
         <p class="text-stone-500">
-            Don't have an account?
-            <a href="{{ route('register') }}" class="text-orange-600 font-semibold hover:text-orange-700">Register as buyer</a>
+            {{ __('auth.no_account') }}
+            <a href="{{ route('register') }}" class="text-orange-600 font-semibold hover:text-orange-700">{{ __('auth.register_as_buyer') }}</a>
         </p>
         <p class="text-stone-500">
-            Are you a seller?
-            <a href="{{ route('register.seller') }}" class="text-orange-600 font-semibold hover:text-orange-700">Register your business</a>
+            {{ __('auth.are_you_seller') }}
+            <a href="{{ route('register.seller') }}" class="text-orange-600 font-semibold hover:text-orange-700">{{ __('auth.register_business') }}</a>
         </p>
     </div>
 

@@ -2,12 +2,12 @@
     $site = \App\Models\SiteSetting::current();
 @endphp
 <!DOCTYPE html>
-<html lang="en" class="h-full">
+<html lang="{{ str_replace('_', '-', app()->getLocale()) }}" class="h-full">
 <head>
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
     <meta name="csrf-token" content="{{ csrf_token() }}">
-    <title>Seller Registration — {{ $site->site_name }}</title>
+    <title>{{ __('auth.become_a_seller') }} — {{ $site->site_name }}</title>
     @vite(['resources/css/app.css', 'resources/js/app.js'])
     <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/leaflet@1.9.4/dist/leaflet.min.css">
     <style>
@@ -41,8 +41,8 @@
         </a>
         <a href="{{ route('login') }}"
            class="inline-flex items-center gap-1.5 text-sm font-medium text-stone-500 hover:text-orange-600 transition-colors">
-            Already registered?
-            <span class="text-orange-600 font-bold">Sign in →</span>
+            {{ __('auth.already_registered') }}
+            <span class="text-orange-600 font-bold">{{ __('auth.sign_in_arrow') }}</span>
         </a>
     </div>
 </header>
@@ -53,11 +53,11 @@
     <div class="text-center mb-8">
         <span class="inline-flex items-center gap-1.5 bg-green-100 text-green-700 border border-green-200 text-xs font-semibold px-3 py-1.5 rounded-full mb-4">
             <svg class="w-3.5 h-3.5" fill="currentColor" viewBox="0 0 20 20"><path fill-rule="evenodd" d="M10 18a8 8 0 100-16 8 8 0 000 16zm3.707-9.293a1 1 0 00-1.414-1.414L9 10.586 7.707 9.293a1 1 0 00-1.414 1.414l2 2a1 1 0 001.414 0l4-4z" clip-rule="evenodd"/></svg>
-            LGU-Accredited Platform · Surigao del Sur
+            {{ __('auth.lgu_badge') }}
         </span>
-        <h1 class="text-2xl sm:text-3xl font-extrabold text-stone-900 tracking-tight mb-2">Become a Seller</h1>
+        <h1 class="text-2xl sm:text-3xl font-extrabold text-stone-900 tracking-tight mb-2">{{ __('auth.become_a_seller') }}</h1>
         <p class="text-stone-500 text-sm max-w-sm mx-auto">
-            Join CarCanMadCarLan's local marketplace. Fill in all three sections to complete your registration.
+            {{ __('auth.seller_subtitle') }}
         </p>
     </div>
 
@@ -76,9 +76,9 @@
         </div>
         {{-- Labels row: aligned under each circle --}}
         <div class="flex items-center justify-between">
-            <span class="w-11 text-center text-xs font-bold text-orange-600 uppercase tracking-wide">Account</span>
-            <span class="w-11 text-center text-xs font-bold text-orange-600 uppercase tracking-wide">Business</span>
-            <span class="w-11 text-center text-xs font-bold text-orange-600 uppercase tracking-wide">Location</span>
+            <span class="w-11 text-center text-xs font-bold text-orange-600 uppercase tracking-wide">{{ __('auth.step_account') }}</span>
+            <span class="w-11 text-center text-xs font-bold text-orange-600 uppercase tracking-wide">{{ __('auth.step_business') }}</span>
+            <span class="w-11 text-center text-xs font-bold text-orange-600 uppercase tracking-wide">{{ __('auth.step_location') }}</span>
         </div>
     </div>
 
@@ -87,7 +87,7 @@
         <div class="bg-red-50 border border-red-300 rounded-2xl p-4 mb-6 flex gap-3">
             <svg class="w-5 h-5 text-red-500 shrink-0 mt-0.5" fill="currentColor" viewBox="0 0 20 20"><path fill-rule="evenodd" d="M18 10a8 8 0 11-16 0 8 8 0 0116 0zm-7 4a1 1 0 11-2 0 1 1 0 012 0zm-1-9a1 1 0 00-1 1v4a1 1 0 102 0V6a1 1 0 00-1-1z" clip-rule="evenodd"/></svg>
             <div class="text-sm text-red-700">
-                <p class="font-bold mb-1">Please fix these errors before continuing:</p>
+                <p class="font-bold mb-1">{{ __('auth.fix_errors') }}</p>
                 <ul class="list-disc list-inside space-y-0.5">
                     @foreach($errors->all() as $e)<li>{{ $e }}</li>@endforeach
                 </ul>
@@ -112,10 +112,10 @@
                     <svg class="w-4.5 h-4.5 text-white" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M16 7a4 4 0 11-8 0 4 4 0 018 0zM12 14a7 7 0 00-7 7h14a7 7 0 00-7-7z"/></svg>
                 </div>
                 <div class="flex-1 min-w-0">
-                    <h2 class="font-bold text-white text-sm">Account Information</h2>
-                    <p class="text-orange-200 text-xs">Your personal details and login credentials</p>
+                    <h2 class="font-bold text-white text-sm">{{ __('auth.section1_title') }}</h2>
+                    <p class="text-orange-200 text-xs">{{ __('auth.section1_sub') }}</p>
                 </div>
-                <span class="bg-white text-orange-600 text-xs font-bold px-2.5 py-1 rounded-full shadow-sm">Step 1 of 3</span>
+                <span class="bg-white text-orange-600 text-xs font-bold px-2.5 py-1 rounded-full shadow-sm">{{ __('auth.step1of3') }}</span>
             </div>
 
             <div class="p-5 grid grid-cols-1 sm:grid-cols-2 gap-4">
@@ -154,7 +154,7 @@
                         </div>
                     </div>
                     <div style="text-align:center;">
-                        <p id="sav-hint" style="font-size:12px;color:#a8a29e;">Profile photo <span style="color:#c4b5a4;">(optional · shown on your public store)</span></p>
+                        <p id="sav-hint" style="font-size:12px;color:#a8a29e;">{{ __('auth.profile_photo_label') }} <span style="color:#c4b5a4;">{{ __('auth.profile_photo_optional') }}</span></p>
                         <p id="sav-name" style="display:none;font-size:12px;color:#ea580c;font-weight:600;margin-top:2px;"></p>
                     </div>
                     @error('avatar') <p class="text-xs text-red-600">{{ $message }}</p> @enderror
@@ -163,7 +163,7 @@
                 {{-- Full Name --}}
                 <div class="sm:col-span-2">
                     <label class="block text-xs font-bold text-stone-700 mb-1.5 uppercase tracking-wide">
-                        Full Name <span class="text-orange-500">*</span>
+                        {{ __('auth.full_name_label') }} <span class="text-orange-500">*</span>
                     </label>
                     <div class="relative">
                         <div class="absolute left-3.5 top-1/2 -translate-y-1/2 text-stone-400 pointer-events-none">
@@ -179,7 +179,7 @@
                 {{-- Phone --}}
                 <div>
                     <label class="block text-xs font-bold text-stone-700 mb-1.5 uppercase tracking-wide">
-                        Phone Number <span class="text-orange-500">*</span>
+                        {{ __('auth.phone_number_label') }} <span class="text-orange-500">*</span>
                     </label>
                     <div class="relative">
                         <div class="absolute left-3.5 top-1/2 -translate-y-1/2 text-stone-400 pointer-events-none">
@@ -188,14 +188,14 @@
                         <input name="phone" type="tel" placeholder="09xxxxxxxxx" value="{{ old('phone') }}" required
                                class="w-full border {{ $errors->has('phone') ? 'border-red-400 bg-red-50' : 'border-stone-300 bg-white' }} rounded-xl pl-10 pr-4 py-3 text-base focus:outline-none focus:ring-2 focus:ring-orange-400 focus:border-transparent transition-all placeholder:text-stone-300">
                     </div>
-                    <p class="mt-1.5 text-xs text-stone-400">SMS order alerts will be sent to this number</p>
+                    <p class="mt-1.5 text-xs text-stone-400">{{ __('auth.sms_alert_hint') }}</p>
                     @error('phone') <p class="mt-1 text-xs text-red-600">{{ $message }}</p> @enderror
                 </div>
 
                 {{-- Password --}}
                 <div>
                     <label class="block text-xs font-bold text-stone-700 mb-1.5 uppercase tracking-wide">
-                        Password <span class="text-orange-500">*</span>
+                        {{ __('auth.password_label') }} <span class="text-orange-500">*</span>
                     </label>
                     {{-- Flex wrapper owns the border — eye button always stays inside --}}
                     <div class="flex items-center rounded-xl border transition-all
@@ -238,7 +238,7 @@
                 {{-- Confirm Password --}}
                 <div>
                     <label class="block text-xs font-bold text-stone-700 mb-1.5 uppercase tracking-wide">
-                        Confirm Password <span class="text-orange-500">*</span>
+                        {{ __('auth.confirm_password_label') }} <span class="text-orange-500">*</span>
                     </label>
                     <div class="flex items-center rounded-xl border transition-all bg-white focus-within:ring-2 focus-within:ring-orange-400 focus-within:border-transparent"
                          :class="confirm.length > 0 ? (passwordsMatch ? 'border-green-400' : 'border-red-400') : 'border-stone-300'">
@@ -263,11 +263,11 @@
                     </div>
                     <p x-show="confirm.length > 0 && !passwordsMatch" x-cloak class="mt-1.5 text-xs text-red-500 font-medium flex items-center gap-1">
                         <svg class="w-3 h-3 shrink-0" fill="currentColor" viewBox="0 0 20 20"><path fill-rule="evenodd" d="M18 10a8 8 0 11-16 0 8 8 0 0116 0zm-7 4a1 1 0 11-2 0 1 1 0 012 0zm-1-9a1 1 0 00-1 1v4a1 1 0 102 0V6a1 1 0 00-1-1z" clip-rule="evenodd"/></svg>
-                        Passwords do not match
+                        {{ __('auth.pw_mismatch') }}
                     </p>
                     <p x-show="passwordsMatch" x-cloak class="mt-1.5 text-xs text-green-600 font-medium flex items-center gap-1">
                         <svg class="w-3 h-3 shrink-0" fill="currentColor" viewBox="0 0 20 20"><path fill-rule="evenodd" d="M10 18a8 8 0 100-16 8 8 0 000 16zm3.707-9.293a1 1 0 00-1.414-1.414L9 10.586 7.707 9.293a1 1 0 00-1.414 1.414l2 2a1 1 0 001.414 0l4-4z" clip-rule="evenodd"/></svg>
-                        Passwords match
+                        {{ __('auth.pw_match') }}
                     </p>
                 </div>
 
@@ -284,10 +284,10 @@
                     <svg class="w-4.5 h-4.5 text-white" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 21V5a2 2 0 00-2-2H7a2 2 0 00-2 2v16m14 0h2m-2 0h-5m-9 0H3m2 0h5M9 7h1m-1 4h1m4-4h1m-1 4h1m-5 10v-5a1 1 0 011-1h2a1 1 0 011 1v5m-4 0h4"/></svg>
                 </div>
                 <div class="flex-1 min-w-0">
-                    <h2 class="font-bold text-white text-sm">Business Details</h2>
-                    <p class="text-orange-200 text-xs">Your store name and what you sell</p>
+                    <h2 class="font-bold text-white text-sm">{{ __('auth.section2_title') }}</h2>
+                    <p class="text-orange-200 text-xs">{{ __('auth.section2_sub') }}</p>
                 </div>
-                <span class="bg-white text-orange-600 text-xs font-bold px-2.5 py-1 rounded-full shadow-sm">Step 2 of 3</span>
+                <span class="bg-white text-orange-600 text-xs font-bold px-2.5 py-1 rounded-full shadow-sm">{{ __('auth.step2of3') }}</span>
             </div>
 
             <div class="p-5 space-y-4">
@@ -295,7 +295,7 @@
                 {{-- Business name --}}
                 <div>
                     <label class="block text-xs font-bold text-stone-700 mb-1.5 uppercase tracking-wide">
-                        Business / Stall Name <span class="text-orange-500">*</span>
+                        {{ __('auth.business_name_label') }} <span class="text-orange-500">*</span>
                     </label>
                     <div class="relative">
                         <div class="absolute left-3.5 top-1/2 -translate-y-1/2 text-stone-400 pointer-events-none">
@@ -305,27 +305,27 @@
                                placeholder="e.g. Maria's Native Delicacies"
                                class="w-full border {{ $errors->has('business_name') ? 'border-red-400 bg-red-50' : 'border-stone-300 bg-white' }} rounded-xl pl-10 pr-4 py-3 text-base focus:outline-none focus:ring-2 focus:ring-orange-400 focus:border-transparent transition-all placeholder:text-stone-300">
                     </div>
-                    <p class="mt-1.5 text-xs text-stone-400">This appears as your store name on the marketplace.</p>
+                    <p class="mt-1.5 text-xs text-stone-400">{{ __('auth.business_name_hint') }}</p>
                     @error('business_name') <p class="mt-1 text-xs text-red-600">{{ $message }}</p> @enderror
                 </div>
 
                 {{-- Bio --}}
                 <div>
                     <label class="block text-xs font-bold text-stone-700 mb-1.5 uppercase tracking-wide">
-                        About Your Products <span class="text-orange-500">*</span>
+                        {{ __('auth.about_products_label') }} <span class="text-orange-500">*</span>
                     </label>
                     <textarea name="bio" rows="3" required
                               placeholder="Describe what you sell, how it's produced, and what makes your products special…"
                               class="w-full border {{ $errors->has('bio') ? 'border-red-400 bg-red-50' : 'border-stone-300 bg-white' }} rounded-xl px-4 py-3 text-base focus:outline-none focus:ring-2 focus:ring-orange-400 focus:border-transparent transition-all resize-none placeholder:text-stone-300">{{ old('bio') }}</textarea>
-                    <p class="mt-1.5 text-xs text-stone-400">Buyers read this when they visit your seller profile.</p>
+                    <p class="mt-1.5 text-xs text-stone-400">{{ __('auth.about_products_hint') }}</p>
                     @error('bio') <p class="mt-1 text-xs text-red-600">{{ $message }}</p> @enderror
                 </div>
 
                 {{-- Product types hint --}}
                 <div class="rounded-xl bg-orange-50 border border-orange-100 p-3.5">
-                    <p class="text-xs font-semibold text-orange-700 mb-2">Popular products in our marketplace:</p>
+                    <p class="text-xs font-semibold text-orange-700 mb-2">{{ __('auth.popular_products') }}</p>
                     <div class="flex flex-wrap gap-1.5">
-                        @foreach(['🌾 Rice & Grains','🐟 Fresh Seafood','🥥 Coconut Products','🍌 Fruits','🥬 Vegetables','🫙 Preserved Foods','🍯 Local Honey','🧺 Handicrafts'] as $item)
+                        @foreach(__('auth.popular_product_list') as $item)
                             <span class="text-xs bg-white border border-orange-200 text-orange-700 px-2.5 py-1 rounded-full font-medium">{{ $item }}</span>
                         @endforeach
                     </div>
@@ -344,10 +344,10 @@
                     <svg class="w-4.5 h-4.5 text-white" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z"/></svg>
                 </div>
                 <div class="flex-1 min-w-0">
-                    <h2 class="font-bold text-white text-sm">Accreditation Documents</h2>
-                    <p class="text-emerald-200 text-xs">Upload your business documents for LGU verification (optional but speeds up approval)</p>
+                    <h2 class="font-bold text-white text-sm">{{ __('auth.section2b_title') }}</h2>
+                    <p class="text-emerald-200 text-xs">{{ __('auth.section2b_sub') }}</p>
                 </div>
-                <span class="bg-white text-emerald-700 text-xs font-bold px-2.5 py-1 rounded-full shadow-sm">Optional</span>
+                <span class="bg-white text-emerald-700 text-xs font-bold px-2.5 py-1 rounded-full shadow-sm">{{ __('auth.optional_badge') }}</span>
             </div>
 
             <div class="p-5 space-y-4">
@@ -355,14 +355,14 @@
                 <div class="flex items-start gap-2.5 bg-emerald-50 border border-emerald-100 rounded-xl px-4 py-3">
                     <svg class="w-4 h-4 text-emerald-600 shrink-0 mt-0.5" fill="currentColor" viewBox="0 0 20 20"><path fill-rule="evenodd" d="M18 10a8 8 0 11-16 0 8 8 0 0116 0zm-7-4a1 1 0 11-2 0 1 1 0 012 0zM9 9a1 1 0 000 2v3a1 1 0 001 1h1a1 1 0 100-2v-3a1 1 0 00-1-1H9z" clip-rule="evenodd"/></svg>
                     <p class="text-xs text-emerald-800 leading-relaxed">
-                        Uploading these documents helps the admin verify your business faster. Accepted formats: <strong>JPG, PNG, or PDF</strong> up to 5 MB each.
+                        {{ __('auth.doc_upload_hint') }}
                     </p>
                 </div>
 
                 @foreach([
-                    ['name' => 'dti_cert',           'label' => 'DTI Business Registration / Certificate', 'key' => 'dti_cert'],
-                    ['name' => 'sanitary_permit',    'label' => 'Sanitary Permit',                         'key' => 'sanitary_permit'],
-                    ['name' => 'barangay_clearance', 'label' => 'Barangay Clearance',                      'key' => 'barangay_clearance'],
+                    ['name' => 'dti_cert',           'label' => __('auth.doc_dti'),      'key' => 'dti_cert'],
+                    ['name' => 'sanitary_permit',    'label' => __('auth.doc_sanitary'), 'key' => 'sanitary_permit'],
+                    ['name' => 'barangay_clearance', 'label' => __('auth.doc_barangay'), 'key' => 'barangay_clearance'],
                 ] as $doc)
                     <div>
                         <label class="block text-xs font-bold text-stone-700 mb-1.5 uppercase tracking-wide">
@@ -376,12 +376,12 @@
                             </div>
                             <div class="flex-1 min-w-0">
                                 <p id="doc-name-{{ $doc['name'] }}" class="text-sm text-stone-400 group-hover:text-emerald-600 truncate">
-                                    Click to upload file…
+                                    {{ __('auth.click_to_upload') }}
                                 </p>
                             </div>
                             <input type="file" name="{{ $doc['name'] }}" accept=".jpg,.jpeg,.png,.pdf"
                                    class="sr-only"
-                                   onchange="document.getElementById('doc-name-{{ $doc['name'] }}').textContent = this.files[0]?.name || 'Click to upload file…'">
+                                   onchange="document.getElementById('doc-name-{{ $doc['name'] }}').textContent = this.files[0]?.name || '{{ __('auth.click_to_upload') }}'">
                         </label>
                         @error($doc['key']) <p class="mt-1 text-xs text-red-600">{{ $message }}</p> @enderror
                     </div>
@@ -400,10 +400,10 @@
                     <svg class="w-4.5 h-4.5 text-white" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M17.657 16.657L13.414 20.9a1.998 1.998 0 01-2.827 0l-4.244-4.243a8 8 0 1111.314 0z"/><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 11a3 3 0 11-6 0 3 3 0 016 0z"/></svg>
                 </div>
                 <div class="flex-1 min-w-0">
-                    <h2 class="font-bold text-white text-sm">Your Location</h2>
-                    <p class="text-orange-200 text-xs">Pin your exact stall or farm on the map</p>
+                    <h2 class="font-bold text-white text-sm">{{ __('auth.section3_title') }}</h2>
+                    <p class="text-orange-200 text-xs">{{ __('auth.section3_sub') }}</p>
                 </div>
-                <span class="bg-white text-orange-600 text-xs font-bold px-2.5 py-1 rounded-full shadow-sm">Step 3 of 3</span>
+                <span class="bg-white text-orange-600 text-xs font-bold px-2.5 py-1 rounded-full shadow-sm">{{ __('auth.step3of3') }}</span>
             </div>
 
             <div class="p-5">
@@ -412,7 +412,7 @@
                 <div class="flex items-start gap-2.5 bg-blue-50 border border-blue-100 rounded-xl px-4 py-3 mb-4">
                     <svg class="w-4 h-4 text-blue-500 shrink-0 mt-0.5" fill="currentColor" viewBox="0 0 20 20"><path fill-rule="evenodd" d="M18 10a8 8 0 11-16 0 8 8 0 0116 0zm-7-4a1 1 0 11-2 0 1 1 0 012 0zM9 9a1 1 0 000 2v3a1 1 0 001 1h1a1 1 0 100-2v-3a1 1 0 00-1-1H9z" clip-rule="evenodd"/></svg>
                     <p class="text-xs text-blue-800 leading-relaxed">
-                        <strong>Tap anywhere on the map</strong> or <strong>drag the orange pin</strong> to set your exact location. Use the satellite view to recognise landmarks near your stall or farm.
+                        <strong>{{ __('auth.map_instruction_1') }}</strong> {{ __('auth.or') }} <strong>{{ __('auth.map_instruction_2') }}</strong> {{ __('auth.map_instruction_3') }}
                     </p>
                 </div>
 
@@ -423,39 +423,39 @@
                 <button type="button" id="locate-btn" onclick="sellerLocateMe()"
                         class="mt-3 w-full flex items-center justify-center gap-2 border border-stone-300 bg-stone-50 hover:bg-orange-50 hover:border-orange-300 text-stone-600 hover:text-orange-700 text-sm font-medium py-2.5 rounded-xl transition-all disabled:opacity-50 disabled:cursor-not-allowed">
                     <svg id="locate-icon" class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 8c-2.21 0-4 1.79-4 4s1.79 4 4 4 4-1.79 4-4-1.79-4-4-4zm8.94 3A8.994 8.994 0 0013 3.06V1h-2v2.06A8.994 8.994 0 003.06 11H1v2h2.06A8.994 8.994 0 0011 20.94V23h2v-2.06A8.994 8.994 0 0020.94 13H23v-2h-2.06z"/></svg>
-                    <span id="locate-text">Use my current location</span>
+                    <span id="locate-text">{{ __('auth.use_current_location') }}</span>
                 </button>
 
                 {{-- Coord readouts --}}
                 <div class="mt-3 grid grid-cols-2 gap-3">
                     <div>
-                        <label class="block text-xs font-bold text-stone-600 mb-1 uppercase tracking-wide">Latitude <span class="text-orange-500">*</span></label>
+                        <label class="block text-xs font-bold text-stone-600 mb-1 uppercase tracking-wide">{{ __('auth.latitude') }} <span class="text-orange-500">*</span></label>
                         <input name="latitude" x-model="lat" type="text" readonly required
-                               placeholder="Tap the map…"
+                               placeholder="{{ __('auth.tap_map_short') }}"
                                class="w-full border border-stone-200 bg-stone-50 rounded-xl px-3 py-2.5 text-sm text-stone-700 font-mono cursor-not-allowed focus:outline-none"
                                :class="lat ? 'border-green-300 text-green-700' : 'border-stone-200'">
                     </div>
                     <div>
-                        <label class="block text-xs font-bold text-stone-600 mb-1 uppercase tracking-wide">Longitude <span class="text-orange-500">*</span></label>
+                        <label class="block text-xs font-bold text-stone-600 mb-1 uppercase tracking-wide">{{ __('auth.longitude') }} <span class="text-orange-500">*</span></label>
                         <input name="longitude" x-model="lng" type="text" readonly required
-                               placeholder="Tap the map…"
+                               placeholder="{{ __('auth.tap_map_short') }}"
                                class="w-full border border-stone-200 bg-stone-50 rounded-xl px-3 py-2.5 text-sm text-stone-700 font-mono cursor-not-allowed focus:outline-none"
                                :class="lng ? 'border-green-300 text-green-700' : 'border-stone-200'">
                     </div>
                 </div>
                 <p x-show="lat && lng" x-cloak class="mt-2 text-xs text-green-600 font-medium flex items-center gap-1">
                     <svg class="w-3.5 h-3.5" fill="currentColor" viewBox="0 0 20 20"><path fill-rule="evenodd" d="M10 18a8 8 0 100-16 8 8 0 000 16zm3.707-9.293a1 1 0 00-1.414-1.414L9 10.586 7.707 9.293a1 1 0 00-1.414 1.414l2 2a1 1 0 001.414 0l4-4z" clip-rule="evenodd"/></svg>
-                    Location pinned successfully
+                    {{ __('auth.location_pinned') }}
                 </p>
                 <p x-show="!lat" class="mt-2 text-xs text-amber-600 font-medium flex items-center gap-1">
                     <svg class="w-3.5 h-3.5" fill="currentColor" viewBox="0 0 20 20"><path fill-rule="evenodd" d="M8.257 3.099c.765-1.36 2.722-1.36 3.486 0l5.58 9.92c.75 1.334-.213 2.98-1.742 2.98H4.42c-1.53 0-2.493-1.646-1.743-2.98l5.58-9.92zM11 13a1 1 0 11-2 0 1 1 0 012 0zm-1-8a1 1 0 00-1 1v3a1 1 0 002 0V6a1 1 0 00-1-1z" clip-rule="evenodd"/></svg>
-                    Please tap the map to set your location
+                    {{ __('auth.please_tap_map') }}
                 </p>
 
                 {{-- Street address --}}
                 <div class="mt-4">
                     <label class="block text-xs font-bold text-stone-700 mb-1.5 uppercase tracking-wide">
-                        Street / Sitio Address <span class="text-orange-500">*</span>
+                        {{ __('auth.street_address_label') }} <span class="text-orange-500">*</span>
                     </label>
                     <div class="relative">
                         <div class="absolute left-3.5 top-1/2 -translate-y-1/2 text-stone-400 pointer-events-none">
@@ -470,7 +470,7 @@
 
                 <p class="mt-3 text-xs text-amber-700 bg-amber-50 border border-amber-200 rounded-xl px-3.5 py-2.5 flex items-start gap-1.5">
                     <svg class="w-3.5 h-3.5 shrink-0 mt-0.5 text-amber-500" fill="currentColor" viewBox="0 0 20 20"><path fill-rule="evenodd" d="M8.257 3.099c.765-1.36 2.722-1.36 3.486 0l5.58 9.92c.75 1.334-.213 2.98-1.742 2.98H4.42c-1.53 0-2.493-1.646-1.743-2.98l5.58-9.92zM11 13a1 1 0 11-2 0 1 1 0 012 0zm-1-8a1 1 0 00-1 1v3a1 1 0 002 0V6a1 1 0 00-1-1z" clip-rule="evenodd"/></svg>
-                    Your location is used only for buyer discovery and LGU verification — never shared with third parties.
+                    {{ __('auth.location_privacy_note') }}
                 </p>
             </div>
         </div>
@@ -479,20 +479,20 @@
         <div class="bg-stone-900 rounded-2xl p-5 mb-6">
             <h3 class="text-sm font-bold text-orange-400 mb-3 flex items-center gap-2">
                 <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5H7a2 2 0 00-2 2v12a2 2 0 002 2h10a2 2 0 002-2V7a2 2 0 00-2-2h-2M9 5a2 2 0 002 2h2a2 2 0 002-2M9 5a2 2 0 012-2h2a2 2 0 012 2"/></svg>
-                What happens after you register?
+                {{ __('auth.whats_next') }}
             </h3>
             <div class="space-y-3">
                 <div class="flex items-center gap-3">
                     <div class="w-7 h-7 rounded-full bg-orange-600 text-white text-xs font-bold flex items-center justify-center shrink-0">1</div>
-                    <p class="text-sm text-stone-300">Your application is submitted for <span class="text-white font-semibold">LGU review</span></p>
+                    <p class="text-sm text-stone-300">{{ __('auth.next_1') }} <span class="text-white font-semibold">{{ __('auth.next_1_bold') }}</span></p>
                 </div>
                 <div class="flex items-center gap-3">
                     <div class="w-7 h-7 rounded-full bg-orange-600 text-white text-xs font-bold flex items-center justify-center shrink-0">2</div>
-                    <p class="text-sm text-stone-300">Admin verifies your details <span class="text-white font-semibold">(usually within 24 hours)</span></p>
+                    <p class="text-sm text-stone-300">{{ __('auth.next_2') }} <span class="text-white font-semibold">{{ __('auth.next_2_bold') }}</span></p>
                 </div>
                 <div class="flex items-center gap-3">
                     <div class="w-7 h-7 rounded-full bg-green-600 text-white text-xs font-bold flex items-center justify-center shrink-0">✓</div>
-                    <p class="text-sm text-stone-300">Once approved, <span class="text-white font-semibold">you can start listing products and selling!</span></p>
+                    <p class="text-sm text-stone-300">{{ __('auth.next_3') }} <span class="text-white font-semibold">{{ __('auth.next_3_bold') }}</span></p>
                 </div>
             </div>
         </div>
@@ -501,15 +501,15 @@
         <button type="submit"
                 class="w-full bg-orange-600 hover:bg-orange-700 active:scale-[0.98] text-white font-bold py-4 rounded-2xl transition-all shadow-lg shadow-orange-200 flex items-center justify-center gap-2.5 text-base">
             <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z"/></svg>
-            Submit Seller Registration
+            {{ __('auth.submit_seller_btn') }}
         </button>
 
         <p class="text-center text-xs text-stone-400 mt-3">
-            By registering you agree to comply with Smart Market's terms and LGU regulations.
+            {{ __('auth.terms_note') }}
         </p>
         <p class="text-center text-sm text-stone-500 mt-2">
-            Already have an account?
-            <a href="{{ route('login') }}" class="text-orange-600 font-bold hover:underline">Sign in here</a>
+            {{ __('auth.already_have_account') }}
+            <a href="{{ route('login') }}" class="text-orange-600 font-bold hover:underline">{{ __('auth.sign_in_here') }}</a>
         </p>
     </form>
 
@@ -563,7 +563,7 @@ function sellerReg() {
             return s;
         },
         get strengthLabel() {
-            return ['', 'Weak — add uppercase & numbers', 'Fair — add a symbol', 'Good', 'Strong ✓'][this.strength] ?? '';
+            return ['', '{{ __('auth.pw_weak') }}', '{{ __('auth.pw_fair') }}', '{{ __('auth.pw_good') }}', '{{ __('auth.pw_strong') }}'][this.strength] ?? '';
         },
         get strengthColor() {
             return ['', 'bg-red-400', 'bg-amber-400', 'bg-blue-400', 'bg-green-500'][this.strength];
@@ -594,16 +594,16 @@ function sellerLocateMe() {
     if (!btn || btn.disabled) return;
 
     if (!window._sellerMap) {
-        alert('The map is still loading. Please wait a moment and try again.');
+        alert('{{ __('auth.map_still_loading') }}');
         return;
     }
 
     btn.disabled  = true;
-    txt.textContent = 'Detecting your location…';
+    txt.textContent = '{{ __('auth.detecting_location') }}';
 
     function done() {
         btn.disabled    = false;
-        txt.textContent = 'Use my current location';
+        txt.textContent = '{{ __('auth.use_current_location') }}';
     }
 
     function pinAt(lat, lng, popupHtml) {
@@ -626,15 +626,15 @@ function sellerLocateMe() {
             .then(function (d) {
                 if (d && d.latitude && d.longitude) {
                     pinAt(d.latitude, d.longitude,
-                        '📍 Approximate location (IP-based)<br><span style="font-size:11px;color:#b45309;font-weight:500;">Please drag the pin to your exact spot</span>');
+                        '📍 {{ __('auth.approx_location') }}<br><span style="font-size:11px;color:#b45309;font-weight:500;">{{ __('auth.drag_to_exact') }}</span>');
                 } else {
                     done();
-                    alert('Could not detect your location automatically.\nPlease tap anywhere on the map to place your pin.');
+                    alert('{{ __('auth.could_not_detect_1') }}\n{{ __('auth.could_not_detect_2') }}');
                 }
             })
             .catch(function () {
                 done();
-                alert('Could not detect your location automatically.\nPlease tap anywhere on the map to place your pin.');
+                alert('{{ __('auth.could_not_detect_1') }}\n{{ __('auth.could_not_detect_2') }}');
             });
     }
 
@@ -642,7 +642,7 @@ function sellerLocateMe() {
         navigator.geolocation.getCurrentPosition(
             function (pos) {
                 pinAt(pos.coords.latitude, pos.coords.longitude,
-                    '📍 Your GPS location<br><span style="font-size:11px;color:#16a34a;font-weight:500;">✓ Drag to fine-tune if needed</span>');
+                    '📍 {{ __('auth.gps_location') }}<br><span style="font-size:11px;color:#16a34a;font-weight:500;">✓ {{ __('auth.drag_to_finetune') }}</span>');
             },
             function () { ipFallback(); },
             { enableHighAccuracy: true, timeout: 8000, maximumAge: 0 }
@@ -660,8 +660,8 @@ window.addEventListener('load', function () {
     if (typeof L === 'undefined') {
         mapEl.innerHTML = '<div style="height:100%;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:8px;color:#92400e;padding:24px;text-align:center;background:#fef3c7;border-radius:12px;">'
             + '<svg xmlns="http://www.w3.org/2000/svg" width="36" height="36" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5" d="M12 9v2m0 4h.01M10.29 3.86L1.82 18a2 2 0 001.71 3h16.94a2 2 0 001.71-3L13.71 3.86a2 2 0 00-3.42 0z"/></svg>'
-            + '<p style="font-weight:700;font-size:14px;">Map could not load</p>'
-            + '<p style="font-size:12px;opacity:.75;">Check your internet connection and refresh the page.</p>'
+            + '<p style="font-weight:700;font-size:14px;">{{ __('auth.map_could_not_load') }}</p>'
+            + '<p style="font-size:12px;opacity:.75;">{{ __('auth.map_check_connection') }}</p>'
             + '</div>';
         return;
     }
@@ -693,7 +693,7 @@ window.addEventListener('load', function () {
     );
 
     L.control.layers(
-        { '🗺 Street Map': osm, '🛰 Satellite': sat },
+        { '🗺 {{ __('auth.street_map_layer') }}': osm, '🛰 {{ __('auth.satellite_layer') }}': sat },
         {},
         { collapsed: false, position: 'topright' }
     ).addTo(map);
@@ -715,7 +715,7 @@ window.addEventListener('load', function () {
         var lngEl = document.querySelector('input[name="longitude"]');
         if (latEl) { latEl.value = latlng.lat.toFixed(7); latEl.dispatchEvent(new Event('input')); }
         if (lngEl) { lngEl.value = latlng.lng.toFixed(7); lngEl.dispatchEvent(new Event('input')); }
-        marker.bindPopup('<div style="font-size:13px;font-weight:600;text-align:center;">📍 Location set!<br><span style="font-size:11px;color:#16a34a;">✓ Coordinates saved</span></div>').openPopup();
+        marker.bindPopup('<div style="font-size:13px;font-weight:600;text-align:center;">📍 {{ __('auth.location_set') }}<br><span style="font-size:11px;color:#16a34a;">✓ {{ __('auth.coords_saved') }}</span></div>').openPopup();
     }
 
     map.on('click', function (e) { placePin(e.latlng); });
@@ -726,9 +726,9 @@ window.addEventListener('load', function () {
     window._placeSellerPin = placePin;
 
     if (hasPin) {
-        marker.bindPopup('<div style="font-size:13px;font-weight:600;text-align:center;">📍 Your saved location<br><span style="font-size:11px;color:#78716c;">Drag or tap to adjust</span></div>').openPopup();
+        marker.bindPopup('<div style="font-size:13px;font-weight:600;text-align:center;">📍 {{ __('auth.saved_location') }}<br><span style="font-size:11px;color:#78716c;">{{ __('auth.drag_to_adjust') }}</span></div>').openPopup();
     } else {
-        marker.bindPopup('<div style="font-size:13px;font-weight:600;text-align:center;">Tap the map or drag this pin<br><span style="font-size:11px;color:#78716c;font-weight:400;">to set your exact location</span></div>').openPopup();
+        marker.bindPopup('<div style="font-size:13px;font-weight:600;text-align:center;">{{ __('auth.tap_or_drag') }}<br><span style="font-size:11px;color:#78716c;font-weight:400;">{{ __('auth.to_set_location') }}</span></div>').openPopup();
     }
 
     /* Ensure tiles render after container is painted */
