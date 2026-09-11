@@ -391,6 +391,75 @@
         </div>
 
         {{-- ─────────────────────────────────────
+             SECTION 2c · Identity Verification
+        ───────────────────────────────────── --}}
+        <div class="bg-white rounded-2xl border border-stone-200 shadow-sm mb-4 overflow-hidden">
+
+            <div class="flex items-center gap-3 px-5 py-4 border-b border-stone-100 bg-gradient-to-r from-orange-700 to-orange-600">
+                <div class="w-8 h-8 bg-white/20 rounded-lg flex items-center justify-center shrink-0">
+                    <svg class="w-4.5 h-4.5 text-white" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M16 7a4 4 0 11-8 0 4 4 0 018 0zM12 14a7 7 0 00-7 7h14a7 7 0 00-7-7z"/></svg>
+                </div>
+                <div class="flex-1 min-w-0">
+                    <h2 class="font-bold text-white text-sm">Identity Verification</h2>
+                    <p class="text-orange-100 text-xs">Confirms you're a real person before admin approves your shop</p>
+                </div>
+                <span class="bg-white text-orange-700 text-xs font-bold px-2.5 py-1 rounded-full shadow-sm">Required</span>
+            </div>
+
+            <div class="p-5 space-y-4">
+
+                <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                    <div>
+                        <label class="block text-xs font-bold text-stone-700 mb-1.5 uppercase tracking-wide">
+                            ID Type <span class="text-orange-500">*</span>
+                        </label>
+                        <select name="id_type" required
+                                class="w-full border {{ $errors->has('id_type') ? 'border-red-400 bg-red-50' : 'border-stone-300 bg-white' }} rounded-xl px-4 py-2.5 text-sm focus:outline-none focus:ring-2 focus:ring-orange-400 focus:border-transparent transition-all">
+                            <option value="">Select ID…</option>
+                            @foreach(\App\Models\User::ID_TYPES as $value => $label)
+                                <option value="{{ $value }}" {{ old('id_type') === $value ? 'selected' : '' }}>{{ $label }}</option>
+                            @endforeach
+                        </select>
+                        @error('id_type') <p class="mt-1 text-xs text-red-600">{{ $message }}</p> @enderror
+                    </div>
+                    <div>
+                        <label class="block text-xs font-bold text-stone-700 mb-1.5 uppercase tracking-wide">
+                            ID Number <span class="text-orange-500">*</span>
+                        </label>
+                        <input name="id_number" type="text" value="{{ old('id_number') }}" required
+                               placeholder="e.g. 1234-5678-9012"
+                               class="w-full border {{ $errors->has('id_number') ? 'border-red-400 bg-red-50' : 'border-stone-300 bg-white' }} rounded-xl px-4 py-2.5 text-sm focus:outline-none focus:ring-2 focus:ring-orange-400 focus:border-transparent transition-all">
+                        @error('id_number') <p class="mt-1 text-xs text-red-600">{{ $message }}</p> @enderror
+                    </div>
+                </div>
+
+                <div>
+                    <label class="block text-xs font-bold text-stone-700 mb-1.5 uppercase tracking-wide">
+                        Photo of your ID <span class="text-orange-500">*</span>
+                    </label>
+                    <label class="flex items-center gap-3 border-2 border-dashed border-stone-300 bg-stone-50 hover:border-orange-400 hover:bg-orange-50 rounded-xl px-4 py-3 cursor-pointer transition-all group">
+                        <div class="w-8 h-8 bg-white rounded-lg border border-stone-200 flex items-center justify-center shrink-0 group-hover:border-orange-300">
+                            <svg class="w-4 h-4 text-stone-400 group-hover:text-orange-500" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M7 16a4 4 0 01-.88-7.903A5 5 0 1115.9 6L16 6a5 5 0 011 9.9M15 13l-3-3m0 0l-3 3m3-3v12"/>
+                            </svg>
+                        </div>
+                        <div class="flex-1 min-w-0">
+                            <p id="doc-name-id_document" class="text-sm text-stone-400 group-hover:text-orange-600 truncate">
+                                Click to upload file…
+                            </p>
+                        </div>
+                        <input type="file" name="id_document" accept=".jpg,.jpeg,.png,.pdf" required
+                               class="sr-only"
+                               onchange="document.getElementById('doc-name-id_document').textContent = this.files[0]?.name || 'Click to upload file…'">
+                    </label>
+                    <p class="text-[11px] text-stone-400 mt-1">JPG, PNG, or PDF — max 5MB. Kept private, visible only to admin.</p>
+                    @error('id_document') <p class="mt-1 text-xs text-red-600">{{ $message }}</p> @enderror
+                </div>
+
+            </div>
+        </div>
+
+        {{-- ─────────────────────────────────────
              SECTION 3 · Your Location
         ───────────────────────────────────── --}}
         <div class="bg-white rounded-2xl border border-stone-200 shadow-sm mb-6 overflow-hidden">
