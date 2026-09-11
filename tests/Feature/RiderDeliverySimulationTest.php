@@ -1,0 +1,276 @@
+<?php
+
+namespace Tests\Feature;
+
+use App\Livewire\AdminBuyers;
+use App\Livewire\BuyerCart;
+use App\Livewire\RiderDashboard;
+use App\Livewire\SellerOrders;
+use App\Models\CartItem;
+use App\Models\Category;
+use App\Models\Order;
+use App\Models\OrderItem;
+use App\Models\PickupPoint;
+use App\Models\Product;
+use App\Models\Seller;
+use App\Models\User;
+use App\Services\SmsService;
+use Illuminate\Foundation\Testing\RefreshDatabase;
+use Livewire\Livewire;
+use Tests\TestCase;
+
+/**
+ * Order-to-rider delivery simulation (panel feedback items 10-11). Covers
+ * the full vertical slice: checkout chooses delivery, the seller assigns a
+ * rider, the rider advances the delivery stage-by-stage, and the buyer sees
+ * a tracker — all additive to (never replacing) the existing pickup+OTP flow.
+ */
+class RiderDeliverySimulationTest extends TestCase
+{
+    use RefreshDatabase;
+
+    private function makeProduct(int $stock = 10, float $price = 100): array
+    {
+        $sellerUser = User::factory()->create(['role' => 'seller']);
+        $seller = Seller::create(['user_id' => $sellerUser->id, 'business_name' => 'Test Seller Co']);
+        $category = Category::create(['name_en' => 'Test Category', 'slug' => 'test-category-' . uniqid(), 'active' => true]);
+        $product = Product::create([
+            'seller_id' => $seller->id, 'category_id' => $category->id,
+            'name_en' => 'Test Product', 'price' => $price, 'stock' => $stock, 'active' => true,
+        ]);
+
+        return [$product, $seller, $sellerUser];
+    }
+
+    private function makeDeliveryOrder(Seller $seller, ?User $rider = null, ?string $deliveryStatus = 'assigned'): Order
+    {
+        $buyer = User::factory()->create(['role' => 'buyer', 'phone' => '09171234567']);
+        [$product] = $this->makeProduct();
+
+        $order = Order::create([
+            'buyer_id' => $buyer->id,
+            'status' => 'ready',
+            'subtotal' => 100, 'total' => 100,
+            'fulfillment_method' => 'delivery',
+            'delivery_address' => '123 Test St, Test Barangay',
+            'rider_id' => $rider?->id,
+            'delivery_status' => $rider ? $deliveryStatus : null,
+        ]);
+        OrderItem::create([
+            'order_id' => $order->id, 'product_id' => $product->id, 'seller_id' => $seller->id,
+            'qty' => 1, 'unit_price' => 100, 'subtotal' => 100,
+        ]);
+
+        return $order;
+    }
+
+    // ---- Checkout ----
+
+    public function test_checking_out_with_delivery_creates_an_order_with_a_delivery_address_and_no_pickup_point(): void
+    {
+        $buyer = User::factory()->create(['role' => 'buyer']);
+        [$product] = $this->makeProduct();
+        CartItem::create(['user_id' => $buyer->id, 'product_id' => $product->id, 'qty' => 1]);
+
+        Livewire::actingAs($buyer)
+            ->test(BuyerCart::class)
+            ->set('selectedItemIds', [CartItem::first()->id])
+            ->set('fulfillmentMethod', 'delivery')
+            ->set('deliveryAddress', '456 Sample Ave, Test Barangay')
+            ->call('checkout');
+
+        $order = Order::where('buyer_id', $buyer->id)->firstOrFail();
+        $this->assertSame('delivery', $order->fulfillment_method);
+        $this->assertSame('456 Sample Ave, Test Barangay', $order->delivery_address);
+        $this->assertNull($order->pickup_point_id);
+    }
+
+    public function test_checking_out_with_delivery_but_no_address_is_blocked(): void
+    {
+        $buyer = User::factory()->create(['role' => 'buyer']);
+        [$product] = $this->makeProduct();
+        CartItem::create(['user_id' => $buyer->id, 'product_id' => $product->id, 'qty' => 1]);
+
+        Livewire::actingAs($buyer)
+            ->test(BuyerCart::class)
+            ->set('selectedItemIds', [CartItem::first()->id])
+            ->set('fulfillmentMethod', 'delivery')
+            ->set('deliveryAddress', '')
+            ->call('checkout')
+            ->assertSet('message', 'Please enter a delivery address before placing your order.');
+
+        $this->assertDatabaseCount('orders', 0);
+    }
+
+    public function test_pickup_checkout_is_completely_unaffected(): void
+    {
+        $buyer = User::factory()->create(['role' => 'buyer']);
+        [$product] = $this->makeProduct();
+        CartItem::create(['user_id' => $buyer->id, 'product_id' => $product->id, 'qty' => 1]);
+        PickupPoint::create(['name' => 'Test Point', 'address' => 'Somewhere', 'active' => true]);
+        $point = PickupPoint::first();
+
+        Livewire::actingAs($buyer)
+            ->test(BuyerCart::class)
+            ->set('selectedItemIds', [CartItem::first()->id])
+            ->set('pickupPointId', $point->id)
+            ->call('checkout');
+
+        $order = Order::where('buyer_id', $buyer->id)->firstOrFail();
+        $this->assertSame('pickup', $order->fulfillment_method);
+        $this->assertNull($order->delivery_address);
+        $this->assertSame($point->id, $order->pickup_point_id);
+    }
+
+    // ---- Seller assigns a rider ----
+
+    public function test_a_seller_can_assign_a_rider_to_a_ready_delivery_order(): void
+    {
+        [$product, $seller, $sellerUser] = $this->makeProduct();
+        $rider = User::factory()->create(['role' => 'buyer', 'is_rider' => true]);
+        $order = Order::create([
+            'buyer_id' => User::factory()->create(['role' => 'buyer'])->id,
+            'status' => 'ready', 'subtotal' => 100, 'total' => 100,
+            'fulfillment_method' => 'delivery', 'delivery_address' => 'Test Address',
+        ]);
+        $item = OrderItem::create([
+            'order_id' => $order->id, 'product_id' => $product->id, 'seller_id' => $seller->id,
+            'qty' => 1, 'unit_price' => 100, 'subtotal' => 100, 'seller_status' => 'ready',
+        ]);
+
+        Livewire::actingAs($sellerUser)
+            ->test(SellerOrders::class)
+            ->call('assignRider', $order->id, $rider->id);
+
+        $order->refresh();
+        $this->assertSame($rider->id, $order->rider_id);
+        $this->assertSame('assigned', $order->delivery_status);
+    }
+
+    public function test_a_non_rider_account_cannot_be_assigned(): void
+    {
+        [$product, $seller, $sellerUser] = $this->makeProduct();
+        $notARider = User::factory()->create(['role' => 'buyer', 'is_rider' => false]);
+        $order = Order::create([
+            'buyer_id' => User::factory()->create(['role' => 'buyer'])->id,
+            'status' => 'ready', 'subtotal' => 100, 'total' => 100,
+            'fulfillment_method' => 'delivery', 'delivery_address' => 'Test Address',
+        ]);
+        OrderItem::create([
+            'order_id' => $order->id, 'product_id' => $product->id, 'seller_id' => $seller->id,
+            'qty' => 1, 'unit_price' => 100, 'subtotal' => 100, 'seller_status' => 'ready',
+        ]);
+
+        Livewire::actingAs($sellerUser)
+            ->test(SellerOrders::class)
+            ->call('assignRider', $order->id, $notARider->id);
+
+        $this->assertNull($order->fresh()->rider_id);
+    }
+
+    // ---- Rider advances the delivery ----
+
+    public function test_a_rider_can_advance_an_assigned_order_stage_by_stage(): void
+    {
+        $this->mock(SmsService::class)->shouldReceive('send')->times(3)->andReturn(true);
+
+        [, $seller] = $this->makeProduct();
+        $rider = User::factory()->create(['role' => 'buyer', 'is_rider' => true]);
+        $order = $this->makeDeliveryOrder($seller, $rider, 'assigned');
+
+        $component = Livewire::actingAs($rider)->test(RiderDashboard::class);
+
+        $component->call('advance', $order->id);
+        $this->assertSame('picked_up', $order->fresh()->delivery_status);
+
+        $component->call('advance', $order->id);
+        $this->assertSame('out_for_delivery', $order->fresh()->delivery_status);
+
+        $component->call('advance', $order->id);
+        $order->refresh();
+        $this->assertSame('delivered', $order->delivery_status);
+        $this->assertSame('completed', $order->status);
+        $this->assertNotNull($order->completed_at);
+    }
+
+    public function test_advancing_a_delivered_order_further_does_nothing(): void
+    {
+        [, $seller] = $this->makeProduct();
+        $rider = User::factory()->create(['role' => 'buyer', 'is_rider' => true]);
+        $order = $this->makeDeliveryOrder($seller, $rider, 'delivered');
+
+        Livewire::actingAs($rider)
+            ->test(RiderDashboard::class)
+            ->call('advance', $order->id);
+
+        $this->assertSame('delivered', $order->fresh()->delivery_status);
+    }
+
+    public function test_a_rider_cannot_advance_an_order_not_assigned_to_them(): void
+    {
+        [, $seller] = $this->makeProduct();
+        $rider = User::factory()->create(['role' => 'buyer', 'is_rider' => true]);
+        $otherRider = User::factory()->create(['role' => 'buyer', 'is_rider' => true]);
+        $order = $this->makeDeliveryOrder($seller, $otherRider, 'assigned');
+
+        Livewire::actingAs($rider)->test(RiderDashboard::class)->call('advance', $order->id);
+
+        $this->assertSame('assigned', $order->fresh()->delivery_status);
+    }
+
+    public function test_a_non_rider_user_cannot_reach_the_rider_dashboard(): void
+    {
+        $buyer = User::factory()->create(['role' => 'buyer', 'is_rider' => false]);
+
+        $this->actingAs($buyer)->get(route('rider.dashboard'))->assertForbidden();
+    }
+
+    public function test_a_rider_can_reach_the_rider_dashboard(): void
+    {
+        $rider = User::factory()->create(['role' => 'buyer', 'is_rider' => true]);
+
+        $this->actingAs($rider)->get(route('rider.dashboard'))->assertOk();
+    }
+
+    // ---- Buyer-facing tracker ----
+
+    public function test_a_pickup_order_never_shows_the_delivery_tracker(): void
+    {
+        $buyer = User::factory()->create(['role' => 'buyer']);
+        $order = Order::create([
+            'buyer_id' => $buyer->id, 'status' => 'pending', 'subtotal' => 100, 'total' => 100,
+        ]);
+
+        $response = $this->actingAs($buyer)->get(route('buyer.order-detail', $order));
+
+        $response->assertOk();
+        $response->assertDontSee(__('delivery.tracking_title'));
+    }
+
+    public function test_a_delivery_order_shows_the_tracker_once_a_rider_is_assigned(): void
+    {
+        [, $seller] = $this->makeProduct();
+        $rider = User::factory()->create(['role' => 'buyer', 'is_rider' => true]);
+        $order = $this->makeDeliveryOrder($seller, $rider, 'out_for_delivery');
+
+        $response = $this->actingAs($order->buyer)->get(route('buyer.order-detail', $order));
+
+        $response->assertOk();
+        $response->assertSee(__('delivery.tracking_title'));
+        $response->assertSee(__('delivery.stage_out_for_delivery'));
+    }
+
+    // ---- Admin toggles rider status ----
+
+    public function test_admin_can_toggle_a_buyers_rider_status(): void
+    {
+        $admin = User::factory()->create(['role' => 'admin']);
+        $buyer = User::factory()->create(['role' => 'buyer', 'is_rider' => false]);
+
+        Livewire::actingAs($admin)->test(AdminBuyers::class)->call('toggleRider', $buyer->id);
+        $this->assertTrue($buyer->fresh()->is_rider);
+
+        Livewire::actingAs($admin)->test(AdminBuyers::class)->call('toggleRider', $buyer->id);
+        $this->assertFalse($buyer->fresh()->is_rider);
+    }
+}

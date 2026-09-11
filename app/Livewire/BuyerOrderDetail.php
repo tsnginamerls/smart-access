@@ -13,12 +13,12 @@ class BuyerOrderDetail extends Component
     public function mount(Order $order): void
     {
         abort_if($order->buyer_id !== Auth::id(), 403);
-        $this->order = $order->load(['items.product.seller.user', 'pickupPoint', 'buyer']);
+        $this->order = $order->load(['items.product.seller.user', 'pickupPoint', 'buyer', 'rider']);
     }
 
     public function refresh(): void
     {
-        $this->order = $this->order->fresh(['items.product.seller.user', 'pickupPoint', 'buyer']);
+        $this->order = $this->order->fresh(['items.product.seller.user', 'pickupPoint', 'buyer', 'rider']);
     }
 
     public function render()

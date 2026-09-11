@@ -75,6 +75,13 @@ Route::middleware('auth')->group(function () {
         Route::get('/orders/{order}/payment-callback', [PaymentController::class, 'callback'])->name('payment.callback');
     });
 
+    // Rider pages (panel feedback items 10-11) — is_rider is a flag on top
+    // of an existing account, not a role, so this is gated by 'rider' (not
+    // 'role:...'). See RiderMiddleware.
+    Route::prefix('rider')->middleware('rider')->name('rider.')->group(function () {
+        Route::get('/dashboard', fn () => view('rider.dashboard'))->name('dashboard');
+    });
+
     // Seller pages
     Route::prefix('seller')->middleware('role:seller')->name('seller.')->group(function () {
         // Pending approval page — accessible before approval

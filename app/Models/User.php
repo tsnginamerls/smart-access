@@ -36,6 +36,9 @@ class User extends Authenticatable
         // User-supplied at registration; the review fields below
         // (id_verification_status, id_verified_at, id_verified_by,
         // id_rejection_reason) are admin-only and deliberately excluded.
+        // is_rider is the same story — admin-only, toggled via forceFill()
+        // in AdminBuyers, never user-settable — see the "Rider signup" note
+        // in CLAUDE.md.
         'id_type', 'id_number', 'id_document_path',
     ];
 
@@ -48,6 +51,7 @@ class User extends Authenticatable
             'phone_verified_at' => 'datetime',
             'password' => 'hashed',
             'id_verified_at' => 'datetime',
+            'is_rider' => 'boolean',
         ];
     }
 
@@ -55,6 +59,7 @@ class User extends Authenticatable
     public function isSeller(): bool { return $this->role === 'seller'; }
     public function isAdmin(): bool { return $this->role === 'admin'; }
     public function isIdVerified(): bool { return $this->id_verification_status === 'verified'; }
+    public function isRider(): bool { return (bool) $this->is_rider; }
 
     public function seller(): HasOne
     {

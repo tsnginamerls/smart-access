@@ -51,6 +51,7 @@ php artisan storage:link
 | SMS service | `app/Services/SmsService.php` |
 | OTP service | `app/Services/OtpService.php` |
 | Admin document viewer (private ID uploads) | `app/Http/Controllers/Admin/AdminDocumentController.php` |
+| Rider dashboard (delivery simulation) | `app/Livewire/RiderDashboard.php`, `app/Http/Middleware/RiderMiddleware.php` |
 | Livewire components | `app/Livewire/` |
 | Blade views | `resources/views/` |
 | Blade layouts | `resources/views/components/layouts/` |
@@ -69,6 +70,7 @@ php artisan storage:link
 - **Text-size accessibility toggle** (Normal / Large): session-based preference, same pattern as the EN/BSY locale toggle — `SetTextSize` middleware + `TextSizeController` + `/text-size/{size}` route. Applied as a `text-size-large` class on `<html>` across all three layouts (`app`, `guest`, `dashboard`); scales root `font-size` so Tailwind's rem-based utilities grow proportionally everywhere without per-template changes. See `resources/css/app.css`.
 - **Product view tracking**: every product-page visit (buyer via `user_id`, guest via `session_id`) is logged to `product_views` — see `ProductView::record()` (called from `ProductDetail::mount()` and `Api\ProductController::show()`, with a 10-minute per-identity de-dupe window). Feeds `Product::recentlyViewedFor()` (the homepage "Recently Viewed" rail, `GET /api/products/recently-viewed`) and `Product::trending()` (the homepage "Trending Now" section — a views + orders\*5 weighted score over a rolling 7-day window, cached 15 min via `Cache::remember()`). Trending is additive to the admin-toggled `featured` flag, not a replacement.
 - **Seller trust score**: `Seller::trustScore()` — a documented weighted sum (LGU-verified 30pts, ID-verified 20pts, completed orders up to 30pts, average rating up to 20pts). `Seller::trustBadges()` returns which badges are actually earned (never an empty-state badge); rendered on `sellers/profile.blade.php`. Labels live in `lang/*/trust.php`. Separate from `Seller::growthScore()`, which is a seller-facing performance metric, not a buyer-facing trust signal.
+- **Order-to-rider delivery simulation** (panel feedback items 10-11): a **second, optional fulfillment path** alongside the original pickup+OTP flow, which is completely untouched for `fulfillment_method = 'pickup'` orders (still the default). At checkout (`BuyerCart`) a buyer may instead choose `'delivery'` and supply a free-text `delivery_address`. Once a seller marks all their items "ready" on a delivery order, they assign a rider from a dropdown of `is_rider`-flagged accounts (`SellerOrders::assignRider()`) instead of the pickup-OTP step. The rider then advances `orders.delivery_status` one stage at a time — `assigned → picked_up → out_for_delivery → delivered` (`Order::DELIVERY_STAGES`) — from `/rider/dashboard` (`RiderDashboard` Livewire component, gated by the `rider` middleware alias checking `User::isRider()`), with an SMS per stage via `SmsService` and an `AuditService::log()` entry. Reaching `delivered` also sets the order's `status` to `completed`. The buyer sees a 4-stage tracker on `buyer.order-detail` once a rider is assigned. **`is_rider` is a boolean flag on `users`, not a role** — deliberately not added to the `role` enum, to avoid touching `RoleMiddleware`, `isBuyer()/isSeller()/isAdmin()`, or any registration form. It's admin-only and excluded from `User::$fillable` (same mass-assignment guard as `id_verification_status`) — toggled via `AdminBuyers::toggleRider()` using `forceFill()`. There is no public "become a rider" signup.
 
 ## Unique Features
 | Feature | Implementation |
@@ -83,6 +85,7 @@ php artisan storage:link
 | Recently Viewed | `product_views` table + `ProductView::record()` + `Product::recentlyViewedFor()` |
 | Trending Products | `Product::trending()` — cached weighted score from `product_views` + `order_items` |
 | Seller Trust Badges | `Seller::trustScore()` + `trustBadges()`, shown on `sellers/profile.blade.php` |
+| Rider Delivery Simulation | `is_rider` flag + `orders.delivery_status`/`rider_id`, `RiderDashboard` at `/rider/dashboard` |
 
 > The Barangay map/directory and Impact Tracker features were removed. The
 > `barangays` / `impact_stats` tables and the vestigial `barangay_id` columns
