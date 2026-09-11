@@ -116,4 +116,35 @@ class Product extends Model
         $today = now()->toDateString();
         return $today >= $this->season_start && $today <= $this->season_end;
     }
+
+    /**
+     * Most-recently-viewed products for a buyer (by user_id) or a guest (by
+     * session_id), deduplicated and most-recent-first. Panel feedback item 7
+     * ("recommend what they visit most") — see ProductView::record().
+     */
+    public static function recentlyViewedFor(?int $userId, ?string $sessionId, int $limit = 8): \Illuminate\Support\Collection
+    {
+        if (! $userId && ! $sessionId) {
+            return collect();
+        }
+
+        $productIds = ProductView::query()
+            ->when($userId, fn ($q) => $q->where('user_id', $userId), fn ($q) => $q->where('session_id', $sessionId))
+            ->orderByDesc('viewed_at')
+            ->pluck('product_id')
+            ->unique()
+            ->take($limit)
+            ->values();
+
+        if ($productIds->isEmpty()) {
+            return collect();
+        }
+
+        return static::with(['seller.user', 'images'])
+            ->where('active', true)
+            ->whereIn('id', $productIds)
+            ->get()
+            ->sortBy(fn ($p) => $productIds->search($p->id))
+            ->values();
+    }
 }

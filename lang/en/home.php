@@ -25,6 +25,8 @@ return [
     'featured_products_sub' => 'Handpicked from local makers',
     'view_all' => 'View all',
 
+    'recently_viewed' => 'Recently Viewed',
+
     'shop_by_category' => 'Shop by Category',
     'shop_by_category_sub' => 'Explore products from local makers',
     'browse_all' => 'Browse all',
