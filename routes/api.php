@@ -24,6 +24,7 @@ Route::prefix('auth')->group(function () {
 Route::get('products', [ProductController::class, 'index']);
 Route::get('products/{product}', [ProductController::class, 'show']);
 Route::get('harvest-calendar/{product}', [HarvestCalendarController::class, 'show']);
+Route::get('marketplace/map', [\App\Http\Controllers\Api\MarketplaceController::class, 'mapData']);
 Route::get('sellers/{seller}', [\App\Http\Controllers\Api\MarketplaceController::class, 'sellerProfile']);
 Route::get('products/{product}/recommendations', [ProductController::class, 'recommendations']);
 

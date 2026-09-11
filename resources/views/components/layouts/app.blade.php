@@ -79,6 +79,10 @@
                        class="px-4 py-2 rounded-full font-medium transition-all {{ request()->routeIs('catalog') ? 'bg-orange-600 text-white font-semibold shadow-sm' : 'text-stone-600 hover:text-orange-600 hover:bg-orange-50' }}">
                         {{ __('nav.products') }}
                     </a>
+                    <a href="{{ route('marketplace.map') }}"
+                       class="px-4 py-2 rounded-full font-medium transition-all {{ request()->routeIs('marketplace.map') ? 'bg-orange-600 text-white font-semibold shadow-sm' : 'text-stone-600 hover:text-orange-600 hover:bg-orange-50' }}">
+                        {{ __('nav.map') }}
+                    </a>
                 </div>
 
                 {{-- Right Actions --}}
@@ -235,6 +239,10 @@
                 <svg class="w-4 h-4 shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 6h16M4 10h16M4 14h16M4 18h16"/></svg>
                 {{ __('nav.products') }}
             </a>
+            <a href="{{ route('marketplace.map') }}" class="flex items-center gap-3 px-3 py-2.5 rounded-xl text-sm font-medium transition-colors {{ request()->routeIs('marketplace.map') ? 'bg-orange-50 text-orange-700 font-semibold' : 'text-stone-700 hover:bg-orange-50 hover:text-orange-700' }}">
+                <svg class="w-4 h-4 shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M17.657 16.657L13.414 20.9a1.998 1.998 0 01-2.827 0l-4.244-4.243a8 8 0 1111.314 0z"/><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 11a3 3 0 11-6 0 3 3 0 016 0z"/></svg>
+                {{ __('nav.map') }}
+            </a>
 
             {{-- Language toggle --}}
             <div class="flex items-center gap-2 px-3 pt-2">
@@ -278,6 +286,7 @@
                     <p class="text-stone-300 text-xs uppercase font-bold tracking-widest mb-4">{{ __('nav.footer_marketplace') }}</p>
                     <ul class="space-y-2.5 text-sm">
                         <li><a href="{{ route('catalog') }}" class="hover:text-orange-400 transition-colors">{{ __('nav.footer_browse_products') }}</a></li>
+                        <li><a href="{{ route('marketplace.map') }}" class="hover:text-orange-400 transition-colors">{{ __('nav.footer_barangay_map') }}</a></li>
                         <li><a href="{{ route('harvest.calendar') }}" class="hover:text-orange-400 transition-colors">{{ __('nav.footer_harvest_calendar') }}</a></li>
                     </ul>
                 </div>

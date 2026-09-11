@@ -17,6 +17,7 @@ Route::get('/locale/{locale}', [LocaleController::class, 'switch'])->name('local
 
 // Public pages
 Route::get('/', fn () => view('home'))->name('home');
+Route::get('/marketplace/map', fn () => view('marketplace.map'))->name('marketplace.map');
 Route::get('/products', fn () => view('catalog.index'))->name('catalog');
 Route::get('/products/{product}', fn () => view('catalog.show'))->name('products.show');
 Route::get('/verify/{qrCode}', [ProductController::class, 'verifyQr'])->name('products.verify-qr');
