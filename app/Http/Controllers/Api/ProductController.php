@@ -6,8 +6,10 @@ use App\Http\Controllers\Controller;
 use App\Models\AuthenticitySeal;
 use App\Models\Order;
 use App\Models\Product;
+use App\Models\ProductView;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\Auth;
 
 class ProductController extends Controller
 {
@@ -32,7 +34,21 @@ class ProductController extends Controller
     public function show(Product $product): JsonResponse
     {
         $product->load(['seller.user', 'category', 'images', 'authenticitySeal.verifier', 'harvestCalendar']);
+
+        // Recently Viewed / Trending (panel feedback items 7 & 9)
+        ProductView::record($product->id, Auth::id(), session()->getId());
+
         return response()->json($product);
+    }
+
+    /**
+     * Most-recently-viewed products for the current buyer (or guest, via
+     * session) — feeds the "Recently Viewed" rail. Panel feedback item 7.
+     */
+    public function recentlyViewed(): JsonResponse
+    {
+        $products = Product::recentlyViewedFor(Auth::id(), session()->getId());
+        return response()->json($products);
     }
 
     public function recommendations(Product $product): JsonResponse

@@ -88,6 +88,32 @@
         <livewire:product-grid :featured="true" />
     </section>
 
+    {{-- Recently Viewed (panel feedback item 7) --}}
+    <section class="max-w-7xl mx-auto px-4" x-data="recentlyViewed()">
+        <template x-if="items.length > 0">
+            <div class="pb-12">
+                <h2 class="text-xl font-bold text-stone-800 mb-5">{{ __('home.recently_viewed') }}</h2>
+                <div class="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-6 gap-3">
+                    <template x-for="p in items" :key="p.id">
+                        <a :href="'/products/' + p.id"
+                           class="bg-white rounded-xl border border-stone-200 overflow-hidden hover:shadow-md hover:-translate-y-0.5 transition-all group">
+                            <template x-if="p.thumbnail">
+                                <img :src="'/storage/' + p.thumbnail" class="w-full aspect-square object-cover group-hover:scale-105 transition-transform duration-300" loading="lazy" decoding="async">
+                            </template>
+                            <template x-if="!p.thumbnail">
+                                <div class="w-full aspect-square bg-orange-50 flex items-center justify-center text-2xl">🛍️</div>
+                            </template>
+                            <div class="p-2">
+                                <p class="text-xs font-semibold text-stone-700 truncate" x-text="p.name_en"></p>
+                                <p class="text-orange-600 font-bold text-xs mt-0.5" x-text="'₱' + Number(p.price).toFixed(2)"></p>
+                            </div>
+                        </a>
+                    </template>
+                </div>
+            </div>
+        </template>
+    </section>
+
     {{-- Category Quick Links --}}
     <section class="bg-stone-50 border-y border-stone-200 py-12">
         <div class="max-w-7xl mx-auto px-4">

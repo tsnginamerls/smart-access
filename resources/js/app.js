@@ -13,6 +13,18 @@ window.recommendations = function (productId) {
     };
 };
 
+// "Recently Viewed" rail (panel feedback item 7) — same shape/response as
+// recommendations() above, fed by ProductController::recentlyViewed().
+window.recentlyViewed = function () {
+    return {
+        items: [],
+        async init() {
+            const res = await fetch('/api/products/recently-viewed');
+            this.items = await res.json();
+        }
+    };
+};
+
 window.reviewsSection = function (productId, loggedIn) {
     return {
         newRating: 0, newBody: '', submitting: false, reviewMsg: '',

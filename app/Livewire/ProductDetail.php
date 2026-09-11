@@ -6,6 +6,7 @@ use App\Models\CartItem;
 use App\Models\HarvestAlert;
 use App\Models\Product;
 use App\Models\ProductVariant;
+use App\Models\ProductView;
 use Illuminate\Support\Facades\Auth;
 use Livewire\Component;
 
@@ -33,6 +34,9 @@ class ProductDetail extends Component
         if ($this->product->variants->isNotEmpty()) {
             $this->selectedVariantId = $this->product->variants->first()->id;
         }
+
+        // Recently Viewed / Trending (panel feedback items 7 & 9)
+        ProductView::record($this->product->id, Auth::id(), session()->getId());
     }
 
     public function selectVariant(int $variantId): void

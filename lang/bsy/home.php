@@ -25,6 +25,8 @@ return [
     'featured_products_sub' => 'Pinili gikan sa lokal nga mga tighimo',
     'view_all' => 'Tan-awa Tanan',
 
+    'recently_viewed' => 'Bag-o Lang Nimong Gitan-aw',
+
     'shop_by_category' => 'Pamalit base sa Kategoriya',
     'shop_by_category_sub' => 'Susiha ang mga produkto gikan sa lokal nga mga tighimo',
     'browse_all' => 'Susiha Tanan',
