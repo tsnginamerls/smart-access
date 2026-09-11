@@ -1,9 +1,9 @@
 <!DOCTYPE html>
-<html lang="en" class="h-full">
+<html lang="{{ str_replace('_', '-', app()->getLocale()) }}" class="h-full">
 <head>
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
-    <title>Marketplace Map — Smart Market</title>
+    <title>{{ __('map.title') }} — Smart Market</title>
     @vite(['resources/css/app.css', 'resources/js/app.js', 'resources/js/map.js'])
     @livewireStyles
     @livewireScriptConfig
@@ -78,10 +78,10 @@
                     </svg>
                 </a>
                 <span class="text-stone-300">|</span>
-                <span class="font-semibold text-stone-800 text-sm">Marketplace Map</span>
+                <span class="font-semibold text-stone-800 text-sm">{{ __('map.title') }}</span>
                 <span class="hidden sm:inline text-xs text-stone-400 ml-1">· Carrascal, Cantilan, Madrid, Carmen & Lanuza, Surigao del Sur</span>
             </div>
-            <a href="{{ route('home') }}" class="text-sm font-medium text-orange-600 hover:text-orange-700">Browse Products →</a>
+            <a href="{{ route('home') }}" class="text-sm font-medium text-orange-600 hover:text-orange-700">{{ __('map.browse_products') }} →</a>
         </div>
     </nav>
 
@@ -90,14 +90,14 @@
         {{-- Header --}}
         <div class="flex items-center justify-between mb-4">
             <div>
-                <h1 class="text-xl font-bold text-stone-800">Community Marketplace</h1>
-                <p class="text-stone-500 text-sm mt-0.5">Find verified local sellers in Carrascal, Cantilan, Madrid, Carmen & Lanuza.</p>
+                <h1 class="text-xl font-bold text-stone-800">{{ __('map.community_marketplace') }}</h1>
+                <p class="text-stone-500 text-sm mt-0.5">{{ __('map.find_verified_sellers') }}</p>
             </div>
             <div class="hidden sm:flex items-center gap-2 text-xs">
                 <span class="bg-orange-50 text-orange-700 border border-orange-200 rounded-full px-3 py-1.5 font-medium"
-                      x-text="sellers.length + ' seller' + (sellers.length !== 1 ? 's' : '')"></span>
+                      x-text="sellers.length + ' ' + pluralize(sellers.length, '{{ __('map.word_seller') }}')"></span>
                 <span class="bg-stone-50 text-stone-600 border border-stone-200 rounded-full px-3 py-1.5 font-medium"
-                      x-text="sellers.reduce((a,s) => a + s.product_count, 0) + ' products'"></span>
+                      x-text="sellers.reduce((a,s) => a + s.product_count, 0) + ' ' + pluralize(sellers.reduce((a,s) => a + s.product_count, 0), '{{ __('map.word_product') }}')"></span>
             </div>
         </div>
 
@@ -108,24 +108,24 @@
 
                 {{-- Layer toggle — plain HTML, always in DOM before map init --}}
                 <div class="flex items-center gap-2 mb-2">
-                    <span class="text-xs text-stone-500 font-medium">View:</span>
+                    <span class="text-xs text-stone-500 font-medium">{{ __('map.view_label') }}</span>
                     <button id="map-layer-street"
                             onclick="window._mapInstance && window._mapInstance.switchLayer('street')"
                             style="background:#ea580c;color:#fff;border-color:#c2410c;"
                             class="px-3 py-1 rounded-lg text-xs font-bold border transition-all">
-                        🗺 Map
+                        🗺 {{ __('map.view_map') }}
                     </button>
                     <button id="map-layer-hybrid"
                             onclick="window._mapInstance && window._mapInstance.switchLayer('hybrid')"
                             style="background:rgba(255,255,255,0.95);color:#374151;border-color:rgba(0,0,0,.2);"
                             class="px-3 py-1 rounded-lg text-xs font-bold border transition-all">
-                        ⊕ Hybrid
+                        ⊕ {{ __('map.view_hybrid') }}
                     </button>
                     <button id="map-layer-satellite"
                             onclick="window._mapInstance && window._mapInstance.switchLayer('satellite')"
                             style="background:rgba(255,255,255,0.95);color:#374151;border-color:rgba(0,0,0,.2);"
                             class="px-3 py-1 rounded-lg text-xs font-bold border transition-all">
-                        🛰 Satellite
+                        🛰 {{ __('map.view_satellite') }}
                     </button>
                 </div>
 
@@ -138,7 +138,7 @@
                          class="absolute inset-0 bg-stone-100/80 flex items-center justify-center z-[1000] rounded-2xl">
                         <div class="text-center">
                             <div class="w-10 h-10 border-4 border-orange-500 border-t-transparent rounded-full animate-spin mx-auto mb-2"></div>
-                            <p class="text-sm text-stone-500 font-medium">Loading map…</p>
+                            <p class="text-sm text-stone-500 font-medium">{{ __('map.loading_map') }}</p>
                         </div>
                     </div>
                 </div>
@@ -147,15 +147,15 @@
                     <div class="flex items-center gap-4 text-xs text-stone-500">
                         <span class="flex items-center gap-1.5">
                             <span class="inline-block w-4 h-4 bg-orange-500 rounded-full border-2 border-white shadow-sm"></span>
-                            Seller
+                            {{ __('map.legend_seller') }}
                         </span>
                         <span class="flex items-center gap-1.5">
                             <span class="inline-block w-4 h-4 bg-orange-500 rounded-full border-2 border-white shadow-sm text-white text-[9px] font-bold flex items-center justify-center">3</span>
-                            Cluster (tap to expand)
+                            {{ __('map.legend_cluster') }}
                         </span>
                         <span class="flex items-center gap-1.5">
                             <span class="inline-block w-3.5 h-3.5 bg-blue-600 rounded-full border-2 border-white shadow-sm ring-2 ring-blue-300"></span>
-                            Your location
+                            {{ __('map.legend_your_location') }}
                         </span>
                     </div>
                     <p class="text-xs text-stone-400">
@@ -173,13 +173,13 @@
                         <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z"/>
                     </svg>
                     <input x-model.debounce.200ms="search" type="search"
-                           placeholder="Search seller or barangay…"
+                           placeholder="{{ __('map.search_placeholder') }}"
                            class="w-full border border-stone-300 rounded-xl pl-9 pr-4 py-2.5 text-sm bg-white
                                   focus:outline-none focus:ring-2 focus:ring-orange-400 focus:border-transparent">
                 </div>
 
                 <p class="text-xs text-stone-400 px-1 -mt-1"
-                   x-text="filtered.length + ' verified seller' + (filtered.length !== 1 ? 's' : '') + ' found'"></p>
+                   x-text="filtered.length + ' ' + pluralize(filtered.length, '{{ __('map.word_verified_seller') }}') + '{{ __('map.found_suffix') }}'"></p>
 
                 <div class="space-y-2 lg:overflow-y-auto lg:max-h-[580px]">
 
@@ -226,7 +226,7 @@
                                             </svg>
                                         </template>
                                     </div>
-                                    <p class="text-xs text-stone-400 mt-0.5" x-text="seller.product_count + ' products'"></p>
+                                    <p class="text-xs text-stone-400 mt-0.5" x-text="seller.product_count + ' ' + pluralize(seller.product_count, '{{ __('map.word_product') }}')"></p>
                                 </div>
                             </div>
 
@@ -237,14 +237,14 @@
                                           'bg-yellow-100 text-yellow-700': seller.capacity_status === 'limited',
                                           'bg-red-100 text-red-600':      seller.capacity_status === 'unavailable',
                                       }"
-                                      x-text="seller.capacity_status === 'available' ? '🟢 Open' : seller.capacity_status === 'limited' ? '🟡 Limited' : '🔴 Unavailable'">
+                                      x-text="seller.capacity_status === 'available' ? '{{ __('map.status_open') }}' : seller.capacity_status === 'limited' ? '{{ __('map.status_limited') }}' : '{{ __('map.status_unavailable') }}'">
                                 </span>
-                                <span class="text-xs text-green-700 font-medium">✅ Verified</span>
+                                <span class="text-xs text-green-700 font-medium">{{ __('map.verified_badge') }}</span>
                             </div>
 
                             <p class="text-xs text-orange-500 font-medium mt-2 opacity-0 group-hover:opacity-100 transition-opacity"
                                x-show="seller.latitude && seller.longitude">
-                                Click to see on map →
+                                {{ __('map.click_to_see_on_map') }}
                             </p>
                         </div>
                     </template>
@@ -255,8 +255,8 @@
                                 <path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5" d="M17.657 16.657L13.414 20.9a1.998 1.998 0 01-2.827 0l-4.244-4.243a8 8 0 1111.314 0z"/>
                                 <path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5" d="M15 11a3 3 0 11-6 0 3 3 0 016 0z"/>
                             </svg>
-                            <p class="text-sm font-medium text-stone-500">No sellers found</p>
-                            <p class="text-xs mt-1">Try a different search</p>
+                            <p class="text-sm font-medium text-stone-500">{{ __('map.no_sellers_found') }}</p>
+                            <p class="text-xs mt-1">{{ __('map.try_different_search') }}</p>
                         </div>
                     </template>
 
@@ -268,21 +268,42 @@
         <div class="mt-5 grid grid-cols-3 gap-3">
             <div class="bg-white rounded-xl border border-stone-200 px-4 py-3 text-center">
                 <p class="text-xl font-bold text-orange-600" x-text="sellers.length"></p>
-                <p class="text-xs text-stone-500 mt-0.5">Verified Sellers</p>
+                <p class="text-xs text-stone-500 mt-0.5">{{ __('map.stat_verified_sellers') }}</p>
             </div>
             <div class="bg-white rounded-xl border border-stone-200 px-4 py-3 text-center">
                 <p class="text-xl font-bold text-orange-600" x-text="sellers.reduce((a,s) => a + s.product_count, 0)"></p>
-                <p class="text-xs text-stone-500 mt-0.5">Products Available</p>
+                <p class="text-xs text-stone-500 mt-0.5">{{ __('map.stat_products_available') }}</p>
             </div>
             <div class="bg-white rounded-xl border border-stone-200 px-4 py-3 text-center">
                 <p class="text-xl font-bold text-orange-600">5</p>
-                <p class="text-xs text-stone-500 mt-0.5">Municipalities Covered</p>
+                <p class="text-xs text-stone-500 mt-0.5">{{ __('map.stat_municipalities_covered') }}</p>
             </div>
         </div>
 
     </div>
 
+    {{-- Strings map.js (a plain JS module, no access to Blade's __()) needs
+         for the Leaflet popups. Bisaya nouns don't inflect for plural, so
+         isBisaya just returns the word as-is instead of appending "s". --}}
+    @php
+        $mapTranslations = [
+            'isBisaya'          => app()->getLocale() === 'bsy',
+            'youAreHere'        => __('map.you_are_here'),
+            'accuracyLabel'     => __('map.accuracy_label'),
+            'outsideArea'       => __('map.outside_service_area'),
+            'outsideAreaMsg'    => __('map.outside_area_message'),
+            'lguVerified'       => __('map.lgu_verified'),
+            'noRatingsYet'      => __('map.no_ratings_yet'),
+            'viewStore'         => __('map.view_store'),
+            'statusOpen'        => __('map.status_open'),
+            'statusLimited'     => __('map.status_limited'),
+            'statusUnavailable' => __('map.status_unavailable'),
+            'wordProduct'       => __('map.word_product'),
+        ];
+    @endphp
     <script>
+    window.mapTranslations = @json($mapTranslations);
+
     function marketplaceMap() {
         return {
             sellers: [],
@@ -290,6 +311,11 @@
             loading: true,
             mapInstance: null,
             activeSeller: null,
+
+            // English pluralizes by appending "s"; Bisaya nouns are invariant.
+            pluralize(n, word) {
+                return window.mapTranslations.isBisaya ? word : word + (n === 1 ? '' : 's');
+            },
 
             get filtered() {
                 const q = this.search.toLowerCase().trim();

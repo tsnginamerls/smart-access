@@ -17,6 +17,24 @@ const MIN_ZOOM = 10;
 const MAX_ZOOM = 21;
 const BOUNDS   = L.latLngBounds([8.95, 125.75], [9.50, 126.35]);
 
+// Bisaya/English strings for the popups, set by map.blade.php before this
+// module's exported initMarketplaceMap() is actually called. English
+// fallbacks here only matter if that script tag is ever missing.
+const T = window.mapTranslations ?? {
+    isBisaya: false,
+    youAreHere: 'You are here', accuracyLabel: 'Accuracy',
+    outsideArea: 'Outside service area',
+    outsideAreaMsg: 'You are not in the Carcanmadcarlan area, but you can still browse sellers.',
+    lguVerified: '✅ LGU Verified', noRatingsYet: 'No ratings yet', viewStore: 'View Store →',
+    statusOpen: '🟢 Open', statusLimited: '🟡 Limited', statusUnavailable: '🔴 Unavailable',
+    wordProduct: 'product',
+};
+
+// English pluralizes by appending "s"; Bisaya nouns are invariant.
+function pluralize(n, word) {
+    return T.isBisaya ? word : word + (n === 1 ? '' : 's');
+}
+
 // ── Tile builders ─────────────────────────────────────────────────────────────
 
 function streetTile() {
@@ -202,8 +220,8 @@ window.initMarketplaceMap = function (containerId, sellers) {
                             }),
                             zIndexOffset: 1000,
                         }).addTo(map).bindPopup(
-                            `<div style="font-size:13px;font-weight:600;color:#1c1917;">📍 You are here</div>
-                             <div style="font-size:11px;color:#78716c;margin-top:3px;">Accuracy: ~${Math.round(accuracy)} m</div>`
+                            `<div style="font-size:13px;font-weight:600;color:#1c1917;">📍 ${T.youAreHere}</div>
+                             <div style="font-size:11px;color:#78716c;margin-top:3px;">${T.accuracyLabel}: ~${Math.round(accuracy)} m</div>`
                         );
 
                         // Fly to location (only if within bounds, else show warning)
@@ -216,8 +234,8 @@ window.initMarketplaceMap = function (containerId, sellers) {
                             map.flyTo(CENTER, ZOOM);
                             setTimeout(() => {
                                 locationMarker.setPopupContent(
-                                    `<div style="font-size:13px;font-weight:600;color:#dc2626;">Outside service area</div>
-                                     <div style="font-size:11px;color:#78716c;margin-top:3px;">You are not in the CARCANMADCARLAN area, but you can still browse sellers.</div>`
+                                    `<div style="font-size:13px;font-weight:600;color:#dc2626;">${T.outsideArea}</div>
+                                     <div style="font-size:11px;color:#78716c;margin-top:3px;">${T.outsideAreaMsg}</div>`
                                 ).openPopup();
                             }, 100);
                         }
@@ -280,7 +298,7 @@ window.initMarketplaceMap = function (containerId, sellers) {
         if (!seller.latitude || !seller.longitude) return;
 
         const capColor = { available: '#16a34a', limited: '#d97706', unavailable: '#dc2626' }[seller.capacity_status] ?? '#6b7280';
-        const capLabel = { available: '🟢 Open', limited: '🟡 Limited', unavailable: '🔴 Unavailable' }[seller.capacity_status] ?? '—';
+        const capLabel = { available: T.statusOpen, limited: T.statusLimited, unavailable: T.statusUnavailable }[seller.capacity_status] ?? '—';
         const rating   = seller.avg_rating ? parseFloat(seller.avg_rating).toFixed(1) : null;
         const stars    = Array.from({ length: 5 }, (_, i) =>
             `<span style="color:${i < Math.round(seller.avg_rating || 0) ? '#f59e0b' : '#d1d5db'}">★</span>`
@@ -308,15 +326,15 @@ window.initMarketplaceMap = function (containerId, sellers) {
             <div style="min-width:220px;font-family:system-ui,sans-serif;padding:2px 0;">
                 <p style="font-weight:700;font-size:14px;margin:0 0 6px;color:#1c1917;">${seller.business_name || seller.user_name}</p>
                 <div style="display:flex;flex-wrap:wrap;gap:4px;margin-bottom:6px;">
-                    <span style="font-size:11px;background:#dcfce7;color:#15803d;padding:2px 8px;border-radius:999px;font-weight:600;">✅ LGU Verified</span>
+                    <span style="font-size:11px;background:#dcfce7;color:#15803d;padding:2px 8px;border-radius:999px;font-weight:600;">${T.lguVerified}</span>
                     <span style="font-size:11px;background:${capColor}22;color:${capColor};padding:2px 8px;border-radius:999px;font-weight:600;">${capLabel}</span>
                 </div>
-                <div style="margin-bottom:5px;">${stars} <span style="font-size:11px;color:#9ca3af;">${rating ? rating + ' / 5' : 'No ratings yet'}</span></div>
-                <p style="color:#78716c;font-size:12px;margin:0 0 10px;">📍 ${seller.barangay || seller.address || 'Surigao del Sur'} · ${seller.product_count} product${seller.product_count !== 1 ? 's' : ''}</p>
+                <div style="margin-bottom:5px;">${stars} <span style="font-size:11px;color:#9ca3af;">${rating ? rating + ' / 5' : T.noRatingsYet}</span></div>
+                <p style="color:#78716c;font-size:12px;margin:0 0 10px;">📍 ${seller.barangay || seller.address || 'Surigao del Sur'} · ${seller.product_count} ${pluralize(seller.product_count, T.wordProduct)}</p>
 
                 <a href="/sellers/${seller.id}"
                    style="display:block;text-align:center;background:#ea580c;color:#fff;padding:7px 0;border-radius:8px;text-decoration:none;font-size:12px;font-weight:700;margin-bottom:6px;">
-                   View Store →
+                   ${T.viewStore}
                 </a>
 
                 <div style="display:grid;grid-template-columns:1fr 1fr;gap:5px;">
