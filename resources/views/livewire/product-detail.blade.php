@@ -85,10 +85,10 @@
             </div>
 
             <h1 class="text-2xl sm:text-3xl font-bold text-stone-800 leading-snug mb-1">
-                {{ $product->name_en }}
+                {{ $product->name_bisaya ?: $product->name_en }}
             </h1>
             @if($product->name_bisaya && $product->name_bisaya !== $product->name_en)
-                <p class="text-stone-400 text-sm italic mb-3">"{{ $product->name_bisaya }}" in Bisaya</p>
+                <p class="text-stone-400 text-sm italic mb-3">"{{ $product->name_en }}" in English</p>
             @endif
 
             <div class="flex items-baseline gap-2 mb-5">

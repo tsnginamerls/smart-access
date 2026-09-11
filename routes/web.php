@@ -62,7 +62,6 @@ Route::middleware('auth')->group(function () {
     Route::middleware('role:buyer')->name('buyer.')->group(function () {
         Route::get('/dashboard', fn () => view('buyer.dashboard'))->name('dashboard');
         Route::get('/cart', fn () => view('buyer.cart'))->name('cart');
-        Route::get('/wishlist', fn () => view('buyer.wishlist'))->name('wishlist');
         Route::get('/orders', fn () => view('buyer.orders'))->name('orders');
         Route::get('/orders/{order}', fn (\App\Models\Order $order) => view('buyer.order-detail', compact('order')))->name('order-detail');
         Route::get('/orders/{order}/pay', [PaymentController::class, 'pay'])->name('pay');

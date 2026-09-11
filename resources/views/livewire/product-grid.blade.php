@@ -128,10 +128,6 @@
             <div class="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-4">
                 @foreach($products as $product)
                     <div class="bg-white rounded-2xl border border-stone-200 shadow-sm overflow-hidden hover:shadow-md hover:-translate-y-0.5 transition-all duration-200 group relative">
-                        {{-- Wishlist heart --}}
-                        <div class="absolute top-2 right-2 z-10" @click.stop>
-                            <livewire:wishlist-button :product-id="$product->id" :key="'wl-'.$product->id" />
-                        </div>
                         <a href="{{ route('products.show', $product) }}" class="block">
                         <div class="relative overflow-hidden">
                             @if($product->thumbnail)
@@ -152,9 +148,9 @@
                             @endif
                         </div>
                         <div class="p-3.5">
-                            <p class="text-sm font-semibold text-stone-800 truncate leading-snug">{{ $product->name_en }}</p>
+                            <p class="text-sm font-semibold text-stone-800 truncate leading-snug">{{ $product->name_bisaya ?: $product->name_en }}</p>
                             @if($product->name_bisaya && $product->name_bisaya !== $product->name_en)
-                                <p class="text-xs text-stone-400 truncate leading-snug italic">"{{ $product->name_bisaya }}"</p>
+                                <p class="text-xs text-stone-400 truncate leading-snug italic">"{{ $product->name_en }}"</p>
                             @endif
                             <div class="flex items-center justify-between mt-2">
                                 <span class="text-orange-600 font-bold text-base">₱{{ number_format($product->price, 2) }}</span>
