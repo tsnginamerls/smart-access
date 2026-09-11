@@ -28,4 +28,8 @@ return [
 
     'locale_en' => 'English',
     'locale_bsy' => 'Bisaya',
+
+    'text_size_normal' => 'A',
+    'text_size_large' => 'A+',
+    'text_size_toggle_label' => 'Gidak-on sa Letra',
 ];

@@ -2,7 +2,7 @@
     $site = \App\Models\SiteSetting::current();
 @endphp
 <!DOCTYPE html>
-<html lang="{{ str_replace('_', '-', app()->getLocale()) }}" class="h-full">
+<html lang="{{ str_replace('_', '-', app()->getLocale()) }}" class="h-full {{ ($textSize ?? 'normal') === 'large' ? 'text-size-large' : '' }}">
 <head>
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
@@ -216,6 +216,18 @@
                         </a>
                     </div>
 
+                    {{-- Text-size toggle (Normal / Large), remembered in session --}}
+                    <div class="hidden sm:flex items-center bg-stone-100 rounded-full p-0.5 text-xs font-semibold shrink-0" aria-label="{{ __('nav.text_size_toggle_label') }}">
+                        <a href="{{ route('text-size.switch', 'normal') }}"
+                           class="px-2.5 py-1 rounded-full transition-colors {{ ($textSize ?? 'normal') === 'normal' ? 'bg-white text-orange-600 shadow-sm' : 'text-stone-500 hover:text-stone-700' }}">
+                            {{ __('nav.text_size_normal') }}
+                        </a>
+                        <a href="{{ route('text-size.switch', 'large') }}"
+                           class="px-2.5 py-1 rounded-full transition-colors text-base {{ ($textSize ?? 'normal') === 'large' ? 'bg-white text-orange-600 shadow-sm' : 'text-stone-500 hover:text-stone-700' }}">
+                            {{ __('nav.text_size_large') }}
+                        </a>
+                    </div>
+
                     {{-- Mobile menu toggle --}}
                     <button @click="mobileOpen = !mobileOpen"
                             class="md:hidden p-2 rounded-lg text-stone-500 hover:bg-stone-100 transition-colors">
@@ -253,6 +265,18 @@
                 <a href="{{ route('locale.switch', 'en') }}"
                    class="flex-1 text-center py-2 rounded-xl text-sm font-semibold transition-colors {{ app()->getLocale() === 'en' ? 'bg-orange-600 text-white' : 'bg-stone-100 text-stone-600' }}">
                     {{ __('nav.locale_en') }}
+                </a>
+            </div>
+
+            {{-- Text-size toggle --}}
+            <div class="flex items-center gap-2 px-3 pt-2" aria-label="{{ __('nav.text_size_toggle_label') }}">
+                <a href="{{ route('text-size.switch', 'normal') }}"
+                   class="flex-1 text-center py-2 rounded-xl text-sm font-semibold transition-colors {{ ($textSize ?? 'normal') === 'normal' ? 'bg-orange-600 text-white' : 'bg-stone-100 text-stone-600' }}">
+                    {{ __('nav.text_size_normal') }}
+                </a>
+                <a href="{{ route('text-size.switch', 'large') }}"
+                   class="flex-1 text-center py-2 rounded-xl text-base font-semibold transition-colors {{ ($textSize ?? 'normal') === 'large' ? 'bg-orange-600 text-white' : 'bg-stone-100 text-stone-600' }}">
+                    {{ __('nav.text_size_large') }}
                 </a>
             </div>
         </div>
