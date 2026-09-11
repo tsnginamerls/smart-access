@@ -62,22 +62,34 @@ class WebAuthController extends Controller
                 'password'    => 'required|string|min:8|confirmed',
                 'role'        => 'required|in:buyer,seller',
                 'avatar'      => 'nullable|image|mimes:jpeg,png,jpg,webp|max:2048',
+                'id_type'     => 'required|in:' . implode(',', array_keys(User::ID_TYPES)),
+                'id_number'   => 'required|string|max:50',
+                'id_document' => 'required|file|mimes:jpeg,png,jpg,pdf|max:5120',
             ]);
 
             $user = User::create([
-                'name'        => $data['name'],
-                'phone'       => $data['phone'],
-                'email'       => $data['email'] ?? null,
-                'password'    => $data['password'],
-                'role'        => $data['role'],
-                'avatar'      => $request->hasFile('avatar')
-                                     ? $request->file('avatar')->store('avatars', 'public')
-                                     : null,
+                'name'             => $data['name'],
+                'phone'            => $data['phone'],
+                'email'            => $data['email'] ?? null,
+                'password'         => $data['password'],
+                'role'             => $data['role'],
+                'avatar'           => $request->hasFile('avatar')
+                                          ? $request->file('avatar')->store('avatars', 'public')
+                                          : null,
+                'id_type'          => $data['id_type'],
+                'id_number'        => $data['id_number'],
+                // Private disk — a government ID scan must never be reachable by
+                // a guessable public URL. Only served back via an admin-only route.
+                'id_document_path' => $request->file('id_document')->store('id-documents', 'local'),
             ]);
+            // Excluded from $fillable so a registrant can't set it themselves.
+            $user->forceFill(['id_verification_status' => 'pending'])->save();
 
             if ($user->isSeller()) {
                 Seller::create(['user_id' => $user->id]);
             }
+
+            AuditService::log('auth.register', "New buyer registered: {$user->name} (phone: {$user->phone})", $user);
 
             Auth::login($user);
             $request->session()->regenerate();
@@ -113,17 +125,24 @@ class WebAuthController extends Controller
                 'dti_cert'           => 'nullable|file|mimes:jpeg,png,jpg,pdf|max:5120',
                 'sanitary_permit'    => 'nullable|file|mimes:jpeg,png,jpg,pdf|max:5120',
                 'barangay_clearance' => 'nullable|file|mimes:jpeg,png,jpg,pdf|max:5120',
+                'id_type'            => 'required|in:' . implode(',', array_keys(User::ID_TYPES)),
+                'id_number'          => 'required|string|max:50',
+                'id_document'        => 'required|file|mimes:jpeg,png,jpg,pdf|max:5120',
             ]);
 
             $user = User::create([
-                'name'        => $data['name'],
-                'phone'       => $data['phone'],
-                'password'    => $data['password'],
-                'role'        => 'seller',
-                'avatar'      => $request->hasFile('avatar')
-                                     ? $request->file('avatar')->store('avatars', 'public')
-                                     : null,
+                'name'             => $data['name'],
+                'phone'            => $data['phone'],
+                'password'         => $data['password'],
+                'role'             => 'seller',
+                'avatar'           => $request->hasFile('avatar')
+                                          ? $request->file('avatar')->store('avatars', 'public')
+                                          : null,
+                'id_type'          => $data['id_type'],
+                'id_number'        => $data['id_number'],
+                'id_document_path' => $request->file('id_document')->store('id-documents', 'local'),
             ]);
+            $user->forceFill(['id_verification_status' => 'pending'])->save();
 
             Seller::create([
                 'user_id'                 => $user->id,

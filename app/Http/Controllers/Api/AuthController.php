@@ -24,15 +24,23 @@ class AuthController extends Controller
             'phone'       => 'required|string|unique:users,phone',
             'password'    => 'required|string|min:8|confirmed',
             'role'        => 'required|in:buyer,seller',
+            'id_type'     => 'required|in:' . implode(',', array_keys(User::ID_TYPES)),
+            'id_number'   => 'required|string|max:50',
+            'id_document' => 'required|file|mimes:jpeg,png,jpg,pdf|max:5120',
         ]);
 
         $user = User::create([
-            'name'        => $data['name'],
-            'email'       => $data['email'] ?? null,
-            'phone'       => $data['phone'],
-            'password'    => $data['password'],
-            'role'        => $data['role'],
+            'name'             => $data['name'],
+            'email'            => $data['email'] ?? null,
+            'phone'            => $data['phone'],
+            'password'         => $data['password'],
+            'role'             => $data['role'],
+            'id_type'          => $data['id_type'],
+            'id_number'        => $data['id_number'],
+            'id_document_path' => $request->file('id_document')->store('id-documents', 'local'),
         ]);
+        // Excluded from $fillable so a registrant can't set it themselves.
+        $user->forceFill(['id_verification_status' => 'pending'])->save();
 
         if ($user->isSeller()) {
             Seller::create(['user_id' => $user->id]);

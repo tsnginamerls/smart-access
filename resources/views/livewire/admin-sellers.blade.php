@@ -184,9 +184,10 @@
     @php
         $s   = $viewingSeller;
         $docs = [
-            ['path' => $s->dti_cert_path,           'label' => 'DTI Certificate',    'icon' => '🏛'],
-            ['path' => $s->sanitary_permit_path,    'label' => 'Sanitary Permit',    'icon' => '🧾'],
-            ['path' => $s->barangay_clearance_path, 'label' => 'Barangay Clearance', 'icon' => '📋'],
+            ['path' => $s->dti_cert_path,           'label' => 'DTI Certificate',    'icon' => '🏛', 'url' => $s->dti_cert_path ? asset('storage/' . $s->dti_cert_path) : null],
+            ['path' => $s->sanitary_permit_path,    'label' => 'Sanitary Permit',    'icon' => '🧾', 'url' => $s->sanitary_permit_path ? asset('storage/' . $s->sanitary_permit_path) : null],
+            ['path' => $s->barangay_clearance_path, 'label' => 'Barangay Clearance', 'icon' => '📋', 'url' => $s->barangay_clearance_path ? asset('storage/' . $s->barangay_clearance_path) : null],
+            ['path' => $s->user->id_document_path,  'label' => 'Government ID',      'icon' => '🪪', 'url' => $s->user->id_document_path ? route('admin.users.id-document', $s->user) : null],
         ];
         $imageExts = ['jpg','jpeg','png','gif','webp'];
     @endphp
@@ -251,10 +252,12 @@
                     <p class="text-[10px] font-bold text-stone-400 uppercase tracking-widest mb-3">Identity &amp; Contact</p>
                     <div class="grid grid-cols-2 sm:grid-cols-4 gap-2">
                         @foreach([
-                            ['Phone',    $s->user->phone    ?? '—'],
-                            ['Email',    $s->user->email    ?? '—'],
-                            ['Address',  $s->address        ?? '—'],
-                            ['Seller ID','#' . $s->id],
+                            ['Phone',      $s->user->phone ?? '—'],
+                            ['Email',      $s->user->email ?? '—'],
+                            ['Address',    $s->address ?? '—'],
+                            ['Seller ID',  '#' . $s->id],
+                            ['ID Type',    \App\Models\User::ID_TYPES[$s->user->id_type] ?? '—'],
+                            ['ID Number',  $s->user->id_number ?? '—'],
                         ] as [$lbl, $val])
                             <div class="bg-stone-50 rounded-xl p-3 min-w-0">
                                 <p class="text-[10px] text-stone-400 mb-0.5">{{ $lbl }}</p>
@@ -364,7 +367,7 @@
                             @foreach($docs as $doc)
                                 @if(!empty($doc['path']))
                                     @php
-                                        $url = asset('storage/' . $doc['path']);
+                                        $url = $doc['url'];
                                         $ext = strtolower(pathinfo($doc['path'], PATHINFO_EXTENSION));
                                         $isImage = in_array($ext, $imageExts);
                                     @endphp

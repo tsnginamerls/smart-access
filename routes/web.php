@@ -1,5 +1,6 @@
 <?php
 
+use App\Http\Controllers\Admin\AdminDocumentController;
 use App\Http\Controllers\Api\ProductController;
 use App\Http\Controllers\Web\AdminSettingsController;
 use App\Http\Controllers\Web\LocaleController;
@@ -91,6 +92,8 @@ Route::middleware('auth')->group(function () {
     Route::prefix('admin')->middleware('role:admin')->name('admin.')->group(function () {
         Route::get('/dashboard', fn () => view('admin.dashboard'))->name('dashboard');
         Route::get('/sellers', fn () => view('admin.sellers'))->name('sellers');
+        Route::get('/buyers', fn () => view('admin.buyers'))->name('buyers');
+        Route::get('/users/{user}/id-document', [AdminDocumentController::class, 'idDocument'])->name('users.id-document');
         Route::get('/analytics', fn () => view('admin.analytics'))->name('analytics');
         Route::get('/products', fn () => view('admin.products'))->name('products');
         Route::get('/audit-log', fn () => view('admin.audit-log'))->name('audit-log');

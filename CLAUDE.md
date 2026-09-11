@@ -50,6 +50,7 @@ php artisan storage:link
 | Role middleware | `app/Http/Middleware/RoleMiddleware.php` |
 | SMS service | `app/Services/SmsService.php` |
 | OTP service | `app/Services/OtpService.php` |
+| Admin document viewer (private ID uploads) | `app/Http/Controllers/Admin/AdminDocumentController.php` |
 | Livewire components | `app/Livewire/` |
 | Blade views | `resources/views/` |
 | Blade layouts | `resources/views/components/layouts/` |
@@ -60,7 +61,8 @@ php artisan storage:link
 - **Three layouts:** `app` (public), `guest` (auth forms), `dashboard` (seller/admin panels)
 - **API + web dual mode:** Sanctum protects API; web routes use standard `auth` middleware
 - **Livewire components** handle real-time product grid, seller dashboard, and admin seller verification
-- **Alpine.js** handles client-side auth flow (login/register forms call the API directly, store token in localStorage)
+- **Alpine.js** drives client-side UI state (form toggles, dropdowns); login/register are plain server-rendered forms POSTing to `WebAuthController` (not the JSON API — `Api\AuthController` is a separate token-based surface, e.g. for a future mobile client)
+- **Registration requires a government ID** (buyers and sellers): `id_type`, `id_number`, and a photo/PDF upload, validated in `WebAuthController` and `Api\AuthController`. The file is stored on the **private** `local` disk (never the public one) and is only viewable via the admin-only `admin.users.id-document` route. New accounts start `id_verification_status = 'pending'`; admin reviews at `/admin/buyers` (buyers) or within the existing seller review modal at `/admin/sellers` (a seller's ID is confirmed/rejected together with their business docs, one action).
 - **SMS alerts** fire on order creation and harvest season changes via `SmsService`
 - **QR codes** generated at product creation time, stored in `public/storage/qrcodes/`
 - **Multilingual** product fields: `name_en`, `name_fil`, `name_bisaya` — locale resolved via `app()->getLocale()`
@@ -71,6 +73,7 @@ php artisan storage:link
 | Authenticity Seal | `AuthenticitySeal` model + QR via `simplesoftwareio` |
 | Harvest Calendar | `harvest_calendar` table + `HarvestAlert` subscriptions |
 | Co-op Group Orders | `is_group_order` + `group_order_id` on `orders` table |
+| Government ID Verification | `id_*` columns on `users` + admin review at `/admin/buyers` and `/admin/sellers` |
 | SMS Order Alerts | `SmsService::send()` called in `OrderController::store()` |
 | OTP Login | `OtpService` + `otp_codes` table |
 

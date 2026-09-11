@@ -48,6 +48,18 @@ class AdminSellers extends Component
             'rejection_reason' => null,
         ]);
 
+        // Approving the seller also confirms the government ID they
+        // submitted at registration — one review action covers both.
+        // forceFill(): these id_* review fields are deliberately excluded
+        // from $fillable (a registrant must never be able to self-verify),
+        // so admin-side writes have to bypass that guard explicitly.
+        $seller->user->forceFill([
+            'id_verification_status' => 'verified',
+            'id_verified_at'         => now(),
+            'id_verified_by'         => Auth::id(),
+            'id_rejection_reason'    => null,
+        ])->save();
+
         AuditService::log(
             'seller.approved',
             "Admin approved seller: {$seller->user->name} (#{$seller->id})",
@@ -89,6 +101,11 @@ class AdminSellers extends Component
             'lgu_verified'     => false,
             'rejection_reason' => $this->rejectionReason,
         ]);
+
+        $seller->user->forceFill([
+            'id_verification_status' => 'rejected',
+            'id_rejection_reason'    => $this->rejectionReason,
+        ])->save();
 
         AuditService::log(
             'seller.rejected',

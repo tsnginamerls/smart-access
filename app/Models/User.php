@@ -4,6 +4,7 @@ namespace App\Models;
 
 use Database\Factories\UserFactory;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
+use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Database\Eloquent\Relations\HasMany;
 use Illuminate\Database\Eloquent\Relations\HasOne;
 use Illuminate\Database\Eloquent\SoftDeletes;
@@ -16,9 +17,26 @@ class User extends Authenticatable
     /** @use HasFactory<UserFactory> */
     use HasApiTokens, HasFactory, Notifiable, SoftDeletes;
 
+    /** Accepted government-ID types for registration verification. */
+    public const ID_TYPES = [
+        'national_id'    => 'Philippine National ID (PhilSys)',
+        'drivers_license' => "Driver's License",
+        'passport'        => 'Passport',
+        'umid'            => 'UMID',
+        'voters_id'       => "Voter's ID / Certificate",
+        'philhealth_id'   => 'PhilHealth ID',
+        'postal_id'       => 'Postal ID',
+        'sss_id'          => 'SSS ID',
+        'other'           => 'Other valid government ID',
+    ];
+
     protected $fillable = [
         'name', 'email', 'phone', 'password', 'role', 'avatar',
         'phone_verified_at',
+        // User-supplied at registration; the review fields below
+        // (id_verification_status, id_verified_at, id_verified_by,
+        // id_rejection_reason) are admin-only and deliberately excluded.
+        'id_type', 'id_number', 'id_document_path',
     ];
 
     protected $hidden = ['password', 'remember_token'];
@@ -29,16 +47,23 @@ class User extends Authenticatable
             'email_verified_at' => 'datetime',
             'phone_verified_at' => 'datetime',
             'password' => 'hashed',
+            'id_verified_at' => 'datetime',
         ];
     }
 
     public function isBuyer(): bool { return $this->role === 'buyer'; }
     public function isSeller(): bool { return $this->role === 'seller'; }
     public function isAdmin(): bool { return $this->role === 'admin'; }
+    public function isIdVerified(): bool { return $this->id_verification_status === 'verified'; }
 
     public function seller(): HasOne
     {
         return $this->hasOne(Seller::class);
+    }
+
+    public function idVerifier(): BelongsTo
+    {
+        return $this->belongsTo(User::class, 'id_verified_by');
     }
 
     public function orders(): HasMany

@@ -106,6 +106,43 @@
             </div>
         </div>
 
+        {{-- ID Verification --}}
+        <div class="bg-stone-50 border border-stone-200 rounded-xl p-3.5">
+            <p class="text-[0.8125rem] font-semibold text-stone-700 mb-0.5">
+                Identity verification <span class="text-orange-500">*</span>
+            </p>
+            <p class="text-[11px] text-stone-400 mb-3 leading-relaxed">
+                Required so admin can confirm you're a real person, not a scam account. Reviewed after you sign up — you can browse right away.
+            </p>
+
+            <div class="grid grid-cols-2 gap-3 mb-3">
+                <div>
+                    <label class="block text-[0.75rem] font-medium text-stone-600 mb-1">ID type</label>
+                    <select name="id_type" required
+                            class="w-full border {{ $errors->has('id_type') ? 'border-red-400 bg-red-50' : 'border-stone-200 bg-white' }} rounded-lg px-2.5 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-orange-500/20 focus:border-orange-400 transition-all">
+                        <option value="">Select ID…</option>
+                        @foreach(\App\Models\User::ID_TYPES as $value => $label)
+                            <option value="{{ $value }}" {{ old('id_type') === $value ? 'selected' : '' }}>{{ $label }}</option>
+                        @endforeach
+                    </select>
+                    @error('id_type') <p class="text-[10px] text-red-600 mt-1">{{ $message }}</p> @enderror
+                </div>
+                <div>
+                    <label class="block text-[0.75rem] font-medium text-stone-600 mb-1">ID number</label>
+                    <input name="id_number" type="text" value="{{ old('id_number') }}" required
+                           placeholder="e.g. 1234-5678-9012"
+                           class="w-full border {{ $errors->has('id_number') ? 'border-red-400 bg-red-50' : 'border-stone-200 bg-white' }} rounded-lg px-2.5 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-orange-500/20 focus:border-orange-400 transition-all">
+                    @error('id_number') <p class="text-[10px] text-red-600 mt-1">{{ $message }}</p> @enderror
+                </div>
+            </div>
+
+            <label class="block text-[0.75rem] font-medium text-stone-600 mb-1">Photo of your ID</label>
+            <input name="id_document" type="file" accept=".jpg,.jpeg,.png,.pdf" required
+                   class="w-full text-xs text-stone-600 file:mr-3 file:py-1.5 file:px-3 file:rounded-lg file:border-0 file:text-xs file:font-semibold file:bg-orange-100 file:text-orange-700 hover:file:bg-orange-200 border {{ $errors->has('id_document') ? 'border-red-400 bg-red-50' : 'border-stone-200 bg-white' }} rounded-lg py-1.5">
+            <p class="text-[10px] text-stone-400 mt-1">JPG, PNG, or PDF — max 5MB. Kept private, visible only to admin.</p>
+            @error('id_document') <p class="text-[10px] text-red-600 mt-1">{{ $message }}</p> @enderror
+        </div>
+
         {{-- Password --}}
         <div>
             <label class="block text-[0.8125rem] font-semibold text-stone-700 mb-1.5">
