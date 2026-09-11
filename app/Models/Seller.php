@@ -71,4 +71,60 @@ class Seller extends Model
 
         return (int) round($completionScore + $ratingScore + $revenueScore);
     }
+
+    /**
+     * Number of distinct completed orders that include at least one of this
+     * seller's products (not order_items — a seller with 3 items in one
+     * order has completed 1 order, not 3).
+     */
+    public function completedOrderCount(): int
+    {
+        return $this->orderItems()
+            ->whereHas('order', fn ($q) => $q->where('status', 'completed'))
+            ->distinct('order_id')
+            ->count('order_id');
+    }
+
+    public function averageRating(): float
+    {
+        return round(Review::whereHas('product', fn ($q) => $q->where('seller_id', $this->id))->avg('rating') ?? 0, 1);
+    }
+
+    /**
+     * Buyer-facing trust score (panel feedback: trust/safety research cited
+     * in the roadmap). Deliberately a simple, documented weighted sum
+     * rather than a black-box formula — it's a thing a capstone panel can
+     * ask about and get a straight answer to:
+     *   - LGU-verified business:        30 pts
+     *   - ID-verified account owner:    20 pts
+     *   - Completed orders (capped):    up to 30 pts (2 pts each, caps at 15 orders)
+     *   - Average product rating:       up to 20 pts (rating/5 * 20)
+     * This is separate from growthScore(), which measures seller
+     * performance/revenue for the seller's own dashboard — trustScore()
+     * measures what a buyer should see before they order.
+     */
+    public function trustScore(): int
+    {
+        $lguPoints   = $this->lgu_verified ? 30 : 0;
+        $idPoints    = $this->user->isIdVerified() ? 20 : 0;
+        $orderPoints = min(30, $this->completedOrderCount() * 2);
+        $ratingPoints = ($this->averageRating() / 5) * 20;
+
+        return (int) round($lguPoints + $idPoints + $orderPoints + $ratingPoints);
+    }
+
+    /**
+     * Which trust badges this seller has actually earned, for conditional
+     * rendering — never show an unearned/empty-state badge.
+     */
+    public function trustBadges(): array
+    {
+        $orderCount = $this->completedOrderCount();
+
+        return [
+            'lgu_verified' => (bool) $this->lgu_verified,
+            'id_verified'  => $this->user->isIdVerified(),
+            'orders_completed' => $orderCount >= 5 ? $orderCount : null,
+        ];
+    }
 }
