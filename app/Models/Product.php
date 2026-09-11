@@ -7,6 +7,7 @@ use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Database\Eloquent\Relations\HasMany;
 use Illuminate\Database\Eloquent\Relations\HasOne;
 use Illuminate\Database\Eloquent\SoftDeletes;
+use Illuminate\Support\Facades\Cache;
 
 class Product extends Model
 {
@@ -139,6 +140,69 @@ class Product extends Model
         if ($productIds->isEmpty()) {
             return collect();
         }
+
+        return static::with(['seller.user', 'images'])
+            ->where('active', true)
+            ->whereIn('id', $productIds)
+            ->get()
+            ->sortBy(fn ($p) => $productIds->search($p->id))
+            ->values();
+    }
+
+    /**
+     * Data-driven "Trending" products (panel feedback item 9's more literal
+     * reading — surface real activity instead of only the admin-toggled
+     * `featured` flag, which this is additive to, not a replacement for).
+     *
+     * Ranked by a weighted score over a rolling window: an order is worth
+     * more than a view (5x) since it's a much stronger signal of interest.
+     * The score computation (not the product hydration) is cached for a
+     * short TTL — it touches product_views and order_items, two tables
+     * that both grow continuously, so it shouldn't run on every homepage
+     * load.
+     *
+     * This is a plain static method rather than a query scope (like
+     * Product::recentlyViewedFor()) because the score comes from
+     * aggregating two unrelated tables, which isn't expressible as clauses
+     * added to a single Eloquent query.
+     */
+    public static function trending(int $days = 7, int $limit = 6): \Illuminate\Support\Collection
+    {
+        $cacheKey = "trending_products:{$days}d:{$limit}";
+
+        $productIds = Cache::remember($cacheKey, now()->addMinutes(15), function () use ($days, $limit) {
+            $since = now()->subDays($days);
+
+            $viewCounts = ProductView::query()
+                ->where('viewed_at', '>=', $since)
+                ->selectRaw('product_id, COUNT(*) as c')
+                ->groupBy('product_id')
+                ->pluck('c', 'product_id');
+
+            $orderCounts = OrderItem::query()
+                ->where('created_at', '>=', $since)
+                ->selectRaw('product_id, COUNT(*) as c')
+                ->groupBy('product_id')
+                ->pluck('c', 'product_id');
+
+            $scores = [];
+            foreach ($viewCounts as $productId => $count) {
+                $scores[$productId] = ($scores[$productId] ?? 0) + $count;
+            }
+            foreach ($orderCounts as $productId => $count) {
+                $scores[$productId] = ($scores[$productId] ?? 0) + ($count * 5);
+            }
+
+            arsort($scores);
+
+            return array_slice(array_keys($scores), 0, $limit);
+        });
+
+        if (empty($productIds)) {
+            return collect();
+        }
+
+        $productIds = collect($productIds);
 
         return static::with(['seller.user', 'images'])
             ->where('active', true)
