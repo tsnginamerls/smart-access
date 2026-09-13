@@ -9,24 +9,24 @@
                 <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z"/>
             </svg>
             <input wire:model.live.debounce.300ms="search" type="search"
-                   placeholder="Search products, local names…"
+                   placeholder="{{ __('product_grid.search_placeholder') }}"
                    class="w-full pl-9 pr-4 py-2.5 border border-stone-300 rounded-xl text-sm focus:outline-none focus:ring-2 focus:ring-orange-400 focus:border-transparent bg-white">
         </div>
 
         <select wire:model.live="categoryId"
                 class="border border-stone-300 rounded-xl px-3 py-2.5 text-sm focus:outline-none focus:ring-2 focus:ring-orange-400 focus:border-transparent bg-white">
-            <option value="">All Categories</option>
+            <option value="">{{ __('product_grid.all_categories') }}</option>
             @foreach($categories as $cat)
-                <option value="{{ $cat->id }}">{{ $cat->icon ?? '' }} {{ $cat->name_en }}</option>
+                <option value="{{ $cat->id }}">{{ $cat->icon ?? '' }} {{ $cat->name_bisaya ?: $cat->name_en }}</option>
             @endforeach
         </select>
 
         <select wire:model.live="sortBy"
                 class="border border-stone-300 rounded-xl px-3 py-2.5 text-sm focus:outline-none focus:ring-2 focus:ring-orange-400 focus:border-transparent bg-white">
-            <option value="latest">Newest First</option>
-            <option value="price_asc">Price: Low to High</option>
-            <option value="price_desc">Price: High to Low</option>
-            <option value="name">Name A–Z</option>
+            <option value="latest">{{ __('product_grid.sort_newest') }}</option>
+            <option value="price_asc">{{ __('product_grid.sort_price_asc') }}</option>
+            <option value="price_desc">{{ __('product_grid.sort_price_desc') }}</option>
+            <option value="name">{{ __('product_grid.sort_name') }}</option>
         </select>
     </div>
 
@@ -44,18 +44,18 @@
         <label class="flex items-center gap-2 text-sm cursor-pointer bg-white border rounded-xl px-3 py-2 transition-colors select-none
                       {{ $inStockOnly ? 'border-green-400 bg-green-50 text-green-700' : 'border-stone-300 text-stone-600 hover:border-orange-400' }}">
             <input wire:model.live="inStockOnly" type="checkbox" class="accent-orange-600">
-            In Stock Only
+            {{ __('product_grid.in_stock_only') }}
         </label>
 
         <label class="flex items-center gap-2 text-sm cursor-pointer bg-white border rounded-xl px-3 py-2 transition-colors select-none
                       {{ $seasonal ? 'border-orange-400 bg-orange-50 text-orange-700' : 'border-stone-300 text-stone-600 hover:border-orange-400' }}">
             <input wire:model.live="seasonal" type="checkbox" class="accent-orange-600">
-            🌿 Seasonal
+            🌿 {{ __('product_grid.seasonal') }}
         </label>
 
         @if(count($activeFilters) > 0)
             <button wire:click="clearFilters" class="text-xs text-stone-400 hover:text-red-500 transition-colors ml-auto">
-                Clear all filters ×
+                {{ __('product_grid.clear_all_filters') }} ×
             </button>
         @endif
     </div>
@@ -71,22 +71,22 @@
             @endif
             @if($categoryId)
                 <button wire:click="$set('categoryId',null)" class="flex items-center gap-1.5 bg-orange-100 text-orange-700 text-xs font-medium px-3 py-1.5 rounded-full hover:bg-orange-200 transition-colors">
-                    {{ $categories->firstWhere('id', $categoryId)?->name_en }} ×
+                    {{ $categories->firstWhere('id', $categoryId)?->name_bisaya ?: $categories->firstWhere('id', $categoryId)?->name_en }} ×
                 </button>
             @endif
             @if($minPrice || $maxPrice)
                 <button wire:click="$set('minPrice',''); $set('maxPrice','')" class="flex items-center gap-1.5 bg-blue-100 text-blue-700 text-xs font-medium px-3 py-1.5 rounded-full hover:bg-blue-200 transition-colors">
-                    ₱{{ $minPrice ?: '0' }} – {{ $maxPrice ? '₱'.$maxPrice : 'any' }} ×
+                    ₱{{ $minPrice ?: '0' }} – {{ $maxPrice ? '₱'.$maxPrice : __('product_grid.any_price') }} ×
                 </button>
             @endif
             @if($inStockOnly)
                 <button wire:click="$set('inStockOnly',false)" class="flex items-center gap-1.5 bg-green-100 text-green-700 text-xs font-medium px-3 py-1.5 rounded-full hover:bg-green-200 transition-colors">
-                    In stock only ×
+                    {{ __('product_grid.in_stock_only') }} ×
                 </button>
             @endif
             @if($seasonal)
                 <button wire:click="$set('seasonal',false)" class="flex items-center gap-1.5 bg-green-100 text-green-700 text-xs font-medium px-3 py-1.5 rounded-full hover:bg-green-200 transition-colors">
-                    Seasonal only ×
+                    {{ __('product_grid.seasonal') }} ×
                 </button>
             @endif
         </div>
@@ -115,12 +115,12 @@
                 <div class="w-20 h-20 rounded-2xl bg-stone-100 flex items-center justify-center mx-auto mb-5">
                     <svg class="w-10 h-10 text-stone-300" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z"/></svg>
                 </div>
-                <p class="text-stone-700 font-semibold text-lg mb-1">No products found</p>
-                <p class="text-stone-400 text-sm mb-6">Try adjusting your search or filters</p>
+                <p class="text-stone-700 font-semibold text-lg mb-1">{{ __('product_grid.no_products_found') }}</p>
+                <p class="text-stone-400 text-sm mb-6">{{ __('product_grid.try_adjusting_filters') }}</p>
                 @if($search || $categoryId || $seasonal)
                     <button wire:click="$set('search',''); $set('categoryId', null); $set('seasonal', false)"
                             class="bg-orange-600 text-white rounded-xl px-5 py-2.5 font-semibold text-sm hover:bg-orange-700 active:scale-95 transition-all">
-                        Clear all filters
+                        {{ __('product_grid.clear_all_filters') }}
                     </button>
                 @endif
             </div>
@@ -141,10 +141,10 @@
                                 </div>
                             @endif
                             @if($product->featured)
-                                <span class="absolute top-2 left-2 bg-orange-500 text-white text-[10px] font-bold px-2 py-0.5 rounded-full uppercase tracking-wide">Featured</span>
+                                <span class="absolute top-2 left-2 bg-orange-500 text-white text-[10px] font-bold px-2 py-0.5 rounded-full uppercase tracking-wide">{{ __('product_grid.badge_featured') }}</span>
                             @endif
                             @if($product->seasonal)
-                                <span class="absolute bottom-2 left-2 bg-green-500 text-white text-[10px] font-bold px-2 py-0.5 rounded-full">Seasonal</span>
+                                <span class="absolute bottom-2 left-2 bg-green-500 text-white text-[10px] font-bold px-2 py-0.5 rounded-full">{{ __('product_grid.badge_seasonal') }}</span>
                             @endif
                         </div>
                         <div class="p-3.5">
@@ -155,9 +155,9 @@
                             <div class="flex items-center justify-between mt-2">
                                 <span class="text-orange-600 font-bold text-base">₱{{ number_format($product->price, 2) }}</span>
                                 @if($product->stock <= 5 && $product->stock > 0)
-                                    <span class="text-[10px] bg-red-100 text-red-600 px-1.5 py-0.5 rounded-full font-medium">Low stock</span>
+                                    <span class="text-[10px] bg-red-100 text-red-600 px-1.5 py-0.5 rounded-full font-medium">{{ __('product_grid.badge_low_stock') }}</span>
                                 @elseif($product->stock === 0)
-                                    <span class="text-[10px] bg-stone-100 text-stone-500 px-1.5 py-0.5 rounded-full">Sold out</span>
+                                    <span class="text-[10px] bg-stone-100 text-stone-500 px-1.5 py-0.5 rounded-full">{{ __('product_grid.badge_sold_out') }}</span>
                                 @endif
                             </div>
                             <div class="flex items-center gap-1 mt-1.5">
