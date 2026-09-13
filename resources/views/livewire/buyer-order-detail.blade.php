@@ -213,4 +213,73 @@
         </div>
         </div>
     </div>
+
+    {{-- Dispute / report an issue --}}
+    @if($order->dispute)
+        @php
+            $disputeStyle = match($order->dispute->status) {
+                'resolved'  => ['bg-green-50 border-green-200', 'text-green-700 bg-green-100', __('disputes.status_resolved')],
+                'dismissed' => ['bg-stone-50 border-stone-200', 'text-stone-500 bg-stone-100', __('disputes.status_dismissed')],
+                default     => ['bg-amber-50 border-amber-200', 'text-amber-700 bg-amber-100', __('disputes.status_open')],
+            };
+        @endphp
+        <div class="rounded-2xl border p-5 mt-4 {{ $disputeStyle[0] }}">
+            <div class="flex items-center justify-between gap-3 mb-2">
+                <h3 class="font-semibold text-stone-800 text-sm flex items-center gap-2">
+                    <svg class="w-4 h-4 text-stone-500" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M3 3v1.5M3 21v-6m0 0l2.77-.693a9 9 0 016.208.682l.108.054a9 9 0 006.086.71l3.114-.732a48.524 48.524 0 01-.005-10.499l-3.11.732a9 9 0 01-6.085-.711l-.108-.054a9 9 0 00-6.208-.682L3 4.5M3 15V4.5"/></svg>
+                    {{ __('disputes.report_issue') }}
+                </h3>
+                <span class="px-2.5 py-1 rounded-full text-xs font-semibold {{ $disputeStyle[1] }}">{{ $disputeStyle[2] }}</span>
+            </div>
+            <p class="text-sm text-stone-600">{{ $order->dispute->reason }}</p>
+            <p class="text-xs text-stone-400 mt-1">{{ __('disputes.filed_on', ['date' => $order->dispute->created_at->format('M d, Y')]) }}</p>
+
+            @if($order->dispute->status !== 'open' && $order->dispute->resolution_note)
+                <div class="mt-3 pt-3 border-t border-stone-200/60">
+                    <p class="text-xs font-semibold text-stone-500 uppercase tracking-wide mb-1">{{ __('disputes.resolution_note_label') }}</p>
+                    <p class="text-sm text-stone-700">{{ $order->dispute->resolution_note }}</p>
+                </div>
+            @endif
+        </div>
+    @elseif($this->canFileDispute())
+        <div class="rounded-2xl border border-stone-200 bg-white p-5 mt-4 flex items-center justify-between gap-4 flex-wrap">
+            <div>
+                <h3 class="font-semibold text-stone-800 text-sm">{{ __('disputes.had_a_problem') }}</h3>
+                <p class="text-xs text-stone-400 mt-0.5">{{ __('disputes.had_a_problem_desc') }}</p>
+            </div>
+            <button wire:click="openDisputeForm"
+                    class="shrink-0 px-4 py-2 rounded-xl text-sm font-medium border border-red-200 text-red-600 hover:bg-red-50 transition-colors">
+                {{ __('disputes.report_issue') }}
+            </button>
+        </div>
+
+        @if($showDisputeForm)
+            <div x-data class="fixed inset-0 bg-black/40 backdrop-blur-sm z-50 flex items-center justify-center p-4"
+                 x-transition:enter="transition ease-out duration-200" x-transition:enter-start="opacity-0" x-transition:enter-end="opacity-100">
+                <div class="bg-white rounded-2xl shadow-2xl p-6 max-w-md w-full" @click.stop>
+                    <div class="w-12 h-12 bg-red-100 rounded-full flex items-center justify-center mx-auto mb-4">
+                        <svg class="w-6 h-6 text-red-600" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M3 3v1.5M3 21v-6m0 0l2.77-.693a9 9 0 016.208.682l.108.054a9 9 0 006.086.71l3.114-.732a48.524 48.524 0 01-.005-10.499l-3.11.732a9 9 0 01-6.085-.711l-.108-.054a9 9 0 00-6.208-.682L3 4.5M3 15V4.5"/></svg>
+                    </div>
+                    <h3 class="text-lg font-bold text-stone-800 text-center mb-1">{{ __('disputes.form_title') }}</h3>
+                    <p class="text-sm text-stone-500 text-center mb-4">{{ __('disputes.form_desc', ['order' => $order->order_number]) }}</p>
+
+                    <textarea wire:model="disputeReason" rows="4"
+                              placeholder="{{ __('disputes.reason_placeholder') }}"
+                              class="w-full border border-stone-300 rounded-xl px-3 py-2.5 text-sm focus:outline-none focus:ring-2 focus:ring-red-400 resize-none"></textarea>
+                    @error('disputeReason') <p class="text-xs text-red-600 mt-1">{{ $message }}</p> @enderror
+
+                    <div class="flex gap-3 mt-4">
+                        <button wire:click="cancelDisputeForm" class="flex-1 py-2.5 border border-stone-300 rounded-xl text-sm font-medium text-stone-600 hover:bg-stone-50">
+                            {{ __('disputes.cancel') }}
+                        </button>
+                        <button wire:click="fileDispute" wire:loading.attr="disabled" wire:target="fileDispute"
+                                class="flex-1 py-2.5 bg-red-600 text-white rounded-xl text-sm font-semibold hover:bg-red-700 disabled:opacity-60">
+                            <span wire:loading.remove wire:target="fileDispute">{{ __('disputes.submit') }}</span>
+                            <span wire:loading wire:target="fileDispute">{{ __('disputes.submitting') }}</span>
+                        </button>
+                    </div>
+                </div>
+            </div>
+        @endif
+    @endif
 </div>

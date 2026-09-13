@@ -97,6 +97,7 @@ Route::middleware('auth')->group(function () {
         Route::get('/dashboard', fn () => view('admin.dashboard'))->name('dashboard');
         Route::get('/sellers', fn () => view('admin.sellers'))->name('sellers');
         Route::get('/buyers', fn () => view('admin.buyers'))->name('buyers');
+        Route::get('/disputes', fn () => view('admin.disputes'))->name('disputes');
         Route::get('/users/{user}/id-document', [AdminDocumentController::class, 'idDocument'])->name('users.id-document');
         Route::get('/analytics', fn () => view('admin.analytics'))->name('analytics');
         Route::get('/products', fn () => view('admin.products'))->name('products');

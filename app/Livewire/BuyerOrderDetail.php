@@ -3,6 +3,8 @@
 namespace App\Livewire;
 
 use App\Models\Order;
+use App\Models\OrderDispute;
+use App\Services\AuditService;
 use Illuminate\Support\Facades\Auth;
 use Livewire\Component;
 
@@ -10,15 +12,64 @@ class BuyerOrderDetail extends Component
 {
     public Order $order;
 
+    public bool $showDisputeForm = false;
+    public string $disputeReason = '';
+
     public function mount(Order $order): void
     {
         abort_if($order->buyer_id !== Auth::id(), 403);
-        $this->order = $order->load(['items.product.seller.user', 'pickupPoint', 'buyer']);
+        $this->order = $order->load(['items.product.seller.user', 'pickupPoint', 'buyer', 'dispute']);
     }
 
     public function refresh(): void
     {
-        $this->order = $this->order->fresh(['items.product.seller.user', 'pickupPoint', 'buyer']);
+        $this->order = $this->order->fresh(['items.product.seller.user', 'pickupPoint', 'buyer', 'dispute']);
+    }
+
+    public function canFileDispute(): bool
+    {
+        return in_array($this->order->status, ['completed', 'cancelled'])
+            && ! $this->order->dispute;
+    }
+
+    public function openDisputeForm(): void
+    {
+        $this->showDisputeForm = true;
+        $this->disputeReason = '';
+    }
+
+    public function cancelDisputeForm(): void
+    {
+        $this->showDisputeForm = false;
+        $this->disputeReason = '';
+    }
+
+    public function fileDispute(): void
+    {
+        abort_unless($this->canFileDispute(), 403);
+
+        $this->validate([
+            'disputeReason' => 'required|string|min:10|max:500',
+        ]);
+
+        OrderDispute::create([
+            'order_id' => $this->order->id,
+            'raised_by' => Auth::id(),
+            'reason' => $this->disputeReason,
+        ]);
+
+        AuditService::log(
+            'order.dispute_filed',
+            "Buyer filed a dispute on order {$this->order->order_number}",
+            $this->order,
+            ['reason' => $this->disputeReason]
+        );
+
+        $this->showDisputeForm = false;
+        $this->disputeReason = '';
+        $this->order = $this->order->fresh(['items.product.seller.user', 'pickupPoint', 'buyer', 'dispute']);
+
+        $this->dispatch('toast', message: __('disputes.filed_toast'), type: 'success');
     }
 
     public function render()
