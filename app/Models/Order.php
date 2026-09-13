@@ -5,6 +5,7 @@ namespace App\Models;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Database\Eloquent\Relations\HasMany;
+use Illuminate\Database\Eloquent\Relations\HasOne;
 use Illuminate\Database\Eloquent\SoftDeletes;
 
 class Order extends Model
@@ -62,5 +63,10 @@ class Order extends Model
     public function subOrders(): HasMany
     {
         return $this->hasMany(Order::class, 'group_order_id');
+    }
+
+    public function dispute(): HasOne
+    {
+        return $this->hasOne(OrderDispute::class);
     }
 }
