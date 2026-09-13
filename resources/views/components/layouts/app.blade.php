@@ -175,6 +175,12 @@
                                         My Orders
                                     </a>
                                 @endif
+                                @if(auth()->user()->isRider())
+                                    <a href="{{ route('rider.dashboard') }}" class="flex items-center gap-2.5 px-4 py-2 text-sm text-stone-700 hover:bg-orange-50 hover:text-orange-700 transition-colors">
+                                        <svg class="w-4 h-4 text-stone-400" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13 16V6a1 1 0 00-1-1H4a1 1 0 00-1 1v10h1m0 0a2 2 0 104 0m-4 0h9m0 0a2 2 0 104 0m0 0h1a1 1 0 001-1v-3.5a1 1 0 00-.293-.707l-2.5-2.5A1 1 0 0016.5 8H13"/></svg>
+                                        {{ __('delivery.rider_dashboard') }}
+                                    </a>
+                                @endif
                                 @if(auth()->user()->isBuyer() || auth()->user()->isSeller())
                                     <a href="{{ route('messages.index') }}" class="flex items-center gap-2.5 px-4 py-2 text-sm text-stone-700 hover:bg-orange-50 hover:text-orange-700 transition-colors">
                                         <svg class="w-4 h-4 text-stone-400" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M8 10h.01M12 10h.01M16 10h.01M9 16H5a2 2 0 01-2-2V6a2 2 0 012-2h14a2 2 0 012 2v8a2 2 0 01-2 2h-5l-5 5v-5z"/></svg>
@@ -310,6 +316,9 @@
                             @endif
                             @if(auth()->user()->isSeller())
                                 <li><a href="{{ route('seller.dashboard') }}" class="hover:text-orange-400 transition-colors">{{ __('nav.footer_seller_dashboard') }}</a></li>
+                            @endif
+                            @if(auth()->user()->isRider())
+                                <li><a href="{{ route('rider.dashboard') }}" class="hover:text-orange-400 transition-colors">{{ __('delivery.rider_dashboard') }}</a></li>
                             @endif
                         @else
                             <li><a href="{{ route('login') }}" class="hover:text-orange-400 transition-colors">{{ __('nav.footer_login') }}</a></li>

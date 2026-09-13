@@ -32,7 +32,11 @@ class BuyerCart extends Component
     public int $buyNowQty = 1;
 
     public string $paymentMethod = 'cod';
+    // Delivery simulation (panel feedback items 10-11) — 'pickup' keeps the
+    // existing, unmodified pick-up + OTP flow. 'delivery' is additive.
+    public string $fulfillmentMethod = 'pickup';
     public ?int $pickupPointId = null;
+    public string $deliveryAddress = '';
     public string $notes = '';
     public string $message = '';
     public string $scheduledDate = '';
@@ -151,10 +155,17 @@ class BuyerCart extends Component
             return;
         }
 
-        $hasPickupPoints = PickupPoint::where('active', true)->exists();
-        if ($hasPickupPoints && ! $this->pickupPointId) {
-            $this->message = 'Please select a pick-up point before placing your order.';
-            return;
+        if ($this->fulfillmentMethod === 'delivery') {
+            if (trim($this->deliveryAddress) === '') {
+                $this->message = 'Please enter a delivery address before placing your order.';
+                return;
+            }
+        } else {
+            $hasPickupPoints = PickupPoint::where('active', true)->exists();
+            if ($hasPickupPoints && ! $this->pickupPointId) {
+                $this->message = 'Please select a pick-up point before placing your order.';
+                return;
+            }
         }
 
         if (! in_array($this->paymentMethod, ['cod', 'gcash', 'bank_transfer'], true)) {
@@ -192,12 +203,14 @@ class BuyerCart extends Component
 
                     $order = Order::create([
                         'buyer_id'            => Auth::id(),
-                        'pickup_point_id'     => $this->pickupPointId ?: null,
+                        'pickup_point_id'     => $this->fulfillmentMethod === 'delivery' ? null : ($this->pickupPointId ?: null),
                         'payment_method'      => $this->paymentMethod,
                         'notes'               => $this->notes,
                         'scheduled_pickup_at' => $scheduledAt,
                         'subtotal'            => $subtotal,
                         'total'               => $subtotal,
+                        'fulfillment_method'  => $this->fulfillmentMethod,
+                        'delivery_address'    => $this->fulfillmentMethod === 'delivery' ? $this->deliveryAddress : null,
                     ]);
 
                     foreach ($sellerItems as $item) {

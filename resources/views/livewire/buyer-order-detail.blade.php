@@ -89,6 +89,12 @@
                     <p class="text-xs text-stone-400">{{ $order->pickupPoint->address }}</p>
                 </div>
             @endif
+            @if($order->isDelivery())
+                <div>
+                    <p class="text-stone-400 text-xs uppercase mb-1">{{ __('delivery.delivery_address_label') }}</p>
+                    <p class="font-medium text-stone-700">{{ $order->delivery_address }}</p>
+                </div>
+            @endif
             @if($order->scheduled_pickup_at)
                 <div>
                     <p class="text-stone-400 text-xs uppercase mb-1">Scheduled Pickup</p>
@@ -97,6 +103,32 @@
                 </div>
             @endif
         </div>
+
+        {{-- Delivery tracker (panel feedback items 10-11) — only for orders that chose delivery, never for pickup --}}
+        @if($order->isDelivery() && $order->delivery_status)
+            <div class="mt-4 pt-4 border-t border-stone-100">
+                <p class="text-stone-400 text-xs uppercase mb-3">{{ __('delivery.tracking_title') }}</p>
+                <div class="flex items-center gap-1 mb-2">
+                    @foreach(\App\Models\Order::DELIVERY_STAGES as $stage)
+                        @php
+                            $reached = array_search($order->delivery_status, \App\Models\Order::DELIVERY_STAGES, true)
+                                >= array_search($stage, \App\Models\Order::DELIVERY_STAGES, true);
+                        @endphp
+                        <div class="flex-1 h-1.5 rounded-full {{ $reached ? 'bg-orange-500' : 'bg-stone-200' }}"></div>
+                    @endforeach
+                </div>
+                <div class="flex items-center justify-between text-xs text-stone-500">
+                    <span class="font-semibold text-stone-700">{{ __('delivery.stage_' . $order->delivery_status) }}</span>
+                    @if($order->rider)
+                        <span>{{ __('delivery.tracking_rider') }}: {{ $order->rider->name }}</span>
+                    @endif
+                </div>
+            </div>
+        @elseif($order->isDelivery())
+            <div class="mt-4 pt-4 border-t border-stone-100">
+                <p class="text-xs text-stone-400 italic">{{ __('delivery.awaiting_rider') }}</p>
+            </div>
+        @endif
 
         @if($order->payment_method === 'gcash' && $order->payment_status !== 'paid' && $order->status !== 'cancelled')
             <div class="mt-4 pt-4 border-t border-stone-100">

@@ -4,6 +4,7 @@ namespace App\Livewire;
 
 use App\Models\Order;
 use App\Models\OrderItem;
+use App\Models\User;
 use App\Services\AuditService;
 use App\Services\SmsService;
 use Illuminate\Support\Facades\Auth;
@@ -46,6 +47,13 @@ class SellerOrders extends Component
         $this->propagateOrderStatus($order->id);
         $order->refresh();
 
+        // Delivery-simulation orders skip the pickup OTP entirely — they
+        // wait for a rider assignment instead (see assignRider() below).
+        if ($order->status === 'ready' && $order->isDelivery()) {
+            $this->dispatch('toast', message: 'Item marked ready — assign a rider to start the delivery.', type: 'success');
+            return;
+        }
+
         if ($order->status === 'ready' && ! $order->delivery_otp) {
             $otp = str_pad((string) random_int(0, 999999), 6, '0', STR_PAD_LEFT);
             $order->update([
@@ -72,6 +80,44 @@ class SellerOrders extends Component
         }
 
         $this->dispatch('toast', message: "Item marked ready.", type: 'success');
+    }
+
+    /**
+     * Assign a rider to a delivery-simulation order (panel feedback items
+     * 10-11). Only relevant when fulfillment_method === 'delivery' — the
+     * pickup+OTP flow above is completely separate and untouched.
+     */
+    public function assignRider(int $orderId, int $riderId): void
+    {
+        $order = OrderItem::where('order_id', $orderId)
+            ->where('seller_id', Auth::user()->seller->id)
+            ->firstOrFail()
+            ->order;
+
+        if (! $order || ! $order->isDelivery()) {
+            $this->dispatch('toast', message: 'This order is not a delivery order.', type: 'error');
+            return;
+        }
+
+        $rider = User::find($riderId);
+        if (! $rider || ! $rider->isRider()) {
+            $this->dispatch('toast', message: 'That account is not an active rider.', type: 'error');
+            return;
+        }
+
+        $order->update(['rider_id' => $rider->id, 'delivery_status' => 'assigned']);
+
+        AuditService::log('order.rider_assigned', "Rider {$rider->name} assigned to order {$order->order_number}.", $order);
+
+        $buyer = $order->buyer;
+        if ($buyer?->phone) {
+            app(SmsService::class)->send(
+                $buyer->phone,
+                "Your Smart Market order #{$order->order_number} is ready and has been assigned to a rider for delivery."
+            );
+        }
+
+        $this->dispatch('toast', message: "Rider assigned to order #{$order->order_number}.", type: 'success');
     }
 
     public function openOtpConfirm(int $orderId): void
@@ -142,6 +188,9 @@ class SellerOrders extends Component
             ->latest()
             ->paginate(20);
 
-        return view('livewire.seller-orders', compact('items'));
+        // For the "assign a rider" dropdown on ready delivery orders.
+        $riders = User::where('is_rider', true)->orderBy('name')->get();
+
+        return view('livewire.seller-orders', compact('items', 'riders'));
     }
 }

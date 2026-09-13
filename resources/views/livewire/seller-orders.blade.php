@@ -138,12 +138,35 @@
                                             <span wire:loading wire:target="markReady({{ $item->id }})">…</span>
                                         </button>
                                     @endif
-                                    @if($item->seller_status === 'ready' && $item->order->status === 'ready')
+                                    @if($item->seller_status === 'ready' && $item->order->status === 'ready' && ! $item->order->isDelivery())
                                         <button wire:click="openOtpConfirm({{ $item->order_id }})"
                                                 class="text-xs px-3 py-1.5 bg-emerald-700 text-white rounded-lg hover:bg-emerald-800 active:scale-95 transition-all font-medium flex items-center gap-1">
                                             <svg class="w-3 h-3" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z"/></svg>
                                             Confirm Delivery
                                         </button>
+                                    @endif
+                                    @if($item->seller_status === 'ready' && $item->order->status === 'ready' && $item->order->isDelivery())
+                                        @if(! $item->order->rider_id)
+                                            @if($riders->isEmpty())
+                                                <span class="text-xs text-stone-400 italic">{{ __('delivery.no_riders_available') }}</span>
+                                            @else
+                                                <div x-data="{ riderId: '{{ $riders->first()?->id }}' }" class="flex items-center gap-1.5">
+                                                    <select x-model="riderId" class="text-xs border border-stone-200 rounded-lg px-2 py-1.5">
+                                                        @foreach($riders as $rider)
+                                                            <option value="{{ $rider->id }}">{{ $rider->name }}</option>
+                                                        @endforeach
+                                                    </select>
+                                                    <button type="button" @click="$wire.assignRider({{ $item->order_id }}, riderId)"
+                                                            class="text-xs px-3 py-1.5 bg-emerald-700 text-white rounded-lg hover:bg-emerald-800 active:scale-95 transition-all font-medium">
+                                                        {{ __('delivery.assign_rider_button') }}
+                                                    </button>
+                                                </div>
+                                            @endif
+                                        @else
+                                            <span class="text-xs px-2.5 py-1 rounded-full bg-blue-50 text-blue-700 border border-blue-200 font-medium">
+                                                {{ __('delivery.stage_' . $item->order->delivery_status) }}
+                                            </span>
+                                        @endif
                                     @endif
                                     <a href="{{ route('messages.start', $item->order->buyer_id) }}"
                                        class="text-xs px-3 py-1.5 border border-stone-200 text-stone-600 rounded-lg hover:bg-orange-50 hover:text-orange-700 hover:border-orange-200 transition-all font-medium flex items-center gap-1">
@@ -208,11 +231,34 @@
                                     <span wire:loading wire:target="markReady({{ $item->id }})">…</span>
                                 </button>
                             @endif
-                            @if($item->seller_status === 'ready' && $item->order->status === 'ready')
+                            @if($item->seller_status === 'ready' && $item->order->status === 'ready' && ! $item->order->isDelivery())
                                 <button wire:click="openOtpConfirm({{ $item->order_id }})"
                                         class="text-xs px-3 py-1.5 bg-emerald-700 text-white rounded-lg hover:bg-emerald-800 active:scale-95 transition-all font-medium">
                                     Confirm Delivery
                                 </button>
+                            @endif
+                            @if($item->seller_status === 'ready' && $item->order->status === 'ready' && $item->order->isDelivery())
+                                @if(! $item->order->rider_id)
+                                    @if($riders->isEmpty())
+                                        <span class="text-xs text-stone-400 italic">{{ __('delivery.no_riders_available') }}</span>
+                                    @else
+                                        <div x-data="{ riderId: '{{ $riders->first()?->id }}' }" class="flex items-center gap-1.5">
+                                            <select x-model="riderId" class="text-xs border border-stone-200 rounded-lg px-2 py-1.5">
+                                                @foreach($riders as $rider)
+                                                    <option value="{{ $rider->id }}">{{ $rider->name }}</option>
+                                                @endforeach
+                                            </select>
+                                            <button type="button" @click="$wire.assignRider({{ $item->order_id }}, riderId)"
+                                                    class="text-xs px-3 py-1.5 bg-emerald-700 text-white rounded-lg hover:bg-emerald-800 active:scale-95 transition-all font-medium">
+                                                {{ __('delivery.assign_rider_button') }}
+                                            </button>
+                                        </div>
+                                    @endif
+                                @else
+                                    <span class="text-xs px-2.5 py-1 rounded-full bg-blue-50 text-blue-700 border border-blue-200 font-medium">
+                                        {{ __('delivery.stage_' . $item->order->delivery_status) }}
+                                    </span>
+                                @endif
                             @endif
                             <a href="{{ route('messages.start', $item->order->buyer_id) }}"
                                class="text-xs px-3 py-1.5 border border-stone-200 text-stone-600 rounded-lg hover:bg-orange-50 hover:text-orange-700 transition-all font-medium">
