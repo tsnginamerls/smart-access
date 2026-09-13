@@ -26,16 +26,17 @@
     --color-lgu-700: #0e4830;
 }
 
-/* Accessibility: "Large text" mode (panel feedback item 8 - older users need
-   bigger, more legible text). Tailwind's font-size and spacing utilities are
-   rem-based, so bumping the root font-size scales all of them proportionally
-   without touching individual templates. Toggled via the SetTextSize
-   middleware and the text-size.switch route, mirroring the EN/BSY locale
-   toggle. */
-html.text-size-large {
+/* Accessibility: larger, more legible text by default (panel feedback item 8
+   - older users need bigger text). This used to be an opt-in toggle
+   (SetTextSize middleware + text-size.switch route); it's now the site's
+   permanent baseline so nobody has to find and click anything. Tailwind's
+   font-size and spacing utilities are rem-based, so bumping the root
+   font-size scales all of them proportionally without touching individual
+   templates. */
+html {
     font-size: 118%;
 }
 
-html.text-size-large body {
+body {
     line-height: 1.6;
 }

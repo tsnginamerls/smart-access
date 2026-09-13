@@ -2,7 +2,7 @@
     $site = \App\Models\SiteSetting::current();
 @endphp
 <!DOCTYPE html>
-<html lang="{{ str_replace('_', '-', app()->getLocale()) }}" class="h-full {{ ($textSize ?? 'normal') === 'large' ? 'text-size-large' : '' }}">
+<html lang="{{ str_replace('_', '-', app()->getLocale()) }}" class="h-full">
 <head>
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">

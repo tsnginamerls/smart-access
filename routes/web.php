@@ -7,7 +7,6 @@ use App\Http\Controllers\Web\LocaleController;
 use App\Http\Controllers\Web\MessageController;
 use App\Http\Controllers\Web\PasswordResetController;
 use App\Http\Controllers\Web\PaymentController;
-use App\Http\Controllers\Web\TextSizeController;
 use App\Http\Controllers\Web\WebAuthController;
 use Illuminate\Support\Facades\Route;
 
@@ -16,9 +15,6 @@ Route::get('/health', fn () => response('OK', 200));
 
 // UI language toggle (Bisaya / English), remembered in session
 Route::get('/locale/{locale}', [LocaleController::class, 'switch'])->name('locale.switch');
-
-// Text-size accessibility toggle (Normal / Large), remembered in session
-Route::get('/text-size/{size}', [TextSizeController::class, 'switch'])->name('text-size.switch');
 
 // Public pages
 Route::get('/', fn () => view('home'))->name('home');

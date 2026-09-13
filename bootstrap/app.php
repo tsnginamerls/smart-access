@@ -4,7 +4,6 @@ use App\Http\Middleware\RoleMiddleware;
 use App\Http\Middleware\SecurityHeaders;
 use App\Http\Middleware\SellerApprovedMiddleware;
 use App\Http\Middleware\SetLocale;
-use App\Http\Middleware\SetTextSize;
 use Illuminate\Foundation\Application;
 use Illuminate\Foundation\Configuration\Exceptions;
 use Illuminate\Foundation\Configuration\Middleware;
@@ -31,9 +30,6 @@ return Application::configure(basePath: dirname(__DIR__))
 
         // Session-based UI locale (Bisaya by default) — web only, not the API.
         $middleware->web(append: SetLocale::class);
-
-        // Session-based text-size accessibility preference — web only, not the API.
-        $middleware->web(append: SetTextSize::class);
 
         $middleware->append(SecurityHeaders::class);
 
