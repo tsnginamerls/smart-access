@@ -2,7 +2,7 @@
 
 return [
     'title' => 'Mapa sa Merkado',
-    'browse_products' => 'Susiha ang mga Produkto',
+    'browse_products' => 'I-browse ang mga Produkto',
     'community_marketplace' => 'Komunidad nga Merkado',
     'find_verified_sellers' => 'Pangitaa ang gi-verify nga lokal nga mga tigbaligya sa Carrascal, Cantilan, Madrid, Carmen & Lanuza.',
 
@@ -29,7 +29,7 @@ return [
 
     'stat_verified_sellers' => 'Na-verify nga Tigbaligya',
     'stat_products_available' => 'Produkto nga Anaa',
-    'stat_municipalities_covered' => 'Munisipyo nga Gilangkuban',
+    'stat_municipalities_covered' => 'Mga Munisipyo',
 
     // Bisaya nouns don't inflect for plural, so the same word covers 1 and many.
     'word_seller' => 'tigbaligya',

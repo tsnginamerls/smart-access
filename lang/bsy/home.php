@@ -4,7 +4,7 @@ return [
     'hero_headline_1' => 'Tinuod nga Lokal',
     'hero_headline_2' => 'Merkado',
     'hero_subtext' => 'Presko nga produkto, hinimo nga mga kalan-on, ug hinabol nga mga barahan — direkta gikan sa mga tighimo sa Surigao del Sur.',
-    'browse_products' => 'Susiha ang mga Produkto',
+    'browse_products' => 'I-browse ang mga Produkto',
     'view_seller_map' => 'Tan-awa ang Mapa sa mga Tigbaligya',
 
     'chip_verified_sellers' => '🛡️ Gi-verify sa LGU nga mga Tigbaligya',
@@ -31,8 +31,8 @@ return [
     'recently_viewed' => 'Bag-o Lang Nimong Gitan-aw',
 
     'shop_by_category' => 'Pamalit base sa Kategoriya',
-    'shop_by_category_sub' => 'Susiha ang mga produkto gikan sa lokal nga mga tighimo',
-    'browse_all' => 'Susiha Tanan',
+    'shop_by_category_sub' => 'I-browse ang mga produkto gikan sa lokal nga mga tighimo',
+    'browse_all' => 'I-browse Tanan',
     'items_label' => 'produkto',
     'coming_soon' => 'Muabot ra',
 

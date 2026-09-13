@@ -34,7 +34,7 @@ return [
     // ── Buyer register page ──
     'join_marketplace' => 'Apil sa imong lokal nga merkado',
     'create_account_heading' => 'Paghimo og imong account',
-    'create_account_subtitle' => 'Menos usa ka minuto ra — sugod na og susi o baligya.',
+    'create_account_subtitle' => 'Menos usa ka minuto ra — sugod na og browse o baligya.',
     'fix_following' => 'Ayoha ang mosunod',
     'tab_buyer' => 'Mamalitay',
     'tab_seller' => 'Tigbaligya',
@@ -108,7 +108,7 @@ return [
     'location_pinned' => 'Malampuson nga na-pin ang lokasyon',
     'please_tap_map' => 'Palihug i-tap ang mapa aron i-set ang imong lokasyon',
     'street_address_label' => 'Dalan / Sitio nga Address',
-    'location_privacy_note' => 'Ang imong lokasyon gamiton lamang para sa buyer discovery ug LGU verification — dili gyud i-share sa third party.',
+    'location_privacy_note' => 'Ang imong lokasyon gamiton ra para sa buyer discovery ug LGU verification — dili gyud i-share sa third party.',
 
     // ── Seller register: what happens next / submit ──
     'whats_next' => 'Unsa ang mahitabo human ka magrehistro?',

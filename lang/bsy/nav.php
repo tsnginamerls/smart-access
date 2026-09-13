@@ -10,11 +10,11 @@ return [
 
     'footer_tagline' => 'Nagsuporta sa lokal nga mga mag-uuma ug artisan sa Carcanmadcarlan, Surigao del Sur.',
     'footer_marketplace' => 'Merkado',
-    'footer_browse_products' => 'Susiha ang mga Produkto',
+    'footer_browse_products' => 'I-browse ang mga Produkto',
     'footer_harvest_calendar' => 'Kalendaryo sa Ani',
     'footer_barangay_map' => 'Mapa sa Barangay',
     'footer_barangays' => 'Mga Barangay',
-    'footer_impact_tracker' => 'Tigsubay sa Epekto',
+    'footer_impact_tracker' => 'Tan-awa ang Epekto',
     'footer_for_sellers' => 'Para sa mga Tigbaligya',
     'footer_join_as_seller' => 'Apil isip Tigbaligya',
     'footer_impact' => 'Epekto',
