@@ -521,20 +521,64 @@
                     {{ __('auth.please_tap_map') }}
                 </p>
 
-                {{-- Street address --}}
-                <div class="mt-4">
-                    <label class="block text-xs font-bold text-stone-700 mb-1.5 uppercase tracking-wide">
-                        {{ __('auth.street_address_label') }} <span class="text-orange-500">*</span>
-                    </label>
-                    <div class="relative">
-                        <div class="absolute left-3.5 top-1/2 -translate-y-1/2 text-stone-400 pointer-events-none">
-                            <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M3 12l2-2m0 0l7-7 7 7M5 10v10a1 1 0 001 1h3m10-11l2 2m-2-2v10a1 1 0 01-1 1h-3m-6 0a1 1 0 001-1v-4a1 1 0 011-1h2a1 1 0 011 1v4a1 1 0 001 1m-6 0h6"/></svg>
-                        </div>
-                        <input name="address" type="text" value="{{ old('address') }}" required
-                               placeholder="e.g. Sitio Mahaba, Brgy. Poblacion, Cantilan"
-                               class="w-full border {{ $errors->has('address') ? 'border-red-400 bg-red-50' : 'border-stone-300 bg-white' }} rounded-xl pl-10 pr-4 py-3 text-base focus:outline-none focus:ring-2 focus:ring-orange-400 focus:border-transparent transition-all placeholder:text-stone-300">
+                {{-- Structured address --}}
+                <div class="mt-4 grid grid-cols-1 sm:grid-cols-2 gap-3">
+                    <div>
+                        <label class="block text-xs font-bold text-stone-700 mb-1.5 uppercase tracking-wide">
+                            {{ __('auth.purok_label') }} <span class="text-orange-500">*</span>
+                        </label>
+                        <input name="purok" type="text" value="{{ old('purok') }}" required
+                               placeholder="{{ __('auth.purok_placeholder') }}"
+                               class="w-full border {{ $errors->has('purok') ? 'border-red-400 bg-red-50' : 'border-stone-300 bg-white' }} rounded-xl px-3.5 py-3 text-base focus:outline-none focus:ring-2 focus:ring-orange-400 focus:border-transparent transition-all placeholder:text-stone-300">
+                        @error('purok') <p class="mt-1 text-xs text-red-600">{{ $message }}</p> @enderror
                     </div>
-                    @error('address') <p class="mt-1 text-xs text-red-600">{{ $message }}</p> @enderror
+                    <div>
+                        <label class="block text-xs font-bold text-stone-700 mb-1.5 uppercase tracking-wide">
+                            {{ __('auth.street_label') }} <span class="text-stone-400 normal-case font-normal">({{ __('auth.optional') }})</span>
+                        </label>
+                        <input name="street" type="text" value="{{ old('street') }}"
+                               placeholder="{{ __('auth.street_placeholder') }}"
+                               class="w-full border {{ $errors->has('street') ? 'border-red-400 bg-red-50' : 'border-stone-300 bg-white' }} rounded-xl px-3.5 py-3 text-base focus:outline-none focus:ring-2 focus:ring-orange-400 focus:border-transparent transition-all placeholder:text-stone-300">
+                        @error('street') <p class="mt-1 text-xs text-red-600">{{ $message }}</p> @enderror
+                    </div>
+                    <div>
+                        <label class="block text-xs font-bold text-stone-700 mb-1.5 uppercase tracking-wide">
+                            {{ __('auth.barangay_label') }} <span class="text-orange-500">*</span>
+                        </label>
+                        <input name="barangay" type="text" value="{{ old('barangay') }}" required
+                               placeholder="{{ __('auth.barangay_placeholder') }}"
+                               class="w-full border {{ $errors->has('barangay') ? 'border-red-400 bg-red-50' : 'border-stone-300 bg-white' }} rounded-xl px-3.5 py-3 text-base focus:outline-none focus:ring-2 focus:ring-orange-400 focus:border-transparent transition-all placeholder:text-stone-300">
+                        @error('barangay') <p class="mt-1 text-xs text-red-600">{{ $message }}</p> @enderror
+                    </div>
+                    <div>
+                        <label class="block text-xs font-bold text-stone-700 mb-1.5 uppercase tracking-wide">
+                            {{ __('auth.municipality_label') }} <span class="text-orange-500">*</span>
+                        </label>
+                        <select name="municipality" required
+                                class="w-full border {{ $errors->has('municipality') ? 'border-red-400 bg-red-50' : 'border-stone-300 bg-white' }} rounded-xl px-3.5 py-3 text-base focus:outline-none focus:ring-2 focus:ring-orange-400 focus:border-transparent transition-all">
+                            <option value="">{{ __('auth.select_municipality') }}</option>
+                            @foreach(\App\Models\Seller::MUNICIPALITIES as $m)
+                                <option value="{{ $m }}" @selected(old('municipality') === $m)>{{ $m }}</option>
+                            @endforeach
+                        </select>
+                        @error('municipality') <p class="mt-1 text-xs text-red-600">{{ $message }}</p> @enderror
+                    </div>
+                    <div>
+                        <label class="block text-xs font-bold text-stone-700 mb-1.5 uppercase tracking-wide">
+                            {{ __('auth.province_label') }}
+                        </label>
+                        <input type="text" value="{{ \App\Support\AddressFormatter::PROVINCE }}" disabled
+                               class="w-full border border-stone-200 bg-stone-100 text-stone-500 rounded-xl px-3.5 py-3 text-base">
+                    </div>
+                    <div>
+                        <label class="block text-xs font-bold text-stone-700 mb-1.5 uppercase tracking-wide">
+                            {{ __('auth.landmark_label') }} <span class="text-stone-400 normal-case font-normal">({{ __('auth.optional') }})</span>
+                        </label>
+                        <input name="landmark" type="text" value="{{ old('landmark') }}"
+                               placeholder="{{ __('auth.landmark_placeholder') }}"
+                               class="w-full border {{ $errors->has('landmark') ? 'border-red-400 bg-red-50' : 'border-stone-300 bg-white' }} rounded-xl px-3.5 py-3 text-base focus:outline-none focus:ring-2 focus:ring-orange-400 focus:border-transparent transition-all placeholder:text-stone-300">
+                        @error('landmark') <p class="mt-1 text-xs text-red-600">{{ $message }}</p> @enderror
+                    </div>
                 </div>
 
                 <p class="mt-3 text-xs text-amber-700 bg-amber-50 border border-amber-200 rounded-xl px-3.5 py-2.5 flex items-start gap-1.5">

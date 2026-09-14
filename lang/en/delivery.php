@@ -63,4 +63,18 @@ return [
     // Buyer order tracker
     'tracking_title' => 'Delivery Tracking',
     'tracking_rider' => 'Rider',
+
+    // Checkout: structured delivery address (TikTok-Shop-style block)
+    'optional' => 'optional',
+    'purok_label' => 'Purok/Sitio',
+    'purok_placeholder' => 'e.g. Purok 3',
+    'street_label' => 'Street',
+    'street_placeholder' => 'e.g. Rizal St.',
+    'barangay_label' => 'Barangay',
+    'barangay_placeholder' => 'e.g. Poblacion',
+    'municipality_label' => 'Municipality',
+    'select_municipality' => 'Select…',
+    'landmark_label' => 'Landmark',
+    'landmark_placeholder' => 'e.g. beside the billiard hall',
+    'province_label' => 'Province',
 ];

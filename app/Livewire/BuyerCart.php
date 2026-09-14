@@ -36,7 +36,14 @@ class BuyerCart extends Component
     // existing, unmodified pick-up + OTP flow. 'delivery' is additive.
     public string $fulfillmentMethod = 'pickup';
     public ?int $pickupPointId = null;
-    public string $deliveryAddress = '';
+    // Structured delivery address (TikTok-Shop-style checkout block) —
+    // defaults to the buyer's own saved address in mount() below, but is
+    // freely editable per order, not forced to match their profile.
+    public string $deliveryPurok = '';
+    public string $deliveryStreet = '';
+    public string $deliveryBarangay = '';
+    public string $deliveryMunicipality = '';
+    public string $deliveryLandmark = '';
     public string $notes = '';
     public string $message = '';
     public string $scheduledDate = '';
@@ -44,6 +51,13 @@ class BuyerCart extends Component
 
     public function mount(): void
     {
+        $buyer = Auth::user();
+        $this->deliveryPurok       = $buyer->purok ?? '';
+        $this->deliveryStreet      = $buyer->street ?? '';
+        $this->deliveryBarangay    = $buyer->barangay ?? '';
+        $this->deliveryMunicipality = $buyer->municipality ?? '';
+        $this->deliveryLandmark    = $buyer->landmark ?? '';
+
         if ($payload = session()->pull('buy_now')) {
             $this->buyNowMode       = true;
             $this->buyNowProductId  = $payload['product_id'];
@@ -155,11 +169,17 @@ class BuyerCart extends Component
             return;
         }
 
+        $composedDeliveryAddress = null;
         if ($this->fulfillmentMethod === 'delivery') {
-            if (trim($this->deliveryAddress) === '') {
-                $this->message = 'Please enter a delivery address before placing your order.';
+            if (trim($this->deliveryPurok) === '' || trim($this->deliveryBarangay) === '' || trim($this->deliveryMunicipality) === '') {
+                $this->message = 'Please fill in Purok, Barangay, and Municipality before placing your order.';
                 return;
             }
+
+            $composedDeliveryAddress = \App\Support\AddressFormatter::compose(
+                $this->deliveryPurok, $this->deliveryStreet, $this->deliveryBarangay,
+                $this->deliveryMunicipality, $this->deliveryLandmark
+            );
         } else {
             $hasPickupPoints = PickupPoint::where('active', true)->exists();
             if ($hasPickupPoints && ! $this->pickupPointId) {
@@ -174,7 +194,7 @@ class BuyerCart extends Component
         }
 
         try {
-            $orders = DB::transaction(function () use ($items) {
+            $orders = DB::transaction(function () use ($items, $composedDeliveryAddress) {
                 // Guard stock under concurrency — lock rows before checking
                 foreach ($items as $item) {
                     if ($item->variant_id) {
@@ -210,7 +230,7 @@ class BuyerCart extends Component
                         'subtotal'            => $subtotal,
                         'total'               => $subtotal,
                         'fulfillment_method'  => $this->fulfillmentMethod,
-                        'delivery_address'    => $this->fulfillmentMethod === 'delivery' ? $this->deliveryAddress : null,
+                        'delivery_address'    => $this->fulfillmentMethod === 'delivery' ? $composedDeliveryAddress : null,
                     ]);
 
                     foreach ($sellerItems as $item) {

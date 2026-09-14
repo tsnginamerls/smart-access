@@ -65,6 +65,16 @@ class WebAuthController extends Controller
                 'id_type'     => 'required|in:' . implode(',', array_keys(User::ID_TYPES)),
                 'id_number'   => 'required|string|max:50',
                 'id_document' => 'required|file|mimes:jpeg,png,jpg,pdf|max:5120',
+                // Delivery address — every account gets a saved default,
+                // reusable (and editable) at checkout. Province isn't
+                // collected: this app only serves Surigao del Sur, so it's
+                // a fixed constant (AddressFormatter::PROVINCE), never a
+                // field a registrant could get wrong.
+                'purok'       => 'required|string|max:255',
+                'street'      => 'nullable|string|max:255',
+                'barangay'    => 'required|string|max:255',
+                'municipality' => 'required|in:' . implode(',', Seller::MUNICIPALITIES),
+                'landmark'    => 'nullable|string|max:255',
             ]);
 
             $user = User::create([
@@ -81,6 +91,11 @@ class WebAuthController extends Controller
                 // Private disk — a government ID scan must never be reachable by
                 // a guessable public URL. Only served back via an admin-only route.
                 'id_document_path' => $request->file('id_document')->store('id-documents', 'local'),
+                'purok'            => $data['purok'],
+                'street'           => $data['street'] ?? null,
+                'barangay'         => $data['barangay'],
+                'municipality'     => $data['municipality'],
+                'landmark'         => $data['landmark'] ?? null,
             ]);
             // Excluded from $fillable so a registrant can't set it themselves.
             $user->forceFill(['id_verification_status' => 'pending'])->save();
@@ -120,7 +135,15 @@ class WebAuthController extends Controller
                 'bio'                => 'required|string|max:1000',
                 'latitude'           => 'required|numeric',
                 'longitude'          => 'required|numeric',
-                'address'            => 'required|string|max:500',
+                // No separate free-text "address" input anymore — it's
+                // composed from these structured fields by Seller's saving()
+                // hook, replacing what used to be one plain textbox next to
+                // the map pin-drop.
+                'purok'              => 'required|string|max:255',
+                'street'             => 'nullable|string|max:255',
+                'barangay'           => 'required|string|max:255',
+                'municipality'       => 'required|in:' . implode(',', Seller::MUNICIPALITIES),
+                'landmark'           => 'nullable|string|max:255',
                 'avatar'             => 'nullable|image|mimes:jpeg,png,jpg,webp|max:2048',
                 'dti_cert'           => 'nullable|file|mimes:jpeg,png,jpg,pdf|max:5120',
                 'sanitary_permit'    => 'nullable|file|mimes:jpeg,png,jpg,pdf|max:5120',
@@ -150,7 +173,13 @@ class WebAuthController extends Controller
                 'bio'                     => $data['bio'] ?? null,
                 'latitude'                => $data['latitude'] ?? null,
                 'longitude'               => $data['longitude'] ?? null,
-                'address'                 => $data['address'] ?? null,
+                // No 'address' here — Seller's saving() hook composes it
+                // from the structured fields below.
+                'purok'                   => $data['purok'],
+                'street'                  => $data['street'] ?? null,
+                'barangay'                => $data['barangay'],
+                'municipality'            => $data['municipality'],
+                'landmark'                => $data['landmark'] ?? null,
                 'dti_cert_path'           => $request->hasFile('dti_cert')
                                                 ? $request->file('dti_cert')->store('sellers/docs', 'public')
                                                 : null,

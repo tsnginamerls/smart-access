@@ -22,6 +22,7 @@ class Seller extends Model
         'lgu_verified', 'verified_by', 'verified_at', 'capacity_status',
         'gcash_number', 'bank_name', 'bank_account_number', 'bank_account_name',
         'latitude', 'longitude', 'address', 'municipality',
+        'purok', 'street', 'barangay', 'landmark',
         'dti_cert_path', 'sanitary_permit_path', 'barangay_clearance_path', 'rejection_reason',
     ];
 
@@ -31,6 +32,32 @@ class Seller extends Model
             'lgu_verified' => 'boolean',
             'verified_at' => 'datetime',
         ];
+    }
+
+    protected static function booted(): void
+    {
+        // Keep the legacy free-text `address` column composed from the
+        // structured fields whenever they change, so every existing view
+        // that reads $seller->address directly (admin list, product page,
+        // public profile, map popup) keeps working without modification —
+        // same "composed string, no new consumers to update" choice made
+        // for orders.delivery_address.
+        static::saving(function (Seller $seller) {
+            if ($seller->isDirty(['purok', 'street', 'barangay', 'municipality', 'landmark'])) {
+                $composed = $seller->fullAddress();
+                if ($composed !== null) {
+                    $seller->address = $composed;
+                }
+            }
+        });
+    }
+
+    /** Formatted purok/street/barangay/municipality/province, or null if nothing's been set yet. */
+    public function fullAddress(): ?string
+    {
+        return \App\Support\AddressFormatter::compose(
+            $this->purok, $this->street, $this->barangay, $this->municipality, $this->landmark
+        );
     }
 
     public function user(): BelongsTo

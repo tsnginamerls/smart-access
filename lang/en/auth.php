@@ -108,6 +108,17 @@ return [
     'location_pinned' => 'Location pinned successfully',
     'please_tap_map' => 'Please tap the map to set your location',
     'street_address_label' => 'Street / Sitio Address',
+    'purok_label' => 'Purok/Sitio',
+    'purok_placeholder' => 'e.g. Purok 3',
+    'street_label' => 'Street',
+    'street_placeholder' => 'e.g. Rizal St.',
+    'barangay_label' => 'Barangay',
+    'barangay_placeholder' => 'e.g. Poblacion',
+    'municipality_label' => 'Municipality',
+    'select_municipality' => 'Select…',
+    'province_label' => 'Province',
+    'landmark_label' => 'Landmark',
+    'landmark_placeholder' => 'e.g. beside the billiard hall',
     'location_privacy_note' => 'Your location is used only for buyer discovery and LGU verification — never shared with third parties.',
 
     // ── Seller register: what happens next / submit ──

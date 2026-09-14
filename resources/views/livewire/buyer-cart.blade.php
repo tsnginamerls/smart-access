@@ -166,12 +166,54 @@
                     </button>
                 </div>
             @else
-                {{-- ============ DELIVERY ADDRESS ============ --}}
+                {{-- ============ DELIVERY ADDRESS (TikTok-Shop-style block) ============ --}}
                 <div class="bg-white rounded-2xl shadow-sm p-4">
-                    <label class="block text-sm font-semibold text-stone-700 mb-1.5">{{ __('delivery.delivery_address_label') }}</label>
-                    <textarea wire:model="deliveryAddress" rows="2"
-                              placeholder="{{ __('delivery.delivery_address_placeholder') }}"
-                              class="w-full border border-stone-300 rounded-xl px-3.5 py-2.5 text-sm focus:outline-none focus:ring-2 focus:ring-orange-400 focus:border-transparent transition-all"></textarea>
+                    <div class="flex items-center gap-2 mb-3">
+                        <svg class="w-4 h-4 text-orange-500 shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M17.657 16.657L13.414 20.9a1.998 1.998 0 01-2.827 0l-4.244-4.243a8 8 0 1111.314 0z"/><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 11a3 3 0 11-6 0 3 3 0 016 0z"/></svg>
+                        <span class="text-sm font-semibold text-stone-700">{{ __('delivery.delivery_address_label') }}</span>
+                    </div>
+
+                    {{-- Recipient — who's picking this up, not necessarily editable here --}}
+                    <div class="flex items-center gap-2 text-sm text-stone-600 mb-3 pb-3 border-b border-stone-100">
+                        <span class="font-semibold text-stone-800">{{ auth()->user()->name }}</span>
+                        <span class="text-stone-300">·</span>
+                        <span>{{ auth()->user()->phone }}</span>
+                    </div>
+
+                    <div class="grid grid-cols-2 gap-2.5">
+                        <div>
+                            <label class="block text-xs font-medium text-stone-500 mb-1">{{ __('delivery.purok_label') }}</label>
+                            <input wire:model="deliveryPurok" type="text" placeholder="{{ __('delivery.purok_placeholder') }}"
+                                   class="w-full border border-stone-300 rounded-lg px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-orange-400 focus:border-transparent transition-all">
+                        </div>
+                        <div>
+                            <label class="block text-xs font-medium text-stone-500 mb-1">{{ __('delivery.street_label') }} <span class="text-stone-400">({{ __('delivery.optional') }})</span></label>
+                            <input wire:model="deliveryStreet" type="text" placeholder="{{ __('delivery.street_placeholder') }}"
+                                   class="w-full border border-stone-300 rounded-lg px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-orange-400 focus:border-transparent transition-all">
+                        </div>
+                        <div>
+                            <label class="block text-xs font-medium text-stone-500 mb-1">{{ __('delivery.barangay_label') }}</label>
+                            <input wire:model="deliveryBarangay" type="text" placeholder="{{ __('delivery.barangay_placeholder') }}"
+                                   class="w-full border border-stone-300 rounded-lg px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-orange-400 focus:border-transparent transition-all">
+                        </div>
+                        <div>
+                            <label class="block text-xs font-medium text-stone-500 mb-1">{{ __('delivery.municipality_label') }}</label>
+                            <select wire:model="deliveryMunicipality"
+                                    class="w-full border border-stone-300 rounded-lg px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-orange-400 focus:border-transparent transition-all bg-white">
+                                <option value="">{{ __('delivery.select_municipality') }}</option>
+                                @foreach(\App\Models\Seller::MUNICIPALITIES as $m)
+                                    <option value="{{ $m }}">{{ $m }}</option>
+                                @endforeach
+                            </select>
+                        </div>
+                    </div>
+
+                    <div class="mt-2.5">
+                        <label class="block text-xs font-medium text-stone-500 mb-1">{{ __('delivery.landmark_label') }} <span class="text-stone-400">({{ __('delivery.optional') }})</span></label>
+                        <input wire:model="deliveryLandmark" type="text" placeholder="{{ __('delivery.landmark_placeholder') }}"
+                               class="w-full border border-stone-300 rounded-lg px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-orange-400 focus:border-transparent transition-all">
+                    </div>
+                    <p class="text-[11px] text-stone-400 mt-2">{{ __('delivery.province_label') }}: {{ \App\Support\AddressFormatter::PROVINCE }}</p>
                 </div>
             @endif
 
