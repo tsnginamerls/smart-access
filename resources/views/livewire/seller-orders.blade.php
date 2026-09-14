@@ -153,7 +153,10 @@
                                                 <div x-data="{ riderId: '{{ $riders->first()?->id }}' }" class="flex items-center gap-1.5">
                                                     <select x-model="riderId" class="text-xs border border-stone-200 rounded-lg px-2 py-1.5">
                                                         @foreach($riders as $rider)
-                                                            <option value="{{ $rider->id }}">{{ $rider->name }}</option>
+                                                            @php
+                                                                $isSuggested = $rider->municipality && $rider->municipality === auth()->user()->seller->municipality && $rider->rider_status === 'available';
+                                                            @endphp
+                                                            <option value="{{ $rider->id }}">{{ $rider->name }}{{ $isSuggested ? ' ★ ' . __('delivery.suggested') : '' }}</option>
                                                         @endforeach
                                                     </select>
                                                     <button type="button" @click="$wire.assignRider({{ $item->order_id }}, riderId)"

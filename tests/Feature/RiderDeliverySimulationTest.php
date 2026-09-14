@@ -186,11 +186,34 @@ class RiderDeliverySimulationTest extends TestCase
         $component->call('advance', $order->id);
         $this->assertSame('out_for_delivery', $order->fresh()->delivery_status);
 
+        // The final stage requires proof/COD confirmation — advance() just
+        // opens that modal rather than completing the order outright.
         $component->call('advance', $order->id);
+        $this->assertSame('out_for_delivery', $order->fresh()->delivery_status);
+        $component->assertSet('deliveringOrderId', $order->id);
+
+        $component->set('codCollectedInput', true)->call('deliverWithProof');
         $order->refresh();
         $this->assertSame('delivered', $order->delivery_status);
         $this->assertSame('completed', $order->status);
         $this->assertNotNull($order->completed_at);
+        $this->assertTrue($order->cod_collected);
+    }
+
+    public function test_delivering_a_cod_order_requires_confirming_collection(): void
+    {
+        [, $seller] = $this->makeProduct();
+        $rider = User::factory()->create(['role' => 'buyer', 'is_rider' => true]);
+        $order = $this->makeDeliveryOrder($seller, $rider, 'out_for_delivery');
+
+        Livewire::actingAs($rider)
+            ->test(RiderDashboard::class)
+            ->call('openDeliverModal', $order->id)
+            ->set('codCollectedInput', false)
+            ->call('deliverWithProof')
+            ->assertHasErrors('codCollectedInput');
+
+        $this->assertSame('out_for_delivery', $order->fresh()->delivery_status);
     }
 
     public function test_advancing_a_delivered_order_further_does_nothing(): void

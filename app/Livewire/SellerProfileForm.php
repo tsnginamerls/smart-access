@@ -26,6 +26,7 @@ class SellerProfileForm extends Component
 
     // Location
     public string $address = '';
+    public string $municipality = '';
     public string $lat     = '';
     public string $lng     = '';
 
@@ -48,6 +49,7 @@ class SellerProfileForm extends Component
         $this->bio           = $seller->bio ?? '';
         $this->gcash_number  = $seller->gcash_number ?? '';
         $this->address       = $seller->address ?? '';
+        $this->municipality  = $seller->municipality ?? '';
         $this->lat           = $seller->latitude ?? '';
         $this->lng           = $seller->longitude ?? '';
         $this->currentPhoto  = $seller->profile_photo ?? null;
@@ -75,6 +77,7 @@ class SellerProfileForm extends Component
             'bio'              => 'nullable|string',
             'gcash_number'     => 'nullable|string|max:20',
             'address'          => 'nullable|string|max:500',
+            'municipality'     => 'nullable|in:' . implode(',', \App\Models\Seller::MUNICIPALITIES),
             'lat'              => 'nullable|numeric',
             'lng'              => 'nullable|numeric',
             'photo'            => 'nullable|image|max:5120',
@@ -110,6 +113,7 @@ class SellerProfileForm extends Component
             'bio'           => $this->bio ?: null,
             'gcash_number'  => $this->gcash_number ?: null,
             'address'       => $this->address ?: null,
+            'municipality'  => $this->municipality ?: null,
             'latitude'      => $this->lat ?: null,
             'longitude'     => $this->lng ?: null,
         ]);

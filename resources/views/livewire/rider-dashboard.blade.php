@@ -1,4 +1,20 @@
-<div>
+<div x-data>
+    {{-- Availability toggle --}}
+    <div class="bg-white rounded-2xl border border-stone-200 p-4 mb-5 flex flex-wrap items-center justify-between gap-3">
+        <span class="text-sm font-semibold text-stone-700">{{ __('delivery.availability_label') }}</span>
+        <div class="flex items-center gap-1.5">
+            @foreach(\App\Models\User::RIDER_STATUSES as $status)
+                <button wire:click="setAvailability('{{ $status }}')"
+                        class="px-3.5 py-1.5 rounded-full text-xs font-semibold border-2 transition-all
+                               {{ auth()->user()->rider_status === $status
+                                   ? match($status) { 'available' => 'border-emerald-500 bg-emerald-50 text-emerald-800', 'busy' => 'border-amber-500 bg-amber-50 text-amber-800', default => 'border-stone-400 bg-stone-100 text-stone-700' }
+                                   : 'border-stone-200 text-stone-500 hover:border-stone-300 bg-white' }}">
+                    {{ __('delivery.status_' . $status) }}
+                </button>
+            @endforeach
+        </div>
+    </div>
+
     {{-- Filter tabs --}}
     <div class="flex items-center gap-2 mb-5">
         <button wire:click="$set('filter', 'active')"
@@ -18,41 +34,127 @@
     @else
         <div class="space-y-3">
             @foreach($orders as $order)
-                <div class="bg-white rounded-2xl border border-stone-200 p-5">
+                <div class="bg-white rounded-2xl border {{ $order->delivery_status === 'failed' ? 'border-red-200' : 'border-stone-200' }} p-5">
                     <div class="flex flex-wrap items-start justify-between gap-3 mb-3">
                         <div>
                             <p class="font-semibold text-stone-800">#{{ $order->order_number }}</p>
                             <p class="text-xs text-stone-400 mt-0.5">{{ $order->buyer->name }} · {{ $order->buyer->phone }}</p>
                             <p class="text-xs text-stone-500 mt-1">{{ $order->delivery_address }}</p>
+                            @if($order->payment_method === 'cod')
+                                <p class="text-xs font-semibold text-orange-600 mt-1">COD · ₱{{ number_format($order->total, 2) }}</p>
+                            @endif
                         </div>
-                        <span class="text-xs font-semibold px-2.5 py-1 rounded-full bg-blue-50 text-blue-700 border border-blue-200 shrink-0">
+                        <span class="text-xs font-semibold px-2.5 py-1 rounded-full shrink-0
+                            {{ $order->delivery_status === 'failed' ? 'bg-red-50 text-red-700 border border-red-200' : 'bg-blue-50 text-blue-700 border border-blue-200' }}">
                             {{ __('delivery.stage_' . $order->delivery_status) }}
                         </span>
                     </div>
 
-                    {{-- Stage stepper --}}
-                    <div class="flex items-center gap-1 mb-4">
-                        @foreach(\App\Models\Order::DELIVERY_STAGES as $stage)
-                            @php
-                                $reached = array_search($order->delivery_status, \App\Models\Order::DELIVERY_STAGES, true)
-                                    >= array_search($stage, \App\Models\Order::DELIVERY_STAGES, true);
-                            @endphp
-                            <div class="flex-1 h-1.5 rounded-full {{ $reached ? 'bg-orange-500' : 'bg-stone-200' }}"></div>
-                        @endforeach
-                    </div>
-
-                    @if($order->delivery_status !== 'delivered')
-                        <button wire:click="advance({{ $order->id }})"
-                                class="w-full bg-orange-600 text-white text-sm font-semibold py-2.5 rounded-xl hover:bg-orange-700 active:scale-[0.98] transition-all">
-                            {{ __('delivery.advance_to', ['stage' => __('delivery.stage_' . $order->nextDeliveryStage())]) }}
+                    @if($order->delivery_status === 'failed')
+                        <div class="bg-red-50 border border-red-200 rounded-xl p-3 mb-3">
+                            <p class="text-xs text-red-700">{{ __('delivery.delivery_failed_message', ['reason' => $order->delivery_failed_reason]) }}</p>
+                        </div>
+                        <button wire:click="retryDelivery({{ $order->id }})"
+                                class="w-full bg-stone-800 text-white text-sm font-semibold py-2.5 rounded-xl hover:bg-stone-900 active:scale-[0.98] transition-all">
+                            {{ __('delivery.retry_button') }}
                         </button>
                     @else
-                        <p class="text-center text-sm text-green-600 font-semibold py-2">{{ __('delivery.delivery_complete') }}</p>
+                        {{-- Stage stepper --}}
+                        <div class="flex items-center gap-1 mb-4">
+                            @foreach(\App\Models\Order::DELIVERY_STAGES as $stage)
+                                @php
+                                    $reached = array_search($order->delivery_status, \App\Models\Order::DELIVERY_STAGES, true)
+                                        >= array_search($stage, \App\Models\Order::DELIVERY_STAGES, true);
+                                @endphp
+                                <div class="flex-1 h-1.5 rounded-full {{ $reached ? 'bg-orange-500' : 'bg-stone-200' }}"></div>
+                            @endforeach
+                        </div>
+
+                        @if($order->delivery_status !== 'delivered')
+                            <div class="flex gap-2">
+                                <button wire:click="advance({{ $order->id }})"
+                                        class="flex-1 bg-orange-600 text-white text-sm font-semibold py-2.5 rounded-xl hover:bg-orange-700 active:scale-[0.98] transition-all">
+                                    {{ __('delivery.advance_to', ['stage' => __('delivery.stage_' . $order->nextDeliveryStage())]) }}
+                                </button>
+                                <button wire:click="openFailModal({{ $order->id }})"
+                                        class="px-4 border border-red-200 text-red-600 text-sm font-semibold rounded-xl hover:bg-red-50 transition-all">
+                                    {{ __('delivery.mark_failed_button') }}
+                                </button>
+                            </div>
+                        @else
+                            <p class="text-center text-sm text-green-600 font-semibold py-2">{{ __('delivery.delivery_complete') }}</p>
+                            @if($order->cod_collected)
+                                <p class="text-center text-xs text-emerald-600 mt-1">✓ {{ __('delivery.cod_collected_badge') }}</p>
+                            @endif
+                            @if($order->delivery_proof_path)
+                                <a href="{{ asset('storage/' . $order->delivery_proof_path) }}" target="_blank" class="block text-center text-xs text-orange-600 hover:underline mt-1">{{ __('delivery.proof_photo_view') }}</a>
+                            @endif
+                        @endif
                     @endif
                 </div>
             @endforeach
         </div>
 
         <div class="mt-5">{{ $orders->links() }}</div>
+    @endif
+
+    {{-- Deliver-with-proof modal --}}
+    @if($deliveringOrderId)
+        @php $deliveringOrder = \App\Models\Order::find($deliveringOrderId); @endphp
+        <div class="fixed inset-0 bg-black/40 backdrop-blur-sm z-50 flex items-center justify-center p-4"
+             x-transition:enter="transition ease-out duration-200" x-transition:enter-start="opacity-0" x-transition:enter-end="opacity-100">
+            <div class="bg-white rounded-2xl shadow-2xl p-6 max-w-sm w-full" @click.stop>
+                <h3 class="text-lg font-bold text-stone-800 mb-1">{{ __('delivery.deliver_modal_title') }}</h3>
+                <p class="text-sm text-stone-500 mb-4">#{{ $deliveringOrder?->order_number }}</p>
+
+                @if($deliveringOrder?->payment_method === 'cod')
+                    <div class="bg-orange-50 border border-orange-200 rounded-xl p-3 mb-4">
+                        <p class="text-xs text-orange-700 mb-2">{{ __('delivery.cod_required_note') }}</p>
+                        <label class="flex items-center gap-2 text-sm font-medium text-orange-800 cursor-pointer">
+                            <input type="checkbox" wire:model="codCollectedInput" class="accent-orange-600 w-4 h-4">
+                            {{ __('delivery.cod_collected_label') }}
+                        </label>
+                        @error('codCollectedInput') <p class="text-xs text-red-600 mt-1">{{ $message }}</p> @enderror
+                    </div>
+                @endif
+
+                <label class="block text-sm font-medium text-stone-700 mb-1.5">{{ __('delivery.proof_photo_label') }}</label>
+                <input type="file" wire:model="proofPhoto" accept="image/*" class="w-full text-sm border border-stone-300 rounded-xl px-3 py-2 mb-1">
+                @error('proofPhoto') <p class="text-xs text-red-600 mb-2">{{ $message }}</p> @enderror
+                <div wire:loading wire:target="proofPhoto" class="text-xs text-stone-400 mb-2">{{ __('delivery.uploading') }}</div>
+
+                <div class="flex gap-3 mt-4">
+                    <button wire:click="closeDeliverModal" class="flex-1 py-2.5 border border-stone-300 rounded-xl text-sm font-medium text-stone-600 hover:bg-stone-50">
+                        {{ __('delivery.cancel') }}
+                    </button>
+                    <button wire:click="deliverWithProof" wire:loading.attr="disabled" wire:target="deliverWithProof"
+                            class="flex-1 py-2.5 bg-emerald-600 text-white rounded-xl text-sm font-semibold hover:bg-emerald-700 disabled:opacity-60">
+                        {{ __('delivery.confirm_delivered_button') }}
+                    </button>
+                </div>
+            </div>
+        </div>
+    @endif
+
+    {{-- Mark-failed modal --}}
+    @if($failingOrderId)
+        <div class="fixed inset-0 bg-black/40 backdrop-blur-sm z-50 flex items-center justify-center p-4"
+             x-transition:enter="transition ease-out duration-200" x-transition:enter-start="opacity-0" x-transition:enter-end="opacity-100">
+            <div class="bg-white rounded-2xl shadow-2xl p-6 max-w-sm w-full" @click.stop>
+                <h3 class="text-lg font-bold text-stone-800 mb-3">{{ __('delivery.fail_reason_label') }}</h3>
+                <textarea wire:model="failReason" rows="3" placeholder="{{ __('delivery.fail_reason_placeholder') }}"
+                          class="w-full border border-stone-300 rounded-xl px-3 py-2.5 text-sm focus:outline-none focus:ring-2 focus:ring-red-400 resize-none"></textarea>
+                @error('failReason') <p class="text-xs text-red-600 mt-1">{{ $message }}</p> @enderror
+                <div class="flex gap-3 mt-4">
+                    <button wire:click="closeFailModal" class="flex-1 py-2.5 border border-stone-300 rounded-xl text-sm font-medium text-stone-600 hover:bg-stone-50">
+                        {{ __('delivery.cancel') }}
+                    </button>
+                    <button wire:click="markFailed" wire:loading.attr="disabled" wire:target="markFailed"
+                            class="flex-1 py-2.5 bg-red-600 text-white rounded-xl text-sm font-semibold hover:bg-red-700 disabled:opacity-60">
+                        {{ __('delivery.confirm_fail_button') }}
+                    </button>
+                </div>
+            </div>
+        </div>
     @endif
 </div>

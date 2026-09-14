@@ -189,7 +189,14 @@ class SellerOrders extends Component
             ->paginate(20);
 
         // For the "assign a rider" dropdown on ready delivery orders.
-        $riders = User::where('is_rider', true)->orderBy('name')->get();
+        // Auto-suggest: riders whose municipality matches the seller's own
+        // and who are marked available surface first — but every rider
+        // stays in the list, since a seller can always override manually.
+        $sellerMunicipality = Auth::user()->seller->municipality;
+        $riders = User::where('is_rider', true)
+            ->orderByRaw('CASE WHEN municipality = ? AND rider_status = ? THEN 0 ELSE 1 END', [$sellerMunicipality, 'available'])
+            ->orderBy('name')
+            ->get();
 
         return view('livewire.seller-orders', compact('items', 'riders'));
     }

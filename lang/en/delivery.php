@@ -15,6 +15,35 @@ return [
     'stage_picked_up' => 'Picked Up',
     'stage_out_for_delivery' => 'Out for Delivery',
     'stage_delivered' => 'Delivered',
+    'stage_failed' => 'Delivery Failed',
+
+    // Rider: mark failed / retry
+    'mark_failed_button' => 'Mark as Failed',
+    'fail_reason_label' => 'Why did the delivery fail?',
+    'fail_reason_placeholder' => 'e.g. buyer not home, wrong address…',
+    'confirm_fail_button' => 'Confirm Failed',
+    'retry_button' => 'Retry Delivery',
+    'delivery_failed_message' => 'Delivery attempt failed: :reason',
+    'cancel' => 'Cancel',
+    'uploading' => 'Uploading…',
+
+    // Rider: deliver with proof
+    'deliver_modal_title' => 'Confirm Delivery',
+    'proof_photo_label' => 'Proof of delivery photo (optional)',
+    'cod_required_note' => 'This order is Cash on Delivery — confirm you collected payment before marking it delivered.',
+    'cod_collected_label' => 'I collected the COD payment',
+    'confirm_delivered_button' => 'Confirm Delivered',
+    'cod_collected_badge' => 'COD Collected',
+    'proof_photo_view' => 'View delivery photo',
+
+    // Rider: availability
+    'availability_label' => 'Your Availability',
+    'status_available' => 'Available',
+    'status_busy' => 'Busy',
+    'status_offline' => 'Offline',
+
+    // Seller: rider auto-suggest
+    'suggested' => 'Suggested',
 
     // Checkout: fulfillment method
     'fulfillment_method_label' => 'How would you like to receive your order?',

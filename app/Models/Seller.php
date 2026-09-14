@@ -9,11 +9,19 @@ use Illuminate\Database\Eloquent\Relations\HasMany;
 
 class Seller extends Model
 {
+    /**
+     * The five municipalities Smart Market actually serves (CarCanMadCarLan
+     * — Carrascal, Cantilan, Madrid, Carmen, Lanuza). Single source of
+     * truth for the seller profile form and the admin Riders municipality
+     * picker, so the two lists can never drift apart.
+     */
+    public const MUNICIPALITIES = ['Carrascal', 'Cantilan', 'Madrid', 'Carmen', 'Lanuza'];
+
     protected $fillable = [
         'user_id', 'business_name', 'bio', 'profile_photo', 'profile_video',
         'lgu_verified', 'verified_by', 'verified_at', 'capacity_status',
         'gcash_number', 'bank_name', 'bank_account_number', 'bank_account_name',
-        'latitude', 'longitude', 'address',
+        'latitude', 'longitude', 'address', 'municipality',
         'dti_cert_path', 'sanitary_permit_path', 'barangay_clearance_path', 'rejection_reason',
     ];
 

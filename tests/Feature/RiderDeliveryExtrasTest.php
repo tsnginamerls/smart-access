@@ -1,0 +1,118 @@
+<?php
+
+namespace Tests\Feature;
+
+use App\Livewire\AdminRiders;
+use App\Livewire\SellerProfileForm;
+use App\Models\Seller;
+use App\Models\User;
+use Illuminate\Foundation\Testing\RefreshDatabase;
+use Livewire\Livewire;
+use Tests\TestCase;
+
+/**
+ * Extras layered onto the existing rider/delivery simulation: municipality
+ * on sellers and riders (for auto-suggest), rider availability status, and
+ * the dedicated admin Riders tab. See RiderDeliverySimulationTest for the
+ * original pickup/delivery/OTP/stage-advance coverage — this file only
+ * covers what's new here.
+ */
+class RiderDeliveryExtrasTest extends TestCase
+{
+    use RefreshDatabase;
+
+    public function test_a_seller_can_set_their_municipality_from_the_profile_form(): void
+    {
+        $sellerUser = User::factory()->create(['role' => 'seller']);
+        $seller = Seller::create(['user_id' => $sellerUser->id, 'business_name' => 'Test Seller Co']);
+
+        Livewire::actingAs($sellerUser)
+            ->test(SellerProfileForm::class)
+            ->set('name', $sellerUser->name)
+            ->set('municipality', 'Cantilan')
+            ->call('save');
+
+        $this->assertSame('Cantilan', $seller->fresh()->municipality);
+    }
+
+    public function test_an_invalid_municipality_is_rejected(): void
+    {
+        $sellerUser = User::factory()->create(['role' => 'seller']);
+        $seller = Seller::create(['user_id' => $sellerUser->id, 'business_name' => 'Test Seller Co']);
+
+        Livewire::actingAs($sellerUser)
+            ->test(SellerProfileForm::class)
+            ->set('name', $sellerUser->name)
+            ->set('municipality', 'Not A Real Town')
+            ->call('save')
+            ->assertHasErrors('municipality');
+
+        $this->assertNull($seller->fresh()->municipality);
+    }
+
+    public function test_admin_can_edit_a_riders_municipality(): void
+    {
+        $admin = User::factory()->create(['role' => 'admin']);
+        $rider = User::factory()->create(['role' => 'buyer', 'is_rider' => true]);
+
+        Livewire::actingAs($admin)
+            ->test(AdminRiders::class)
+            ->call('editMunicipality', $rider->id)
+            ->set('editingMunicipality', 'Madrid')
+            ->call('saveMunicipality');
+
+        $this->assertSame('Madrid', $rider->fresh()->municipality);
+    }
+
+    public function test_admin_riders_tab_only_lists_is_rider_accounts(): void
+    {
+        $admin = User::factory()->create(['role' => 'admin']);
+        $rider = User::factory()->create(['role' => 'buyer', 'is_rider' => true, 'name' => 'Rider One']);
+        User::factory()->create(['role' => 'buyer', 'is_rider' => false, 'name' => 'Plain Buyer']);
+
+        $component = Livewire::actingAs($admin)->test(AdminRiders::class);
+
+        $riders = $component->viewData('riders');
+        $this->assertCount(1, $riders);
+        $this->assertSame($rider->id, $riders->first()->id);
+    }
+
+    public function test_municipality_filter_narrows_the_rider_list(): void
+    {
+        $admin = User::factory()->create(['role' => 'admin']);
+        User::factory()->create(['role' => 'buyer', 'is_rider' => true, 'municipality' => 'Carmen']);
+        User::factory()->create(['role' => 'buyer', 'is_rider' => true, 'municipality' => 'Lanuza']);
+
+        $component = Livewire::actingAs($admin)
+            ->test(AdminRiders::class)
+            ->set('municipalityFilter', 'Carmen');
+
+        $riders = $component->viewData('riders');
+        $this->assertCount(1, $riders);
+        $this->assertSame('Carmen', $riders->first()->municipality);
+    }
+
+    public function test_toggling_rider_status_from_the_admin_tab_logs_an_audit_entry(): void
+    {
+        $admin = User::factory()->create(['role' => 'admin']);
+        $rider = User::factory()->create(['role' => 'buyer', 'is_rider' => true]);
+
+        Livewire::actingAs($admin)
+            ->test(AdminRiders::class)
+            ->call('toggleRider', $rider->id);
+
+        $this->assertFalse($rider->fresh()->is_rider);
+        $this->assertDatabaseHas('audit_logs', ['action' => 'user.rider_disabled']);
+    }
+
+    public function test_a_non_admin_cannot_access_the_riders_tab(): void
+    {
+        $seller = User::factory()->create(['role' => 'seller']);
+
+        Livewire::actingAs($seller)->test(AdminRiders::class);
+
+        // Livewire components don't enforce route middleware on their own —
+        // this documents that /admin/riders itself is gated, not this class.
+        $this->get('/admin/riders')->assertForbidden();
+    }
+}

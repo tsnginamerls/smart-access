@@ -15,6 +15,35 @@ return [
     'stage_picked_up' => 'Gikuha na',
     'stage_out_for_delivery' => 'Padulong na Ihatod',
     'stage_delivered' => 'Nahatod na',
+    'stage_failed' => 'Napakyas ang Delivery',
+
+    // Rider: mark failed / retry
+    'mark_failed_button' => 'Pakyasa ang Delivery',
+    'fail_reason_label' => 'Ngano nga napakyas ang delivery?',
+    'fail_reason_placeholder' => 'pananglitan: wala sa balay ang mamalitay, sayop nga address…',
+    'confirm_fail_button' => 'Kumpirmaha nga Napakyas',
+    'retry_button' => 'Sulayi Usab',
+    'delivery_failed_message' => 'Napakyas ang delivery: :reason',
+    'cancel' => 'Kanselahon',
+    'uploading' => 'Gina-upload…',
+
+    // Rider: deliver with proof
+    'deliver_modal_title' => 'Kumpirmaha ang Delivery',
+    'proof_photo_label' => 'Litrato nga pamatuod sa delivery (opsyonal)',
+    'cod_required_note' => 'Kini nga order kay Cash on Delivery (COD) — kumpirmaha nga na-kolekta na ang bayad una imarkahan nga nahatod na.',
+    'cod_collected_label' => 'Na-kolekta nako ang COD nga bayad',
+    'confirm_delivered_button' => 'Kumpirmaha nga Nahatod Na',
+    'cod_collected_badge' => 'Na-kolekta ang COD',
+    'proof_photo_view' => 'Tan-awa ang litrato sa delivery',
+
+    // Rider: availability
+    'availability_label' => 'Imong Availability',
+    'status_available' => 'Andam',
+    'status_busy' => 'Okupado',
+    'status_offline' => 'Offline',
+
+    // Seller: rider auto-suggest
+    'suggested' => 'Girekomenda',
 
     // Checkout: fulfillment method
     'fulfillment_method_label' => 'Unsaon nimo pagdawat sa imong order?',

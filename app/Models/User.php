@@ -30,6 +30,9 @@ class User extends Authenticatable
         'other'           => 'Other valid government ID',
     ];
 
+    /** Rider self-reported availability — only meaningful when is_rider is true. */
+    public const RIDER_STATUSES = ['available', 'busy', 'offline'];
+
     protected $fillable = [
         'name', 'email', 'phone', 'password', 'role', 'avatar',
         'phone_verified_at',
@@ -38,8 +41,12 @@ class User extends Authenticatable
         // id_rejection_reason) are admin-only and deliberately excluded.
         // is_rider is the same story — admin-only, toggled via forceFill()
         // in AdminBuyers, never user-settable — see the "Rider signup" note
-        // in CLAUDE.md.
+        // in CLAUDE.md. municipality/rider_status are fine to leave
+        // fillable: neither grants any capability by itself (unlike
+        // is_rider), they're just informational — self-editable location
+        // and self-toggled availability.
         'id_type', 'id_number', 'id_document_path',
+        'municipality', 'rider_status',
     ];
 
     protected $hidden = ['password', 'remember_token'];
@@ -74,6 +81,12 @@ class User extends Authenticatable
     public function orders(): HasMany
     {
         return $this->hasMany(Order::class, 'buyer_id');
+    }
+
+    /** Orders this user is the assigned rider for — only meaningful when isRider(). */
+    public function deliveries(): HasMany
+    {
+        return $this->hasMany(Order::class, 'rider_id');
     }
 
     public function cartItems(): HasMany

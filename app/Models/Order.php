@@ -26,6 +26,7 @@ class Order extends Model
         'is_group_order', 'group_order_id',
         'delivery_otp', 'delivery_otp_expires_at',
         'fulfillment_method', 'delivery_status', 'rider_id', 'delivery_address',
+        'delivery_proof_path', 'cod_collected', 'delivery_failed_reason',
     ];
 
     protected function casts(): array
@@ -34,6 +35,7 @@ class Order extends Model
             'subtotal' => 'decimal:2',
             'total' => 'decimal:2',
             'is_group_order' => 'boolean',
+            'cod_collected' => 'boolean',
             'scheduled_pickup_at' => 'datetime',
             'confirmed_at' => 'datetime',
             'completed_at' => 'datetime',
@@ -95,10 +97,16 @@ class Order extends Model
      */
     public function nextDeliveryStage(): ?string
     {
-        if (! $this->delivery_status) {
+        $index = array_search($this->delivery_status, self::DELIVERY_STAGES, true);
+
+        // No status yet, already terminal (delivered), or a non-progression
+        // state like 'failed' — array_search returns false there, and
+        // false + 1 would wrongly resolve to index 1 ('picked_up'), so this
+        // has to be an explicit check, not just "not found in the array".
+        if ($index === false) {
             return null;
         }
-        $index = array_search($this->delivery_status, self::DELIVERY_STAGES, true);
+
         return self::DELIVERY_STAGES[$index + 1] ?? null;
     }
 }

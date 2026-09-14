@@ -105,7 +105,15 @@
         </div>
 
         {{-- Delivery tracker (panel feedback items 10-11) — only for orders that chose delivery, never for pickup --}}
-        @if($order->isDelivery() && $order->delivery_status)
+        @if($order->isDelivery() && $order->delivery_status === 'failed')
+            <div class="mt-4 pt-4 border-t border-stone-100">
+                <p class="text-stone-400 text-xs uppercase mb-2">{{ __('delivery.tracking_title') }}</p>
+                <div class="bg-red-50 border border-red-200 rounded-xl p-3">
+                    <p class="text-xs font-semibold text-red-700 mb-1">{{ __('delivery.stage_failed') }}</p>
+                    <p class="text-xs text-red-600">{{ __('delivery.delivery_failed_message', ['reason' => $order->delivery_failed_reason]) }}</p>
+                </div>
+            </div>
+        @elseif($order->isDelivery() && $order->delivery_status)
             <div class="mt-4 pt-4 border-t border-stone-100">
                 <p class="text-stone-400 text-xs uppercase mb-3">{{ __('delivery.tracking_title') }}</p>
                 <div class="flex items-center gap-1 mb-2">
@@ -123,6 +131,16 @@
                         <span>{{ __('delivery.tracking_rider') }}: {{ $order->rider->name }}</span>
                     @endif
                 </div>
+                @if($order->delivery_status === 'delivered')
+                    <div class="flex items-center gap-3 mt-2">
+                        @if($order->cod_collected)
+                            <span class="text-xs text-emerald-600 font-medium">✓ {{ __('delivery.cod_collected_badge') }}</span>
+                        @endif
+                        @if($order->delivery_proof_path)
+                            <a href="{{ asset('storage/' . $order->delivery_proof_path) }}" target="_blank" class="text-xs text-orange-600 hover:underline">{{ __('delivery.proof_photo_view') }}</a>
+                        @endif
+                    </div>
+                @endif
             </div>
         @elseif($order->isDelivery())
             <div class="mt-4 pt-4 border-t border-stone-100">
