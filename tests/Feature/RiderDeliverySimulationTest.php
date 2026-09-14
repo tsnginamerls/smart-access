@@ -176,6 +176,97 @@ class RiderDeliverySimulationTest extends TestCase
         $this->assertNull($order->fresh()->rider_id);
     }
 
+    // ---- Auto-assign rider when exactly one clearly qualifies ----
+
+    public function test_marking_ready_auto_assigns_the_sole_available_rider_in_the_sellers_municipality(): void
+    {
+        $this->mock(SmsService::class)->shouldReceive('send')->once()->andReturn(true);
+
+        [$product, $seller, $sellerUser] = $this->makeProduct();
+        $seller->update(['municipality' => 'Cantilan']);
+        $rider = User::factory()->create([
+            'role' => 'buyer', 'is_rider' => true,
+            'rider_status' => 'available', 'municipality' => 'Cantilan',
+        ]);
+        $buyer = User::factory()->create(['role' => 'buyer', 'phone' => '09171234567']);
+        $order = Order::create([
+            'buyer_id' => $buyer->id, 'status' => 'confirmed', 'subtotal' => 100, 'total' => 100,
+            'fulfillment_method' => 'delivery', 'delivery_address' => 'Test Address',
+        ]);
+        $item = OrderItem::create([
+            'order_id' => $order->id, 'product_id' => $product->id, 'seller_id' => $seller->id,
+            'qty' => 1, 'unit_price' => 100, 'subtotal' => 100, 'seller_status' => 'confirmed',
+        ]);
+
+        Livewire::actingAs($sellerUser)->test(SellerOrders::class)->call('markReady', $item->id);
+
+        $order->refresh();
+        $this->assertSame($rider->id, $order->rider_id);
+        $this->assertSame('assigned', $order->delivery_status);
+        $this->assertDatabaseHas('audit_logs', ['action' => 'order.rider_auto_assigned', 'subject_id' => $order->id]);
+    }
+
+    public function test_marking_ready_does_not_auto_assign_when_multiple_riders_are_eligible(): void
+    {
+        [$product, $seller, $sellerUser] = $this->makeProduct();
+        $seller->update(['municipality' => 'Cantilan']);
+        User::factory()->create(['role' => 'buyer', 'is_rider' => true, 'rider_status' => 'available', 'municipality' => 'Cantilan']);
+        User::factory()->create(['role' => 'buyer', 'is_rider' => true, 'rider_status' => 'available', 'municipality' => 'Cantilan']);
+        $buyer = User::factory()->create(['role' => 'buyer', 'phone' => '09171234567']);
+        $order = Order::create([
+            'buyer_id' => $buyer->id, 'status' => 'confirmed', 'subtotal' => 100, 'total' => 100,
+            'fulfillment_method' => 'delivery', 'delivery_address' => 'Test Address',
+        ]);
+        $item = OrderItem::create([
+            'order_id' => $order->id, 'product_id' => $product->id, 'seller_id' => $seller->id,
+            'qty' => 1, 'unit_price' => 100, 'subtotal' => 100, 'seller_status' => 'confirmed',
+        ]);
+
+        Livewire::actingAs($sellerUser)->test(SellerOrders::class)->call('markReady', $item->id);
+
+        $this->assertNull($order->fresh()->rider_id);
+    }
+
+    public function test_marking_ready_does_not_auto_assign_when_no_riders_are_available(): void
+    {
+        [$product, $seller, $sellerUser] = $this->makeProduct();
+        $seller->update(['municipality' => 'Cantilan']);
+        $buyer = User::factory()->create(['role' => 'buyer', 'phone' => '09171234567']);
+        $order = Order::create([
+            'buyer_id' => $buyer->id, 'status' => 'confirmed', 'subtotal' => 100, 'total' => 100,
+            'fulfillment_method' => 'delivery', 'delivery_address' => 'Test Address',
+        ]);
+        $item = OrderItem::create([
+            'order_id' => $order->id, 'product_id' => $product->id, 'seller_id' => $seller->id,
+            'qty' => 1, 'unit_price' => 100, 'subtotal' => 100, 'seller_status' => 'confirmed',
+        ]);
+
+        Livewire::actingAs($sellerUser)->test(SellerOrders::class)->call('markReady', $item->id);
+
+        $this->assertNull($order->fresh()->rider_id);
+    }
+
+    public function test_marking_ready_falls_back_to_system_wide_sole_rider_when_seller_has_no_municipality(): void
+    {
+        $this->mock(SmsService::class)->shouldReceive('send')->once()->andReturn(true);
+
+        [$product, $seller, $sellerUser] = $this->makeProduct();
+        $rider = User::factory()->create(['role' => 'buyer', 'is_rider' => true, 'rider_status' => 'available']);
+        $buyer = User::factory()->create(['role' => 'buyer', 'phone' => '09171234567']);
+        $order = Order::create([
+            'buyer_id' => $buyer->id, 'status' => 'confirmed', 'subtotal' => 100, 'total' => 100,
+            'fulfillment_method' => 'delivery', 'delivery_address' => 'Test Address',
+        ]);
+        $item = OrderItem::create([
+            'order_id' => $order->id, 'product_id' => $product->id, 'seller_id' => $seller->id,
+            'qty' => 1, 'unit_price' => 100, 'subtotal' => 100, 'seller_status' => 'confirmed',
+        ]);
+
+        Livewire::actingAs($sellerUser)->test(SellerOrders::class)->call('markReady', $item->id);
+
+        $this->assertSame($rider->id, $order->fresh()->rider_id);
+    }
+
     // ---- Rider advances the delivery ----
 
     public function test_a_rider_can_advance_an_assigned_order_stage_by_stage(): void
@@ -289,6 +380,52 @@ class RiderDeliverySimulationTest extends TestCase
         $response->assertOk();
         $response->assertSee(__('delivery.tracking_title'));
         $response->assertSee(__('delivery.stage_out_for_delivery'));
+    }
+
+    // ---- Buyer-facing pickup code (shown in-app in addition to SMS) ----
+
+    public function test_a_ready_pickup_order_shows_the_buyers_pickup_code(): void
+    {
+        $buyer = User::factory()->create(['role' => 'buyer', 'phone' => '09171234567']);
+        $order = Order::create([
+            'buyer_id' => $buyer->id, 'status' => 'ready', 'subtotal' => 100, 'total' => 100,
+            'fulfillment_method' => 'pickup',
+            'delivery_otp' => '123456', 'delivery_otp_expires_at' => now()->addHours(24),
+        ]);
+
+        $response = $this->actingAs($buyer)->get(route('buyer.order-detail', $order));
+
+        $response->assertOk();
+        $response->assertSee(__('delivery.pickup_code_label'));
+        $response->assertSee('123456');
+    }
+
+    public function test_an_expired_pickup_code_is_not_shown(): void
+    {
+        $buyer = User::factory()->create(['role' => 'buyer', 'phone' => '09171234567']);
+        $order = Order::create([
+            'buyer_id' => $buyer->id, 'status' => 'ready', 'subtotal' => 100, 'total' => 100,
+            'fulfillment_method' => 'pickup',
+            'delivery_otp' => '123456', 'delivery_otp_expires_at' => now()->subHour(),
+        ]);
+
+        $response = $this->actingAs($buyer)->get(route('buyer.order-detail', $order));
+
+        $response->assertOk();
+        $response->assertDontSee(__('delivery.pickup_code_label'));
+    }
+
+    public function test_a_delivery_order_never_shows_the_pickup_code(): void
+    {
+        [, $seller] = $this->makeProduct();
+        $rider = User::factory()->create(['role' => 'buyer', 'is_rider' => true]);
+        $order = $this->makeDeliveryOrder($seller, $rider, 'assigned');
+        $order->update(['delivery_otp' => '123456', 'delivery_otp_expires_at' => now()->addHours(24)]);
+
+        $response = $this->actingAs($order->buyer)->get(route('buyer.order-detail', $order));
+
+        $response->assertOk();
+        $response->assertDontSee(__('delivery.pickup_code_label'));
     }
 
     // ---- Admin toggles rider status ----

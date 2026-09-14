@@ -104,6 +104,19 @@
             @endif
         </div>
 
+        {{-- Pickup code — shown here (not just SMS) so the buyer can pull up
+             this page and show the seller their screen directly, instead of
+             hunting through text messages. Only while it's still valid. --}}
+        @if(! $order->isDelivery() && $order->status === 'ready' && $order->delivery_otp && (! $order->delivery_otp_expires_at || ! $order->delivery_otp_expires_at->isPast()))
+            <div class="mt-4 pt-4 border-t border-stone-100">
+                <div class="bg-orange-50 border border-orange-200 rounded-xl p-4 text-center">
+                    <p class="text-xs font-semibold text-orange-700 uppercase tracking-wide mb-2">{{ __('delivery.pickup_code_label') }}</p>
+                    <p class="text-3xl font-black text-orange-700 tracking-[0.35em] font-mono mb-2">{{ $order->delivery_otp }}</p>
+                    <p class="text-xs text-orange-600">{{ __('delivery.pickup_code_hint') }}</p>
+                </div>
+            </div>
+        @endif
+
         {{-- Delivery tracker (panel feedback items 10-11) — only for orders that chose delivery, never for pickup --}}
         @if($order->isDelivery() && $order->delivery_status === 'failed')
             <div class="mt-4 pt-4 border-t border-stone-100">

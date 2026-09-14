@@ -60,6 +60,10 @@ return [
     'no_riders_available' => 'Wala pay rider nga account — pangayo og admin nga mo-enable ug usa.',
     'awaiting_rider' => 'Naghulat og rider nga i-asayn',
 
+    // Buyer: pickup code shown on their own order page (also sent by SMS)
+    'pickup_code_label' => 'Imong Code sa Pagkuha',
+    'pickup_code_hint' => 'Ipakita kini nga screen sa tigbaligya aron makumpirma nga nadawat na nimo ang imong order.',
+
     // Buyer order tracker
     'tracking_title' => 'Pagsubay sa Delivery',
     'tracking_rider' => 'Rider',
