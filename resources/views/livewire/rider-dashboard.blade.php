@@ -15,6 +15,14 @@
         </div>
     </div>
 
+    <a href="{{ route('rider.location') }}" class="flex items-center justify-between bg-white rounded-2xl border border-stone-200 p-4 mb-5 hover:border-orange-300 hover:shadow-sm transition-all group">
+        <span class="flex items-center gap-2.5 text-sm font-semibold text-stone-700 group-hover:text-orange-700">
+            <svg class="w-4 h-4 text-orange-500" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M17.657 16.657L13.414 20.9a1.998 1.998 0 01-2.827 0l-4.244-4.243a8 8 0 1111.314 0z"/><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 11a3 3 0 11-6 0 3 3 0 016 0z"/></svg>
+            {{ __('rider_location.view_location_link') }}
+        </span>
+        <svg class="w-4 h-4 text-stone-300 group-hover:text-orange-400 group-hover:translate-x-0.5 transition-all" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5l7 7-7 7"/></svg>
+    </a>
+
     {{-- Filter tabs --}}
     <div class="flex items-center gap-2 mb-5">
         <button wire:click="$set('filter', 'active')"

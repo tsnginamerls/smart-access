@@ -51,6 +51,25 @@
     "file": "assets/instrument-sans-600-normal-DMks36a2.woff",
     "src": "_instrument-sans-600-normal-DMks36a2.woff"
   },
+  "_leaflet-1DTFk8zz.css": {
+    "file": "assets/leaflet-1DTFk8zz.css",
+    "src": "_leaflet-1DTFk8zz.css"
+  },
+  "_leaflet-BMNyAoGc.js": {
+    "file": "assets/leaflet-BMNyAoGc.js",
+    "name": "leaflet",
+    "imports": [
+      "_rolldown-runtime-hePW80VL.js"
+    ],
+    "css": [
+      "assets/leaflet-1DTFk8zz.css"
+    ],
+    "assets": [
+      "assets/layers-BWBAp2CZ.png",
+      "assets/layers-2x-Bpkbi35X.png",
+      "assets/marker-icon-hN30_KVU.png"
+    ]
+  },
   "_rolldown-runtime-hePW80VL.js": {
     "file": "assets/rolldown-runtime-hePW80VL.js",
     "name": "rolldown-runtime"
@@ -76,7 +95,7 @@
     "src": "node_modules/leaflet/dist/images/marker-shadow.png"
   },
   "resources/css/app.css": {
-    "file": "assets/app-D5_Kyohk.css",
+    "file": "assets/app-DkHyhZBb.css",
     "name": "app",
     "names": [
       "app.css"
@@ -94,22 +113,36 @@
     ]
   },
   "resources/js/map.js": {
-    "file": "assets/map-x8Fc3NUn.js",
+    "file": "assets/map-CTejfvQ1.js",
     "name": "map",
     "src": "resources/js/map.js",
     "isEntry": true,
     "imports": [
-      "_rolldown-runtime-hePW80VL.js"
+      "_rolldown-runtime-hePW80VL.js",
+      "_leaflet-BMNyAoGc.js"
     ],
     "css": [
-      "assets/map-Cuu2DRLj.css"
+      "assets/map-GIXaehag.css"
     ],
     "assets": [
       "assets/marker-icon-2x-_ZA0WGCc.png",
       "assets/marker-icon-hN30_KVU.png",
-      "assets/marker-shadow-f7SaPCxT.png",
-      "assets/layers-BWBAp2CZ.png",
-      "assets/layers-2x-Bpkbi35X.png"
+      "assets/marker-shadow-f7SaPCxT.png"
+    ]
+  },
+  "resources/js/rider-location.js": {
+    "file": "assets/rider-location-D-Or6Uez.js",
+    "name": "rider-location",
+    "src": "resources/js/rider-location.js",
+    "isEntry": true,
+    "imports": [
+      "_rolldown-runtime-hePW80VL.js",
+      "_leaflet-BMNyAoGc.js"
+    ],
+    "assets": [
+      "assets/marker-icon-2x-_ZA0WGCc.png",
+      "assets/marker-icon-hN30_KVU.png",
+      "assets/marker-shadow-f7SaPCxT.png"
     ]
   }
 }

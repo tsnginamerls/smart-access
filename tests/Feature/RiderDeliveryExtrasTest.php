@@ -115,4 +115,28 @@ class RiderDeliveryExtrasTest extends TestCase
         // this documents that /admin/riders itself is gated, not this class.
         $this->get('/admin/riders')->assertForbidden();
     }
+
+    // ---- Rider live-location page ----
+
+    public function test_a_rider_can_view_their_live_location_page(): void
+    {
+        $rider = User::factory()->create(['role' => 'buyer', 'is_rider' => true]);
+
+        $this->actingAs($rider)
+            ->get('/rider/location')
+            ->assertOk()
+            ->assertSeeText('My Live Location');
+    }
+
+    public function test_a_non_rider_cannot_view_the_live_location_page(): void
+    {
+        $buyer = User::factory()->create(['role' => 'buyer', 'is_rider' => false]);
+
+        $this->actingAs($buyer)->get('/rider/location')->assertForbidden();
+    }
+
+    public function test_a_guest_is_redirected_to_login_for_the_live_location_page(): void
+    {
+        $this->get('/rider/location')->assertRedirect('/login');
+    }
 }

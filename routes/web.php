@@ -76,6 +76,7 @@ Route::middleware('auth')->group(function () {
     // 'role:...'). See RiderMiddleware.
     Route::prefix('rider')->middleware('rider')->name('rider.')->group(function () {
         Route::get('/dashboard', fn () => view('rider.dashboard'))->name('dashboard');
+        Route::get('/location', fn () => view('rider.location'))->name('location');
     });
 
     // Seller pages
