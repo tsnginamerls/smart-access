@@ -47,6 +47,7 @@ class User extends Authenticatable
         // and self-toggled availability.
         'id_type', 'id_number', 'id_document_path',
         'municipality', 'rider_status',
+        'purok', 'street', 'barangay', 'landmark',
     ];
 
     protected $hidden = ['password', 'remember_token'];
@@ -67,6 +68,14 @@ class User extends Authenticatable
     public function isAdmin(): bool { return $this->role === 'admin'; }
     public function isIdVerified(): bool { return $this->id_verification_status === 'verified'; }
     public function isRider(): bool { return (bool) $this->is_rider; }
+
+    /** Formatted purok/street/barangay/municipality/province, or null if nothing's been set yet. */
+    public function fullAddress(): ?string
+    {
+        return \App\Support\AddressFormatter::compose(
+            $this->purok, $this->street, $this->barangay, $this->municipality, $this->landmark
+        );
+    }
 
     public function seller(): HasOne
     {

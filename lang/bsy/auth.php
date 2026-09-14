@@ -108,6 +108,17 @@ return [
     'location_pinned' => 'Malampuson nga na-pin ang lokasyon',
     'please_tap_map' => 'Palihug i-tap ang mapa aron i-set ang imong lokasyon',
     'street_address_label' => 'Dalan / Sitio nga Address',
+    'purok_label' => 'Purok/Sitio',
+    'purok_placeholder' => 'pananglitan: Purok 3',
+    'street_label' => 'Kalye',
+    'street_placeholder' => 'pananglitan: Rizal St.',
+    'barangay_label' => 'Barangay',
+    'barangay_placeholder' => 'pananglitan: Poblacion',
+    'municipality_label' => 'Munisipyo',
+    'select_municipality' => 'Pilia…',
+    'province_label' => 'Probinsya',
+    'landmark_label' => 'Landmark',
+    'landmark_placeholder' => 'pananglitan: tapad sa may billiaran',
     'location_privacy_note' => 'Ang imong lokasyon gamiton ra para sa buyer discovery ug LGU verification — dili gyud i-share sa third party.',
 
     // ── Seller register: what happens next / submit ──

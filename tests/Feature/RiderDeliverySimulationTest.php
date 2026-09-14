@@ -76,12 +76,18 @@ class RiderDeliverySimulationTest extends TestCase
             ->test(BuyerCart::class)
             ->set('selectedItemIds', [CartItem::first()->id])
             ->set('fulfillmentMethod', 'delivery')
-            ->set('deliveryAddress', '456 Sample Ave, Test Barangay')
+            ->set('deliveryPurok', 'Purok 3')
+            ->set('deliveryStreet', 'Sample Ave')
+            ->set('deliveryBarangay', 'Test Barangay')
+            ->set('deliveryMunicipality', 'Cantilan')
             ->call('checkout');
 
         $order = Order::where('buyer_id', $buyer->id)->firstOrFail();
         $this->assertSame('delivery', $order->fulfillment_method);
-        $this->assertSame('456 Sample Ave, Test Barangay', $order->delivery_address);
+        $this->assertStringContainsString('Purok 3', $order->delivery_address);
+        $this->assertStringContainsString('Sample Ave', $order->delivery_address);
+        $this->assertStringContainsString('Test Barangay', $order->delivery_address);
+        $this->assertStringContainsString('Cantilan', $order->delivery_address);
         $this->assertNull($order->pickup_point_id);
     }
 
@@ -95,9 +101,11 @@ class RiderDeliverySimulationTest extends TestCase
             ->test(BuyerCart::class)
             ->set('selectedItemIds', [CartItem::first()->id])
             ->set('fulfillmentMethod', 'delivery')
-            ->set('deliveryAddress', '')
+            ->set('deliveryPurok', '')
+            ->set('deliveryBarangay', '')
+            ->set('deliveryMunicipality', '')
             ->call('checkout')
-            ->assertSet('message', 'Please enter a delivery address before placing your order.');
+            ->assertSet('message', 'Please fill in Purok, Barangay, and Municipality before placing your order.');
 
         $this->assertDatabaseCount('orders', 0);
     }

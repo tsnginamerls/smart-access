@@ -143,6 +143,58 @@
             @error('id_document') <p class="text-[10px] text-red-600 mt-1">{{ $message }}</p> @enderror
         </div>
 
+        {{-- Delivery Address --}}
+        <div class="bg-stone-50 border border-stone-200 rounded-xl p-3.5">
+            <p class="text-[0.8125rem] font-semibold text-stone-700 mb-0.5">
+                Delivery address <span class="text-orange-500">*</span>
+            </p>
+            <p class="text-[11px] text-stone-400 mb-3 leading-relaxed">
+                Saved to your account so checkout can pre-fill it — you can still edit it per order.
+            </p>
+
+            <div class="grid grid-cols-2 gap-3 mb-3">
+                <div>
+                    <label class="block text-[0.75rem] font-medium text-stone-600 mb-1">Purok/Sitio</label>
+                    <input name="purok" type="text" value="{{ old('purok') }}" required
+                           placeholder="e.g. Purok 3"
+                           class="w-full border {{ $errors->has('purok') ? 'border-red-400 bg-red-50' : 'border-stone-200 bg-white' }} rounded-lg px-2.5 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-orange-500/20 focus:border-orange-400 transition-all">
+                    @error('purok') <p class="text-[10px] text-red-600 mt-1">{{ $message }}</p> @enderror
+                </div>
+                <div>
+                    <label class="block text-[0.75rem] font-medium text-stone-600 mb-1">Street <span class="text-stone-400">(optional)</span></label>
+                    <input name="street" type="text" value="{{ old('street') }}"
+                           placeholder="e.g. Rizal St."
+                           class="w-full border {{ $errors->has('street') ? 'border-red-400 bg-red-50' : 'border-stone-200 bg-white' }} rounded-lg px-2.5 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-orange-500/20 focus:border-orange-400 transition-all">
+                    @error('street') <p class="text-[10px] text-red-600 mt-1">{{ $message }}</p> @enderror
+                </div>
+                <div>
+                    <label class="block text-[0.75rem] font-medium text-stone-600 mb-1">Barangay</label>
+                    <input name="barangay" type="text" value="{{ old('barangay') }}" required
+                           placeholder="e.g. Poblacion"
+                           class="w-full border {{ $errors->has('barangay') ? 'border-red-400 bg-red-50' : 'border-stone-200 bg-white' }} rounded-lg px-2.5 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-orange-500/20 focus:border-orange-400 transition-all">
+                    @error('barangay') <p class="text-[10px] text-red-600 mt-1">{{ $message }}</p> @enderror
+                </div>
+                <div>
+                    <label class="block text-[0.75rem] font-medium text-stone-600 mb-1">Municipality</label>
+                    <select name="municipality" required
+                            class="w-full border {{ $errors->has('municipality') ? 'border-red-400 bg-red-50' : 'border-stone-200 bg-white' }} rounded-lg px-2.5 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-orange-500/20 focus:border-orange-400 transition-all">
+                        <option value="">Select…</option>
+                        @foreach(\App\Models\Seller::MUNICIPALITIES as $m)
+                            <option value="{{ $m }}" {{ old('municipality') === $m ? 'selected' : '' }}>{{ $m }}</option>
+                        @endforeach
+                    </select>
+                    @error('municipality') <p class="text-[10px] text-red-600 mt-1">{{ $message }}</p> @enderror
+                </div>
+            </div>
+
+            <label class="block text-[0.75rem] font-medium text-stone-600 mb-1">Landmark <span class="text-stone-400">(optional)</span></label>
+            <input name="landmark" type="text" value="{{ old('landmark') }}"
+                   placeholder="e.g. tapad sa may billiaran"
+                   class="w-full border {{ $errors->has('landmark') ? 'border-red-400 bg-red-50' : 'border-stone-200 bg-white' }} rounded-lg px-2.5 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-orange-500/20 focus:border-orange-400 transition-all">
+            @error('landmark') <p class="text-[10px] text-red-600 mt-1">{{ $message }}</p> @enderror
+            <p class="text-[10px] text-stone-400 mt-1.5">Province: Surigao del Sur</p>
+        </div>
+
         {{-- Password --}}
         <div>
             <label class="block text-[0.8125rem] font-semibold text-stone-700 mb-1.5">

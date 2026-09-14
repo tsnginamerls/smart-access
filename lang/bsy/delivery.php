@@ -63,4 +63,18 @@ return [
     // Buyer order tracker
     'tracking_title' => 'Pagsubay sa Delivery',
     'tracking_rider' => 'Rider',
+
+    // Checkout: structured delivery address (TikTok-Shop-style block)
+    'optional' => 'opsyonal',
+    'purok_label' => 'Purok/Sitio',
+    'purok_placeholder' => 'pananglitan: Purok 3',
+    'street_label' => 'Kalye',
+    'street_placeholder' => 'pananglitan: Rizal St.',
+    'barangay_label' => 'Barangay',
+    'barangay_placeholder' => 'pananglitan: Poblacion',
+    'municipality_label' => 'Munisipyo',
+    'select_municipality' => 'Pilia…',
+    'landmark_label' => 'Landmark',
+    'landmark_placeholder' => 'pananglitan: tapad sa may billiaran',
+    'province_label' => 'Probinsya',
 ];

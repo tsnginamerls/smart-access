@@ -42,6 +42,9 @@ class IdVerificationTest extends TestCase
             'id_type'               => 'national_id',
             'id_number'             => '1234-5678-9012',
             'id_document'           => UploadedFile::fake()->image('id.jpg'),
+            'purok'                 => 'Purok 3',
+            'barangay'              => 'Poblacion',
+            'municipality'          => 'Cantilan',
         ]);
 
         $response->assertSessionDoesntHaveErrors();
@@ -51,6 +54,9 @@ class IdVerificationTest extends TestCase
         $this->assertSame('1234-5678-9012', $user->id_number);
         $this->assertSame('pending', $user->id_verification_status);
         $this->assertNotNull($user->id_document_path);
+        $this->assertSame('Purok 3', $user->purok);
+        $this->assertSame('Poblacion', $user->barangay);
+        $this->assertSame('Cantilan', $user->municipality);
 
         // Stored on the private disk, not the public one — never reachable
         // by a guessable /storage/... URL.
@@ -69,7 +75,6 @@ class IdVerificationTest extends TestCase
             'bio'                   => 'Selling local goods.',
             'latitude'              => 9.23,
             'longitude'             => 125.97,
-            'address'               => 'Carrascal, Surigao del Sur',
         ]);
 
         $response->assertSessionHasErrors(['id_type', 'id_number', 'id_document']);
