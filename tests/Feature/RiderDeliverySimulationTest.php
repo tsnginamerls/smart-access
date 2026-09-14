@@ -198,7 +198,7 @@ class RiderDeliverySimulationTest extends TestCase
             'qty' => 1, 'unit_price' => 100, 'subtotal' => 100, 'seller_status' => 'confirmed',
         ]);
 
-        Livewire::actingAs($sellerUser)->test(SellerOrders::class)->call('markReady', $item->id);
+        Livewire::actingAs($sellerUser)->test(SellerOrders::class)->call('markOrderReady', $order->id);
 
         $order->refresh();
         $this->assertSame($rider->id, $order->rider_id);
@@ -222,7 +222,7 @@ class RiderDeliverySimulationTest extends TestCase
             'qty' => 1, 'unit_price' => 100, 'subtotal' => 100, 'seller_status' => 'confirmed',
         ]);
 
-        Livewire::actingAs($sellerUser)->test(SellerOrders::class)->call('markReady', $item->id);
+        Livewire::actingAs($sellerUser)->test(SellerOrders::class)->call('markOrderReady', $order->id);
 
         $this->assertNull($order->fresh()->rider_id);
     }
@@ -241,7 +241,7 @@ class RiderDeliverySimulationTest extends TestCase
             'qty' => 1, 'unit_price' => 100, 'subtotal' => 100, 'seller_status' => 'confirmed',
         ]);
 
-        Livewire::actingAs($sellerUser)->test(SellerOrders::class)->call('markReady', $item->id);
+        Livewire::actingAs($sellerUser)->test(SellerOrders::class)->call('markOrderReady', $order->id);
 
         $this->assertNull($order->fresh()->rider_id);
     }
@@ -262,7 +262,7 @@ class RiderDeliverySimulationTest extends TestCase
             'qty' => 1, 'unit_price' => 100, 'subtotal' => 100, 'seller_status' => 'confirmed',
         ]);
 
-        Livewire::actingAs($sellerUser)->test(SellerOrders::class)->call('markReady', $item->id);
+        Livewire::actingAs($sellerUser)->test(SellerOrders::class)->call('markOrderReady', $order->id);
 
         $this->assertSame($rider->id, $order->fresh()->rider_id);
     }
