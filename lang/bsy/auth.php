@@ -3,7 +3,7 @@
 return [
     // ── Shared ──
     'already_have_account' => 'Naa na kay account?',
-    'sign_in' => 'Sulod',
+    'sign_in' => 'Log In',
     'full_name' => 'Bug-os nga Ngalan',
     'phone' => 'Telepono',
     'password' => 'Password',
@@ -17,7 +17,7 @@ return [
     'email_or_phone' => 'Email o telepono',
     'keep_signed_in' => 'Pabilin nga naka-sulod',
     'forgot_password' => 'Nalimtan ang password?',
-    'sign_in_btn' => 'Sulod',
+    'sign_in_btn' => 'Log In',
     'phone_number' => 'Numero sa telepono',
     'otp_send_hint' => 'Padad-an ka namo og 6-digit nga code niini nga numero',
     'send_otp_btn' => 'Ipadala ang OTP code',
@@ -27,7 +27,7 @@ return [
     'auto_submit_hint' => 'Awtomatik nga ma-submit kon kompleto na ang 6 ka digit',
     'verify_code_btn' => 'I-verify ang code',
     'no_account' => 'Wala pa kay account?',
-    'register_as_buyer' => 'Pagrehistro isip mamalitay',
+    'register_as_buyer' => 'Register isip mamalitay',
     'are_you_seller' => 'Tigbaligya ka ba?',
     'register_business' => 'Irehistro ang imong negosyo',
 
@@ -44,7 +44,7 @@ return [
 
     // ── Seller register page: top bar / heading ──
     'already_registered' => 'Nakarehistro na?',
-    'sign_in_arrow' => 'Sulod →',
+    'sign_in_arrow' => 'Log In →',
     'lgu_badge' => 'Gi-akredit sa LGU nga Plataporma · Surigao del Sur',
     'become_a_seller' => 'Mahimong Tigbaligya',
     'seller_subtitle' => 'Apil sa lokal nga merkado sa Carcanmadcarlan. Pun-a ang tanang tulo ka bahin aron mahuman ang imong pagrehistro.',
@@ -131,7 +131,7 @@ return [
     'next_3_bold' => 'makasugod na ka og lista og produkto ug pagbaligya!',
     'submit_seller_btn' => 'I-submit ang Seller Registration',
     'terms_note' => 'Sa pagrehistro, misugot ka nga mosunod sa mga termino sa Smart Market ug regulasyon sa LGU.',
-    'sign_in_here' => 'Sulod dinhi',
+    'sign_in_here' => 'Log In dinhi',
 
     // ── Seller register: map JS strings ──
     'map_could_not_load' => 'Wala ma-load ang mapa',

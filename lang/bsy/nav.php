@@ -5,8 +5,8 @@ return [
     'map' => 'Mapa',
     'barangays' => 'Mga Barangay',
     'impact' => 'Epekto',
-    'login' => 'Sulod',
-    'register' => 'Pagrehistro',
+    'login' => 'Log In',
+    'register' => 'Register',
 
     'footer_tagline' => 'Nagsuporta sa lokal nga mga mag-uuma ug artisan sa Carcanmadcarlan, Surigao del Sur.',
     'footer_marketplace' => 'Merkado',
@@ -22,7 +22,7 @@ return [
     'footer_my_dashboard' => 'Akong Dashboard',
     'footer_my_orders' => 'Akong mga Order',
     'footer_seller_dashboard' => 'Dashboard sa Tigbaligya',
-    'footer_login' => 'Sulod',
+    'footer_login' => 'Log In',
     'footer_create_account' => 'Paghimo og Akawnt',
     'footer_rights' => 'Tanang katungod gitagana.',
 

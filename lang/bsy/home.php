@@ -47,5 +47,5 @@ return [
     'perk_badge' => 'Badge nga gi-verify sa LGU',
     'perk_sms' => 'SMS pahibalo sa order',
     'perk_seal' => 'Selyo sa Pagkatinuod & QR',
-    'register_as_seller' => 'Pagrehistro isip Tigbaligya',
+    'register_as_seller' => 'Register isip Tigbaligya',
 ];
