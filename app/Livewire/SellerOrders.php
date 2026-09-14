@@ -50,6 +50,13 @@ class SellerOrders extends Component
         // Delivery-simulation orders skip the pickup OTP entirely — they
         // wait for a rider assignment instead (see assignRider() below).
         if ($order->status === 'ready' && $order->isDelivery()) {
+            $autoRider = $this->findSoleEligibleRider();
+
+            if ($autoRider) {
+                $this->doAssignRider($order, $autoRider, auto: true);
+                return;
+            }
+
             $this->dispatch('toast', message: 'Item marked ready — assign a rider to start the delivery.', type: 'success');
             return;
         }
@@ -105,9 +112,19 @@ class SellerOrders extends Component
             return;
         }
 
+        $this->doAssignRider($order, $rider);
+    }
+
+    private function doAssignRider(Order $order, User $rider, bool $auto = false): void
+    {
         $order->update(['rider_id' => $rider->id, 'delivery_status' => 'assigned']);
 
-        AuditService::log('order.rider_assigned', "Rider {$rider->name} assigned to order {$order->order_number}.", $order);
+        AuditService::log(
+            $auto ? 'order.rider_auto_assigned' : 'order.rider_assigned',
+            ($auto ? "Rider {$rider->name} auto-assigned (only one available)" : "Rider {$rider->name} assigned")
+                . " to order {$order->order_number}.",
+            $order
+        );
 
         $buyer = $order->buyer;
         if ($buyer?->phone) {
@@ -117,7 +134,45 @@ class SellerOrders extends Component
             );
         }
 
-        $this->dispatch('toast', message: "Rider assigned to order #{$order->order_number}.", type: 'success');
+        $this->dispatch(
+            'toast',
+            message: $auto
+                ? "Item marked ready — {$rider->name} was the only available rider, so they were assigned automatically."
+                : "Rider assigned to order #{$order->order_number}.",
+            type: 'success'
+        );
+    }
+
+    /**
+     * If exactly one rider clearly qualifies for the seller's next delivery
+     * order, skip the manual assignment step entirely. Prefers a rider who's
+     * both available and in the seller's own municipality; if none match
+     * that (or the seller hasn't set one), falls back to "exactly one
+     * available rider system-wide". Returns null — meaning "let the seller
+     * pick manually" — the moment there's any real choice to make (zero or
+     * multiple candidates either way).
+     */
+    private function findSoleEligibleRider(): ?User
+    {
+        $sellerMunicipality = Auth::user()->seller->municipality;
+
+        if ($sellerMunicipality) {
+            $matching = User::where('is_rider', true)
+                ->where('rider_status', 'available')
+                ->where('municipality', $sellerMunicipality)
+                ->get();
+
+            if ($matching->count() === 1) {
+                return $matching->first();
+            }
+            if ($matching->count() > 1) {
+                return null; // real choice to make — don't guess
+            }
+        }
+
+        $available = User::where('is_rider', true)->where('rider_status', 'available')->get();
+
+        return $available->count() === 1 ? $available->first() : null;
     }
 
     public function openOtpConfirm(int $orderId): void

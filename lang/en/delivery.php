@@ -60,6 +60,10 @@ return [
     'no_riders_available' => 'No rider accounts yet — ask an admin to enable one.',
     'awaiting_rider' => 'Awaiting rider assignment',
 
+    // Buyer: pickup code shown on their own order page (also sent by SMS)
+    'pickup_code_label' => 'Your Pickup Code',
+    'pickup_code_hint' => 'Show this screen to the seller to confirm you received your order.',
+
     // Buyer order tracker
     'tracking_title' => 'Delivery Tracking',
     'tracking_rider' => 'Rider',
