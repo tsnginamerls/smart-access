@@ -75,6 +75,6 @@ return [
     'municipality_label' => 'Municipality',
     'select_municipality' => 'Select…',
     'landmark_label' => 'Landmark',
-    'landmark_placeholder' => 'e.g. beside the billiard hall',
+    'landmark_placeholder' => 'e.g. near the barangay hall',
     'province_label' => 'Province',
 ];

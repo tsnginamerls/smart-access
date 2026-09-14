@@ -118,7 +118,7 @@ return [
     'select_municipality' => 'Select…',
     'province_label' => 'Province',
     'landmark_label' => 'Landmark',
-    'landmark_placeholder' => 'e.g. beside the billiard hall',
+    'landmark_placeholder' => 'e.g. near the barangay hall',
     'location_privacy_note' => 'Your location is used only for buyer discovery and LGU verification — never shared with third parties.',
 
     // ── Seller register: what happens next / submit ──

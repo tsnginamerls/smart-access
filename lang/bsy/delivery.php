@@ -75,6 +75,6 @@ return [
     'municipality_label' => 'Munisipyo',
     'select_municipality' => 'Pilia…',
     'landmark_label' => 'Landmark',
-    'landmark_placeholder' => 'pananglitan: tapad sa may billiaran',
+    'landmark_placeholder' => 'pananglitan: duol sa barangay hall',
     'province_label' => 'Probinsya',
 ];
