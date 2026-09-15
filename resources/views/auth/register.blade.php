@@ -28,7 +28,7 @@
         </div>
     @endif
 
-    {{-- Buyer / Seller role tabs --}}
+    {{-- Buyer / Seller / Rider role tabs --}}
     <div class="flex bg-stone-100 rounded-xl p-1 mb-6 gap-1">
         <a href="{{ route('register') }}"
            class="flex-1 py-2 rounded-[10px] text-sm font-semibold text-center bg-stone-900 text-white shadow-sm transition-all">
@@ -37,6 +37,10 @@
         <a href="{{ route('register.seller') }}"
            class="flex-1 py-2 rounded-[10px] text-sm font-medium text-center text-stone-500 hover:text-stone-700 transition-colors">
             {{ __('auth.tab_seller') }}
+        </a>
+        <a href="{{ route('register.rider') }}"
+           class="flex-1 py-2 rounded-[10px] text-sm font-medium text-center text-stone-500 hover:text-stone-700 transition-colors">
+            Rider
         </a>
     </div>
 
