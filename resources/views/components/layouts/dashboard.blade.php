@@ -182,6 +182,18 @@
             @endif
             <div class="flex-1"></div>
             <div class="flex items-center gap-3 shrink-0">
+                {{-- Language toggle (Bisaya / English), remembered in session --}}
+                <div class="flex items-center bg-stone-100 rounded-full p-0.5 text-xs font-semibold shrink-0">
+                    <a href="{{ route('locale.switch', 'bsy') }}"
+                       class="px-2.5 py-1 rounded-full transition-colors {{ app()->getLocale() === 'bsy' ? 'bg-white text-orange-600 shadow-sm' : 'text-stone-500 hover:text-stone-700' }}">
+                        {{ __('nav.locale_bsy') }}
+                    </a>
+                    <a href="{{ route('locale.switch', 'en') }}"
+                       class="px-2.5 py-1 rounded-full transition-colors {{ app()->getLocale() === 'en' ? 'bg-white text-orange-600 shadow-sm' : 'text-stone-500 hover:text-stone-700' }}">
+                        {{ __('nav.locale_en') }}
+                    </a>
+                </div>
+                <div class="hidden sm:block h-3.5 w-px bg-stone-200"></div>
                 <span class="hidden sm:inline text-xs text-stone-400">{{ now()->format('M d, Y') }}</span>
                 <div class="hidden sm:block h-3.5 w-px bg-stone-200"></div>
                 <a href="{{ route('home') }}" class="inline-flex items-center gap-1.5 text-xs font-medium text-stone-500 hover:text-stone-800 transition-colors">
