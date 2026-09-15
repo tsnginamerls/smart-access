@@ -33,6 +33,9 @@ class User extends Authenticatable
     /** Rider self-reported availability — only meaningful when is_rider is true. */
     public const RIDER_STATUSES = ['available', 'busy', 'offline'];
 
+    /** Vehicle types offered on the rider application form. */
+    public const VEHICLE_TYPES = ['motorcycle', 'tricycle', 'other'];
+
     protected $fillable = [
         'name', 'email', 'phone', 'password', 'role', 'avatar',
         'phone_verified_at',
@@ -48,6 +51,12 @@ class User extends Authenticatable
         'id_type', 'id_number', 'id_document_path',
         'municipality', 'rider_status',
         'purok', 'street', 'barangay', 'landmark',
+        // Applicant-submitted rider documents — same reasoning as the
+        // id_document_path fields above. The review OUTCOME columns
+        // (rider_application_status, rider_application_rejection_reason,
+        // rider_application_reviewed_by/at) are admin-only and deliberately
+        // excluded, same as id_verification_status — see AdminRiders.
+        'vehicle_type', 'drivers_license_path', 'vehicle_or_cr_path',
     ];
 
     protected $hidden = ['password', 'remember_token'];
@@ -60,6 +69,7 @@ class User extends Authenticatable
             'password' => 'hashed',
             'id_verified_at' => 'datetime',
             'is_rider' => 'boolean',
+            'rider_application_reviewed_at' => 'datetime',
         ];
     }
 
@@ -68,6 +78,10 @@ class User extends Authenticatable
     public function isAdmin(): bool { return $this->role === 'admin'; }
     public function isIdVerified(): bool { return $this->id_verification_status === 'verified'; }
     public function isRider(): bool { return (bool) $this->is_rider; }
+
+    /** Has a pending or rejected self-service rider application on file — distinct from is_rider, which only flips true once approved. */
+    public function hasRiderApplicationPending(): bool { return $this->rider_application_status === 'pending_review'; }
+    public function hasRiderApplicationRejected(): bool { return $this->rider_application_status === 'rejected'; }
 
     /** Formatted purok/street/barangay/municipality/province, or null if nothing's been set yet. */
     public function fullAddress(): ?string
@@ -85,6 +99,11 @@ class User extends Authenticatable
     public function idVerifier(): BelongsTo
     {
         return $this->belongsTo(User::class, 'id_verified_by');
+    }
+
+    public function riderApplicationReviewer(): BelongsTo
+    {
+        return $this->belongsTo(User::class, 'rider_application_reviewed_by');
     }
 
     public function orders(): HasMany

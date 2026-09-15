@@ -22,4 +22,22 @@ class AdminDocumentController extends Controller
 
         return Storage::disk('local')->response($user->id_document_path);
     }
+
+    /**
+     * Streams a rider applicant's driver's license or vehicle OR/CR — same
+     * private-disk, admin-only pattern as idDocument() above.
+     */
+    public function riderDocument(User $user, string $type): StreamedResponse
+    {
+        $path = match ($type) {
+            'license' => $user->drivers_license_path,
+            'or_cr'   => $user->vehicle_or_cr_path,
+            default   => null,
+        };
+
+        abort_unless($path, 404);
+        abort_unless(Storage::disk('local')->exists($path), 404);
+
+        return Storage::disk('local')->response($path);
+    }
 }

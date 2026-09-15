@@ -38,9 +38,37 @@ return [
     'fix_following' => 'Ayoha ang mosunod',
     'tab_buyer' => 'Mamalitay',
     'tab_seller' => 'Tigbaligya',
+    'tab_rider' => 'Rider',
     'email_optional' => 'Email',
     'optional' => '(opsyonal)',
     'create_account_btn' => 'Paghimo og account',
+
+    // ── Rider register page ──
+    'become_a_rider' => 'Mahimong Rider',
+    'rider_subtitle' => 'Paghatod og mga order sa imong lugar ug kita per delivery. Ang aplikasyon susihon una sa admin una ka makasugod.',
+    'coverage_vehicle_title' => 'Sakop nga Lugar ug Sakyanan',
+    'coverage_vehicle_sub' => 'Unsa nga munisipyo imong hatoran, ug unsa imong gisakyan?',
+    'vehicle_type_label' => 'Klase sa Sakyanan',
+    'rider_id_verification_sub' => 'Pareho ra sa government ID nga gikinahanglan sa tanang account — nagpamatuod nga tinuod ka nga tawo.',
+    'rider_documents_title' => 'Dokumento sa Rider',
+    'rider_documents_sub' => 'Pamatuod nga lisensyado ka nga mag-drive ug rehistrado imong sakyanan.',
+    'drivers_license_label' => "Driver's License",
+    'vehicle_or_cr_label' => 'Vehicle OR/CR',
+    'submit_application_btn' => 'I-submit ang Aplikasyon',
+
+    // ── Rider application status page ──
+    'rider_app_pending_title' => 'Gi-review pa ang Aplikasyon',
+    'rider_app_pending_body' => 'Na-submit na imong aplikasyon isip rider.<br>Susihon sa admin ang imong mga dokumento ug aprobahan ang imong account sa dili madugay.',
+    'rider_app_rejected_title' => 'Wala Naaprobahan ang Aplikasyon',
+    'rider_app_rejected_body' => 'Wala naaprobahan ang imong aplikasyon isip rider.',
+    'rider_app_rejected_reason_label' => 'Rason',
+    'rider_app_rejected_note' => 'Pwede gihapon nimo gamiton ang imong account aron mamalit isip mamalitay. Kung gusto nimo hisgutan kini, pakigsulti sa admin.',
+    'rider_app_step1_title' => 'Na-submit na ang aplikasyon',
+    'rider_app_step2_title' => 'Gi-review pa sa admin',
+    'rider_app_step2_sub' => 'Gina-tsek ang imong ID, driver\'s license, ug dokumento sa sakyanan',
+    'rider_app_step3_title' => 'Access sa Rider Dashboard',
+    'rider_app_step3_sub' => 'Makuha ra kung naaprobahan na',
+    'rider_app_footer_note' => 'Makasulod ka ug makaabot sa imong rider dashboard sa higayon nga aprobahan sa admin ang imong aplikasyon.',
 
     // ── Seller register page: top bar / heading ──
     'already_registered' => 'Nakarehistro na?',

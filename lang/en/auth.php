@@ -38,9 +38,37 @@ return [
     'fix_following' => 'Please fix the following',
     'tab_buyer' => 'Buyer',
     'tab_seller' => 'Seller',
+    'tab_rider' => 'Rider',
     'email_optional' => 'Email',
     'optional' => '(optional)',
     'create_account_btn' => 'Create account',
+
+    // ── Rider register page ──
+    'become_a_rider' => 'Apply to be a Rider',
+    'rider_subtitle' => 'Deliver orders in your area and earn per delivery. Applications are reviewed by an admin before you can start.',
+    'coverage_vehicle_title' => 'Coverage & vehicle',
+    'coverage_vehicle_sub' => 'Which municipality will you deliver in, and what are you riding?',
+    'vehicle_type_label' => 'Vehicle type',
+    'rider_id_verification_sub' => "Same government ID every account provides — confirms you're a real person.",
+    'rider_documents_title' => 'Rider documents',
+    'rider_documents_sub' => "Proof you're licensed to drive and your vehicle is registered.",
+    'drivers_license_label' => "Driver's License",
+    'vehicle_or_cr_label' => 'Vehicle OR/CR',
+    'submit_application_btn' => 'Submit Application',
+
+    // ── Rider application status page ──
+    'rider_app_pending_title' => 'Application Under Review',
+    'rider_app_pending_body' => 'Your rider application has been submitted.<br>An admin will review your documents and approve your account shortly.',
+    'rider_app_rejected_title' => 'Application Not Approved',
+    'rider_app_rejected_body' => 'Your rider application was not approved.',
+    'rider_app_rejected_reason_label' => 'Reason',
+    'rider_app_rejected_note' => "You can still use your account to shop as a buyer. If you'd like to discuss this decision, contact an admin.",
+    'rider_app_step1_title' => 'Application submitted',
+    'rider_app_step2_title' => 'Pending admin review',
+    'rider_app_step2_sub' => "Your ID, driver's license, and vehicle documents are being checked",
+    'rider_app_step3_title' => 'Access rider dashboard',
+    'rider_app_step3_sub' => 'Available once approved',
+    'rider_app_footer_note' => "You'll be able to log in and reach your rider dashboard as soon as an admin approves your application.",
 
     // ── Seller register page: top bar / heading ──
     'already_registered' => 'Already registered?',
