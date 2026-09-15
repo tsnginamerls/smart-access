@@ -176,7 +176,7 @@ class RiderDeliverySimulationTest extends TestCase
         $this->assertNull($order->fresh()->rider_id);
     }
 
-    // ---- Auto-assign rider when exactly one clearly qualifies ----
+    // ---- Auto-assign the best available rider (municipality match, then least-busy) ----
 
     public function test_marking_ready_auto_assigns_the_sole_available_rider_in_the_sellers_municipality(): void
     {
@@ -206,25 +206,59 @@ class RiderDeliverySimulationTest extends TestCase
         $this->assertDatabaseHas('audit_logs', ['action' => 'order.rider_auto_assigned', 'subject_id' => $order->id]);
     }
 
-    public function test_marking_ready_does_not_auto_assign_when_multiple_riders_are_eligible(): void
+    public function test_marking_ready_with_multiple_available_riders_assigns_the_least_busy_one(): void
     {
+        $this->mock(SmsService::class)->shouldReceive('send')->once()->andReturn(true);
+
         [$product, $seller, $sellerUser] = $this->makeProduct();
         $seller->update(['municipality' => 'Cantilan']);
-        User::factory()->create(['role' => 'buyer', 'is_rider' => true, 'rider_status' => 'available', 'municipality' => 'Cantilan']);
-        User::factory()->create(['role' => 'buyer', 'is_rider' => true, 'rider_status' => 'available', 'municipality' => 'Cantilan']);
-        $buyer = User::factory()->create(['role' => 'buyer', 'phone' => '09171234567']);
+
+        $busyRider = User::factory()->create(['role' => 'buyer', 'is_rider' => true, 'rider_status' => 'available', 'municipality' => 'Cantilan']);
+        $freeRider = User::factory()->create(['role' => 'buyer', 'is_rider' => true, 'rider_status' => 'available', 'municipality' => 'Cantilan']);
+
+        // busyRider already has an in-progress delivery, so the free rider
+        // should win even though both are "available" and in-municipality.
+        $existingOrder = $this->makeDeliveryOrder($seller, $busyRider, 'out_for_delivery');
+
+        $buyer = User::factory()->create(['role' => 'buyer', 'phone' => '09179999999']);
         $order = Order::create([
             'buyer_id' => $buyer->id, 'status' => 'confirmed', 'subtotal' => 100, 'total' => 100,
             'fulfillment_method' => 'delivery', 'delivery_address' => 'Test Address',
         ]);
-        $item = OrderItem::create([
+        OrderItem::create([
             'order_id' => $order->id, 'product_id' => $product->id, 'seller_id' => $seller->id,
             'qty' => 1, 'unit_price' => 100, 'subtotal' => 100, 'seller_status' => 'confirmed',
         ]);
 
         Livewire::actingAs($sellerUser)->test(SellerOrders::class)->call('markOrderReady', $order->id);
 
-        $this->assertNull($order->fresh()->rider_id);
+        $this->assertSame($freeRider->id, $order->fresh()->rider_id);
+    }
+
+    public function test_marking_ready_with_an_equally_busy_tie_assigns_the_lower_id_rider(): void
+    {
+        $this->mock(SmsService::class)->shouldReceive('send')->once()->andReturn(true);
+
+        [$product, $seller, $sellerUser] = $this->makeProduct();
+        $seller->update(['municipality' => 'Cantilan']);
+
+        $riderA = User::factory()->create(['role' => 'buyer', 'is_rider' => true, 'rider_status' => 'available', 'municipality' => 'Cantilan']);
+        $riderB = User::factory()->create(['role' => 'buyer', 'is_rider' => true, 'rider_status' => 'available', 'municipality' => 'Cantilan']);
+        $lowerId = min($riderA->id, $riderB->id);
+
+        $buyer = User::factory()->create(['role' => 'buyer', 'phone' => '09171234567']);
+        $order = Order::create([
+            'buyer_id' => $buyer->id, 'status' => 'confirmed', 'subtotal' => 100, 'total' => 100,
+            'fulfillment_method' => 'delivery', 'delivery_address' => 'Test Address',
+        ]);
+        OrderItem::create([
+            'order_id' => $order->id, 'product_id' => $product->id, 'seller_id' => $seller->id,
+            'qty' => 1, 'unit_price' => 100, 'subtotal' => 100, 'seller_status' => 'confirmed',
+        ]);
+
+        Livewire::actingAs($sellerUser)->test(SellerOrders::class)->call('markOrderReady', $order->id);
+
+        $this->assertSame($lowerId, $order->fresh()->rider_id);
     }
 
     public function test_marking_ready_does_not_auto_assign_when_no_riders_are_available(): void
@@ -265,6 +299,34 @@ class RiderDeliverySimulationTest extends TestCase
         Livewire::actingAs($sellerUser)->test(SellerOrders::class)->call('markOrderReady', $order->id);
 
         $this->assertSame($rider->id, $order->fresh()->rider_id);
+    }
+
+    public function test_marking_ready_prefers_seller_municipality_over_a_less_busy_rider_elsewhere(): void
+    {
+        $this->mock(SmsService::class)->shouldReceive('send')->once()->andReturn(true);
+
+        [$product, $seller, $sellerUser] = $this->makeProduct();
+        $seller->update(['municipality' => 'Cantilan']);
+
+        $localRider = User::factory()->create(['role' => 'buyer', 'is_rider' => true, 'rider_status' => 'available', 'municipality' => 'Cantilan']);
+        // Idle and available, but in a different municipality — should lose
+        // to the busier-but-local rider, since municipality is filtered
+        // first and only the local pool is considered.
+        User::factory()->create(['role' => 'buyer', 'is_rider' => true, 'rider_status' => 'available', 'municipality' => 'Madrid']);
+
+        $buyer = User::factory()->create(['role' => 'buyer', 'phone' => '09171234567']);
+        $order = Order::create([
+            'buyer_id' => $buyer->id, 'status' => 'confirmed', 'subtotal' => 100, 'total' => 100,
+            'fulfillment_method' => 'delivery', 'delivery_address' => 'Test Address',
+        ]);
+        OrderItem::create([
+            'order_id' => $order->id, 'product_id' => $product->id, 'seller_id' => $seller->id,
+            'qty' => 1, 'unit_price' => 100, 'subtotal' => 100, 'seller_status' => 'confirmed',
+        ]);
+
+        Livewire::actingAs($sellerUser)->test(SellerOrders::class)->call('markOrderReady', $order->id);
+
+        $this->assertSame($localRider->id, $order->fresh()->rider_id);
     }
 
     // ---- Rider advances the delivery ----
