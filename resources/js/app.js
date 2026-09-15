@@ -1,4 +1,5 @@
 import './bootstrap';
+import './image-compress';
 import { Livewire, Alpine } from '../../vendor/livewire/livewire/dist/livewire.esm';
 
 window.Alpine = Alpine;
