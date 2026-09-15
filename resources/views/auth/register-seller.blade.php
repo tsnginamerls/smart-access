@@ -379,7 +379,8 @@
                                     {{ __('auth.click_to_upload') }}
                                 </p>
                             </div>
-                            <input type="file" name="{{ $doc['name'] }}" accept=".jpg,.jpeg,.png,.pdf"
+                            <input type="file" name="{{ $doc['name'] }}" accept="image/*,application/pdf"
+                                   data-compress data-name-target="doc-name-{{ $doc['name'] }}"
                                    class="sr-only"
                                    onchange="document.getElementById('doc-name-{{ $doc['name'] }}').textContent = this.files[0]?.name || '{{ __('auth.click_to_upload') }}'">
                         </label>
@@ -448,7 +449,8 @@
                                 Click to upload file…
                             </p>
                         </div>
-                        <input type="file" name="id_document" accept=".jpg,.jpeg,.png,.pdf" required
+                        <input type="file" name="id_document" accept="image/*,application/pdf"
+                               data-compress data-name-target="doc-name-id_document" required
                                class="sr-only"
                                onchange="document.getElementById('doc-name-id_document').textContent = this.files[0]?.name || 'Click to upload file…'">
                     </label>
