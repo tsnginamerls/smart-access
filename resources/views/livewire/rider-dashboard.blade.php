@@ -95,7 +95,7 @@
                                 <p class="text-center text-xs text-emerald-600 mt-1">✓ {{ __('delivery.cod_collected_badge') }}</p>
                             @endif
                             @if($order->delivery_proof_path)
-                                <a href="{{ asset('storage/' . $order->delivery_proof_path) }}" target="_blank" class="block text-center text-xs text-orange-600 hover:underline mt-1">{{ __('delivery.proof_photo_view') }}</a>
+                                <a href="{{ storage_url($order->delivery_proof_path) }}" target="_blank" class="block text-center text-xs text-orange-600 hover:underline mt-1">{{ __('delivery.proof_photo_view') }}</a>
                             @endif
                         @endif
                     @endif

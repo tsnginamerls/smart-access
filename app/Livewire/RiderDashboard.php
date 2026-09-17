@@ -86,7 +86,7 @@ class RiderDashboard extends Component
             return;
         }
 
-        $proofPath = $this->proofPhoto ? $this->proofPhoto->store('delivery-proof', 'public') : null;
+        $proofPath = $this->proofPhoto ? $this->proofPhoto->store('delivery-proof', config('filesystems.public_disk')) : null;
 
         $order->update([
             'delivery_status' => 'delivered',

@@ -91,7 +91,7 @@
             <div class="flex items-center gap-3">
                 {{-- Avatar --}}
                 @if($profilePhoto)
-                    <img src="{{ asset('storage/' . $profilePhoto) }}"
+                    <img src="{{ storage_url($profilePhoto) }}"
                          alt="{{ $authUser->name }}"
                          class="w-12 h-12 rounded-full object-cover ring-2 ring-orange-500 shrink-0">
                 @else
@@ -136,7 +136,7 @@
         <div class="p-3 border-t border-stone-800 shrink-0">
             <div class="flex items-center gap-2.5 p-2 rounded-xl hover:bg-stone-800 transition-colors">
                 @if($profilePhoto)
-                    <img src="{{ asset('storage/' . $profilePhoto) }}"
+                    <img src="{{ storage_url($profilePhoto) }}"
                          alt="{{ $authUser->name }}"
                          class="w-7 h-7 rounded-lg object-cover shrink-0">
                 @else

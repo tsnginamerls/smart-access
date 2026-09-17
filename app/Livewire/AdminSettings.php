@@ -30,7 +30,7 @@ class AdminSettings extends Component
     public function removeLogo(): void
     {
         if ($this->currentLogo) {
-            Storage::disk('public')->delete($this->currentLogo);
+            Storage::disk(config('filesystems.public_disk'))->delete($this->currentLogo);
         }
 
         SiteSetting::current()->update(['logo_path' => null]);

@@ -37,7 +37,7 @@ class AuthController extends Controller
             'role'             => $data['role'],
             'id_type'          => $data['id_type'],
             'id_number'        => $data['id_number'],
-            'id_document_path' => $request->file('id_document')->store('id-documents', 'local'),
+            'id_document_path' => $request->file('id_document')->store('id-documents', config('filesystems.private_disk')),
         ]);
         // Excluded from $fillable so a registrant can't set it themselves.
         $user->forceFill(['id_verification_status' => 'pending'])->save();

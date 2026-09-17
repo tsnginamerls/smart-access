@@ -43,7 +43,7 @@ class SiteSetting extends Model
 
     public function logoUrl(): ?string
     {
-        return $this->logo_path ? asset('storage/' . $this->logo_path) : null;
+        return storage_url($this->logo_path);
     }
 
     protected static function booted(): void

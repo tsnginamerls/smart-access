@@ -12,15 +12,18 @@ class AdminDocumentController extends Controller
     /**
      * Streams a user's government-ID upload. Admin-only (the whole /admin
      * route group requires role:admin) — this is the ONLY way to reach the
-     * file, since it's stored on the private 'local' disk, not the public
-     * one, and is never referenced by a public URL anywhere in the app.
+     * file, since it's stored on the private upload disk (config('filesystems.
+     * private_disk') — 'local' locally, 'r2_private' in production), not the
+     * public one, and is never referenced by a public URL anywhere in the app.
      */
     public function idDocument(User $user): StreamedResponse
     {
         abort_unless($user->id_document_path, 404);
-        abort_unless(Storage::disk('local')->exists($user->id_document_path), 404);
 
-        return Storage::disk('local')->response($user->id_document_path);
+        $disk = Storage::disk(config('filesystems.private_disk'));
+        abort_unless($disk->exists($user->id_document_path), 404);
+
+        return $disk->response($user->id_document_path);
     }
 
     /**
@@ -36,8 +39,10 @@ class AdminDocumentController extends Controller
         };
 
         abort_unless($path, 404);
-        abort_unless(Storage::disk('local')->exists($path), 404);
 
-        return Storage::disk('local')->response($path);
+        $disk = Storage::disk(config('filesystems.private_disk'));
+        abort_unless($disk->exists($path), 404);
+
+        return $disk->response($path);
     }
 }

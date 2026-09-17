@@ -184,9 +184,9 @@
     @php
         $s   = $viewingSeller;
         $docs = [
-            ['path' => $s->dti_cert_path,           'label' => 'DTI Certificate',    'icon' => '🏛', 'url' => $s->dti_cert_path ? asset('storage/' . $s->dti_cert_path) : null],
-            ['path' => $s->sanitary_permit_path,    'label' => 'Sanitary Permit',    'icon' => '🧾', 'url' => $s->sanitary_permit_path ? asset('storage/' . $s->sanitary_permit_path) : null],
-            ['path' => $s->barangay_clearance_path, 'label' => 'Barangay Clearance', 'icon' => '📋', 'url' => $s->barangay_clearance_path ? asset('storage/' . $s->barangay_clearance_path) : null],
+            ['path' => $s->dti_cert_path,           'label' => 'DTI Certificate',    'icon' => '🏛', 'url' => $s->dti_cert_path ? storage_url($s->dti_cert_path) : null],
+            ['path' => $s->sanitary_permit_path,    'label' => 'Sanitary Permit',    'icon' => '🧾', 'url' => $s->sanitary_permit_path ? storage_url($s->sanitary_permit_path) : null],
+            ['path' => $s->barangay_clearance_path, 'label' => 'Barangay Clearance', 'icon' => '📋', 'url' => $s->barangay_clearance_path ? storage_url($s->barangay_clearance_path) : null],
             ['path' => $s->user->id_document_path,  'label' => 'Government ID',      'icon' => '🪪', 'url' => $s->user->id_document_path ? route('admin.users.id-document', $s->user) : null],
         ];
         $imageExts = ['jpg','jpeg','png','gif','webp'];

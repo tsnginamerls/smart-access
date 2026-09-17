@@ -94,7 +94,7 @@
                         <div class="p-4">
                             <div class="flex items-start gap-3 mb-3">
                                 @if($product->thumbnail)
-                                    <img src="{{ asset('storage/' . $product->thumbnail) }}"
+                                    <img src="{{ storage_url($product->thumbnail) }}"
                                          class="w-14 h-14 rounded-xl object-cover shrink-0"
                                          loading="lazy" decoding="async">
                                 @else

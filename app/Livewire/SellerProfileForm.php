@@ -58,7 +58,7 @@ class SellerProfileForm extends Component
     public function removePhoto(): void
     {
         if ($this->currentPhoto) {
-            Storage::disk('public')->delete($this->currentPhoto);
+            Storage::disk(config('filesystems.public_disk'))->delete($this->currentPhoto);
             Auth::user()->seller->update(['profile_photo' => null]);
             $this->currentPhoto = null;
         }
@@ -99,9 +99,9 @@ class SellerProfileForm extends Component
         // Profile photo
         if ($this->photo) {
             if ($this->currentPhoto) {
-                Storage::disk('public')->delete($this->currentPhoto);
+                Storage::disk(config('filesystems.public_disk'))->delete($this->currentPhoto);
             }
-            $path = $this->photo->store('sellers/photos', 'public');
+            $path = $this->photo->store('sellers/photos', config('filesystems.public_disk'));
             $this->currentPhoto = $path;
             $this->photo = null;
         }

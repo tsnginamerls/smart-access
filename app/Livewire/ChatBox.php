@@ -71,7 +71,7 @@ class ChatBox extends Component
 
         if ($this->attachment) {
             $this->validate(['attachment' => 'nullable|file|max:10240']);
-            $path = $this->attachment->store('messages', 'public');
+            $path = $this->attachment->store('messages', config('filesystems.public_disk'));
             $mime = $this->attachment->getMimeType();
             $data['file_path'] = $path;
             $data['file_name'] = $this->attachment->getClientOriginalName();
@@ -99,7 +99,7 @@ class ChatBox extends Component
         }
 
         $this->validate(['voice' => 'nullable|file|max:10240']);
-        $path = $this->voice->store('messages/voice', 'public');
+        $path = $this->voice->store('messages/voice', config('filesystems.public_disk'));
 
         $msg = Message::create([
             'conversation_id' => $this->conversation->id,

@@ -40,7 +40,7 @@
                                        class="w-[18px] h-[18px] mt-1 rounded border-stone-300 text-orange-600 focus:ring-orange-400 focus:ring-offset-0 shrink-0 self-start">
 
                                 @if($item->product->thumbnail)
-                                    <img src="{{ asset('storage/' . $item->product->thumbnail) }}"
+                                    <img src="{{ storage_url($item->product->thumbnail) }}"
                                          class="w-16 h-16 rounded-xl object-cover shrink-0"
                                          loading="lazy" decoding="async">
                                 @else
@@ -228,7 +228,7 @@
                         @foreach($group['items'] as $item)
                             <div class="flex gap-3 px-4 py-3">
                                 @if($item->product->thumbnail)
-                                    <img src="{{ asset('storage/' . $item->product->thumbnail) }}"
+                                    <img src="{{ storage_url($item->product->thumbnail) }}"
                                          class="w-12 h-12 rounded-lg object-cover shrink-0" loading="lazy" decoding="async">
                                 @else
                                     <div class="w-12 h-12 rounded-lg bg-gradient-to-br from-orange-50 to-amber-50 flex items-center justify-center text-lg shrink-0">

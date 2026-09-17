@@ -126,7 +126,7 @@
                             <button @click="open = !open"
                                     class="flex items-center gap-2 pl-2 pr-3 py-1.5 rounded-lg text-sm font-medium text-stone-700 hover:bg-stone-100 transition-colors">
                                 @if(auth()->user()->avatar)
-                                    <img src="{{ asset('storage/' . auth()->user()->avatar) }}"
+                                    <img src="{{ storage_url(auth()->user()->avatar) }}"
                                          alt="{{ auth()->user()->name }}"
                                          class="w-7 h-7 rounded-full object-cover shrink-0">
                                 @else

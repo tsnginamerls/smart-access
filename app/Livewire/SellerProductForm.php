@@ -82,7 +82,7 @@ class SellerProductForm extends Component
                 ->map(fn ($img) => [
                     'id'   => $img->id,
                     'path' => $img->path,
-                    'url'  => asset('storage/' . $img->path),
+                    'url'  => storage_url($img->path),
                 ])
                 ->toArray();
 
@@ -140,7 +140,7 @@ class SellerProductForm extends Component
             ->whereHas('product', fn ($q) => $q->where('seller_id', Auth::user()->seller->id))
             ->firstOrFail();
 
-        Storage::disk('public')->delete($image->path);
+        Storage::disk(config('filesystems.public_disk'))->delete($image->path);
 
         // If this was the thumbnail, clear it
         if ($image->product->thumbnail === $image->path) {
@@ -202,7 +202,7 @@ class SellerProductForm extends Component
 
             $qrCode = Str::uuid()->toString();
             $qrPath = "qrcodes/{$qrCode}.svg";
-            Storage::disk('public')->put(
+            Storage::disk(config('filesystems.public_disk'))->put(
                 $qrPath,
                 QrCode::format('svg')->size(300)->generate(url("/verify/{$qrCode}"))
             );
@@ -253,7 +253,7 @@ class SellerProductForm extends Component
         if (! empty($this->images)) {
             $offset = \App\Models\ProductImage::where('product_id', $product->id)->count();
             foreach ($this->images as $index => $image) {
-                $path = $image->store("products/{$product->id}", 'public');
+                $path = $image->store("products/{$product->id}", config('filesystems.public_disk'));
                 \App\Models\ProductImage::create([
                     'product_id' => $product->id,
                     'path'       => $path,

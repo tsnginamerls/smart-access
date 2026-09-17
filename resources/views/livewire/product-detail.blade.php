@@ -15,8 +15,8 @@
         <div>
             @php
                 $imgs       = $product->images;
-                $firstImg   = $imgs->isNotEmpty() ? asset('storage/' . $imgs->first()->path) : null;
-                $thumbUrl   = $product->thumbnail ? asset('storage/' . $product->thumbnail) : null;
+                $firstImg   = $imgs->isNotEmpty() ? storage_url($imgs->first()->path) : null;
+                $thumbUrl   = $product->thumbnail ? storage_url($product->thumbnail) : null;
                 $primarySrc = $firstImg ?: $thumbUrl;
                 $emoji      = $product->category->icon ?? '🛍️';
             @endphp
@@ -59,10 +59,10 @@
             @if($product->images->count() > 1)
                 <div class="flex gap-2 mt-3 overflow-x-auto pb-1">
                     @foreach($product->images as $img)
-                        <button @click="activeImg = '{{ asset('storage/' . $img->path) }}'"
-                                :class="activeImg === '{{ asset('storage/' . $img->path) }}' ? 'ring-2 ring-orange-500' : 'ring-1 ring-stone-200'"
+                        <button @click="activeImg = '{{ storage_url($img->path) }}'"
+                                :class="activeImg === '{{ storage_url($img->path) }}' ? 'ring-2 ring-orange-500' : 'ring-1 ring-stone-200'"
                                 class="w-16 h-16 rounded-lg overflow-hidden shrink-0 transition-all hover:ring-2 hover:ring-orange-400">
-                            <img src="{{ asset('storage/' . $img->path) }}" class="w-full h-full object-cover" loading="lazy" decoding="async">
+                            <img src="{{ storage_url($img->path) }}" class="w-full h-full object-cover" loading="lazy" decoding="async">
                         </button>
                     @endforeach
                 </div>
@@ -416,7 +416,7 @@
     {{-- QR Seal --}}
     @if($product->authenticitySeal)
         <div id="qr-seal-section" class="mt-10 bg-white border border-stone-200 rounded-2xl p-5 flex items-center gap-5">
-            <img src="{{ asset('storage/qrcodes/' . $product->authenticitySeal->qr_code . '.svg') }}"
+            <img src="{{ storage_url('qrcodes/' . $product->authenticitySeal->qr_code . '.svg') }}"
                  class="w-20 h-20 rounded-lg" alt="QR Code"
                  loading="lazy" decoding="async"
                  onerror="document.getElementById('qr-seal-section').style.display='none'">

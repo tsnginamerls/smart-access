@@ -55,7 +55,7 @@ class SellerProductController extends Controller
 
         if ($request->hasFile('images')) {
             foreach ($request->file('images') as $index => $image) {
-                $path = $image->store("products/{$product->id}", 'public');
+                $path = $image->store("products/{$product->id}", config('filesystems.public_disk'));
                 ProductImage::create([
                     'product_id' => $product->id,
                     'path'       => $path,
@@ -78,7 +78,7 @@ class SellerProductController extends Controller
 
         $qrCode = Str::uuid()->toString();
         $qrPath = "qrcodes/{$qrCode}.svg";
-        Storage::disk('public')->put($qrPath, QrCode::format('svg')->size(300)->generate(
+        Storage::disk(config('filesystems.public_disk'))->put($qrPath, QrCode::format('svg')->size(300)->generate(
             url("/verify/{$qrCode}")
         ));
 

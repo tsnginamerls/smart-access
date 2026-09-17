@@ -24,10 +24,10 @@ class AdminSettingsController extends Controller
         $settings = SiteSetting::current();
 
         if ($settings->logo_path) {
-            Storage::disk('public')->delete($settings->logo_path);
+            Storage::disk(config('filesystems.public_disk'))->delete($settings->logo_path);
         }
 
-        $path = $request->file('logo')->store('branding', 'public');
+        $path = $request->file('logo')->store('branding', config('filesystems.public_disk'));
         $settings->update(['logo_path' => $path]);
 
         AuditService::log('settings.updated', 'Admin updated the site logo.', $settings);

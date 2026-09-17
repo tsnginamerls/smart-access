@@ -42,7 +42,7 @@
             {{-- Product header --}}
             <div class="px-6 py-5 flex items-center gap-4 border-b {{ $seal->isVerified() ? 'bg-green-50 border-green-100' : 'bg-amber-50 border-amber-100' }}">
                 @if($seal->product->thumbnail)
-                    <img src="{{ asset('storage/' . $seal->product->thumbnail) }}"
+                    <img src="{{ storage_url($seal->product->thumbnail) }}"
                          class="w-16 h-16 rounded-xl object-cover border {{ $seal->isVerified() ? 'border-green-200' : 'border-amber-200' }} shrink-0"
                          alt="{{ $seal->product->name_en }}"
                          loading="lazy" decoding="async">

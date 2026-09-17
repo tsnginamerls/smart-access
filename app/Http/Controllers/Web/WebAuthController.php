@@ -84,13 +84,13 @@ class WebAuthController extends Controller
                 'password'         => $data['password'],
                 'role'             => $data['role'],
                 'avatar'           => $request->hasFile('avatar')
-                                          ? $request->file('avatar')->store('avatars', 'public')
+                                          ? $request->file('avatar')->store('avatars', config('filesystems.public_disk'))
                                           : null,
                 'id_type'          => $data['id_type'],
                 'id_number'        => $data['id_number'],
                 // Private disk — a government ID scan must never be reachable by
                 // a guessable public URL. Only served back via an admin-only route.
-                'id_document_path' => $request->file('id_document')->store('id-documents', 'local'),
+                'id_document_path' => $request->file('id_document')->store('id-documents', config('filesystems.private_disk')),
                 'purok'            => $data['purok'],
                 'street'           => $data['street'] ?? null,
                 'barangay'         => $data['barangay'],
@@ -159,11 +159,11 @@ class WebAuthController extends Controller
                 'password'         => $data['password'],
                 'role'             => 'seller',
                 'avatar'           => $request->hasFile('avatar')
-                                          ? $request->file('avatar')->store('avatars', 'public')
+                                          ? $request->file('avatar')->store('avatars', config('filesystems.public_disk'))
                                           : null,
                 'id_type'          => $data['id_type'],
                 'id_number'        => $data['id_number'],
-                'id_document_path' => $request->file('id_document')->store('id-documents', 'local'),
+                'id_document_path' => $request->file('id_document')->store('id-documents', config('filesystems.private_disk')),
             ]);
             $user->forceFill(['id_verification_status' => 'pending'])->save();
 
@@ -181,13 +181,13 @@ class WebAuthController extends Controller
                 'municipality'            => $data['municipality'],
                 'landmark'                => $data['landmark'] ?? null,
                 'dti_cert_path'           => $request->hasFile('dti_cert')
-                                                ? $request->file('dti_cert')->store('sellers/docs', 'public')
+                                                ? $request->file('dti_cert')->store('sellers/docs', config('filesystems.public_disk'))
                                                 : null,
                 'sanitary_permit_path'    => $request->hasFile('sanitary_permit')
-                                                ? $request->file('sanitary_permit')->store('sellers/docs', 'public')
+                                                ? $request->file('sanitary_permit')->store('sellers/docs', config('filesystems.public_disk'))
                                                 : null,
                 'barangay_clearance_path' => $request->hasFile('barangay_clearance')
-                                                ? $request->file('barangay_clearance')->store('sellers/docs', 'public')
+                                                ? $request->file('barangay_clearance')->store('sellers/docs', config('filesystems.public_disk'))
                                                 : null,
             ]);
 
@@ -250,9 +250,9 @@ class WebAuthController extends Controller
                 // Private disk — same reasoning as the government ID:
                 // never reachable by a guessable public URL, only served
                 // back via an admin-only route.
-                'id_document_path'      => $request->file('id_document')->store('id-documents', 'local'),
-                'drivers_license_path'  => $request->file('drivers_license')->store('rider-documents', 'local'),
-                'vehicle_or_cr_path'    => $request->file('vehicle_or_cr')->store('rider-documents', 'local'),
+                'id_document_path'      => $request->file('id_document')->store('id-documents', config('filesystems.private_disk')),
+                'drivers_license_path'  => $request->file('drivers_license')->store('rider-documents', config('filesystems.private_disk')),
+                'vehicle_or_cr_path'    => $request->file('vehicle_or_cr')->store('rider-documents', config('filesystems.private_disk')),
             ]);
             // Excluded from $fillable so an applicant can't set these themselves.
             $user->forceFill([

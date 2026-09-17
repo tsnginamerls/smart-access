@@ -131,7 +131,7 @@
                         <a href="{{ route('products.show', $product) }}" class="block">
                         <div class="relative overflow-hidden">
                             @if($product->thumbnail)
-                                <img src="{{ asset('storage/' . $product->thumbnail) }}"
+                                <img src="{{ storage_url($product->thumbnail) }}"
                                      alt="{{ $product->name_en }}"
                                      class="w-full aspect-square object-cover group-hover:scale-105 transition-transform duration-300"
                                      loading="lazy" decoding="async">

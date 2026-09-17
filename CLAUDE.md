@@ -34,6 +34,7 @@ php artisan storage:link
 | `PAYMONGO_SECRET_KEY` | Paymongo sandbox secret |
 | `PAYMONGO_PUBLIC_KEY` | Paymongo sandbox public key |
 | `PAYMONGO_WEBHOOK_SECRET` | Paymongo webhook signing secret |
+| `R2_ACCESS_KEY_ID` / `R2_SECRET_ACCESS_KEY` / `R2_BUCKET` / `R2_PRIVATE_BUCKET` / `R2_ENDPOINT` / `R2_URL` | Cloudflare R2 credentials — production file storage only, not needed locally |
 
 ## Demo Credentials (after seeding)
 | Role | Email | Password |
@@ -63,6 +64,7 @@ php artisan storage:link
 - **API + web dual mode:** Sanctum protects API; web routes use standard `auth` middleware
 - **Livewire components** handle real-time product grid, seller dashboard, and admin seller verification
 - **Alpine.js** drives client-side UI state (form toggles, dropdowns); login/register are plain server-rendered forms POSTing to `WebAuthController` (not the JSON API — `Api\AuthController` is a separate token-based surface, e.g. for a future mobile client)
+- **File storage abstraction**: application code never hardcodes the `'public'`/`'local'` disk names — it uses `config('filesystems.public_disk')` / `config('filesystems.private_disk')` (blade views use the `storage_url()` helper in `app/helpers.php`, which does the same). Locally these resolve to Laravel's normal `public`/`local` disks (`.env` unset). In production (Render's free plan has no persistent disk — anything written to local storage is lost on every restart/redeploy) they resolve to two Cloudflare R2 buckets, `r2` (public: product images, avatars, QR codes, chat attachments, seller accreditation docs) and `r2_private` (government IDs, rider docs — never a public URL, only streamed back via the admin-only routes in `AdminDocumentController`), via `PUBLIC_UPLOAD_DISK=r2` / `PRIVATE_UPLOAD_DISK=r2_private` in `render.yaml`. See `config/filesystems.php`.
 - **Registration requires a government ID** (buyers and sellers): `id_type`, `id_number`, and a photo/PDF upload, validated in `WebAuthController` and `Api\AuthController`. The file is stored on the **private** `local` disk (never the public one) and is only viewable via the admin-only `admin.users.id-document` route. New accounts start `id_verification_status = 'pending'`; admin reviews at `/admin/buyers` (buyers) or within the existing seller review modal at `/admin/sellers` (a seller's ID is confirmed/rejected together with their business docs, one action).
 - **SMS alerts** fire on order creation and harvest season changes via `SmsService`
 - **QR codes** generated at product creation time, stored in `public/storage/qrcodes/`

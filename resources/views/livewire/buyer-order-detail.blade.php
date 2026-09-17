@@ -150,7 +150,7 @@
                             <span class="text-xs text-emerald-600 font-medium">✓ {{ __('delivery.cod_collected_badge') }}</span>
                         @endif
                         @if($order->delivery_proof_path)
-                            <a href="{{ asset('storage/' . $order->delivery_proof_path) }}" target="_blank" class="text-xs text-orange-600 hover:underline">{{ __('delivery.proof_photo_view') }}</a>
+                            <a href="{{ storage_url($order->delivery_proof_path) }}" target="_blank" class="text-xs text-orange-600 hover:underline">{{ __('delivery.proof_photo_view') }}</a>
                         @endif
                     </div>
                 @endif
@@ -196,7 +196,7 @@
             @foreach($order->items as $item)
                 <div class="px-5 py-4 flex gap-4">
                     @if($item->product->thumbnail)
-                        <img src="{{ asset('storage/' . $item->product->thumbnail) }}" class="w-14 h-14 rounded-lg object-cover shrink-0" loading="lazy" decoding="async">
+                        <img src="{{ storage_url($item->product->thumbnail) }}" class="w-14 h-14 rounded-lg object-cover shrink-0" loading="lazy" decoding="async">
                     @else
                         <div class="w-14 h-14 rounded-lg bg-orange-50 flex items-center justify-center text-xl shrink-0">🛒</div>
                     @endif

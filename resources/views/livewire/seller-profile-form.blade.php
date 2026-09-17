@@ -197,7 +197,7 @@
                                  class="w-20 h-20 rounded-full object-cover ring-2 ring-orange-400 shadow-md">
                             <span class="absolute -bottom-1 left-1/2 -translate-x-1/2 text-[10px] bg-orange-500 text-white px-2 py-0.5 rounded-full font-semibold whitespace-nowrap">New preview</span>
                         @elseif($currentPhoto)
-                            <img src="{{ asset('storage/' . $currentPhoto) }}"
+                            <img src="{{ storage_url($currentPhoto) }}"
                                  alt="{{ auth()->user()->name }}"
                                  class="w-20 h-20 rounded-full object-cover ring-2 ring-orange-500 shadow-md">
                         @else

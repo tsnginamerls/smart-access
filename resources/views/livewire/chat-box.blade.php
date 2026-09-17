@@ -48,8 +48,8 @@
                     {{-- Image --}}
                     @elseif($message->type === 'image')
                         <div class="{{ $isMine ? 'rounded-2xl rounded-br-sm' : 'rounded-2xl rounded-bl-sm' }} overflow-hidden border border-stone-200 shadow-sm">
-                            <a href="{{ asset('storage/' . $message->file_path) }}" target="_blank">
-                                <img src="{{ asset('storage/' . $message->file_path) }}"
+                            <a href="{{ storage_url($message->file_path) }}" target="_blank">
+                                <img src="{{ storage_url($message->file_path) }}"
                                      alt="{{ $message->file_name }}"
                                      class="max-w-full max-h-60 object-cover hover:opacity-90 transition-opacity"
                                      loading="lazy" decoding="async">
@@ -66,14 +66,14 @@
                                  fill="currentColor" viewBox="0 0 24 24">
                                 <path d="M12 1a3 3 0 00-3 3v8a3 3 0 006 0V4a3 3 0 00-3-3zM19 10v2a7 7 0 01-14 0v-2H3v2a9 9 0 008 8.94V22H8v2h8v-2h-3v-1.06A9 9 0 0021 12v-2h-2z"/>
                             </svg>
-                            <audio controls src="{{ asset('storage/' . $message->file_path) }}"
+                            <audio controls src="{{ storage_url($message->file_path) }}"
                                    class="h-8 max-w-[180px]" style="accent-color:{{ $isMine ? '#fff' : '#ea580c' }}">
                             </audio>
                         </div>
 
                     {{-- File --}}
                     @else
-                        <a href="{{ asset('storage/' . $message->file_path) }}" target="_blank"
+                        <a href="{{ storage_url($message->file_path) }}" target="_blank"
                            class="flex items-center gap-3 px-4 py-3 rounded-2xl hover:opacity-80 transition-opacity
                                {{ $isMine
                                    ? 'bg-orange-600 text-white rounded-br-sm'

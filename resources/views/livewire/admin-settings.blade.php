@@ -60,7 +60,7 @@
                     {{-- Current logo --}}
                     <div class="relative">
                         @if($currentLogo)
-                            <img src="{{ asset('storage/' . $currentLogo) }}" alt="{{ $site_name }}"
+                            <img src="{{ storage_url($currentLogo) }}" alt="{{ $site_name }}"
                                  class="h-20 w-auto max-w-[200px] object-contain rounded-lg ring-2 ring-orange-500 p-2">
                         @else
                             <div class="h-20 w-32 rounded-lg bg-stone-100 ring-2 ring-stone-200 flex items-center justify-center">

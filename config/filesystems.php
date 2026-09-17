@@ -17,6 +17,23 @@ return [
 
     /*
     |--------------------------------------------------------------------------
+    | Upload Disks
+    |--------------------------------------------------------------------------
+    |
+    | Logical disks used by application code for user uploads, so the same
+    | code works in local dev (files on the local filesystem) and production
+    | (files on Cloudflare R2, since Render's free plan has no persistent
+    | disk — anything written to local storage is lost on container restart).
+    | Set PUBLIC_UPLOAD_DISK=r2 and PRIVATE_UPLOAD_DISK=r2_private in
+    | production; leave unset locally to keep using 'public' and 'local'.
+    |
+    */
+
+    'public_disk' => env('PUBLIC_UPLOAD_DISK', 'public'),
+    'private_disk' => env('PRIVATE_UPLOAD_DISK', 'local'),
+
+    /*
+    |--------------------------------------------------------------------------
     | Filesystem Disks
     |--------------------------------------------------------------------------
     |
@@ -56,6 +73,38 @@ return [
             'url' => env('AWS_URL'),
             'endpoint' => env('AWS_ENDPOINT'),
             'use_path_style_endpoint' => env('AWS_USE_PATH_STYLE_ENDPOINT', false),
+            'throw' => false,
+            'report' => false,
+        ],
+
+        // Cloudflare R2 (S3-compatible). Public bucket — product images, avatars,
+        // QR codes, chat attachments, seller accreditation docs, etc. Replaces
+        // the 'public' disk in production so uploads survive container restarts
+        // (Render's free plan has no persistent local disk).
+        'r2' => [
+            'driver' => 's3',
+            'key' => env('R2_ACCESS_KEY_ID'),
+            'secret' => env('R2_SECRET_ACCESS_KEY'),
+            'region' => 'auto',
+            'bucket' => env('R2_BUCKET'),
+            'url' => env('R2_URL'),
+            'endpoint' => env('R2_ENDPOINT'),
+            'use_path_style_endpoint' => true,
+            'throw' => false,
+            'report' => false,
+        ],
+
+        // Same R2 account, separate private bucket — government IDs and rider
+        // documents. No public URL; only ever read via the admin-only streaming
+        // routes in AdminDocumentController.
+        'r2_private' => [
+            'driver' => 's3',
+            'key' => env('R2_ACCESS_KEY_ID'),
+            'secret' => env('R2_SECRET_ACCESS_KEY'),
+            'region' => 'auto',
+            'bucket' => env('R2_PRIVATE_BUCKET'),
+            'endpoint' => env('R2_ENDPOINT'),
+            'use_path_style_endpoint' => true,
             'throw' => false,
             'report' => false,
         ],

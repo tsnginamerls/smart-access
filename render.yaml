@@ -60,6 +60,30 @@ services:
       - key: LOG_LEVEL
         value: error
 
+      # Cloudflare R2 (persistent file storage) — Render's free plan has no
+      # persistent disk, so anything written to local storage is lost on
+      # every restart/redeploy. All uploads (product images, ID documents,
+      # seller docs, etc.) go to R2 instead. Create two R2 buckets — one
+      # public (product images, avatars, docs), one private (government IDs,
+      # rider docs, never publicly reachable) — and set the secrets below in
+      # the Render dashboard.
+      - key: PUBLIC_UPLOAD_DISK
+        value: r2
+      - key: PRIVATE_UPLOAD_DISK
+        value: r2_private
+      - key: R2_ACCESS_KEY_ID
+        sync: false
+      - key: R2_SECRET_ACCESS_KEY
+        sync: false
+      - key: R2_BUCKET
+        sync: false
+      - key: R2_PRIVATE_BUCKET
+        sync: false
+      - key: R2_ENDPOINT
+        sync: false   # https://<account_id>.r2.cloudflarestorage.com
+      - key: R2_URL
+        sync: false   # public bucket's r2.dev URL or custom domain, e.g. https://pub-xxxx.r2.dev
+
       # Mail (Gmail SMTP) — set values in Render dashboard
       - key: MAIL_MAILER
         value: smtp
