@@ -319,18 +319,6 @@
                     </div>
                 @endif
 
-                {{-- ── Rider status (panel feedback items 10-11) — independent of ID verification ── --}}
-                <div class="mx-6 mb-4 bg-stone-50 border border-stone-200 rounded-xl p-4 flex items-center justify-between gap-3">
-                    <div>
-                        <p class="text-sm font-semibold text-stone-700">{{ __('delivery.rider_dashboard') }}</p>
-                        <p class="text-xs text-stone-400 mt-0.5">{{ $b->is_rider ? 'This account can access the rider dashboard.' : 'Enable to let this account deliver orders.' }}</p>
-                    </div>
-                    <button wire:click="toggleRider({{ $b->id }})"
-                            class="shrink-0 px-4 py-2 text-sm font-semibold rounded-xl transition-colors {{ $b->is_rider ? 'bg-red-50 text-red-600 border border-red-200 hover:bg-red-100' : 'bg-emerald-600 text-white hover:bg-emerald-700' }}">
-                        {{ $b->is_rider ? 'Remove Rider' : 'Make Rider' }}
-                    </button>
-                </div>
-
             </div>{{-- /scrollable body --}}
 
             {{-- ── Sticky footer: actions ── --}}

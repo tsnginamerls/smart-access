@@ -90,26 +90,6 @@ class AdminBuyers extends Component
         $this->dispatch('toast', message: 'Rejection recorded.', type: 'warning');
     }
 
-    /**
-     * Rider is a flag on top of an existing account (admin-assigned only —
-     * panel feedback items 10-11), not something a buyer can request. Uses
-     * forceFill() for the same reason as the id_verification fields above:
-     * is_rider is deliberately excluded from User::$fillable.
-     */
-    public function toggleRider(int $userId): void
-    {
-        $user = User::findOrFail($userId);
-        $user->forceFill(['is_rider' => ! $user->is_rider])->save();
-
-        AuditService::log(
-            $user->is_rider ? 'user.rider_enabled' : 'user.rider_disabled',
-            ($user->is_rider ? 'Enabled' : 'Disabled') . " rider status for {$user->name} (#{$user->id})",
-            $user
-        );
-
-        $this->dispatch('toast', message: $user->is_rider ? "{$user->name} is now a rider." : "{$user->name} is no longer a rider.", type: 'success');
-    }
-
     public function render()
     {
         $buyers = User::where('role', 'buyer')

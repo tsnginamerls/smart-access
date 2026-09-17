@@ -2,7 +2,7 @@
 
 namespace Tests\Feature;
 
-use App\Livewire\AdminBuyers;
+use App\Livewire\AdminRiders;
 use App\Livewire\BuyerCart;
 use App\Livewire\RiderDashboard;
 use App\Livewire\SellerOrders;
@@ -497,10 +497,10 @@ class RiderDeliverySimulationTest extends TestCase
         $admin = User::factory()->create(['role' => 'admin']);
         $buyer = User::factory()->create(['role' => 'buyer', 'is_rider' => false]);
 
-        Livewire::actingAs($admin)->test(AdminBuyers::class)->call('toggleRider', $buyer->id);
+        Livewire::actingAs($admin)->test(AdminRiders::class)->call('toggleRider', $buyer->id);
         $this->assertTrue($buyer->fresh()->is_rider);
 
-        Livewire::actingAs($admin)->test(AdminBuyers::class)->call('toggleRider', $buyer->id);
+        Livewire::actingAs($admin)->test(AdminRiders::class)->call('toggleRider', $buyer->id);
         $this->assertFalse($buyer->fresh()->is_rider);
     }
 }
