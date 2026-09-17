@@ -7,6 +7,7 @@ use App\Livewire\SellerProfileForm;
 use App\Models\Seller;
 use App\Models\User;
 use Illuminate\Foundation\Testing\RefreshDatabase;
+use Illuminate\Support\Facades\Storage;
 use Livewire\Livewire;
 use Tests\TestCase;
 
@@ -138,5 +139,44 @@ class RiderDeliveryExtrasTest extends TestCase
     public function test_a_guest_is_redirected_to_login_for_the_live_location_page(): void
     {
         $this->get('/rider/location')->assertRedirect('/login');
+    }
+
+    // ---- Riders are admin-managed only (no public rider signup) ----
+
+    public function test_a_rider_logging_in_lands_on_the_buyer_dashboard_not_the_rider_one(): void
+    {
+        // Riders are always the admin "Make Rider" toggle (is_rider on an
+        // existing buyer account) — there's no self-service application, so
+        // this is the only path an is_rider account can come from.
+        $rider = User::factory()->create(['role' => 'buyer', 'is_rider' => true, 'phone' => '09221110013', 'password' => 'password123']);
+
+        $response = $this->post(route('login.post'), ['login' => $rider->phone, 'password' => 'password123']);
+
+        $response->assertRedirect(route('buyer.dashboard'));
+    }
+
+    public function test_rider_documents_are_admin_only(): void
+    {
+        Storage::fake('local');
+
+        $rider = User::factory()->create([
+            'role' => 'buyer',
+            'drivers_license_path' => 'rider-documents/license.jpg',
+            'vehicle_or_cr_path'   => 'rider-documents/or_cr.jpg',
+        ]);
+        Storage::disk('local')->put('rider-documents/license.jpg', 'fake-bytes');
+        Storage::disk('local')->put('rider-documents/or_cr.jpg', 'fake-bytes');
+
+        $licenseUrl = route('admin.users.rider-document', [$rider, 'license']);
+        $orCrUrl    = route('admin.users.rider-document', [$rider, 'or_cr']);
+
+        $this->get($licenseUrl)->assertRedirect(route('login'));
+
+        $buyer = User::factory()->create(['role' => 'buyer']);
+        $this->actingAs($buyer)->get($licenseUrl)->assertForbidden();
+
+        $admin = User::factory()->create(['role' => 'admin']);
+        $this->actingAs($admin)->get($licenseUrl)->assertOk();
+        $this->actingAs($admin)->get($orCrUrl)->assertOk();
     }
 }

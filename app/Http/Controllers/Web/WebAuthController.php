@@ -211,75 +211,6 @@ class WebAuthController extends Controller
         }
     }
 
-    /**
-     * Self-service rider application (additional to, not a replacement for,
-     * the admin "Make Rider" shortcut on an existing account). Creates a
-     * plain buyer-role account with is_rider left false — it only flips
-     * true once an admin approves rider_application_status, so a pending
-     * or rejected applicant never shows up as an assignable rider in the
-     * meantime (see findBestAvailableRider() in SellerOrders, which only
-     * ever queries is_rider = true).
-     */
-    public function registerRiderPost(Request $request)
-    {
-        try {
-            $data = $request->validate([
-                'name'            => 'required|string|max:255',
-                'phone'           => 'required|string|unique:users,phone',
-                'email'           => 'nullable|email|unique:users,email',
-                'password'        => 'required|string|min:8|confirmed',
-                'municipality'    => 'required|in:' . implode(',', Seller::MUNICIPALITIES),
-                'vehicle_type'    => 'required|in:' . implode(',', User::VEHICLE_TYPES),
-                'id_type'         => 'required|in:' . implode(',', array_keys(User::ID_TYPES)),
-                'id_number'       => 'required|string|max:50',
-                'id_document'     => 'required|file|mimes:jpeg,png,jpg,pdf|max:5120',
-                'drivers_license' => 'required|file|mimes:jpeg,png,jpg,pdf|max:5120',
-                'vehicle_or_cr'   => 'required|file|mimes:jpeg,png,jpg,pdf|max:5120',
-            ]);
-
-            $user = User::create([
-                'name'         => $data['name'],
-                'phone'        => $data['phone'],
-                'email'        => $data['email'] ?? null,
-                'password'     => $data['password'],
-                'role'         => 'buyer',
-                'municipality' => $data['municipality'],
-                'vehicle_type' => $data['vehicle_type'],
-                'id_type'      => $data['id_type'],
-                'id_number'    => $data['id_number'],
-                // Private disk — same reasoning as the government ID:
-                // never reachable by a guessable public URL, only served
-                // back via an admin-only route.
-                'id_document_path'      => $request->file('id_document')->store('id-documents', config('filesystems.private_disk')),
-                'drivers_license_path'  => $request->file('drivers_license')->store('rider-documents', config('filesystems.private_disk')),
-                'vehicle_or_cr_path'    => $request->file('vehicle_or_cr')->store('rider-documents', config('filesystems.private_disk')),
-            ]);
-            // Excluded from $fillable so an applicant can't set these themselves.
-            $user->forceFill([
-                'id_verification_status'   => 'pending',
-                'rider_application_status' => 'pending_review',
-            ])->save();
-
-            AuditService::log('auth.register', "New rider applicant registered: {$user->name} (phone: {$user->phone})", $user);
-
-            Auth::login($user);
-            $request->session()->regenerate();
-
-            return redirect()->route('rider.application-status');
-        } catch (ValidationException $e) {
-            throw $e;
-        } catch (\Throwable $e) {
-            Log::error('Rider register failed: ' . $e->getMessage(), [
-                'file'  => $e->getFile(),
-                'line'  => $e->getLine(),
-                'phone' => $request->input('phone'),
-            ]);
-            return redirect()->route('register.rider')
-                ->withInput()
-                ->withErrors(['general' => 'Registration failed (' . class_basename($e) . '). Please try again.']);
-        }
-    }
-
     public function otpSendPost(Request $request)
     {
         $request->validate(['phone' => 'required|string']);
@@ -361,18 +292,6 @@ class WebAuthController extends Controller
         if ($user->role === 'seller') {
             $approved = $user->seller?->lgu_verified ?? false;
             return redirect()->route($approved ? 'seller.dashboard' : 'seller.pending');
-        }
-
-        // rider_application_status is only ever set by the self-service
-        // /register/rider flow — an account made a rider via the admin
-        // "Make Rider" shortcut leaves it null forever, so this never
-        // affects that existing path (it keeps landing on its normal
-        // buyer/seller dashboard, same as before this feature existed).
-        if (in_array($user->rider_application_status, ['pending_review', 'rejected'], true)) {
-            return redirect()->route('rider.application-status');
-        }
-        if ($user->rider_application_status === 'active') {
-            return redirect()->route('rider.dashboard');
         }
 
         return match ($user->role) {

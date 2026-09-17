@@ -36,9 +36,6 @@ Route::middleware('guest')->group(function () {
     Route::get('/register/seller', fn () => view('auth.register-seller'))->name('register.seller');
     Route::post('/register/seller', [WebAuthController::class, 'registerSellerPost'])->name('register.seller.post')->middleware('throttle:register');
 
-    Route::get('/register/rider', fn () => view('auth.register-rider'))->name('register.rider');
-    Route::post('/register/rider', [WebAuthController::class, 'registerRiderPost'])->name('register.rider.post')->middleware('throttle:register');
-
     Route::post('/otp/send', [WebAuthController::class, 'otpSendPost'])->name('otp.send')->middleware('throttle:otp-send');
     Route::post('/otp/verify', [WebAuthController::class, 'otpVerifyPost'])->name('otp.verify')->middleware('throttle:otp-verify');
 
@@ -73,12 +70,6 @@ Route::middleware('auth')->group(function () {
         Route::get('/orders/{order}/pay', [PaymentController::class, 'pay'])->name('pay');
         Route::get('/orders/{order}/payment-callback', [PaymentController::class, 'callback'])->name('payment.callback');
     });
-
-    // Rider application status page — reachable by a pending/rejected
-    // applicant whose is_rider is still false, so it deliberately sits
-    // OUTSIDE the 'rider' middleware group below (which requires
-    // is_rider = true and would 403 exactly the people this page is for).
-    Route::get('/rider/application-status', fn () => view('rider.application-status'))->name('rider.application-status');
 
     // Rider pages (panel feedback items 10-11) — is_rider is a flag on top
     // of an existing account, not a role, so this is gated by 'rider' (not
