@@ -63,14 +63,19 @@ services:
       # Cloudflare R2 (persistent file storage) — Render's free plan has no
       # persistent disk, so anything written to local storage is lost on
       # every restart/redeploy. All uploads (product images, ID documents,
-      # seller docs, etc.) go to R2 instead. Create two R2 buckets — one
-      # public (product images, avatars, docs), one private (government IDs,
-      # rider docs, never publicly reachable) — and set the secrets below in
-      # the Render dashboard.
+      # seller docs, etc.) can go to R2 instead of local storage, but ONLY
+      # once R2 is actually set up — PUBLIC_UPLOAD_DISK/PRIVATE_UPLOAD_DISK
+      # must stay unset (sync: false, no value here) until then, otherwise
+      # the app tries to resolve the r2/r2_private disks with no bucket/
+      # credentials and every page 500s. Create two R2 buckets — one public
+      # (product images, avatars, docs), one private (government IDs, rider
+      # docs, never publicly reachable), set the R2_* secrets below AND
+      # PUBLIC_UPLOAD_DISK=r2 / PRIVATE_UPLOAD_DISK=r2_private in the Render
+      # dashboard together, in the same save.
       - key: PUBLIC_UPLOAD_DISK
-        value: r2
+        sync: false
       - key: PRIVATE_UPLOAD_DISK
-        value: r2_private
+        sync: false
       - key: R2_ACCESS_KEY_ID
         sync: false
       - key: R2_SECRET_ACCESS_KEY
