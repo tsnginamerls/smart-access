@@ -4,13 +4,15 @@ namespace App\Http\Controllers\Seller;
 
 use App\Http\Controllers\Controller;
 use App\Models\OrderItem;
+use App\Services\AuditService;
+use App\Services\RiderAssignmentService;
 use App\Services\SmsService;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
 
 class SellerOrderController extends Controller
 {
-    public function __construct(private SmsService $sms) {}
+    public function __construct(private SmsService $sms, private RiderAssignmentService $riders) {}
 
     public function index(Request $request): JsonResponse
     {
@@ -35,26 +37,61 @@ class SellerOrderController extends Controller
 
         $orderItem->update($data);
 
-        $allReady = $orderItem->order->items()
+        $order = $orderItem->order;
+        $allReady = $order->items()
             ->where('seller_status', '!=', 'ready')
             ->doesntExist();
 
         if ($allReady) {
-            $orderItem->order->update(['status' => 'ready']);
+            $order->update(['status' => 'ready']);
+            $order->refresh();
+
+            // Same as the web (Livewire) flow's markOrderReady(): a delivery
+            // order skips the pickup OTP and gets a rider auto-assigned
+            // instead, falling back to "assign manually" only when no rider
+            // is available anywhere right now.
+            if ($order->isDelivery()) {
+                $bestRider = $this->riders->findBestAvailableRider($request->user()->seller->municipality);
+                if ($bestRider) {
+                    $this->riders->assignRider($order, $bestRider, true);
+                }
+            } elseif (! $order->delivery_otp) {
+                $otp = str_pad((string) random_int(0, 999999), 6, '0', STR_PAD_LEFT);
+                $order->update([
+                    'delivery_otp'            => $otp,
+                    'delivery_otp_expires_at' => now()->addHours(24),
+                ]);
+
+                $buyer = $order->buyer;
+                if ($buyer?->phone) {
+                    $this->sms->send(
+                        $buyer->phone,
+                        "Smart Market: Your order {$order->order_number} is READY for pickup. "
+                        . "Your pickup OTP is: {$otp}. Show this to the seller to confirm delivery. "
+                        . "Valid for 24 hours."
+                    );
+                }
+
+                AuditService::log(
+                    'order.ready',
+                    "Order {$order->order_number} marked ready; delivery OTP sent to buyer.",
+                    $order
+                );
+            }
         }
 
-        // Notify buyer via SMS on every status change
-        $buyer = $orderItem->order->buyer;
+        // Notify buyer via SMS on every status change (the 'ready' delivery/
+        // pickup messages above already cover that case more specifically).
+        $buyer = $order->buyer;
         if ($buyer?->phone) {
             $statusMessages = [
-                'confirmed' => "Magandang balita! Ang iyong order #{$orderItem->order->order_number} ay kinumpirma na ng seller. Ihahanda namin ito para sa inyong.",
-                'ready'     => "Ang iyong order #{$orderItem->order->order_number} ay handa na para i-pick up! Pumunta sa inyong pickup point para kunin ito. — SmartMarket",
+                'confirmed' => "Magandang balita! Ang iyong order #{$order->order_number} ay kinumpirma na ng seller. Ihahanda namin ito para sa inyong.",
             ];
             if (isset($statusMessages[$data['seller_status']])) {
                 $this->sms->send($buyer->phone, $statusMessages[$data['seller_status']]);
             }
         }
 
-        return response()->json($orderItem->fresh());
+        return response()->json($orderItem->fresh()->load('order'));
     }
 }

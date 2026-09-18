@@ -45,9 +45,15 @@ class OrderController extends Controller
         }
 
         \Illuminate\Support\Facades\DB::transaction(function () use ($order) {
-            // Restore stock for each item
+            // Restore stock for each item — to the variant, if it was one,
+            // not the product-level bucket (which would desync from the sum
+            // of the product's variant stocks).
             foreach ($order->items as $item) {
-                $item->product->increment('stock', $item->qty);
+                if ($item->variant_id) {
+                    $item->variant?->increment('stock', $item->qty);
+                } else {
+                    $item->product->increment('stock', $item->qty);
+                }
             }
             $order->update(['status' => 'cancelled']);
         });
@@ -72,7 +78,7 @@ class OrderController extends Controller
             'notes'               => 'nullable|string|max:500',
         ]);
 
-        $cartItems = CartItem::with('product.seller')
+        $cartItems = CartItem::with(['product.seller', 'variant'])
             ->where('user_id', $request->user()->id)
             ->get();
 
@@ -80,7 +86,7 @@ class OrderController extends Controller
             return response()->json(['message' => 'Cart is empty.'], 422);
         }
 
-        $subtotal = $cartItems->sum(fn ($item) => $item->product->price * $item->qty);
+        $subtotal = $cartItems->sum(fn ($item) => $item->effectivePrice() * $item->qty);
 
         $order = DB::transaction(function () use ($request, $data, $cartItems, $subtotal) {
             $order = Order::create([
@@ -97,17 +103,26 @@ class OrderController extends Controller
 
             foreach ($cartItems as $cartItem) {
                 $product = $cartItem->product;
+                $price = $cartItem->effectivePrice();
 
                 OrderItem::create([
-                    'order_id'   => $order->id,
-                    'product_id' => $product->id,
-                    'seller_id'  => $product->seller_id,
-                    'qty'        => $cartItem->qty,
-                    'unit_price' => $product->price,
-                    'subtotal'   => $product->price * $cartItem->qty,
+                    'order_id'      => $order->id,
+                    'product_id'    => $product->id,
+                    'variant_id'    => $cartItem->variant_id,
+                    'variant_label' => $cartItem->variant?->label,
+                    'seller_id'     => $product->seller_id,
+                    'qty'           => $cartItem->qty,
+                    'unit_price'    => $price,
+                    'subtotal'      => $price * $cartItem->qty,
                 ]);
 
-                $product->decrement('stock', $cartItem->qty);
+                // Decrement the variant's own stock, not the product-level
+                // aggregate, so it doesn't drift from the sum of variants.
+                if ($cartItem->variant_id) {
+                    $cartItem->variant->decrement('stock', $cartItem->qty);
+                } else {
+                    $product->decrement('stock', $cartItem->qty);
+                }
                 $product->refresh();
 
                 // Alert seller immediately if stock drops to ≤5

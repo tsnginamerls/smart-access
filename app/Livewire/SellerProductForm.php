@@ -232,7 +232,7 @@ class SellerProductForm extends Component
                         'label'      => $v['label'],
                         'price'      => $v['price'],
                         'stock'      => $v['stock'],
-                        'active'     => true,
+                        'active'     => $v['active'] ?? true,
                         'sort_order' => $i,
                     ]);
                     $keptIds[] = $variant->id;
@@ -243,8 +243,15 @@ class SellerProductForm extends Component
                 ->whereNotIn('id', $keptIds)
                 ->delete();
 
-            // Keep product stock in sync with sum of variant stocks
-            $product->update(['stock' => ProductVariant::where('product_id', $product->id)->sum('stock')]);
+            // Keep product stock/price in sync with the variants — price is
+            // the lowest active variant price ("starting at"), since the
+            // catalog card, price filter/sort, and API cart/order totals all
+            // read product.price directly and have no notion of variants.
+            $product->update([
+                'stock' => ProductVariant::where('product_id', $product->id)->sum('stock'),
+                'price' => ProductVariant::where('product_id', $product->id)->where('active', true)->min('price')
+                    ?? ProductVariant::where('product_id', $product->id)->min('price') ?? 0,
+            ]);
         } else {
             // Remove all variants if seller switched off
             ProductVariant::where('product_id', $product->id)->delete();

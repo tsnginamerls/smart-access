@@ -35,6 +35,9 @@ class ProductDetail extends Component
             $this->selectedVariantId = $this->product->variants->first()->id;
         }
 
+        // Start at the seller's stated minimum order, not always 1.
+        $this->qty = max(1, $this->product->min_order ?? 1);
+
         // Recently Viewed / Trending (panel feedback items 7 & 9)
         ProductView::record($this->product->id, Auth::id(), session()->getId());
     }
@@ -94,6 +97,12 @@ class ProductDetail extends Component
             return;
         }
 
+        $minOrder = $this->product->min_order ?? 1;
+        if ($this->qty < $minOrder) {
+            $this->dispatch('toast', message: "Minimum order for this product is {$minOrder}.", type: 'error');
+            return;
+        }
+
         $query = CartItem::where('user_id', Auth::id())->where('product_id', $this->product->id);
         if ($this->selectedVariantId) {
             $query->where('variant_id', $this->selectedVariantId);
@@ -135,6 +144,12 @@ class ProductDetail extends Component
 
         if ($this->product->variants->isNotEmpty() && ! $this->selectedVariantId) {
             $this->dispatch('toast', message: 'Please select a variant first.', type: 'error');
+            return;
+        }
+
+        $minOrder = $this->product->min_order ?? 1;
+        if ($this->qty < $minOrder) {
+            $this->dispatch('toast', message: "Minimum order for this product is {$minOrder}.", type: 'error');
             return;
         }
 

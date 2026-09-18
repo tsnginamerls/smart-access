@@ -114,8 +114,9 @@ class Product extends Model
         if (! $this->seasonal) {
             return true;
         }
-        $today = now()->toDateString();
-        return $today >= $this->season_start && $today <= $this->season_end;
+        $today = now()->startOfDay();
+        return (! $this->season_start || $today->gte($this->season_start))
+            && (! $this->season_end || $today->lte($this->season_end));
     }
 
     /**

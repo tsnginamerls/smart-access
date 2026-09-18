@@ -6,6 +6,7 @@ use App\Models\Order;
 use App\Models\OrderItem;
 use App\Models\User;
 use App\Services\AuditService;
+use App\Services\RiderAssignmentService;
 use App\Services\SmsService;
 use Illuminate\Pagination\LengthAwarePaginator;
 use Illuminate\Support\Facades\Auth;
@@ -64,13 +65,15 @@ class SellerOrders extends Component
 
         // Delivery-simulation orders skip the pickup OTP entirely — the
         // system auto-assigns the best available rider instead (see
-        // findBestAvailableRider() below); a seller only has to pick
-        // manually when literally no rider is available right now.
+        // RiderAssignmentService, shared with the API's SellerOrderController
+        // so both surfaces match orders to riders the same way); a seller
+        // only has to pick manually when literally no rider is available
+        // right now.
         if ($order->status === 'ready' && $order->isDelivery()) {
-            $bestRider = $this->findBestAvailableRider();
+            $bestRider = app(RiderAssignmentService::class)->findBestAvailableRider(Auth::user()->seller->municipality);
 
             if ($bestRider) {
-                $this->doAssignRider($order, $bestRider, auto: true);
+                $this->doAssignRider($order, $bestRider, true);
                 return;
             }
 
@@ -134,22 +137,7 @@ class SellerOrders extends Component
 
     private function doAssignRider(Order $order, User $rider, bool $auto = false): void
     {
-        $order->update(['rider_id' => $rider->id, 'delivery_status' => 'assigned']);
-
-        AuditService::log(
-            $auto ? 'order.rider_auto_assigned' : 'order.rider_assigned',
-            ($auto ? "Rider {$rider->name} auto-assigned" : "Rider {$rider->name} assigned")
-                . " to order {$order->order_number}.",
-            $order
-        );
-
-        $buyer = $order->buyer;
-        if ($buyer?->phone) {
-            app(SmsService::class)->send(
-                $buyer->phone,
-                "Your Smart Market order #{$order->order_number} is ready and has been assigned to a rider for delivery."
-            );
-        }
+        app(RiderAssignmentService::class)->assignRider($order, $rider, $auto);
 
         $this->dispatch(
             'toast',
@@ -158,48 +146,6 @@ class SellerOrders extends Component
                 : "Rider assigned to order #{$order->order_number}.",
             type: 'success'
         );
-    }
-
-    /**
-     * Picks the best available rider for the seller's next delivery order —
-     * no GPS/real distance involved, just the same municipality field every
-     * seller and rider already has. Prefers riders in the seller's own
-     * municipality; if none are available there (or the seller hasn't set
-     * one), widens to any available rider system-wide. Among whichever pool
-     * applies, the rider currently juggling the fewest other in-progress
-     * deliveries wins, so the system doesn't keep stacking work on one
-     * rider while others sit idle; ties break on user id for a stable,
-     * predictable result. Returns null only when there is truly no
-     * available rider anywhere — that's the one case a seller still has to
-     * assign manually.
-     */
-    private function findBestAvailableRider(): ?User
-    {
-        $available = User::where('is_rider', true)->where('rider_status', 'available')->get();
-
-        if ($available->isEmpty()) {
-            return null;
-        }
-
-        $sellerMunicipality = Auth::user()->seller->municipality;
-        $candidates = $sellerMunicipality
-            ? $available->where('municipality', $sellerMunicipality)
-            : collect();
-
-        if ($candidates->isEmpty()) {
-            $candidates = $available;
-        }
-
-        return $candidates
-            ->sortBy(fn (User $rider) => $this->activeDeliveryCount($rider->id) * 1_000_000 + $rider->id)
-            ->first();
-    }
-
-    private function activeDeliveryCount(int $riderId): int
-    {
-        return Order::where('rider_id', $riderId)
-            ->whereNotIn('delivery_status', ['delivered'])
-            ->count();
     }
 
     public function openOtpConfirm(int $orderId): void

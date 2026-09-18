@@ -18,9 +18,14 @@ class HarvestNotifyCommand extends Command
         $month = now()->month;
         $dry   = $this->option('dry-run');
 
-        // Find alerts for products that are in season this month and haven't been notified yet
+        // Find alerts for products that are in season this month and haven't
+        // already been notified THIS month — notified_at only guards against
+        // re-sending on every daily run within the same season, not forever,
+        // so a subscription still fires again next year (or any later month
+        // the product comes back into season).
+        $startOfMonth = now()->startOfMonth();
         $alerts = HarvestAlert::with(['product.seller', 'product.harvestCalendar', 'user'])
-            ->whereNull('notified_at')
+            ->where(fn ($q) => $q->whereNull('notified_at')->orWhere('notified_at', '<', $startOfMonth))
             ->whereHas('product', fn ($q) => $q->where('active', true))
             ->whereHas('product.harvestCalendar', function ($q) use ($month) {
                 $q->where('month', $month)

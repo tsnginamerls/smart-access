@@ -124,7 +124,7 @@ class AdminSellers extends Component
     {
         $sellers = Seller::with(['user', 'verifier'])
             ->when($this->filter === 'verified', fn ($q) => $q->where('lgu_verified', true))
-            ->when($this->filter === 'pending',  fn ($q) => $q->where('lgu_verified', false))
+            ->when($this->filter === 'pending',  fn ($q) => $q->where('lgu_verified', false)->whereNull('rejection_reason'))
             ->when($this->search, function ($q) {
                 $term = '%' . $this->search . '%';
                 $q->where(function ($inner) use ($term) {

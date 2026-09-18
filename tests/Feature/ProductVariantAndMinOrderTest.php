@@ -1,0 +1,183 @@
+<?php
+
+namespace Tests\Feature;
+
+use App\Livewire\ProductDetail;
+use App\Livewire\SellerProductForm;
+use App\Models\CartItem;
+use App\Models\Category;
+use App\Models\Product;
+use App\Models\ProductVariant;
+use App\Models\Seller;
+use App\Models\User;
+use Illuminate\Foundation\Testing\RefreshDatabase;
+use Livewire\Livewire;
+use Tests\TestCase;
+
+/**
+ * Regression coverage for two bugs found in a whole-app audit (2026-09):
+ *
+ * 1. Variant products saved product.price as a hardcoded 0 and never synced
+ *    it afterward (unlike stock, which was kept in sync) — so the catalog
+ *    card, price filter/sort, and any total that reads product.price
+ *    directly all silently saw ₱0.00 for a variant product.
+ * 2. A product's min_order was collected and displayed but never actually
+ *    enforced when adding to cart or buying now.
+ */
+class ProductVariantAndMinOrderTest extends TestCase
+{
+    use RefreshDatabase;
+
+    private function makeSeller(): array
+    {
+        $sellerUser = User::factory()->create(['role' => 'seller']);
+        $seller = Seller::create(['user_id' => $sellerUser->id, 'business_name' => 'Test Seller Co']);
+        return [$sellerUser, $seller];
+    }
+
+    private function makeCategory(): Category
+    {
+        return Category::create(['name_en' => 'Test Category', 'slug' => 'test-category-' . uniqid(), 'active' => true]);
+    }
+
+    public function test_saving_a_variant_product_syncs_price_to_the_lowest_active_variant_price(): void
+    {
+        [$sellerUser] = $this->makeSeller();
+        $category = $this->makeCategory();
+
+        Livewire::actingAs($sellerUser)
+            ->test(SellerProductForm::class)
+            ->set('name_en', 'Rice')
+            ->set('category_id', $category->id)
+            ->set('hasVariants', true)
+            ->set('variants', [
+                ['id' => null, 'label' => '5kg', 'price' => '250', 'stock' => '10', 'active' => true],
+                ['id' => null, 'label' => '10kg', 'price' => '480', 'stock' => '5', 'active' => true],
+            ])
+            ->call('save');
+
+        $product = Product::where('name_en', 'Rice')->firstOrFail();
+
+        $this->assertSame('250.00', number_format($product->price, 2, '.', ''));
+        $this->assertSame(15, $product->stock);
+    }
+
+    public function test_variant_price_sync_ignores_inactive_variants(): void
+    {
+        [$sellerUser] = $this->makeSeller();
+        $category = $this->makeCategory();
+
+        Livewire::actingAs($sellerUser)
+            ->test(SellerProductForm::class)
+            ->set('name_en', 'Mangoes')
+            ->set('category_id', $category->id)
+            ->set('hasVariants', true)
+            ->set('variants', [
+                ['id' => null, 'label' => 'Small (cheap, discontinued)', 'price' => '50', 'stock' => '0', 'active' => false],
+                ['id' => null, 'label' => 'Large', 'price' => '300', 'stock' => '8', 'active' => true],
+            ])
+            ->call('save');
+
+        $product = Product::where('name_en', 'Mangoes')->firstOrFail();
+
+        $this->assertSame('300.00', number_format($product->price, 2, '.', ''));
+    }
+
+    public function test_a_buyer_cannot_add_to_cart_below_the_products_minimum_order(): void
+    {
+        [, $seller] = $this->makeSeller();
+        $category = $this->makeCategory();
+        $product = Product::create([
+            'seller_id' => $seller->id,
+            'category_id' => $category->id,
+            'name_en' => 'Sacks of Corn',
+            'price' => 500,
+            'stock' => 50,
+            'min_order' => 5,
+            'active' => true,
+        ]);
+
+        $buyer = User::factory()->create(['role' => 'buyer']);
+
+        Livewire::actingAs($buyer)
+            ->test(ProductDetail::class, ['product' => $product])
+            ->assertSet('qty', 5) // starts at min_order, not 1
+            ->call('decrementQty')
+            ->call('decrementQty')
+            ->assertSet('qty', 5) // decrementQty already refuses to go below min_order
+            ->call('addToCart');
+
+        $this->assertDatabaseHas('cart_items', [
+            'user_id' => $buyer->id,
+            'product_id' => $product->id,
+            'qty' => 5,
+        ]);
+    }
+
+    public function test_the_cart_quantity_stepper_cannot_go_below_min_order(): void
+    {
+        [, $seller] = $this->makeSeller();
+        $category = $this->makeCategory();
+        $product = Product::create([
+            'seller_id' => $seller->id,
+            'category_id' => $category->id,
+            'name_en' => 'Sacks of Corn',
+            'price' => 500,
+            'stock' => 50,
+            'min_order' => 5,
+            'active' => true,
+        ]);
+
+        $buyer = User::factory()->create(['role' => 'buyer']);
+        $item = CartItem::create(['user_id' => $buyer->id, 'product_id' => $product->id, 'qty' => 5]);
+
+        Livewire::actingAs($buyer)
+            ->test(\App\Livewire\BuyerCart::class)
+            ->call('updateQty', $item->id, 2);
+
+        $this->assertSame(5, $item->fresh()->qty);
+    }
+
+    public function test_api_cart_and_order_use_the_selected_variants_price_and_stock_not_the_products(): void
+    {
+        [, $seller] = $this->makeSeller();
+        $category = $this->makeCategory();
+        $product = Product::create([
+            'seller_id' => $seller->id,
+            'category_id' => $category->id,
+            'name_en' => 'Rice',
+            'price' => 0,
+            'stock' => 0,
+            'active' => true,
+        ]);
+        $variant = ProductVariant::create([
+            'product_id' => $product->id,
+            'label' => '5kg',
+            'price' => 250,
+            'stock' => 10,
+            'active' => true,
+        ]);
+
+        $buyer = User::factory()->create(['role' => 'buyer']);
+
+        $this->actingAs($buyer, 'sanctum')
+            ->postJson('/api/cart', ['product_id' => $product->id, 'variant_id' => $variant->id, 'qty' => 2])
+            ->assertCreated();
+
+        $this->assertDatabaseHas('cart_items', [
+            'user_id' => $buyer->id,
+            'product_id' => $product->id,
+            'variant_id' => $variant->id,
+            'qty' => 2,
+        ]);
+
+        $this->actingAs($buyer, 'sanctum')
+            ->postJson('/api/orders', ['payment_method' => 'cod'])
+            ->assertCreated()
+            ->assertJsonPath('items.0.unit_price', '250.00')
+            ->assertJsonPath('items.0.subtotal', '500.00');
+
+        $this->assertSame(8, $variant->fresh()->stock);
+        $this->assertSame(0, $product->fresh()->stock);
+    }
+}
