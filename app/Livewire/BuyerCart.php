@@ -144,7 +144,7 @@ class BuyerCart extends Component
     public function proceedToCheckout(): void
     {
         if (empty($this->selectedItemIds)) {
-            $this->message = 'Select at least one item to check out.';
+            $this->message = __('buyer.select_at_least_one_item');
             return;
         }
         $this->message = '';
@@ -172,7 +172,7 @@ class BuyerCart extends Component
                 ->get();
 
         if ($items->isEmpty()) {
-            $this->message = 'Select at least one item to check out.';
+            $this->message = __('buyer.select_at_least_one_item');
             $this->step = 'cart';
             return;
         }
@@ -180,7 +180,7 @@ class BuyerCart extends Component
         $composedDeliveryAddress = null;
         if ($this->fulfillmentMethod === 'delivery') {
             if (trim($this->deliveryPurok) === '' || trim($this->deliveryBarangay) === '' || trim($this->deliveryMunicipality) === '') {
-                $this->message = 'Please fill in Purok, Barangay, and Municipality before placing your order.';
+                $this->message = __('buyer.fill_delivery_fields');
                 return;
             }
 
@@ -191,13 +191,13 @@ class BuyerCart extends Component
         } else {
             $hasPickupPoints = PickupPoint::where('active', true)->exists();
             if ($hasPickupPoints && ! $this->pickupPointId) {
-                $this->message = 'Please select a pick-up point before placing your order.';
+                $this->message = __('buyer.select_pickup_point_required');
                 return;
             }
         }
 
         if (! in_array($this->paymentMethod, ['cod', 'gcash', 'bank_transfer'], true)) {
-            $this->message = 'Please select a payment method.';
+            $this->message = __('buyer.select_payment_method_required');
             return;
         }
 
@@ -212,7 +212,7 @@ class BuyerCart extends Component
                     }
 
                     if ($stock < $item->qty) {
-                        throw new \RuntimeException("Sorry, \"{$item->product->name_en}\" only has {$stock} unit(s) left in stock.");
+                        throw new \RuntimeException(__('buyer.insufficient_stock', ['product' => $item->product->name_en, 'stock' => $stock]));
                     }
                 }
 
@@ -292,8 +292,8 @@ class BuyerCart extends Component
         }
 
         $message = $orders->count() > 1
-            ? "{$orders->count()} orders placed (one per seller)! We'll text you when each is ready for pick-up."
-            : "Order #{$rootOrder->order_number} placed successfully! We'll text you when it's ready for pick-up.";
+            ? __('buyer.orders_placed_multi', ['count' => $orders->count()])
+            : __('buyer.order_placed_single', ['order' => $rootOrder->order_number]);
 
         session()->flash('status', $message);
         $this->redirect(route('buyer.order-detail', $rootOrder));

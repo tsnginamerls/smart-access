@@ -120,7 +120,7 @@ class SellerProfileForm extends Component
 
         $this->new_password     = '';
         $this->confirm_password = '';
-        $this->successMessage   = 'Profile updated successfully!';
+        $this->successMessage   = __('seller.profile_updated_toast');
     }
 
     public function render()

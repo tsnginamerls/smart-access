@@ -12,15 +12,15 @@
                         </svg>
                     </div>
                     <div>
-                        <h3 class="font-bold text-stone-900 text-base leading-tight">Confirm Delivery</h3>
+                        <h3 class="font-bold text-stone-900 text-base leading-tight">{{ __('seller.confirm_delivery_modal_title') }}</h3>
                         <p class="text-xs text-stone-400 mt-0.5">{{ $confirmOrder?->order_number }}</p>
                     </div>
                 </div>
                 <p class="text-sm text-stone-600 mb-4">
-                    Ask the buyer to show their 6-digit pickup OTP sent by SMS. Enter it below to mark this order as Completed.
+                    {{ __('seller.confirm_delivery_body') }}
                 </p>
                 <div class="mb-4">
-                    <label class="block text-xs font-bold text-stone-700 mb-1.5 uppercase tracking-wide">Buyer OTP</label>
+                    <label class="block text-xs font-bold text-stone-700 mb-1.5 uppercase tracking-wide">{{ __('seller.buyer_otp_label') }}</label>
                     <input wire:model="otpInput"
                            type="text" maxlength="6" inputmode="numeric" pattern="[0-9]*"
                            placeholder="000000"
@@ -32,12 +32,12 @@
                 <div class="flex gap-3">
                     <button wire:click="closeOtpConfirm()"
                             class="flex-1 border border-stone-200 text-stone-600 font-semibold py-2.5 rounded-xl hover:bg-stone-50 transition-colors text-sm">
-                        Cancel
+                        {{ __('disputes.cancel') }}
                     </button>
                     <button wire:click="confirmDelivery()" wire:loading.attr="disabled"
                             class="flex-1 bg-green-600 text-white font-semibold py-2.5 rounded-xl hover:bg-green-700 active:scale-95 transition-all text-sm disabled:opacity-60">
-                        <span wire:loading.remove wire:target="confirmDelivery">Confirm</span>
-                        <span wire:loading wire:target="confirmDelivery">Verifying…</span>
+                        <span wire:loading.remove wire:target="confirmDelivery">{{ __('seller.confirm_button') }}</span>
+                        <span wire:loading wire:target="confirmDelivery">{{ __('seller.verifying') }}</span>
                     </button>
                 </div>
             </div>
@@ -46,7 +46,7 @@
 
     {{-- Filter tabs --}}
     <div class="flex flex-nowrap gap-2 mb-5 overflow-x-auto pb-1 -mx-1 px-1">
-        @foreach(['pending' => 'Pending', 'confirmed' => 'Confirmed', 'ready' => 'Ready', 'all' => 'All Orders'] as $val => $label)
+        @foreach(['pending' => __('seller.filter_pending'), 'confirmed' => __('seller.filter_confirmed'), 'ready' => __('seller.filter_ready'), 'all' => __('seller.filter_all_orders')] as $val => $label)
             <button wire:click="$set('filter', '{{ $val }}')"
                     class="whitespace-nowrap inline-flex items-center gap-1.5 px-4 py-2 rounded-full text-sm font-medium border transition-all active:scale-95
                            {{ $filter === $val
@@ -71,8 +71,8 @@
                     <path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5" d="M9 5H7a2 2 0 00-2 2v12a2 2 0 002 2h10a2 2 0 002-2V7a2 2 0 00-2-2h-2M9 5a2 2 0 002 2h2a2 2 0 002-2M9 5a2 2 0 012-2h2a2 2 0 012 2"/>
                 </svg>
             </div>
-            <p class="text-stone-600 font-semibold text-sm mb-1">No orders here</p>
-            <p class="text-stone-400 text-xs">Orders will appear as buyers place them</p>
+            <p class="text-stone-600 font-semibold text-sm mb-1">{{ __('seller.no_orders_here') }}</p>
+            <p class="text-stone-400 text-xs">{{ __('seller.orders_will_appear') }}</p>
         </div>
     @else
         {{-- Desktop table --}}
@@ -80,12 +80,12 @@
             <table class="w-full text-sm">
                 <thead class="bg-stone-50 border-b border-stone-200">
                     <tr>
-                        <th class="px-5 py-3 text-left text-xs font-semibold text-stone-500 uppercase tracking-wide">Order</th>
-                        <th class="px-5 py-3 text-left text-xs font-semibold text-stone-500 uppercase tracking-wide">Products</th>
-                        <th class="px-5 py-3 text-left text-xs font-semibold text-stone-500 uppercase tracking-wide">Buyer</th>
-                        <th class="px-5 py-3 text-right text-xs font-semibold text-stone-500 uppercase tracking-wide">Total</th>
-                        <th class="px-5 py-3 text-center text-xs font-semibold text-stone-500 uppercase tracking-wide">Status</th>
-                        <th class="px-5 py-3 text-left text-xs font-semibold text-stone-500 uppercase tracking-wide">Actions</th>
+                        <th class="px-5 py-3 text-left text-xs font-semibold text-stone-500 uppercase tracking-wide">{{ __('seller.table_order') }}</th>
+                        <th class="px-5 py-3 text-left text-xs font-semibold text-stone-500 uppercase tracking-wide">{{ __('seller.table_products') }}</th>
+                        <th class="px-5 py-3 text-left text-xs font-semibold text-stone-500 uppercase tracking-wide">{{ __('seller.table_buyer') }}</th>
+                        <th class="px-5 py-3 text-right text-xs font-semibold text-stone-500 uppercase tracking-wide">{{ __('seller.table_total') }}</th>
+                        <th class="px-5 py-3 text-center text-xs font-semibold text-stone-500 uppercase tracking-wide">{{ __('seller.table_status') }}</th>
+                        <th class="px-5 py-3 text-left text-xs font-semibold text-stone-500 uppercase tracking-wide">{{ __('seller.table_actions') }}</th>
                     </tr>
                 </thead>
                 <tbody class="divide-y divide-stone-100">
@@ -124,21 +124,21 @@
                                         'ready'     => 'bg-green-100 text-green-700',
                                         'confirmed' => 'bg-blue-100 text-blue-700',
                                         default     => 'bg-amber-100 text-amber-700',
-                                    } }}">{{ ucfirst($group->seller_status) }}</span>
+                                    } }}">{{ __('buyer.status_' . $group->seller_status) }}</span>
                             </td>
                             <td class="px-5 py-4">
                                 <div class="flex items-center gap-1.5 flex-wrap">
                                     @if($group->seller_status === 'pending')
                                         <button wire:click="confirmOrder({{ $group->order_id }})"
                                                 class="text-xs px-3 py-1.5 bg-blue-600 text-white rounded-lg hover:bg-blue-700 active:scale-95 transition-all font-medium">
-                                            Confirm
+                                            {{ __('seller.confirm_button') }}
                                         </button>
                                     @endif
                                     @if($group->seller_status !== 'ready')
                                         <button wire:click="markOrderReady({{ $group->order_id }})"
                                                 wire:loading.attr="disabled"
                                                 class="text-xs px-3 py-1.5 bg-green-600 text-white rounded-lg hover:bg-green-700 active:scale-95 transition-all font-medium">
-                                            <span wire:loading.remove wire:target="markOrderReady({{ $group->order_id }})">Mark Ready</span>
+                                            <span wire:loading.remove wire:target="markOrderReady({{ $group->order_id }})">{{ __('seller.mark_ready') }}</span>
                                             <span wire:loading wire:target="markOrderReady({{ $group->order_id }})">…</span>
                                         </button>
                                     @endif
@@ -146,7 +146,7 @@
                                         <button wire:click="openOtpConfirm({{ $group->order_id }})"
                                                 class="text-xs px-3 py-1.5 bg-emerald-700 text-white rounded-lg hover:bg-emerald-800 active:scale-95 transition-all font-medium flex items-center gap-1">
                                             <svg class="w-3 h-3" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z"/></svg>
-                                            Confirm Delivery
+                                            {{ __('seller.confirm_delivery_button') }}
                                         </button>
                                     @endif
                                     @if($group->seller_status === 'ready' && $group->order->status === 'ready' && $group->order->isDelivery())
@@ -178,7 +178,7 @@
                                     <a href="{{ route('messages.start', $group->order->buyer_id) }}"
                                        class="text-xs px-3 py-1.5 border border-stone-200 text-stone-600 rounded-lg hover:bg-orange-50 hover:text-orange-700 hover:border-orange-200 transition-all font-medium flex items-center gap-1">
                                         <svg class="w-3 h-3" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M8 12h.01M12 12h.01M16 12h.01M21 12c0 4.418-4.03 8-9 8a9.863 9.863 0 01-4.255-.949L3 20l1.395-3.72C3.512 15.042 3 13.574 3 12c0-4.418 4.03-8 9-8s9 3.582 9 8z"/></svg>
-                                        Message
+                                        {{ __('buyer.message_link') }}
                                     </a>
                                 </div>
                             </td>
@@ -217,7 +217,7 @@
                                     'ready'     => 'bg-green-100 text-green-700',
                                     'confirmed' => 'bg-blue-100 text-blue-700',
                                     default     => 'bg-amber-100 text-amber-700',
-                                } }}">{{ ucfirst($group->seller_status) }}</span>
+                                } }}">{{ __('buyer.status_' . $group->seller_status) }}</span>
                         </div>
                         <div class="flex items-center justify-between text-sm mb-3">
                             <span class="text-stone-500">{{ $group->order->buyer->name }}</span>
@@ -226,27 +226,27 @@
                         @if($group->order->scheduled_pickup_at)
                             <div class="flex items-center gap-1 text-xs text-orange-600 font-medium mb-3">
                                 <svg class="w-3 h-3" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z"/></svg>
-                                Pickup: {{ $group->order->scheduled_pickup_at->format('M d, g:i A') }}
+                                {{ __('seller.pickup_prefix', ['date' => $group->order->scheduled_pickup_at->format('M d, g:i A')]) }}
                             </div>
                         @endif
                         <div class="flex gap-2 flex-wrap pt-3 border-t border-stone-100">
                             @if($group->seller_status === 'pending')
                                 <button wire:click="confirmOrder({{ $group->order_id }})"
                                         class="text-xs px-3 py-1.5 bg-blue-600 text-white rounded-lg hover:bg-blue-700 active:scale-95 transition-all font-medium">
-                                    Confirm
+                                    {{ __('seller.confirm_button') }}
                                 </button>
                             @endif
                             @if($group->seller_status !== 'ready')
                                 <button wire:click="markOrderReady({{ $group->order_id }})" wire:loading.attr="disabled"
                                         class="text-xs px-3 py-1.5 bg-green-600 text-white rounded-lg hover:bg-green-700 active:scale-95 transition-all font-medium">
-                                    <span wire:loading.remove wire:target="markOrderReady({{ $group->order_id }})">Mark Ready</span>
+                                    <span wire:loading.remove wire:target="markOrderReady({{ $group->order_id }})">{{ __('seller.mark_ready') }}</span>
                                     <span wire:loading wire:target="markOrderReady({{ $group->order_id }})">…</span>
                                 </button>
                             @endif
                             @if($group->seller_status === 'ready' && $group->order->status === 'ready' && ! $group->order->isDelivery())
                                 <button wire:click="openOtpConfirm({{ $group->order_id }})"
                                         class="text-xs px-3 py-1.5 bg-emerald-700 text-white rounded-lg hover:bg-emerald-800 active:scale-95 transition-all font-medium">
-                                    Confirm Delivery
+                                    {{ __('seller.confirm_delivery_button') }}
                                 </button>
                             @endif
                             @if($group->seller_status === 'ready' && $group->order->status === 'ready' && $group->order->isDelivery())
@@ -274,7 +274,7 @@
                             @endif
                             <a href="{{ route('messages.start', $group->order->buyer_id) }}"
                                class="text-xs px-3 py-1.5 border border-stone-200 text-stone-600 rounded-lg hover:bg-orange-50 hover:text-orange-700 transition-all font-medium">
-                                Message
+                                {{ __('buyer.message_link') }}
                             </a>
                         </div>
                     </div>

@@ -289,7 +289,7 @@ class SellerProductForm extends Component
         // Auto-flag as seasonal when harvest months are configured
         $product->update(['seasonal' => $harvestMonthsSet > 0]);
 
-        $this->successMessage = 'Product saved successfully.';
+        $this->successMessage = __('seller.product_saved_toast');
         $this->redirect(route('seller.products'));
     }
 

@@ -1,4 +1,4 @@
-<x-layouts.guest title="Account Pending Approval">
+<x-layouts.guest :title="__('seller.pending_page_title')">
 
     <div class="text-center px-0 py-2 sm:py-0">
 
@@ -13,10 +13,9 @@
             </div>
         </div>
 
-        <h2 class="text-2xl font-bold text-stone-800 mb-2">Waiting for Approval</h2>
+        <h2 class="text-2xl font-bold text-stone-800 mb-2">{{ __('seller.pending_heading') }}</h2>
         <p class="text-stone-500 text-sm mb-7 leading-relaxed max-w-xs mx-auto">
-            Your seller account has been submitted.<br>
-            The LGU admin will review and approve your account shortly.
+            {!! __('seller.pending_body') !!}
         </p>
 
         {{-- Status steps card --}}
@@ -30,7 +29,7 @@
                     </svg>
                 </div>
                 <div class="pt-0.5">
-                    <p class="text-sm font-semibold text-stone-800">Account registered</p>
+                    <p class="text-sm font-semibold text-stone-800">{{ __('seller.pending_step1_title') }}</p>
                     <p class="text-xs text-stone-500 mt-0.5">{{ auth()->user()->name }} &middot; {{ auth()->user()->phone }}</p>
                 </div>
             </div>
@@ -46,8 +45,8 @@
                     </svg>
                 </div>
                 <div class="pt-0.5">
-                    <p class="text-sm font-semibold text-stone-800">Pending LGU review</p>
-                    <p class="text-xs text-stone-500 mt-0.5">Admin will verify your business information</p>
+                    <p class="text-sm font-semibold text-stone-800">{{ __('seller.pending_step2_title') }}</p>
+                    <p class="text-xs text-stone-500 mt-0.5">{{ __('seller.pending_step2_sub') }}</p>
                 </div>
             </div>
 
@@ -62,15 +61,14 @@
                     </svg>
                 </div>
                 <div class="pt-0.5">
-                    <p class="text-sm font-semibold text-stone-500">Access seller dashboard</p>
-                    <p class="text-xs text-stone-400 mt-0.5">Available once approved</p>
+                    <p class="text-sm font-semibold text-stone-500">{{ __('seller.pending_step3_title') }}</p>
+                    <p class="text-xs text-stone-400 mt-0.5">{{ __('seller.pending_step3_sub') }}</p>
                 </div>
             </div>
         </div>
 
         <p class="text-xs text-stone-400 mb-6 leading-relaxed">
-            You will receive access to your dashboard once the admin approves your account.<br>
-            This usually takes 1–2 business days.
+            {!! __('seller.pending_footer_note') !!}
         </p>
 
         <form method="POST" action="{{ route('logout') }}">
@@ -78,7 +76,7 @@
             <button type="submit"
                     class="w-full border border-stone-300 text-stone-600 font-medium py-2.5 rounded-xl hover:bg-stone-50 transition-colors text-sm flex items-center justify-center gap-2">
                 <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M17 16l4-4m0 0l-4-4m4 4H7m6 4v1a3 3 0 01-3 3H6a3 3 0 01-3-3V7a3 3 0 013-3h4a3 3 0 013 3v1"/></svg>
-                Logout
+                {{ __('seller.logout_button') }}
             </button>
         </form>
 

@@ -2,12 +2,12 @@
     {{-- Filter tabs --}}
     <div class="flex flex-nowrap gap-2 mb-5 overflow-x-auto pb-1 -mx-1 px-1">
         @foreach([
-            'all'       => ['label' => 'All',       'color' => 'stone'],
-            'pending'   => ['label' => 'Pending',   'color' => 'amber'],
-            'confirmed' => ['label' => 'Confirmed', 'color' => 'purple'],
-            'ready'     => ['label' => 'Ready',     'color' => 'blue'],
-            'completed' => ['label' => 'Completed', 'color' => 'green'],
-            'cancelled' => ['label' => 'Cancelled', 'color' => 'red'],
+            'all'       => ['label' => __('buyer.filter_all'),       'color' => 'stone'],
+            'pending'   => ['label' => __('buyer.filter_pending'),   'color' => 'amber'],
+            'confirmed' => ['label' => __('buyer.filter_confirmed'), 'color' => 'purple'],
+            'ready'     => ['label' => __('buyer.filter_ready'),     'color' => 'blue'],
+            'completed' => ['label' => __('buyer.filter_completed'), 'color' => 'green'],
+            'cancelled' => ['label' => __('buyer.filter_cancelled'), 'color' => 'red'],
         ] as $val => $meta)
             <button wire:click="$set('filter', '{{ $val }}')"
                     class="whitespace-nowrap inline-flex items-center gap-1.5 px-4 py-2 rounded-full text-sm font-medium border transition-all active:scale-95
@@ -32,12 +32,12 @@
                     <path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5" d="M16 11V7a4 4 0 00-8 0v4M5 9h14l1 12H4L5 9z"/>
                 </svg>
             </div>
-            <p class="text-stone-700 font-semibold text-lg mb-1">No orders yet</p>
-            <p class="text-stone-400 text-sm mb-6 max-w-xs mx-auto">Once you place an order it will appear here so you can track its status.</p>
+            <p class="text-stone-700 font-semibold text-lg mb-1">{{ __('buyer.no_orders_yet') }}</p>
+            <p class="text-stone-400 text-sm mb-6 max-w-xs mx-auto">{{ __('buyer.orders_empty_hint') }}</p>
             <a href="{{ route('catalog') }}"
                class="inline-flex items-center gap-2 bg-orange-600 text-white font-semibold px-6 py-3 rounded-xl hover:bg-orange-700 active:scale-95 transition-all text-sm shadow-sm shadow-orange-200">
                 <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M16 11V7a4 4 0 00-8 0v4M5 9h14l1 12H4L5 9z"/></svg>
-                Start Shopping
+                {{ __('buyer.start_shopping') }}
             </a>
         </div>
     @else
@@ -92,7 +92,7 @@
                                     'confirmed' => 'bg-purple-100 text-purple-700',
                                     default     => 'bg-amber-100 text-amber-700',
                                 } }}">
-                                {{ ucfirst($order->status) }}
+                                {{ __('buyer.status_' . $order->status) }}
                             </span>
                         </div>
 

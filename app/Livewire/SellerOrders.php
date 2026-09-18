@@ -49,7 +49,7 @@ class SellerOrders extends Component
 
         $itemsQuery = OrderItem::where('order_id', $orderId)->where('seller_id', $sellerId);
         if (! $itemsQuery->exists()) {
-            $this->dispatch('toast', message: 'That order no longer exists.', type: 'error');
+            $this->dispatch('toast', message: __('seller.order_not_found_toast'), type: 'error');
             return;
         }
 
@@ -58,7 +58,7 @@ class SellerOrders extends Component
 
         $order = Order::with('buyer')->find($orderId);
         if (! $order) {
-            $this->dispatch('toast', message: 'That order no longer exists.', type: 'error');
+            $this->dispatch('toast', message: __('seller.order_not_found_toast'), type: 'error');
             return;
         }
         $order->refresh();
@@ -77,7 +77,7 @@ class SellerOrders extends Component
                 return;
             }
 
-            $this->dispatch('toast', message: 'Order marked ready — no riders are available right now; assign one manually.', type: 'success');
+            $this->dispatch('toast', message: __('seller.order_marked_ready_no_rider_toast'), type: 'success');
             return;
         }
 
@@ -102,11 +102,11 @@ class SellerOrders extends Component
                 $order
             );
 
-            $this->dispatch('toast', message: "Order ready — OTP sent to buyer's phone.", type: 'success');
+            $this->dispatch('toast', message: __('seller.order_marked_ready_otp_toast'), type: 'success');
             return;
         }
 
-        $this->dispatch('toast', message: "Order marked ready.", type: 'success');
+        $this->dispatch('toast', message: __('seller.order_marked_ready_toast'), type: 'success');
     }
 
     /**
@@ -122,13 +122,13 @@ class SellerOrders extends Component
             ->order;
 
         if (! $order || ! $order->isDelivery()) {
-            $this->dispatch('toast', message: 'This order is not a delivery order.', type: 'error');
+            $this->dispatch('toast', message: __('seller.not_delivery_order_toast'), type: 'error');
             return;
         }
 
         $rider = User::find($riderId);
         if (! $rider || ! $rider->isRider()) {
-            $this->dispatch('toast', message: 'That account is not an active rider.', type: 'error');
+            $this->dispatch('toast', message: __('seller.not_active_rider_toast'), type: 'error');
             return;
         }
 
@@ -142,8 +142,8 @@ class SellerOrders extends Component
         $this->dispatch(
             'toast',
             message: $auto
-                ? "Order marked ready — {$rider->name} was assigned automatically."
-                : "Rider assigned to order #{$order->order_number}.",
+                ? __('seller.order_marked_ready_auto_rider_toast', ['rider' => $rider->name])
+                : __('seller.rider_assigned_toast', ['order' => $order->order_number]),
             type: 'success'
         );
     }
@@ -171,7 +171,7 @@ class SellerOrders extends Component
             $order->delivery_otp !== $this->otpInput ||
             ($order->delivery_otp_expires_at && $order->delivery_otp_expires_at->isPast())
         ) {
-            $this->addError('otpInput', 'Incorrect or expired OTP. Ask the buyer to check their SMS.');
+            $this->addError('otpInput', __('seller.otp_incorrect'));
             return;
         }
 
@@ -185,7 +185,7 @@ class SellerOrders extends Component
         AuditService::log('order.completed', "Order {$order->order_number} completed via OTP.", $order);
 
         $this->closeOtpConfirm();
-        $this->dispatch('toast', message: "Order {$order->order_number} completed!", type: 'success');
+        $this->dispatch('toast', message: __('seller.order_completed_toast', ['order' => $order->order_number]), type: 'success');
     }
 
     private function propagateOrderStatus(int $orderId): void

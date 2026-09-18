@@ -6,12 +6,12 @@
                     <path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5" d="M3 3h2l.4 2M7 13h10l4-8H5.4M7 13L5.4 5M7 13l-2.293 2.293c-.63.63-.184 1.707.707 1.707H17m0 0a2 2 0 100 4 2 2 0 000-4zm-8 2a2 2 0 11-4 0 2 2 0 014 0z"/>
                 </svg>
             </div>
-            <p class="text-stone-700 font-semibold text-lg mb-1">Your cart is empty</p>
-            <p class="text-stone-400 text-sm mb-6 max-w-xs mx-auto">Add items from the catalog and they will appear here</p>
+            <p class="text-stone-700 font-semibold text-lg mb-1">{{ __('buyer.cart_empty_heading') }}</p>
+            <p class="text-stone-400 text-sm mb-6 max-w-xs mx-auto">{{ __('buyer.cart_empty_sub') }}</p>
             <a href="{{ route('catalog') }}"
                class="inline-flex items-center gap-2 bg-orange-600 text-white font-semibold px-6 py-3 rounded-xl hover:bg-orange-700 active:scale-95 transition-all text-sm shadow-sm shadow-orange-200">
                 <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 6h16M4 10h16M4 14h16M4 18h16"/></svg>
-                Browse Products
+                {{ __('buyer.browse_products') }}
             </a>
         </div>
     @elseif($step === 'cart')
@@ -68,7 +68,7 @@
                                     </div>
                                 </div>
 
-                                <button wire:click="remove({{ $item->id }})" wire:loading.attr="disabled" title="Remove item"
+                                <button wire:click="remove({{ $item->id }})" wire:loading.attr="disabled" title="{{ __('buyer.remove_item_tooltip') }}"
                                         class="text-stone-300 hover:text-red-500 transition-colors shrink-0 self-start p-1">
                                     <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"/></svg>
                                 </button>
@@ -97,13 +97,13 @@
                     <span class="text-sm font-medium text-stone-600">All</span>
                 </label>
                 <div class="flex-1 min-w-0 text-right">
-                    <p class="text-[10px] text-stone-400 uppercase tracking-wide leading-none">Total</p>
+                    <p class="text-[10px] text-stone-400 uppercase tracking-wide leading-none">{{ __('buyer.total') }}</p>
                     <p class="text-lg font-bold text-orange-600 leading-tight tabular-nums">₱{{ number_format($total, 2) }}</p>
                 </div>
                 <button wire:click="proceedToCheckout" wire:loading.attr="disabled" wire:target="proceedToCheckout"
                         {{ count($selectedItemIds) === 0 ? 'disabled' : '' }}
                         class="bg-orange-600 text-white font-semibold px-6 py-3.5 rounded-xl hover:bg-orange-700 active:scale-[0.98] transition-all disabled:opacity-40 disabled:pointer-events-none shadow-sm shadow-orange-200 shrink-0">
-                    Check out ({{ count($selectedItemIds) }})
+                    {{ __('buyer.checkout_button', ['count' => count($selectedItemIds)]) }}
                 </button>
             </div>
         </div>
@@ -116,9 +116,9 @@
             <button wire:click="backToCart" class="inline-flex items-center gap-1.5 text-sm text-stone-500 hover:text-orange-600 font-medium transition-colors">
                 <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 19l-7-7 7-7"/></svg>
                 @if($buyNowMode)
-                    Continue Shopping
+                    {{ __('buyer.continue_shopping') }}
                 @else
-                    Back to cart ({{ count($selectedItemIds) }} {{ Str::plural('item', count($selectedItemIds)) }})
+                    {{ __('buyer.back_to_cart') }} ({{ count($selectedItemIds) }} {{ Str::plural('item', count($selectedItemIds)) }})
                 @endif
             </button>
 
@@ -157,11 +157,11 @@
                                     <p class="text-xs text-stone-400">{{ $selectedPickupPoint->contact_person }} · {{ $selectedPickupPoint->contact_phone }}</p>
                                 @endif
                             @else
-                                <p class="text-sm font-semibold text-orange-600">Select a pick-up point</p>
-                                <p class="text-xs text-stone-400 mt-0.5">Choose where you'll collect your order</p>
+                                <p class="text-sm font-semibold text-orange-600">{{ __('buyer.select_pickup_point') }}</p>
+                                <p class="text-xs text-stone-400 mt-0.5">{{ __('buyer.select_pickup_point_sub') }}</p>
                             @endif
                         </div>
-                        <span class="text-xs font-semibold text-orange-600 shrink-0">{{ $selectedPickupPoint ? 'Change' : 'Select' }}</span>
+                        <span class="text-xs font-semibold text-orange-600 shrink-0">{{ $selectedPickupPoint ? __('buyer.change') : __('buyer.select') }}</span>
                         <svg class="w-4 h-4 text-stone-300 shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5l7 7-7 7"/></svg>
                     </button>
                 </div>
@@ -248,7 +248,7 @@
                     <div class="flex items-center justify-between px-4 py-2.5 bg-stone-50/70 text-xs">
                         <span class="text-stone-500 flex items-center gap-1.5">
                             <svg class="w-3.5 h-3.5 text-green-500" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z"/></svg>
-                            Ready for pick-up in 1–2 days
+                            {{ __('buyer.ready_for_pickup_days') }}
                         </span>
                         <span class="font-semibold text-stone-600">₱{{ number_format($group['total'], 2) }}</span>
                     </div>
@@ -259,8 +259,8 @@
             <div class="bg-white rounded-2xl shadow-sm">
                 <button type="button" @click="showVoucherModal = true" class="w-full flex items-center gap-3 px-4 py-3.5 text-left hover:bg-stone-50 transition-colors rounded-2xl">
                     <svg class="w-5 h-5 text-orange-500 shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 5v2m0 4v2m0 4v2M5 5a2 2 0 00-2 2v3a2 2 0 110 4v3a2 2 0 002 2h14a2 2 0 002-2v-3a2 2 0 110-4V7a2 2 0 00-2-2H5z"/></svg>
-                    <span class="flex-1 text-sm font-medium text-stone-700">Vouchers</span>
-                    <span class="text-xs text-stone-400">Select voucher</span>
+                    <span class="flex-1 text-sm font-medium text-stone-700">{{ __('buyer.vouchers') }}</span>
+                    <span class="text-xs text-stone-400">{{ __('buyer.select_voucher') }}</span>
                     <svg class="w-4 h-4 text-stone-300 shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5l7 7-7 7"/></svg>
                 </button>
             </div>
@@ -270,15 +270,15 @@
                 <button type="button" @click="showPaymentModal = true" class="w-full flex items-center gap-3 px-4 py-3.5 text-left hover:bg-stone-50 transition-colors rounded-2xl">
                     @php
                         $methodMeta = [
-                            'cod'           => ['label' => 'Cash on Delivery', 'icon' => 'M17 9V7a2 2 0 00-2-2H5a2 2 0 00-2 2v6a2 2 0 002 2h2m2 4h10a2 2 0 002-2v-6a2 2 0 00-2-2H9a2 2 0 00-2 2v6a2 2 0 002 2zm7-5a2 2 0 11-4 0 2 2 0 014 0z', 'color' => 'text-amber-600'],
-                            'gcash'         => ['label' => 'GCash / Card',     'icon' => 'M3 10h18M7 15h1m4 0h1m-7 4h12a3 3 0 003-3V8a3 3 0 00-3-3H6a3 3 0 00-3 3v8a3 3 0 003 3z', 'color' => 'text-blue-600'],
-                            'bank_transfer' => ['label' => 'Bank Transfer',    'icon' => 'M8 14v3m4-3v3m4-3v3M3 21h18M3 10h18M3 7l9-4 9 4M4 10h16v11H4V10z', 'color' => 'text-green-600'],
+                            'cod'           => ['label' => __('buyer.payment_method_cod'), 'icon' => 'M17 9V7a2 2 0 00-2-2H5a2 2 0 00-2 2v6a2 2 0 002 2h2m2 4h10a2 2 0 002-2v-6a2 2 0 00-2-2H9a2 2 0 00-2 2v6a2 2 0 002 2zm7-5a2 2 0 11-4 0 2 2 0 014 0z', 'color' => 'text-amber-600'],
+                            'gcash'         => ['label' => __('buyer.payment_method_gcash'), 'icon' => 'M3 10h18M7 15h1m4 0h1m-7 4h12a3 3 0 003-3V8a3 3 0 00-3-3H6a3 3 0 00-3 3v8a3 3 0 003 3z', 'color' => 'text-blue-600'],
+                            'bank_transfer' => ['label' => __('buyer.payment_method_bank_transfer'), 'icon' => 'M8 14v3m4-3v3m4-3v3M3 21h18M3 10h18M3 7l9-4 9 4M4 10h16v11H4V10z', 'color' => 'text-green-600'],
                         ];
                         $current = $methodMeta[$paymentMethod];
                     @endphp
                     <svg class="w-5 h-5 {{ $current['color'] }} shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="{{ $current['icon'] }}"/></svg>
                     <span class="flex-1 text-sm font-medium text-stone-700">{{ $current['label'] }}</span>
-                    <span class="text-xs font-semibold text-orange-600">Change</span>
+                    <span class="text-xs font-semibold text-orange-600">{{ __('buyer.change') }}</span>
                     <svg class="w-4 h-4 text-stone-300 shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5l7 7-7 7"/></svg>
                 </button>
             </div>
@@ -289,7 +289,7 @@
                     <svg class="w-4 h-4 text-stone-400 shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                         <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M8 7V3m8 4V3m-9 8h10M5 21h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v12a2 2 0 002 2z"/>
                     </svg>
-                    <p class="text-sm font-semibold text-stone-700">Schedule Pick-up <span class="text-stone-400 font-normal text-xs">(optional)</span></p>
+                    <p class="text-sm font-semibold text-stone-700">{{ __('buyer.schedule_pickup') }} <span class="text-stone-400 font-normal text-xs">({{ __('delivery.optional') }})</span></p>
                 </div>
                 <div class="grid grid-cols-2 gap-2">
                     <input wire:model="scheduledDate" type="date"
@@ -298,7 +298,7 @@
                            class="w-full border-0 bg-stone-50 rounded-xl px-3 py-2.5 text-sm focus:outline-none focus:ring-2 focus:ring-orange-400">
                     <select wire:model="scheduledSlot"
                             class="w-full border-0 bg-stone-50 rounded-xl px-3 py-2.5 text-sm focus:outline-none focus:ring-2 focus:ring-orange-400">
-                        <option value="">Choose a time…</option>
+                        <option value="">{{ __('buyer.choose_a_time') }}</option>
                         <option value="07:00:00">7:00 – 8:00 AM</option>
                         <option value="08:00:00">8:00 – 9:00 AM</option>
                         <option value="09:00:00">9:00 – 10:00 AM</option>
@@ -316,7 +316,7 @@
                             <path fill-rule="evenodd" d="M10 18a8 8 0 100-16 8 8 0 000 16zm3.707-9.293a1 1 0 00-1.414-1.414L9 10.586 7.707 9.293a1 1 0 00-1.414 1.414l2 2a1 1 0 001.414 0l4-4z" clip-rule="evenodd"/>
                         </svg>
                         <p class="text-xs text-green-700 font-medium">
-                            Scheduled: {{ \Carbon\Carbon::parse($scheduledDate)->format('M d, Y') }} at {{ \Carbon\Carbon::parse($scheduledSlot)->format('g:i A') }}
+                            {{ __('buyer.scheduled_summary', ['date' => \Carbon\Carbon::parse($scheduledDate)->format('M d, Y'), 'time' => \Carbon\Carbon::parse($scheduledSlot)->format('g:i A')]) }}
                         </p>
                     </div>
                 @endif
@@ -325,39 +325,39 @@
             {{-- ============ NOTES ============ --}}
             <div class="bg-white rounded-2xl shadow-sm px-4 py-4">
                 <label class="block text-sm font-medium text-stone-700 mb-1.5">
-                    Notes <span class="text-stone-400 text-xs font-normal">(optional)</span>
+                    {{ __('buyer.notes_optional') }} <span class="text-stone-400 text-xs font-normal">({{ __('delivery.optional') }})</span>
                 </label>
                 <textarea wire:model="notes" rows="2"
-                          placeholder="Any special instructions for the seller…"
+                          placeholder="{{ __('buyer.notes_placeholder') }}"
                           class="w-full border-0 bg-stone-50 rounded-xl px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-orange-400 resize-none"></textarea>
             </div>
 
             {{-- ============ ORDER SUMMARY ============ --}}
             <div class="bg-white rounded-2xl shadow-sm px-4 py-4">
-                <p class="text-sm font-semibold text-stone-800 mb-3">Order Summary</p>
+                <p class="text-sm font-semibold text-stone-800 mb-3">{{ __('buyer.order_summary') }}</p>
                 <div class="space-y-2 text-sm">
                     <div class="flex justify-between text-stone-600">
-                        <span>Subtotal ({{ count($selectedItemIds) }} {{ Str::plural('item', count($selectedItemIds)) }})</span>
+                        <span>{{ __('buyer.subtotal') }} ({{ count($selectedItemIds) }} {{ Str::plural('item', count($selectedItemIds)) }})</span>
                         <span class="font-medium">₱{{ number_format($total, 2) }}</span>
                     </div>
                     <div class="flex justify-between text-stone-500">
-                        <span>Pick-up fee</span>
-                        <span class="text-green-600 font-medium">Free</span>
+                        <span>{{ __('buyer.pickup_fee') }}</span>
+                        <span class="text-green-600 font-medium">{{ __('buyer.free') }}</span>
                     </div>
                     <div class="flex justify-between text-stone-400">
-                        <span>Voucher discount</span>
+                        <span>{{ __('buyer.voucher_discount') }}</span>
                         <span>₱0.00</span>
                     </div>
                 </div>
                 <div class="border-t border-stone-100 my-3"></div>
                 <div class="flex justify-between font-bold text-stone-800">
-                    <span>Total</span>
+                    <span>{{ __('buyer.total') }}</span>
                     <span class="text-orange-600 text-lg">₱{{ number_format($total, 2) }}</span>
                 </div>
                 @if($checkoutItemsBySeller->count() > 1)
                     <p class="text-xs text-stone-400 mt-3 flex items-center gap-1.5">
                         <svg class="w-3.5 h-3.5 shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13 16h-1v-4h-1m1-4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z"/></svg>
-                        Items are from {{ $checkoutItemsBySeller->count() }} different sellers — this will be placed as {{ $checkoutItemsBySeller->count() }} separate orders.
+                        {{ __('buyer.multi_seller_note', ['count' => $checkoutItemsBySeller->count()]) }}
                     </p>
                 @endif
             </div>
@@ -371,7 +371,7 @@
 
             <p class="text-center text-xs text-stone-400 flex items-center justify-center gap-1.5 pt-1">
                 <svg class="w-3 h-3" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 15v2m-6 4h12a2 2 0 002-2v-6a2 2 0 00-2-2H6a2 2 0 00-2 2v6a2 2 0 002 2zm10-10V7a4 4 0 00-8 0v4h8z"/></svg>
-                Secure order · LGU-verified sellers
+                {{ __('buyer.secure_order_note') }}
             </p>
         </div>
 
@@ -379,15 +379,15 @@
         <div class="fixed bottom-0 inset-x-0 bg-white border-t border-stone-200 shadow-[0_-4px_16px_rgba(0,0,0,0.06)] z-40">
             <div class="max-w-2xl mx-auto px-4 py-3 flex items-center gap-4">
                 <div class="min-w-0">
-                    <p class="text-[10px] text-stone-400 uppercase tracking-wide leading-none">Total</p>
+                    <p class="text-[10px] text-stone-400 uppercase tracking-wide leading-none">{{ __('buyer.total') }}</p>
                     <p class="text-lg font-bold text-orange-600 leading-tight tabular-nums">₱{{ number_format($total, 2) }}</p>
                 </div>
                 <button wire:click="checkout" wire:loading.attr="disabled" wire:target="checkout"
                         class="flex-1 bg-orange-600 text-white font-semibold py-3.5 rounded-xl hover:bg-orange-700 active:scale-[0.98] transition-all disabled:opacity-50 disabled:pointer-events-none shadow-sm shadow-orange-200">
-                    <span wire:loading.remove wire:target="checkout">Place Order</span>
+                    <span wire:loading.remove wire:target="checkout">{{ __('buyer.place_order') }}</span>
                     <span wire:loading wire:target="checkout" class="flex items-center justify-center gap-2">
                         <svg class="animate-spin w-4 h-4" fill="none" viewBox="0 0 24 24"><circle class="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" stroke-width="4"></circle><path class="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4z"></path></svg>
-                        Placing order…
+                        {{ __('buyer.placing_order') }}
                     </span>
                 </button>
             </div>
@@ -402,7 +402,7 @@
             <div class="relative bg-white w-full sm:max-w-md sm:rounded-2xl rounded-t-2xl max-h-[80vh] overflow-y-auto"
                  x-transition:enter="transition ease-out duration-200" x-transition:enter-start="translate-y-4 opacity-0" x-transition:enter-end="translate-y-0 opacity-100">
                 <div class="sticky top-0 bg-white flex items-center justify-between px-5 py-4 border-b border-stone-100">
-                    <p class="font-bold text-stone-800">Select Pick-up Point</p>
+                    <p class="font-bold text-stone-800">{{ __('buyer.select_pickup_point_modal_title') }}</p>
                     <button @click="showPickupModal = false" class="text-stone-400 hover:text-stone-600 p-1">
                         <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"/></svg>
                     </button>
@@ -425,7 +425,7 @@
                             </div>
                         </button>
                     @empty
-                        <p class="px-5 py-8 text-center text-sm text-stone-400">No pick-up points available yet.</p>
+                        <p class="px-5 py-8 text-center text-sm text-stone-400">{{ __('buyer.no_pickup_points') }}</p>
                     @endforelse
                 </div>
             </div>
@@ -440,7 +440,7 @@
             <div class="relative bg-white w-full sm:max-w-md sm:rounded-2xl rounded-t-2xl"
                  x-transition:enter="transition ease-out duration-200" x-transition:enter-start="translate-y-4 opacity-0" x-transition:enter-end="translate-y-0 opacity-100">
                 <div class="flex items-center justify-between px-5 py-4 border-b border-stone-100">
-                    <p class="font-bold text-stone-800">Payment Method</p>
+                    <p class="font-bold text-stone-800">{{ __('buyer.payment_method_heading') }}</p>
                     <button @click="showPaymentModal = false" class="text-stone-400 hover:text-stone-600 p-1">
                         <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"/></svg>
                     </button>
@@ -452,8 +452,8 @@
                             <svg class="w-[18px] h-[18px] text-amber-600" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M17 9V7a2 2 0 00-2-2H5a2 2 0 00-2 2v6a2 2 0 002 2h2m2 4h10a2 2 0 002-2v-6a2 2 0 00-2-2H9a2 2 0 00-2 2v6a2 2 0 002 2zm7-5a2 2 0 11-4 0 2 2 0 014 0z"/></svg>
                         </span>
                         <div class="flex-1 min-w-0">
-                            <p class="text-sm font-semibold text-stone-800">Cash on Delivery</p>
-                            <p class="text-xs text-stone-400">Pay when you pick up your order</p>
+                            <p class="text-sm font-semibold text-stone-800">{{ __('buyer.payment_method_cod') }}</p>
+                            <p class="text-xs text-stone-400">{{ __('buyer.pay_on_pickup') }}</p>
                         </div>
                         <div class="w-4 h-4 rounded-full border-2 shrink-0 {{ $paymentMethod === 'cod' ? 'border-orange-500 bg-orange-500' : 'border-stone-300' }}"></div>
                     </button>
@@ -468,7 +468,7 @@
                                 GCash / Card
                                 <span class="text-[10px] font-bold bg-blue-600 text-white px-1.5 py-0.5 rounded-full leading-none">PayMongo</span>
                             </p>
-                            <p class="text-xs text-stone-400">Secure online payment</p>
+                            <p class="text-xs text-stone-400">{{ __('buyer.secure_online_payment') }}</p>
                         </div>
                         <div class="w-4 h-4 rounded-full border-2 shrink-0 {{ $paymentMethod === 'gcash' ? 'border-blue-500 bg-blue-500' : 'border-stone-300' }}"></div>
                     </button>
@@ -479,14 +479,14 @@
                             <svg class="w-[18px] h-[18px] text-green-600" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M8 14v3m4-3v3m4-3v3M3 21h18M3 10h18M3 7l9-4 9 4M4 10h16v11H4V10z"/></svg>
                         </span>
                         <div class="flex-1 min-w-0">
-                            <p class="text-sm font-semibold text-stone-800">Bank Transfer</p>
-                            <p class="text-xs text-stone-400">Transfer to seller's bank account</p>
+                            <p class="text-sm font-semibold text-stone-800">{{ __('buyer.payment_method_bank_transfer') }}</p>
+                            <p class="text-xs text-stone-400">{{ __('buyer.transfer_to_seller') }}</p>
                         </div>
                         <div class="w-4 h-4 rounded-full border-2 shrink-0 {{ $paymentMethod === 'bank_transfer' ? 'border-orange-500 bg-orange-500' : 'border-stone-300' }}"></div>
                     </button>
                 </div>
                 <div class="p-4">
-                    <button @click="showPaymentModal = false" class="w-full py-3 rounded-xl bg-stone-100 text-stone-600 font-medium text-sm hover:bg-stone-200 transition-colors">Done</button>
+                    <button @click="showPaymentModal = false" class="w-full py-3 rounded-xl bg-stone-100 text-stone-600 font-medium text-sm hover:bg-stone-200 transition-colors">{{ __('buyer.done') }}</button>
                 </div>
             </div>
         </div>
@@ -500,7 +500,7 @@
             <div class="relative bg-white w-full sm:max-w-md sm:rounded-2xl rounded-t-2xl"
                  x-transition:enter="transition ease-out duration-200" x-transition:enter-start="translate-y-4 opacity-0" x-transition:enter-end="translate-y-0 opacity-100">
                 <div class="flex items-center justify-between px-5 py-4 border-b border-stone-100">
-                    <p class="font-bold text-stone-800">Vouchers</p>
+                    <p class="font-bold text-stone-800">{{ __('buyer.vouchers') }}</p>
                     <button @click="showVoucherModal = false" class="text-stone-400 hover:text-stone-600 p-1">
                         <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"/></svg>
                     </button>
@@ -509,8 +509,8 @@
                     <div class="w-14 h-14 rounded-full bg-stone-100 flex items-center justify-center mx-auto mb-3">
                         <svg class="w-7 h-7 text-stone-300" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5" d="M15 5v2m0 4v2m0 4v2M5 5a2 2 0 00-2 2v3a2 2 0 110 4v3a2 2 0 002 2h14a2 2 0 002-2v-3a2 2 0 110-4V7a2 2 0 00-2-2H5z"/></svg>
                     </div>
-                    <p class="text-sm font-semibold text-stone-600">No vouchers available yet</p>
-                    <p class="text-xs text-stone-400 mt-1">Check back soon for seller and platform discounts.</p>
+                    <p class="text-sm font-semibold text-stone-600">{{ __('buyer.no_vouchers_yet') }}</p>
+                    <p class="text-xs text-stone-400 mt-1">{{ __('buyer.vouchers_check_back') }}</p>
                 </div>
             </div>
         </div>

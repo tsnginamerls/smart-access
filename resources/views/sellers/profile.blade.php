@@ -58,7 +58,7 @@
                             @endif
                             <span class="px-2.5 py-1 rounded-full text-xs font-semibold
                                 {{ $seller->capacity_status === 'available' ? 'bg-green-100 text-green-700 border border-green-200' : ($seller->capacity_status === 'limited' ? 'bg-yellow-100 text-yellow-700 border border-yellow-200' : 'bg-red-100 text-red-600 border border-red-200') }}">
-                                {{ $seller->capacity_status === 'available' ? 'Open for Orders' : ($seller->capacity_status === 'limited' ? 'Limited Stock' : 'Unavailable') }}
+                                {{ $seller->capacity_status === 'available' ? __('seller.open_for_orders') : ($seller->capacity_status === 'limited' ? __('seller.limited_stock') : __('seller.unavailable_label')) }}
                             </span>
                         </div>
                         <div class="flex items-center gap-1.5 text-sm text-stone-500 mb-1">
@@ -67,7 +67,7 @@
                         </div>
                         <div class="flex items-center gap-1.5 text-xs text-stone-400 mb-3">
                             <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M8 7V3m8 4V3m-9 8h10M5 21h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v12a2 2 0 002 2z"/></svg>
-                            Member since {{ $seller->created_at->format('F Y') }}
+                            {{ __('seller.member_since', ['date' => $seller->created_at->format('F Y')]) }}
                         </div>
                         @if($seller->bio)
                             <p class="text-sm text-stone-600 leading-relaxed mb-3">{{ $seller->bio }}</p>
@@ -76,7 +76,7 @@
                             <div class="flex items-center gap-1.5 text-stone-600">
                                 <svg class="w-4 h-4 text-orange-500" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M3 3h2l.4 2M7 13h10l4-8H5.4M7 13L5.4 5M7 13l-2.293 2.293c-.63.63-.184 1.707.707 1.707H17m0 0a2 2 0 100 4 2 2 0 000-4zm-8 2a2 2 0 11-4 0 2 2 0 014 0z"/></svg>
                                 <strong x-text="data?.seller?.products?.length ?? '…'"></strong>
-                                <span class="text-stone-400">products</span>
+                                <span class="text-stone-400">{{ __('seller.products_count_suffix') }}</span>
                             </div>
                             <div class="flex items-center gap-1.5 text-stone-600">
                                 <svg class="w-4 h-4 text-yellow-500" fill="currentColor" viewBox="0 0 20 20"><path d="M9.049 2.927c.3-.921 1.603-.921 1.902 0l1.07 3.292a1 1 0 00.95.69h3.462c.969 0 1.371 1.24.588 1.81l-2.8 2.034a1 1 0 00-.364 1.118l1.07 3.292c.3.921-.755 1.688-1.54 1.118l-2.8-2.034a1 1 0 00-1.175 0l-2.8 2.034c-.784.57-1.838-.197-1.539-1.118l1.07-3.292a1 1 0 00-.364-1.118L2.98 8.72c-.783-.57-.38-1.81.588-1.81h3.461a1 1 0 00.951-.69l1.07-3.292z"/></svg>
@@ -94,7 +94,7 @@
                                         <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                                             <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M8 10h.01M12 10h.01M16 10h.01M9 16H5a2 2 0 01-2-2V6a2 2 0 012-2h14a2 2 0 012 2v8a2 2 0 01-2 2h-5l-5 5v-5z"/>
                                         </svg>
-                                        Message Seller
+                                        {{ __('seller.message_seller') }}
                                     </a>
                                 </div>
                             @endif
@@ -105,7 +105,7 @@
                                     <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                                         <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M8 10h.01M12 10h.01M16 10h.01M9 16H5a2 2 0 01-2-2V6a2 2 0 012-2h14a2 2 0 012 2v8a2 2 0 01-2 2h-5l-5 5v-5z"/>
                                     </svg>
-                                    Login to Message Seller
+                                    {{ __('seller.login_to_message_seller') }}
                                 </a>
                             </div>
                         @endauth
@@ -122,7 +122,7 @@
                             </svg>
                             <span class="absolute inset-0 flex items-center justify-center text-lg font-bold text-orange-600" x-text="(data?.growth_score ?? '…')"></span>
                         </div>
-                        <p class="text-xs text-stone-500 font-semibold">Growth Score</p>
+                        <p class="text-xs text-stone-500 font-semibold">{{ __('seller.growth_score_label') }}</p>
                     </div>
                 </div>
             </div>
@@ -132,9 +132,9 @@
             {{-- Products --}}
             <div class="lg:col-span-2">
                 <div class="flex items-center gap-3 mb-4">
-                    <h2 class="text-lg font-bold text-stone-800">Products</h2>
+                    <h2 class="text-lg font-bold text-stone-800">{{ __('seller.products_heading') }}</h2>
                     <div class="flex-1 h-px bg-stone-200"></div>
-                    <span class="text-xs text-stone-400 bg-stone-100 px-2.5 py-1 rounded-full font-medium" x-text="(data?.seller?.products?.length ?? 0) + ' items'"></span>
+                    <span class="text-xs text-stone-400 bg-stone-100 px-2.5 py-1 rounded-full font-medium" x-text="(data?.seller?.products?.length ?? 0) + ' {{ __('seller.items_suffix') }}'"></span>
                 </div>
                 <div class="grid grid-cols-2 sm:grid-cols-3 gap-4">
                     <template x-for="product in data?.seller?.products ?? []" :key="product.id">
@@ -161,7 +161,7 @@
                         <div class="px-4 pt-4 pb-2">
                             <h3 class="font-semibold text-stone-800 text-sm flex items-center gap-2">
                                 <svg class="w-4 h-4 text-orange-500" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M17.657 16.657L13.414 20.9a1.998 1.998 0 01-2.827 0l-4.244-4.243a8 8 0 1111.314 0z"/><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 11a3 3 0 11-6 0 3 3 0 016 0z"/></svg>
-                                Seller Location
+                                {{ __('seller.seller_location_heading') }}
                             </h3>
                             @if($seller->address)
                                 <p class="text-xs text-stone-500 mt-1">{{ $seller->address }}</p>
@@ -170,7 +170,7 @@
                         <div id="seller-location-map" style="height:360px;"></div>
                         <div class="px-4 py-3 bg-green-50 border-t border-green-100 flex items-center gap-1.5">
                             <svg class="w-3.5 h-3.5 text-green-600 shrink-0" fill="currentColor" viewBox="0 0 20 20"><path fill-rule="evenodd" d="M10 18a8 8 0 100-16 8 8 0 000 16zm3.707-9.293a1 1 0 00-1.414-1.414L9 10.586 7.707 9.293a1 1 0 00-1.414 1.414l2 2a1 1 0 001.414 0l4-4z" clip-rule="evenodd"/></svg>
-                            <p class="text-xs text-green-700 font-semibold">Location verified by LGU</p>
+                            <p class="text-xs text-green-700 font-semibold">{{ __('seller.location_verified_lgu') }}</p>
                         </div>
                     </div>
                 @endif
@@ -178,24 +178,24 @@
                 <div class="bg-white rounded-2xl border border-stone-200 shadow-sm p-4">
                     <h3 class="font-semibold text-stone-800 text-sm mb-4 flex items-center gap-2">
                         <svg class="w-4 h-4 text-orange-500" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 19v-6a2 2 0 00-2-2H5a2 2 0 00-2 2v6a2 2 0 002 2h2a2 2 0 002-2zm0 0V9a2 2 0 012-2h2a2 2 0 012 2v10m-6 0a2 2 0 002 2h2a2 2 0 002-2m0 0V5a2 2 0 012-2h2a2 2 0 012 2v14a2 2 0 01-2 2h-2a2 2 0 01-2-2z"/></svg>
-                        Growth Score Breakdown
+                        {{ __('seller.growth_score_breakdown') }}
                     </h3>
                     <div class="space-y-3 text-xs text-stone-600">
                         <div class="flex justify-between items-center">
-                            <span class="text-stone-500">Order Completion Rate</span>
-                            <span class="font-semibold text-stone-700 bg-stone-100 px-2 py-0.5 rounded-lg">up to 40 pts</span>
+                            <span class="text-stone-500">{{ __('seller.order_completion_rate') }}</span>
+                            <span class="font-semibold text-stone-700 bg-stone-100 px-2 py-0.5 rounded-lg">{{ __('seller.up_to_40_pts') }}</span>
                         </div>
                         <div class="flex justify-between items-center">
-                            <span class="text-stone-500">Average Customer Rating</span>
-                            <span class="font-semibold text-stone-700 bg-stone-100 px-2 py-0.5 rounded-lg">up to 30 pts</span>
+                            <span class="text-stone-500">{{ __('seller.average_customer_rating') }}</span>
+                            <span class="font-semibold text-stone-700 bg-stone-100 px-2 py-0.5 rounded-lg">{{ __('seller.up_to_30_pts') }}</span>
                         </div>
                         <div class="flex justify-between items-center">
-                            <span class="text-stone-500">Total Revenue</span>
-                            <span class="font-semibold text-stone-700 bg-stone-100 px-2 py-0.5 rounded-lg">up to 30 pts</span>
+                            <span class="text-stone-500">{{ __('seller.total_revenue') }}</span>
+                            <span class="font-semibold text-stone-700 bg-stone-100 px-2 py-0.5 rounded-lg">{{ __('seller.up_to_30_pts') }}</span>
                         </div>
                     </div>
                     <div class="mt-4 pt-3 border-t border-stone-100 flex justify-between font-semibold text-sm">
-                        <span class="text-stone-700">Your Score</span>
+                        <span class="text-stone-700">{{ __('seller.your_score') }}</span>
                         <span class="text-orange-600 font-bold" x-text="(data?.growth_score ?? '…') + ' / 100'"></span>
                     </div>
                 </div>
