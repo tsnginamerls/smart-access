@@ -111,7 +111,7 @@
         {{-- ================================================================ --}}
         {{-- STEP 2: CHECKOUT — pickup point, payment, place order            --}}
         {{-- ================================================================ --}}
-        <div class="space-y-3 pb-28">
+        <div class="space-y-3">
 
             <button wire:click="backToCart" class="inline-flex items-center gap-1.5 text-sm text-stone-500 hover:text-orange-600 font-medium transition-colors">
                 <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 19l-7-7 7-7"/></svg>
@@ -360,6 +360,15 @@
                         {{ __('buyer.multi_seller_note', ['count' => $checkoutItemsBySeller->count()]) }}
                     </p>
                 @endif
+
+                <button wire:click="checkout" wire:loading.attr="disabled" wire:target="checkout"
+                        class="w-full mt-4 bg-orange-600 text-white font-semibold py-3.5 rounded-xl hover:bg-orange-700 active:scale-[0.98] transition-all disabled:opacity-50 disabled:pointer-events-none shadow-sm shadow-orange-200">
+                    <span wire:loading.remove wire:target="checkout">{{ __('buyer.place_order') }}</span>
+                    <span wire:loading wire:target="checkout" class="flex items-center justify-center gap-2">
+                        <svg class="animate-spin w-4 h-4" fill="none" viewBox="0 0 24 24"><circle class="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" stroke-width="4"></circle><path class="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4z"></path></svg>
+                        {{ __('buyer.placing_order') }}
+                    </span>
+                </button>
             </div>
 
             @if($message)
@@ -373,24 +382,6 @@
                 <svg class="w-3 h-3" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 15v2m-6 4h12a2 2 0 002-2v-6a2 2 0 00-2-2H6a2 2 0 00-2 2v6a2 2 0 002 2zm10-10V7a4 4 0 00-8 0v4h8z"/></svg>
                 {{ __('buyer.secure_order_note') }}
             </p>
-        </div>
-
-        {{-- ============ STICKY BOTTOM BAR ============ --}}
-        <div class="fixed bottom-0 inset-x-0 bg-white border-t border-stone-200 shadow-[0_-4px_16px_rgba(0,0,0,0.06)] z-40">
-            <div class="max-w-2xl mx-auto px-4 py-3 flex items-center gap-4">
-                <div class="min-w-0">
-                    <p class="text-[10px] text-stone-400 uppercase tracking-wide leading-none">{{ __('buyer.total') }}</p>
-                    <p class="text-lg font-bold text-orange-600 leading-tight tabular-nums">₱{{ number_format($total, 2) }}</p>
-                </div>
-                <button wire:click="checkout" wire:loading.attr="disabled" wire:target="checkout"
-                        class="flex-1 bg-orange-600 text-white font-semibold py-3.5 rounded-xl hover:bg-orange-700 active:scale-[0.98] transition-all disabled:opacity-50 disabled:pointer-events-none shadow-sm shadow-orange-200">
-                    <span wire:loading.remove wire:target="checkout">{{ __('buyer.place_order') }}</span>
-                    <span wire:loading wire:target="checkout" class="flex items-center justify-center gap-2">
-                        <svg class="animate-spin w-4 h-4" fill="none" viewBox="0 0 24 24"><circle class="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" stroke-width="4"></circle><path class="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4z"></path></svg>
-                        {{ __('buyer.placing_order') }}
-                    </span>
-                </button>
-            </div>
         </div>
 
         {{-- ============ MODAL: Pick-up point picker ============ --}}
