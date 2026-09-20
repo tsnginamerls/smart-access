@@ -71,6 +71,22 @@
                     </div>
                 </div>
 
+                {{-- Optional descriptive attributes — not variants, just plain info shown on the product page (leave blank if not relevant, e.g. for food) --}}
+                <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                    <div>
+                        <label class="block text-sm font-medium text-stone-700 mb-1.5">{{ __('seller.color_label') }}</label>
+                        <input wire:model="color" type="text" placeholder="{{ __('seller.color_placeholder') }}"
+                               class="w-full border border-stone-300 rounded-xl px-4 py-2.5 text-sm focus:outline-none focus:ring-2 focus:ring-orange-400 focus:border-transparent">
+                        @error('color')<p class="text-red-500 text-xs mt-1">{{ $message }}</p>@enderror
+                    </div>
+                    <div>
+                        <label class="block text-sm font-medium text-stone-700 mb-1.5">{{ __('seller.size_label') }}</label>
+                        <input wire:model="size" type="text" placeholder="{{ __('seller.size_placeholder') }}"
+                               class="w-full border border-stone-300 rounded-xl px-4 py-2.5 text-sm focus:outline-none focus:ring-2 focus:ring-orange-400 focus:border-transparent">
+                        @error('size')<p class="text-red-500 text-xs mt-1">{{ $message }}</p>@enderror
+                    </div>
+                </div>
+
                 {{-- Toggle: variants or simple price/stock --}}
                 <div class="bg-stone-50 border border-stone-200 rounded-xl p-4">
                     <label class="flex items-center gap-3 cursor-pointer select-none">

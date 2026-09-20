@@ -83,6 +83,46 @@ class ProductVariantAndMinOrderTest extends TestCase
         $this->assertSame('300.00', number_format($product->price, 2, '.', ''));
     }
 
+    public function test_a_seller_can_optionally_set_color_and_size_on_a_product(): void
+    {
+        [$sellerUser] = $this->makeSeller();
+        $category = $this->makeCategory();
+
+        Livewire::actingAs($sellerUser)
+            ->test(SellerProductForm::class)
+            ->set('name_en', 'Woven Basket')
+            ->set('category_id', $category->id)
+            ->set('price', '250')
+            ->set('stock', '10')
+            ->set('color', 'Natural')
+            ->set('size', 'Medium')
+            ->call('save');
+
+        $product = Product::where('name_en', 'Woven Basket')->firstOrFail();
+
+        $this->assertSame('Natural', $product->color);
+        $this->assertSame('Medium', $product->size);
+    }
+
+    public function test_color_and_size_are_optional_and_default_to_null(): void
+    {
+        [$sellerUser] = $this->makeSeller();
+        $category = $this->makeCategory();
+
+        Livewire::actingAs($sellerUser)
+            ->test(SellerProductForm::class)
+            ->set('name_en', 'Dried Fish')
+            ->set('category_id', $category->id)
+            ->set('price', '80')
+            ->set('stock', '20')
+            ->call('save');
+
+        $product = Product::where('name_en', 'Dried Fish')->firstOrFail();
+
+        $this->assertNull($product->color);
+        $this->assertNull($product->size);
+    }
+
     public function test_a_buyer_cannot_add_to_cart_below_the_products_minimum_order(): void
     {
         [, $seller] = $this->makeSeller();

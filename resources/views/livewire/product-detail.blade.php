@@ -143,6 +143,20 @@
                         Min. order: {{ $product->min_order }}
                     </div>
                 @endif
+                @if($product->color || $product->size)
+                    <div class="flex flex-wrap items-center gap-2 pt-1">
+                        @if($product->color)
+                            <span class="inline-flex items-center gap-1.5 text-xs font-medium text-stone-600 bg-stone-100 px-2.5 py-1 rounded-full">
+                                <span class="text-stone-400">Color:</span> {{ $product->color }}
+                            </span>
+                        @endif
+                        @if($product->size)
+                            <span class="inline-flex items-center gap-1.5 text-xs font-medium text-stone-600 bg-stone-100 px-2.5 py-1 rounded-full">
+                                <span class="text-stone-400">Size:</span> {{ $product->size }}
+                            </span>
+                        @endif
+                    </div>
+                @endif
             </div>
 
             {{-- Seller Card --}}

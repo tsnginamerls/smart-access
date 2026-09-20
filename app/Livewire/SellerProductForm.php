@@ -25,6 +25,8 @@ class SellerProductForm extends Component
     public string $price = '';
     public string $stock = '';
     public int $min_order = 1;
+    public string $color = '';
+    public string $size = '';
     public ?int $category_id = null;
     public bool $seasonal = false;
     public string $season_start = '';
@@ -62,6 +64,8 @@ class SellerProductForm extends Component
                 'price'          => $product->price,
                 'stock'          => $product->stock,
                 'min_order'      => $product->min_order,
+                'color'          => $product->color ?? '',
+                'size'           => $product->size ?? '',
                 'category_id'    => $product->category_id,
                 'seasonal'       => $product->seasonal,
                 'season_start'   => $product->season_start?->toDateString() ?? '',
@@ -162,6 +166,8 @@ class SellerProductForm extends Component
         $rules = [
             'name_en'     => 'required|string|max:255',
             'category_id' => 'required|exists:categories,id',
+            'color'       => 'nullable|string|max:100',
+            'size'        => 'nullable|string|max:100',
             'images.*'    => 'nullable|image|max:2048',
         ];
 
@@ -186,6 +192,8 @@ class SellerProductForm extends Component
             'price'          => $this->hasVariants ? 0 : $this->price,
             'stock'          => $this->hasVariants ? 0 : $this->stock,
             'min_order'      => $this->min_order,
+            'color'          => $this->color ?: null,
+            'size'           => $this->size ?: null,
             'category_id'    => $this->category_id,
             'seasonal'       => $this->seasonal,
             'season_start'   => $this->seasonal && $this->season_start ? $this->season_start : null,

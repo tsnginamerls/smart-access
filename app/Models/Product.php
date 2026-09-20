@@ -18,6 +18,7 @@ class Product extends Model
         'name_en', 'name_fil', 'name_bisaya',
         'description_en', 'description_fil', 'description_bisaya',
         'story', 'price', 'stock', 'min_order', 'max_order',
+        'color', 'size',
         'seasonal', 'season_start', 'season_end',
         'active', 'featured', 'thumbnail',
     ];
