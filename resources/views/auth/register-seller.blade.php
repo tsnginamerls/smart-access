@@ -26,7 +26,11 @@
     <div class="max-w-2xl mx-auto flex items-center justify-between">
         <a href="{{ route('home') }}" class="flex items-center gap-2.5 group">
             @if($site->logo_path)
-                <img src="{{ $site->logoUrl() }}" alt="{{ $site->site_name }}" class="h-8 w-8 rounded-full object-cover shrink-0">
+                <img src="{{ $site->logoUrl() }}" alt="{{ $site->site_name }}" class="h-8 w-8 rounded-full object-cover shrink-0"
+                     onerror="this.hidden=true; this.nextElementSibling.hidden=false;">
+                <div hidden class="w-8 h-8 bg-orange-600 rounded-xl flex items-center justify-center shadow-sm">
+                    <svg class="w-4 h-4 text-white" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M16 11V7a4 4 0 00-8 0v4M5 9h14l1 12H4L5 9z"/></svg>
+                </div>
             @else
                 @if(file_exists(public_path('images/logo.png')) || file_exists(public_path('images/logo.svg')))
                     <img src="{{ asset(file_exists(public_path('images/logo.svg')) ? 'images/logo.svg' : 'images/logo.png') }}"

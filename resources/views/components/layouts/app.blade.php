@@ -55,7 +55,15 @@
                     @if($site->logo_path)
                         <img src="{{ $site->logoUrl() }}"
                              alt="{{ $site->site_name }}"
-                             class="h-9 w-9 rounded-full object-cover shrink-0">
+                             class="h-9 w-9 rounded-full object-cover shrink-0"
+                             onerror="this.hidden=true; this.nextElementSibling.hidden=false;">
+                        {{-- Falls back here if the uploaded logo file is missing (e.g. lost storage) rather than showing a broken image --}}
+                        <div hidden class="flex items-center gap-2">
+                            <div class="w-8 h-8 bg-orange-600 rounded-lg flex items-center justify-center shrink-0">
+                                <svg class="w-5 h-5 text-white" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M16 11V7a4 4 0 00-8 0v4M5 9h14l1 12H4L5 9z"/></svg>
+                            </div>
+                            <span class="text-lg font-bold text-stone-800">{{ $site->site_name }}</span>
+                        </div>
                     @else
                         @if(file_exists(public_path('images/logo.png')) || file_exists(public_path('images/logo.svg')))
                             <img src="{{ asset(file_exists(public_path('images/logo.svg')) ? 'images/logo.svg' : 'images/logo.png') }}"
@@ -276,7 +284,14 @@
                 <div class="sm:col-span-2 lg:col-span-1">
                     <div class="flex items-center gap-2.5 mb-3">
                         @if($site->logo_path)
-                            <img src="{{ $site->logoUrl() }}" alt="{{ $site->site_name }}" class="h-8 w-8 rounded-full object-cover shrink-0" loading="lazy" decoding="async">
+                            <img src="{{ $site->logoUrl() }}" alt="{{ $site->site_name }}" class="h-8 w-8 rounded-full object-cover shrink-0" loading="lazy" decoding="async"
+                                 onerror="this.hidden=true; this.nextElementSibling.hidden=false;">
+                            <div hidden class="flex items-center gap-2.5">
+                                <div class="w-8 h-8 bg-orange-600 rounded-lg flex items-center justify-center shrink-0">
+                                    <svg class="w-4 h-4 text-white" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M16 11V7a4 4 0 00-8 0v4M5 9h14l1 12H4L5 9z"/></svg>
+                                </div>
+                                <p class="text-base font-bold text-white">{{ $site->site_name }}</p>
+                            </div>
                         @else
                             <div class="w-8 h-8 bg-orange-600 rounded-lg flex items-center justify-center shrink-0">
                                 <svg class="w-4 h-4 text-white" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M16 11V7a4 4 0 00-8 0v4M5 9h14l1 12H4L5 9z"/></svg>
