@@ -16,11 +16,11 @@
         this.cancelling = false;
         this.confirmCancel = false;
         if (res.ok) {
-            window.dispatchEvent(new CustomEvent('toast', { detail: { message: {!! json_encode(__('buyer.order_cancelled_success')) !!}, type: 'success' }}));
+            window.dispatchEvent(new CustomEvent('toast', { detail: { message: {{ json_encode(__('buyer.order_cancelled_success')) }}, type: 'success' }}));
             setTimeout(() => window.location.reload(), 1200);
         } else {
             const data = await res.json();
-            window.dispatchEvent(new CustomEvent('toast', { detail: { message: data.message || {!! json_encode(__('buyer.order_cancel_failed')) !!}, type: 'error' }}));
+            window.dispatchEvent(new CustomEvent('toast', { detail: { message: data.message || {{ json_encode(__('buyer.order_cancel_failed')) }}, type: 'error' }}));
         }
     }
 }">
