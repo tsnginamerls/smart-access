@@ -335,6 +335,67 @@
         </div>
     </footer>
 
+    {{-- FAQ Help Widget — rule-based only, no live agent/admin behind it.
+         Bottom offset clears the fixed "Proceed to Checkout" bar on the
+         buyer cart page; z-40 matches that bar (later in the DOM so it
+         paints on top) and stays below modals (z-50) and toasts (z-[200]). --}}
+    <div x-data="{ open: false, selected: null }" class="fixed bottom-24 right-5 z-40">
+        <div x-show="open" x-cloak
+             x-transition:enter="transition ease-out duration-200"
+             x-transition:enter-start="opacity-0 scale-95 translate-y-4"
+             x-transition:enter-end="opacity-100 scale-100 translate-y-0"
+             x-transition:leave="transition ease-in duration-150"
+             x-transition:leave-start="opacity-100 scale-100"
+             x-transition:leave-end="opacity-0 scale-95 translate-y-4"
+             class="absolute bottom-16 right-0 w-[340px] max-w-[calc(100vw-2.5rem)] max-h-[70vh] bg-white rounded-2xl shadow-2xl border border-stone-200 flex flex-col overflow-hidden origin-bottom-right">
+
+            <div class="shrink-0 bg-orange-600 text-white px-4 py-3.5 flex items-center justify-between gap-2">
+                <div class="min-w-0">
+                    <p class="font-bold text-sm leading-tight">{{ __('chatbot.panel_title') }}</p>
+                    <p class="text-orange-100 text-xs mt-0.5" x-show="!selected">{{ __('chatbot.panel_subtitle') }}</p>
+                </div>
+                <button @click="open = false" class="shrink-0 text-white/80 hover:text-white transition-colors">
+                    <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"/></svg>
+                </button>
+            </div>
+
+            <div class="flex-1 overflow-y-auto p-4">
+                <div x-show="!selected" class="space-y-3">
+                    <p class="text-sm text-stone-500 leading-relaxed">{{ __('chatbot.intro') }}</p>
+                    <div class="space-y-1.5">
+                        @foreach(__('chatbot.questions') as $key => $question)
+                            <button @click="selected = '{{ $key }}'"
+                                    class="w-full text-left px-3.5 py-2.5 rounded-xl bg-stone-50 hover:bg-orange-50 hover:text-orange-700 text-sm text-stone-700 font-medium transition-colors">
+                                {{ $question }}
+                            </button>
+                        @endforeach
+                    </div>
+                </div>
+
+                @foreach(__('chatbot.questions') as $key => $question)
+                    <div x-show="selected === '{{ $key }}'" x-cloak class="space-y-3">
+                        <div class="bg-orange-600 text-white rounded-2xl rounded-br-sm px-3.5 py-2.5 text-sm ml-auto max-w-[85%] w-fit">
+                            {{ $question }}
+                        </div>
+                        <div class="bg-stone-100 text-stone-700 rounded-2xl rounded-bl-sm px-3.5 py-2.5 text-sm max-w-[90%] leading-relaxed">
+                            {{ __('chatbot.answers')[$key] ?? '' }}
+                        </div>
+                        <button @click="selected = null" class="text-xs font-semibold text-orange-600 hover:text-orange-700 transition-colors">
+                            {{ __('chatbot.back_to_questions') }}
+                        </button>
+                    </div>
+                @endforeach
+            </div>
+        </div>
+
+        <button @click="open = !open"
+                class="w-14 h-14 rounded-full bg-orange-600 text-white shadow-lg shadow-orange-600/30 flex items-center justify-center hover:bg-orange-700 active:scale-95 transition-all"
+                title="{{ __('chatbot.button_label') }}">
+            <svg x-show="!open" class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M8 10h.01M12 10h.01M16 10h.01M9 16H5a2 2 0 01-2-2V6a2 2 0 012-2h14a2 2 0 012 2v8a2 2 0 01-2 2h-5l-5 5v-5z"/></svg>
+            <svg x-show="open" x-cloak class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"/></svg>
+        </button>
+    </div>
+
     @stack('scripts')
     <script>
         function toastManager() {
