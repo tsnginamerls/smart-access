@@ -50,7 +50,7 @@ return [
     'fulfillment_pickup' => 'Pick-up',
     'fulfillment_pickup_sub' => 'Collect it yourself from a pick-up point',
     'fulfillment_delivery' => 'Delivery',
-    'fulfillment_delivery_sub' => 'A rider brings it to your address (simulation)',
+    'fulfillment_delivery_sub' => 'A rider brings it to your address',
     'delivery_address_label' => 'Delivery Address',
     'delivery_address_placeholder' => 'House/Unit No., Street, Barangay',
 

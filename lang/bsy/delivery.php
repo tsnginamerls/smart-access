@@ -50,7 +50,7 @@ return [
     'fulfillment_pickup' => 'Kuhaon Mismo',
     'fulfillment_pickup_sub' => 'Kuhaa mismo sa pickup point',
     'fulfillment_delivery' => 'Ipadala',
-    'fulfillment_delivery_sub' => 'Ihatod sa rider sa imong address (simulation)',
+    'fulfillment_delivery_sub' => 'Ihatod sa rider sa imong address',
     'delivery_address_label' => 'Address nga Padad-an',
     'delivery_address_placeholder' => 'Numero sa Balay/Unit, Kalye, Barangay',
 
