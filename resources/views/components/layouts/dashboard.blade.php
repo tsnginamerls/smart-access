@@ -16,6 +16,21 @@
 </head>
 <body class="h-full bg-stone-50 font-sans antialiased">
 
+{{-- Page-navigation loading overlay — admin pages are plain full page loads
+     (not wire:navigate SPA-style), so without this a slow response just
+     looks like a blank-white "glitch" between clicking a nav link and the
+     next page appearing. Shown the instant a real navigation link is
+     clicked; a fresh page load always starts with it hidden again. --}}
+<div id="page-loading-overlay" class="fixed inset-0 bg-stone-900/30 backdrop-blur-[2px] z-[300] hidden items-center justify-center">
+    <div class="bg-white rounded-2xl px-6 py-5 shadow-xl flex flex-col items-center gap-3">
+        <svg class="animate-spin w-8 h-8 text-orange-600" fill="none" viewBox="0 0 24 24">
+            <circle class="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" stroke-width="4"></circle>
+            <path class="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4z"></path>
+        </svg>
+        <p class="text-xs font-semibold text-stone-500">Loading…</p>
+    </div>
+</div>
+
 {{-- Toast --}}
 <div x-data="toastManager()" @toast.window="add($event.detail)"
      class="fixed top-4 right-4 z-[200] flex flex-col gap-2 pointer-events-none">
@@ -244,6 +259,38 @@ document.addEventListener('DOMContentLoaded', () => {
     window.dispatchEvent(new CustomEvent('toast', { detail: { message: @json(session('error')), type: 'error' } }));
 });
 @endif
+
+// Show the loading overlay the instant a real navigation link is clicked —
+// skip anything Livewire already handles itself (wire:click pagination
+// links etc.), new-tab clicks, and non-navigating hrefs.
+(function () {
+    const overlay = document.getElementById('page-loading-overlay');
+    document.addEventListener('click', function (e) {
+        const link = e.target.closest('a[href]');
+        if (!link) return;
+        if (e.defaultPrevented || e.metaKey || e.ctrlKey || e.shiftKey || e.altKey) return;
+        if (link.target === '_blank' || link.hasAttribute('download')) return;
+        if ([...link.attributes].some(attr => attr.name.startsWith('wire:'))) return;
+        const href = link.getAttribute('href');
+        if (!href || href.startsWith('#') || href.startsWith('javascript:') || href.startsWith('mailto:') || href.startsWith('tel:')) return;
+
+        overlay.classList.remove('hidden');
+        overlay.classList.add('flex');
+    });
+
+    document.addEventListener('submit', function (e) {
+        if (e.target instanceof HTMLFormElement) {
+            overlay.classList.remove('hidden');
+            overlay.classList.add('flex');
+        }
+    });
+
+    // Back/forward-cache restores can leave it stuck showing — always reset on show.
+    window.addEventListener('pageshow', function () {
+        overlay.classList.add('hidden');
+        overlay.classList.remove('flex');
+    });
+})();
 </script>
 </body>
 </html>
