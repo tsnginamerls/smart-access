@@ -103,6 +103,7 @@ class BuyerCart extends Component
         if ($qty < 1) {
             CartItem::where('id', $itemId)->where('user_id', Auth::id())->delete();
             $this->selectedItemIds = array_values(array_diff($this->selectedItemIds, [$itemId]));
+            $this->dispatch('cart-updated');
             return;
         }
 
@@ -114,12 +115,14 @@ class BuyerCart extends Component
         // Don't let the stepper go below the seller's stated minimum order.
         $minOrder = $item->product->min_order ?? 1;
         $item->update(['qty' => max($qty, $minOrder)]);
+        $this->dispatch('cart-updated');
     }
 
     public function remove(int $itemId): void
     {
         CartItem::where('id', $itemId)->where('user_id', Auth::id())->delete();
         $this->selectedItemIds = array_values(array_diff($this->selectedItemIds, [$itemId]));
+        $this->dispatch('cart-updated');
     }
 
     /** Check/uncheck every item belonging to one seller. */

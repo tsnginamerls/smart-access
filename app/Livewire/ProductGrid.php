@@ -3,7 +3,9 @@
 namespace App\Livewire;
 
 use App\Models\Category;
+use App\Models\CartItem;
 use App\Models\Product;
+use Illuminate\Support\Facades\Auth;
 use Livewire\Component;
 use Livewire\WithPagination;
 
@@ -30,6 +32,51 @@ class ProductGrid extends Component
     public function updatingMaxPrice(): void { $this->resetPage(); }
     public function updatingSortBy(): void { $this->resetPage(); }
 
+    /**
+     * Quick-add straight from the card grid — only shown/allowed for
+     * products with no variants (a variant must be picked on the product
+     * page itself, so those always link through instead).
+     */
+    public function quickAdd(int $productId): void
+    {
+        if (! Auth::check()) {
+            $this->redirect(route('login'));
+            return;
+        }
+
+        $product = Product::withCount('variants')->findOrFail($productId);
+
+        if ($product->variants_count > 0) {
+            $this->redirect(route('products.show', $product));
+            return;
+        }
+
+        if ($product->stock < 1) {
+            $this->dispatch('toast', message: 'This product is out of stock.', type: 'error');
+            return;
+        }
+
+        $qty = max(1, $product->min_order ?? 1);
+
+        $existing = CartItem::where('user_id', Auth::id())
+            ->where('product_id', $product->id)
+            ->whereNull('variant_id')
+            ->first();
+
+        if ($existing) {
+            $existing->increment('qty', $qty);
+        } else {
+            CartItem::create([
+                'user_id'    => Auth::id(),
+                'product_id' => $product->id,
+                'qty'        => $qty,
+            ]);
+        }
+
+        $this->dispatch('toast', message: 'Added to cart!', type: 'success');
+        $this->dispatch('cart-updated');
+    }
+
     public function clearFilters(): void
     {
         $this->search = '';
@@ -45,6 +92,7 @@ class ProductGrid extends Component
     public function render()
     {
         $query = Product::with(['seller.user', 'category', 'images'])
+            ->withCount('variants')
             ->where('active', true)
             ->when($this->search, fn ($q) => $q->where(function ($q) {
                 $q->where('name_en', 'like', "%{$this->search}%")

@@ -123,6 +123,7 @@ class ProductDetail extends Component
         }
 
         $this->dispatch('toast', message: 'Added to cart!', type: 'success');
+        $this->dispatch('cart-updated');
     }
 
     /**

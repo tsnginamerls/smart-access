@@ -152,13 +152,29 @@
                             @if($product->name_bisaya && $product->name_bisaya !== $product->name_en)
                                 <p class="text-xs text-stone-400 truncate leading-snug italic">"{{ $product->name_en }}"</p>
                             @endif
-                            <div class="flex items-center justify-between mt-2">
-                                <span class="text-orange-600 font-bold text-base">₱{{ number_format($product->price, 2) }}</span>
-                                @if($product->stock <= 5 && $product->stock > 0)
-                                    <span class="text-[10px] bg-red-100 text-red-600 px-1.5 py-0.5 rounded-full font-medium">{{ __('product_grid.badge_low_stock') }}</span>
-                                @elseif($product->stock === 0)
-                                    <span class="text-[10px] bg-stone-100 text-stone-500 px-1.5 py-0.5 rounded-full">{{ __('product_grid.badge_sold_out') }}</span>
-                                @endif
+                            <div class="flex items-center justify-between mt-2 gap-2">
+                                <span class="text-orange-600 font-bold text-base truncate">₱{{ number_format($product->price, 2) }}</span>
+                                <div class="flex items-center gap-1 shrink-0">
+                                    @if($product->stock <= 5 && $product->stock > 0)
+                                        <span class="text-[10px] bg-red-100 text-red-600 px-1.5 py-0.5 rounded-full font-medium">{{ __('product_grid.badge_low_stock') }}</span>
+                                    @elseif($product->stock === 0)
+                                        <span class="text-[10px] bg-stone-100 text-stone-500 px-1.5 py-0.5 rounded-full">{{ __('product_grid.badge_sold_out') }}</span>
+                                    @endif
+                                    @if($product->variants_count === 0 && $product->stock > 0)
+                                        <button type="button"
+                                                wire:click.prevent.stop="quickAdd({{ $product->id }})"
+                                                wire:loading.attr="disabled" wire:target="quickAdd({{ $product->id }})"
+                                                title="Add to cart"
+                                                class="w-7 h-7 rounded-full bg-orange-600 text-white flex items-center justify-center hover:bg-orange-700 active:scale-90 transition-all disabled:opacity-50 shrink-0">
+                                            <span wire:loading.remove wire:target="quickAdd({{ $product->id }})">
+                                                <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M12 4v16m8-8H4"/></svg>
+                                            </span>
+                                            <span wire:loading wire:target="quickAdd({{ $product->id }})">
+                                                <svg class="animate-spin w-3.5 h-3.5" fill="none" viewBox="0 0 24 24"><circle class="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" stroke-width="4"/><path class="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4z"/></svg>
+                                            </span>
+                                        </button>
+                                    @endif
+                                </div>
                             </div>
                             <div class="flex items-center gap-1 mt-1.5">
                                 <svg class="w-3 h-3 text-stone-300 shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M3 21h18M5 21V7l8-4v18M19 21V11l-6-3"/></svg>
