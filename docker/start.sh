@@ -3,10 +3,6 @@ set -e
 
 cd /var/www/html
 
-echo "[start] Copying seed product images to storage..."
-mkdir -p storage/app/public/seed
-cp -n public/images/seed/* storage/app/public/seed/ 2>/dev/null || true
-
 echo "[start] Ensuring writable directories exist..."
 mkdir -p storage/framework/sessions storage/framework/views storage/framework/cache/data
 chown -R www-data:www-data storage
@@ -17,6 +13,9 @@ php artisan storage:link --force 2>/dev/null || true
 
 echo "[start] Running database migrations..."
 php artisan migrate --force
+
+echo "[start] Syncing bundled seed product images to the active public disk..."
+php artisan seed:sync-images || true
 
 # Seeding is a one-time setup step, not a boot step — it ran dozens of
 # "does this record already exist?" queries against Postgres on EVERY
