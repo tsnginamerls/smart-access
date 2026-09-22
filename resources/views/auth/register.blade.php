@@ -161,7 +161,7 @@
                     @error('purok') <p class="text-[10px] text-red-600 mt-1">{{ $message }}</p> @enderror
                 </div>
                 <div>
-                    <label class="block text-[0.75rem] font-medium text-stone-600 mb-1">Street <span class="text-stone-400">(optional)</span></label>
+                    <label class="block text-[0.75rem] font-medium text-stone-600 mb-1">{{ __('auth.street_label') }} <span class="text-stone-400">{{ __('auth.optional') }}</span></label>
                     <input name="street" type="text" value="{{ old('street') }}"
                            placeholder="e.g. Rizal St."
                            class="w-full border {{ $errors->has('street') ? 'border-red-400 bg-red-50' : 'border-stone-200 bg-white' }} rounded-lg px-2.5 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-orange-500/20 focus:border-orange-400 transition-all">
@@ -187,9 +187,9 @@
                 </div>
             </div>
 
-            <label class="block text-[0.75rem] font-medium text-stone-600 mb-1">Landmark <span class="text-stone-400">(optional)</span></label>
+            <label class="block text-[0.75rem] font-medium text-stone-600 mb-1">{{ __('auth.landmark_label') }} <span class="text-stone-400">{{ __('auth.optional') }}</span></label>
             <input name="landmark" type="text" value="{{ old('landmark') }}"
-                   placeholder="e.g. duol sa barangay hall"
+                   placeholder="{{ __('auth.landmark_placeholder') }}"
                    class="w-full border {{ $errors->has('landmark') ? 'border-red-400 bg-red-50' : 'border-stone-200 bg-white' }} rounded-lg px-2.5 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-orange-500/20 focus:border-orange-400 transition-all">
             @error('landmark') <p class="text-[10px] text-red-600 mt-1">{{ $message }}</p> @enderror
             <p class="text-[10px] text-stone-400 mt-1.5">Province: Surigao del Sur</p>

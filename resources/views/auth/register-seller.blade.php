@@ -553,7 +553,7 @@
                     </div>
                     <div>
                         <label class="block text-xs font-bold text-stone-700 mb-1.5 uppercase tracking-wide">
-                            {{ __('auth.street_label') }} <span class="text-stone-400 normal-case font-normal">({{ __('auth.optional') }})</span>
+                            {{ __('auth.street_label') }} <span class="text-stone-400 normal-case font-normal">{{ __('auth.optional') }}</span>
                         </label>
                         <input name="street" type="text" value="{{ old('street') }}"
                                placeholder="{{ __('auth.street_placeholder') }}"
@@ -591,7 +591,7 @@
                     </div>
                     <div>
                         <label class="block text-xs font-bold text-stone-700 mb-1.5 uppercase tracking-wide">
-                            {{ __('auth.landmark_label') }} <span class="text-stone-400 normal-case font-normal">({{ __('auth.optional') }})</span>
+                            {{ __('auth.landmark_label') }} <span class="text-stone-400 normal-case font-normal">{{ __('auth.optional') }}</span>
                         </label>
                         <input name="landmark" type="text" value="{{ old('landmark') }}"
                                placeholder="{{ __('auth.landmark_placeholder') }}"
