@@ -96,77 +96,91 @@
         </div>{{-- /RIGHT COLUMN --}}
     </div>
 
-    {{-- ====== Footer & Version ====== --}}
-    <div class="bg-white rounded-2xl border border-stone-200 shadow-sm overflow-hidden mt-6">
-        <div class="flex items-center gap-3 px-6 py-4 bg-stone-50 border-b border-stone-100">
-            <div class="w-8 h-8 bg-orange-100 rounded-lg flex items-center justify-center shrink-0">
-                <svg class="w-4 h-4 text-orange-600" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 6h16M4 12h16m-7 6h7"/></svg>
+    {{-- ====== Section: General ====== --}}
+    <div class="flex items-center gap-3 mt-9 mb-4">
+        <h2 class="text-xs font-bold text-stone-400 uppercase tracking-wider shrink-0">General</h2>
+        <div class="flex-1 h-px bg-stone-200"></div>
+    </div>
+
+    <div class="grid grid-cols-1 lg:grid-cols-2 gap-5 lg:gap-6 items-start">
+        {{-- Footer & Version --}}
+        <div class="bg-white rounded-2xl border border-stone-200 shadow-sm overflow-hidden h-full flex flex-col">
+            <div class="flex items-center gap-3 px-6 py-4 bg-stone-50 border-b border-stone-100">
+                <div class="w-8 h-8 bg-orange-100 rounded-lg flex items-center justify-center shrink-0">
+                    <svg class="w-4 h-4 text-orange-600" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 6h16M4 12h16m-7 6h7"/></svg>
+                </div>
+                <div>
+                    <h3 class="text-sm font-semibold text-stone-800">Footer</h3>
+                    <p class="text-xs text-stone-400">Displayed at the bottom of every page</p>
+                </div>
             </div>
-            <div>
-                <h3 class="text-sm font-semibold text-stone-800">Footer</h3>
-                <p class="text-xs text-stone-400">Displayed at the bottom of every page</p>
+            <div class="p-6 space-y-4 flex-1 flex flex-col">
+                <div>
+                    <label class="block text-sm font-medium text-stone-700 mb-1.5">Footer Text</label>
+                    <input wire:model="footer_text" type="text" placeholder="Smart Market"
+                           class="w-full border border-stone-300 rounded-xl px-4 py-2.5 text-sm focus:outline-none focus:ring-2 focus:ring-orange-400 focus:border-transparent">
+                    <p class="text-xs text-stone-400 mt-1.5">Leave blank to use the default.</p>
+                    @error('footer_text')<p class="text-red-500 text-xs mt-1">{{ $message }}</p>@enderror
+                </div>
+                <label class="flex items-center gap-3 cursor-pointer w-fit">
+                    <input type="checkbox" wire:model="show_version" class="sr-only peer">
+                    <span class="w-10 h-6 bg-stone-200 peer-checked:bg-orange-600 rounded-full relative transition-colors shrink-0">
+                        <span class="absolute top-0.5 left-0.5 w-5 h-5 bg-white rounded-full shadow-sm transition-transform peer-checked:translate-x-4"></span>
+                    </span>
+                    <span class="text-sm text-stone-600">Show application version in footer</span>
+                </label>
+                <div class="mt-auto pt-2">
+                    <button wire:click="saveFooter" wire:loading.attr="disabled" wire:target="saveFooter"
+                            class="bg-orange-600 text-white rounded-xl px-6 py-2.5 font-semibold text-sm hover:bg-orange-700 active:scale-95 transition-all disabled:opacity-60">
+                        <span wire:loading.remove wire:target="saveFooter">Save Footer Settings</span>
+                        <span wire:loading wire:target="saveFooter">Saving…</span>
+                    </button>
+                </div>
             </div>
         </div>
-        <div class="p-6 space-y-4">
-            <div>
-                <label class="block text-sm font-medium text-stone-700 mb-1.5">Footer Text</label>
-                <input wire:model="footer_text" type="text" placeholder="Smart Market"
-                       class="w-full border border-stone-300 rounded-xl px-4 py-2.5 text-sm focus:outline-none focus:ring-2 focus:ring-orange-400 focus:border-transparent">
-                <p class="text-xs text-stone-400 mt-1.5">Leave blank to use the default.</p>
-                @error('footer_text')<p class="text-red-500 text-xs mt-1">{{ $message }}</p>@enderror
+
+        {{-- Date & Time / Timezone --}}
+        <div class="bg-white rounded-2xl border border-stone-200 shadow-sm overflow-hidden h-full flex flex-col">
+            <div class="flex items-center gap-3 px-6 py-4 bg-stone-50 border-b border-stone-100">
+                <div class="w-8 h-8 bg-orange-100 rounded-lg flex items-center justify-center shrink-0">
+                    <svg class="w-4 h-4 text-orange-600" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z"/></svg>
+                </div>
+                <div>
+                    <h3 class="text-sm font-semibold text-stone-800">Date &amp; Time / Timezone</h3>
+                    <p class="text-xs text-stone-400">Used for timestamps, dates, and generated PDFs</p>
+                </div>
             </div>
-            <label class="flex items-center gap-3 cursor-pointer w-fit">
-                <input type="checkbox" wire:model="show_version" class="sr-only peer">
-                <span class="w-10 h-6 bg-stone-200 peer-checked:bg-orange-600 rounded-full relative transition-colors shrink-0">
-                    <span class="absolute top-0.5 left-0.5 w-5 h-5 bg-white rounded-full shadow-sm transition-transform peer-checked:translate-x-4"></span>
-                </span>
-                <span class="text-sm text-stone-600">Show application version in footer</span>
-            </label>
-            <div>
-                <button wire:click="saveFooter" wire:loading.attr="disabled" wire:target="saveFooter"
-                        class="bg-orange-600 text-white rounded-xl px-6 py-2.5 font-semibold text-sm hover:bg-orange-700 active:scale-95 transition-all disabled:opacity-60">
-                    <span wire:loading.remove wire:target="saveFooter">Save Footer Settings</span>
-                    <span wire:loading wire:target="saveFooter">Saving…</span>
-                </button>
+            <div class="p-6 space-y-4 flex-1 flex flex-col">
+                <div>
+                    <label class="block text-sm font-medium text-stone-700 mb-1.5">System Timezone</label>
+                    <select wire:model="timezone"
+                            class="w-full border border-stone-300 rounded-xl px-4 py-2.5 text-sm focus:outline-none focus:ring-2 focus:ring-orange-400 focus:border-transparent">
+                        @foreach($timezones as $tz)
+                            <option value="{{ $tz }}">{{ $tz }}</option>
+                        @endforeach
+                    </select>
+                    @error('timezone')<p class="text-red-500 text-xs mt-1">{{ $message }}</p>@enderror
+                    <p class="text-xs text-stone-400 mt-1.5">Current server time: {{ now()->format('F j, Y — g:i A') }} ({{ config('app.timezone') }})</p>
+                </div>
+                <div class="mt-auto pt-2">
+                    <button wire:click="saveTimezone" wire:loading.attr="disabled" wire:target="saveTimezone"
+                            class="bg-orange-600 text-white rounded-xl px-6 py-2.5 font-semibold text-sm hover:bg-orange-700 active:scale-95 transition-all disabled:opacity-60">
+                        <span wire:loading.remove wire:target="saveTimezone">Save Timezone</span>
+                        <span wire:loading wire:target="saveTimezone">Saving…</span>
+                    </button>
+                </div>
             </div>
         </div>
     </div>
 
-    {{-- ====== Date & Time / Timezone ====== --}}
-    <div class="bg-white rounded-2xl border border-stone-200 shadow-sm overflow-hidden mt-6">
-        <div class="flex items-center gap-3 px-6 py-4 bg-stone-50 border-b border-stone-100">
-            <div class="w-8 h-8 bg-orange-100 rounded-lg flex items-center justify-center shrink-0">
-                <svg class="w-4 h-4 text-orange-600" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z"/></svg>
-            </div>
-            <div>
-                <h3 class="text-sm font-semibold text-stone-800">Date &amp; Time / Timezone</h3>
-                <p class="text-xs text-stone-400">Used for all timestamps, date displays, and generated PDFs</p>
-            </div>
-        </div>
-        <div class="p-6 space-y-4">
-            <div>
-                <label class="block text-sm font-medium text-stone-700 mb-1.5">System Timezone</label>
-                <select wire:model="timezone"
-                        class="w-full border border-stone-300 rounded-xl px-4 py-2.5 text-sm focus:outline-none focus:ring-2 focus:ring-orange-400 focus:border-transparent">
-                    @foreach($timezones as $tz)
-                        <option value="{{ $tz }}">{{ $tz }}</option>
-                    @endforeach
-                </select>
-                @error('timezone')<p class="text-red-500 text-xs mt-1">{{ $message }}</p>@enderror
-                <p class="text-xs text-stone-400 mt-1.5">Current server time: {{ now()->format('F j, Y — g:i A') }} ({{ config('app.timezone') }})</p>
-            </div>
-            <div>
-                <button wire:click="saveTimezone" wire:loading.attr="disabled" wire:target="saveTimezone"
-                        class="bg-orange-600 text-white rounded-xl px-6 py-2.5 font-semibold text-sm hover:bg-orange-700 active:scale-95 transition-all disabled:opacity-60">
-                    <span wire:loading.remove wire:target="saveTimezone">Save Timezone</span>
-                    <span wire:loading wire:target="saveTimezone">Saving…</span>
-                </button>
-            </div>
-        </div>
+    {{-- ====== Section: Security ====== --}}
+    <div class="flex items-center gap-3 mt-9 mb-4">
+        <h2 class="text-xs font-bold text-stone-400 uppercase tracking-wider shrink-0">Security</h2>
+        <div class="flex-1 h-px bg-stone-200"></div>
     </div>
 
     {{-- ====== Two-Factor Authentication ====== --}}
-    <div class="bg-white rounded-2xl border border-stone-200 shadow-sm overflow-hidden mt-6">
+    <div class="bg-white rounded-2xl border border-stone-200 shadow-sm overflow-hidden">
         <div class="flex items-center justify-between gap-3 px-6 py-4 bg-stone-50 border-b border-stone-100">
             <div class="flex items-center gap-3">
                 <div class="w-8 h-8 bg-orange-100 rounded-lg flex items-center justify-center shrink-0">
@@ -264,8 +278,14 @@
         </div>
     </div>
 
+    {{-- ====== Section: Communications ====== --}}
+    <div class="flex items-center gap-3 mt-9 mb-4">
+        <h2 class="text-xs font-bold text-stone-400 uppercase tracking-wider shrink-0">Communications</h2>
+        <div class="flex-1 h-px bg-stone-200"></div>
+    </div>
+
     {{-- ====== Email / SMTP Configuration ====== --}}
-    <div class="bg-white rounded-2xl border border-stone-200 shadow-sm overflow-hidden mt-6">
+    <div class="bg-white rounded-2xl border border-stone-200 shadow-sm overflow-hidden">
         <div class="flex items-center gap-3 px-6 py-4 bg-stone-50 border-b border-stone-100">
             <div class="w-8 h-8 bg-orange-100 rounded-lg flex items-center justify-center shrink-0">
                 <svg class="w-4 h-4 text-orange-600" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M3 8l7.89 5.26a2 2 0 002.22 0L21 8M5 19h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v10a2 2 0 002 2z"/></svg>
@@ -330,9 +350,15 @@
         </div>
     </div>
 
+    {{-- ====== Section: Maintenance ====== --}}
+    <div class="flex items-center gap-3 mt-9 mb-4">
+        <h2 class="text-xs font-bold text-stone-400 uppercase tracking-wider shrink-0">Maintenance</h2>
+        <div class="flex-1 h-px bg-stone-200"></div>
+    </div>
+
     {{-- ====== Maintenance Mode ====== --}}
-    <div class="bg-white rounded-2xl border border-stone-200 shadow-sm overflow-hidden mt-6">
-        <div class="flex items-center justify-between gap-3 px-6 py-4 bg-stone-50 border-b border-stone-100">
+    <div class="bg-white rounded-2xl border shadow-sm overflow-hidden transition-colors {{ $maintenance_mode ? 'border-red-300 ring-1 ring-red-100' : 'border-stone-200' }}">
+        <div class="flex items-center justify-between gap-3 px-6 py-4 border-b {{ $maintenance_mode ? 'bg-red-50/60 border-red-100' : 'bg-stone-50 border-stone-100' }}">
             <div class="flex items-center gap-3">
                 <div class="w-8 h-8 bg-orange-100 rounded-lg flex items-center justify-center shrink-0">
                     <svg class="w-4 h-4 text-orange-600" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 15v2m-6 4h12a2 2 0 002-2v-6a2 2 0 00-2-2H6a2 2 0 00-2 2v6a2 2 0 002 2zm10-10V7a4 4 0 00-8 0v4h8z"/></svg>
