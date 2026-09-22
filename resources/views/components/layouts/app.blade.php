@@ -360,8 +360,15 @@
     {{-- FAQ Help Widget — rule-based only, no live agent/admin behind it.
          Bottom offset clears the fixed "Proceed to Checkout" bar on the
          buyer cart page; z-40 matches that bar (later in the DOM so it
-         paints on top) and stays below modals (z-50) and toasts (z-[200]). --}}
-    <div x-data="{ open: false, selected: null }" class="fixed bottom-24 right-5 z-40">
+         paints on top) and stays below modals (z-50) and toasts (z-[200]).
+         Same open/close behavior as the floating cart button above it: on
+         a mouse/trackpad, hovering opens the panel automatically; on
+         touch, hover doesn't fire, so a tap toggles it instead. --}}
+    <div x-data="{ open: false, selected: null, canHover: window.matchMedia('(hover: hover) and (pointer: fine)').matches }"
+         @mouseenter="if (canHover) open = true"
+         @mouseleave="if (canHover) open = false"
+         @click.outside="open = false" @keydown.escape.window="open = false"
+         class="fixed bottom-24 right-5 z-40">
         <div x-show="open" x-cloak
              x-transition:enter="transition ease-out duration-200"
              x-transition:enter-start="opacity-0 scale-95 translate-y-4"
