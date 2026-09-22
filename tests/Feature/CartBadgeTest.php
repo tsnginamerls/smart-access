@@ -13,8 +13,10 @@ use Livewire\Livewire;
 use Tests\TestCase;
 
 /**
- * The nav bar's mini-cart dropdown — icon + count badge that opens into a
- * preview of what's actually in the cart, with an inline remove action.
+ * The nav bar's mini-cart — icon + count badge with a hover-triggered,
+ * view-only preview of what's in the cart. No remove/checkout actions live
+ * here on purpose; clicking the icon itself links straight to the real
+ * cart page for that.
  */
 class CartBadgeTest extends TestCase
 {
@@ -55,31 +57,16 @@ class CartBadgeTest extends TestCase
             ->assertViewHas('total', 450.0);
     }
 
-    public function test_a_buyer_can_remove_an_item_from_the_dropdown(): void
-    {
-        $product = $this->makeProduct();
-        $buyer = User::factory()->create(['role' => 'buyer']);
-        $item = CartItem::create(['user_id' => $buyer->id, 'product_id' => $product->id, 'qty' => 1]);
-
-        Livewire::actingAs($buyer)
-            ->test(CartBadge::class)
-            ->call('removeItem', $item->id)
-            ->assertViewHas('count', 0);
-
-        $this->assertDatabaseMissing('cart_items', ['id' => $item->id]);
-    }
-
-    public function test_a_buyer_cannot_remove_another_buyers_item(): void
+    public function test_the_badge_only_shows_the_authenticated_buyers_own_items(): void
     {
         $product = $this->makeProduct();
         $owner = User::factory()->create(['role' => 'buyer']);
-        $intruder = User::factory()->create(['role' => 'buyer']);
-        $item = CartItem::create(['user_id' => $owner->id, 'product_id' => $product->id, 'qty' => 1]);
+        $otherBuyer = User::factory()->create(['role' => 'buyer']);
+        CartItem::create(['user_id' => $owner->id, 'product_id' => $product->id, 'qty' => 2]);
 
-        Livewire::actingAs($intruder)
+        Livewire::actingAs($otherBuyer)
             ->test(CartBadge::class)
-            ->call('removeItem', $item->id);
-
-        $this->assertDatabaseHas('cart_items', ['id' => $item->id]);
+            ->assertViewHas('count', 0)
+            ->assertViewHas('items', fn ($items) => $items->isEmpty());
     }
 }

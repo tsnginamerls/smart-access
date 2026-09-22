@@ -7,21 +7,16 @@ use Illuminate\Support\Facades\Auth;
 use Livewire\Component;
 
 /**
- * The nav bar's cart icon + item-count badge, plus a hover/click mini-cart
- * dropdown previewing what's actually in it. Re-renders live — without a
- * full page reload — whenever any component dispatches 'cart-updated'
- * (ProductGrid's quick-add, ProductDetail's addToCart, BuyerCart's
- * updateQty/remove, and this component's own removeItem below).
+ * The nav bar's cart icon + item-count badge, with a hover-triggered,
+ * view-only floating preview of what's in the cart (no remove/checkout
+ * actions in the preview itself — clicking the icon goes straight to the
+ * real cart page for that). Re-renders live — without a full page reload —
+ * whenever any component dispatches 'cart-updated' (ProductGrid's
+ * quick-add, ProductDetail's addToCart, BuyerCart's updateQty/remove).
  */
 class CartBadge extends Component
 {
     protected $listeners = ['cart-updated' => '$refresh'];
-
-    public function removeItem(int $itemId): void
-    {
-        CartItem::where('id', $itemId)->where('user_id', Auth::id())->delete();
-        $this->dispatch('cart-updated');
-    }
 
     public function render()
     {
