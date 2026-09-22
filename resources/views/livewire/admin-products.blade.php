@@ -94,6 +94,7 @@
                                 <div class="flex items-center gap-3">
                                     @if($product->thumbnail)
                                         <img src="{{ storage_url($product->thumbnail) }}"
+                                             alt="{{ $product->name_en }}"
                                              class="w-9 h-9 rounded-xl object-cover shrink-0 border border-stone-100"
                                              loading="lazy" decoding="async">
                                     @else

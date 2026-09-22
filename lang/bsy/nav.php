@@ -28,4 +28,6 @@ return [
 
     'locale_en' => 'English',
     'locale_bsy' => 'Bisaya',
+
+    'toggle_menu' => 'I-abli ang menu',
 ];

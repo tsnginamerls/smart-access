@@ -29,13 +29,19 @@ class BuyerOrders extends Component
 
         $orders = $query->latest()->paginate(10);
 
+        // One grouped query instead of six separate counts.
+        $statusCounts = Order::where('buyer_id', Auth::id())
+            ->selectRaw('status, COUNT(*) as c')
+            ->groupBy('status')
+            ->pluck('c', 'status');
+
         $counts = [
-            'all'       => Order::where('buyer_id', Auth::id())->count(),
-            'pending'   => Order::where('buyer_id', Auth::id())->where('status', 'pending')->count(),
-            'confirmed' => Order::where('buyer_id', Auth::id())->where('status', 'confirmed')->count(),
-            'ready'     => Order::where('buyer_id', Auth::id())->where('status', 'ready')->count(),
-            'completed' => Order::where('buyer_id', Auth::id())->where('status', 'completed')->count(),
-            'cancelled' => Order::where('buyer_id', Auth::id())->where('status', 'cancelled')->count(),
+            'all'       => $statusCounts->sum(),
+            'pending'   => $statusCounts['pending'] ?? 0,
+            'confirmed' => $statusCounts['confirmed'] ?? 0,
+            'ready'     => $statusCounts['ready'] ?? 0,
+            'completed' => $statusCounts['completed'] ?? 0,
+            'cancelled' => $statusCounts['cancelled'] ?? 0,
         ];
 
         return view('livewire.buyer-orders', compact('orders', 'counts'));

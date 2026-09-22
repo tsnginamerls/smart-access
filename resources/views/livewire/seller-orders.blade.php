@@ -130,8 +130,10 @@
                                 <div class="flex items-center gap-1.5 flex-wrap">
                                     @if($group->seller_status === 'pending')
                                         <button wire:click="confirmOrder({{ $group->order_id }})"
+                                                wire:loading.attr="disabled"
                                                 class="text-xs px-3 py-1.5 bg-blue-600 text-white rounded-lg hover:bg-blue-700 active:scale-95 transition-all font-medium">
-                                            {{ __('seller.confirm_button') }}
+                                            <span wire:loading.remove wire:target="confirmOrder({{ $group->order_id }})">{{ __('seller.confirm_button') }}</span>
+                                            <span wire:loading wire:target="confirmOrder({{ $group->order_id }})">…</span>
                                         </button>
                                     @endif
                                     @if($group->seller_status !== 'ready')
@@ -231,9 +233,10 @@
                         @endif
                         <div class="flex gap-2 flex-wrap pt-3 border-t border-stone-100">
                             @if($group->seller_status === 'pending')
-                                <button wire:click="confirmOrder({{ $group->order_id }})"
+                                <button wire:click="confirmOrder({{ $group->order_id }})" wire:loading.attr="disabled"
                                         class="text-xs px-3 py-1.5 bg-blue-600 text-white rounded-lg hover:bg-blue-700 active:scale-95 transition-all font-medium">
-                                    {{ __('seller.confirm_button') }}
+                                    <span wire:loading.remove wire:target="confirmOrder({{ $group->order_id }})">{{ __('seller.confirm_button') }}</span>
+                                    <span wire:loading wire:target="confirmOrder({{ $group->order_id }})">…</span>
                                 </button>
                             @endif
                             @if($group->seller_status !== 'ready')

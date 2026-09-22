@@ -43,7 +43,7 @@
                             <td class="px-5 py-3.5">
                                 <div class="flex items-center gap-3">
                                     @if($product->thumbnail)
-                                        <img src="{{ storage_url($product->thumbnail) }}" class="w-10 h-10 rounded-lg object-cover shrink-0" loading="lazy" decoding="async">
+                                        <img src="{{ storage_url($product->thumbnail) }}" alt="{{ $product->name_en }}" class="w-10 h-10 rounded-lg object-cover shrink-0" loading="lazy" decoding="async">
                                     @else
                                         <div class="w-10 h-10 rounded-lg bg-orange-50 flex items-center justify-center text-base shrink-0">
                                             {{ $product->category->icon ?? '🛒' }}
@@ -103,7 +103,7 @@
                 <div class="bg-white rounded-2xl border border-stone-200 p-4">
                     <div class="flex items-center gap-3 mb-3">
                         @if($product->thumbnail)
-                            <img src="{{ storage_url($product->thumbnail) }}" class="w-12 h-12 rounded-xl object-cover shrink-0" loading="lazy" decoding="async">
+                            <img src="{{ storage_url($product->thumbnail) }}" alt="{{ $product->name_en }}" class="w-12 h-12 rounded-xl object-cover shrink-0" loading="lazy" decoding="async">
                         @else
                             <div class="w-12 h-12 rounded-xl bg-orange-50 flex items-center justify-center text-xl shrink-0">
                                 {{ $product->category->icon ?? '🛒' }}

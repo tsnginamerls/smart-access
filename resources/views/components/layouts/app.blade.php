@@ -225,6 +225,8 @@
 
                     {{-- Mobile menu toggle --}}
                     <button @click="mobileOpen = !mobileOpen"
+                            aria-label="{{ __('nav.toggle_menu') }}"
+                            :aria-expanded="mobileOpen.toString()"
                             class="md:hidden p-2 rounded-lg text-stone-500 hover:bg-stone-100 transition-colors">
                         <svg x-show="!mobileOpen" class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 6h16M4 12h16M4 18h16"/></svg>
                         <svg x-show="mobileOpen" x-cloak class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"/></svg>
@@ -347,6 +349,14 @@
         </div>
     </footer>
 
+    {{-- Floating cart button (buyers only) — stacked directly above the FAQ
+         Help widget below, same size/shadow/panel style. --}}
+    @auth
+        @if(auth()->user()->isBuyer())
+            <livewire:cart-badge :floating="true" />
+        @endif
+    @endauth
+
     {{-- FAQ Help Widget — rule-based only, no live agent/admin behind it.
          Bottom offset clears the fixed "Proceed to Checkout" bar on the
          buyer cart page; z-40 matches that bar (later in the DOM so it
@@ -402,7 +412,9 @@
 
         <button @click="open = !open"
                 class="w-14 h-14 rounded-full bg-orange-600 text-white shadow-lg shadow-orange-600/30 flex items-center justify-center hover:bg-orange-700 active:scale-95 transition-all"
-                title="{{ __('chatbot.button_label') }}">
+                title="{{ __('chatbot.button_label') }}"
+                aria-label="{{ __('chatbot.button_label') }}"
+                :aria-expanded="open.toString()">
             <svg x-show="!open" class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M8 10h.01M12 10h.01M16 10h.01M9 16H5a2 2 0 01-2-2V6a2 2 0 012-2h14a2 2 0 012 2v8a2 2 0 01-2 2h-5l-5 5v-5z"/></svg>
             <svg x-show="open" x-cloak class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"/></svg>
         </button>

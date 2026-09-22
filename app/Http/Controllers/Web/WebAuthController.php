@@ -216,16 +216,25 @@ class WebAuthController extends Controller
         $request->validate(['phone' => 'required|string']);
 
         try {
-            $code = $this->otp->send($request->phone);
+            $result = $this->otp->send($request->phone);
+            $devMode = empty(config('services.semaphore.key'));
+
+            // A configured gateway that failed to deliver leaves the buyer
+            // waiting on a code that will never arrive — tell them instead
+            // of flashing a false "OTP sent". Dev mode is exempt: there's
+            // no real gateway to fail, and the code is shown on screen.
+            if (! $devMode && ! $result['delivered']) {
+                return redirect()->route('login')
+                    ->withErrors(['phone' => 'Could not send the OTP text right now. Please try again in a moment.']);
+            }
 
             $flash = [
                 'otp_sent'  => true,
                 'otp_phone' => $request->phone,
             ];
 
-            // No SMS key → show code on screen (demo / staging mode)
-            if (empty(config('services.semaphore.key'))) {
-                $flash['otp_dev_code'] = $code;
+            if ($devMode) {
+                $flash['otp_dev_code'] = $result['code'];
             }
 
             return redirect()->route('login')->with($flash);

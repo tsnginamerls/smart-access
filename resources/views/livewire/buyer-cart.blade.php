@@ -41,6 +41,7 @@
 
                                 @if($item->product->thumbnail)
                                     <img src="{{ storage_url($item->product->thumbnail) }}"
+                                         alt="{{ $item->product->name_en }}"
                                          class="w-16 h-16 rounded-xl object-cover shrink-0"
                                          loading="lazy" decoding="async">
                                 @else
@@ -229,6 +230,7 @@
                             <div class="flex gap-3 px-4 py-3">
                                 @if($item->product->thumbnail)
                                     <img src="{{ storage_url($item->product->thumbnail) }}"
+                                         alt="{{ $item->product->name_en }}"
                                          class="w-12 h-12 rounded-lg object-cover shrink-0" loading="lazy" decoding="async">
                                 @else
                                     <div class="w-12 h-12 rounded-lg bg-gradient-to-br from-orange-50 to-amber-50 flex items-center justify-center text-lg shrink-0">

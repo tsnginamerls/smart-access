@@ -35,7 +35,12 @@ class PasswordResetController extends Controller
             return back()->withErrors(['phone' => 'No account found with that phone number.']);
         }
 
-        $this->otp->send($phone);
+        $result = $this->otp->send($phone);
+        $devMode = empty(config('services.semaphore.key'));
+
+        if (! $devMode && ! $result['delivered']) {
+            return back()->withErrors(['phone' => 'Could not send the OTP text right now. Please try again in a moment.']);
+        }
 
         return redirect()->route('password.reset.form')
             ->with('reset_phone', $phone)

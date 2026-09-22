@@ -41,8 +41,16 @@ class RiderAssignmentService
             $candidates = $available;
         }
 
+        // One grouped query for the whole candidate pool instead of a
+        // separate count() per rider (was N queries for N candidates).
+        $activeCounts = Order::whereIn('rider_id', $candidates->pluck('id'))
+            ->whereNotIn('delivery_status', ['delivered'])
+            ->selectRaw('rider_id, COUNT(*) as c')
+            ->groupBy('rider_id')
+            ->pluck('c', 'rider_id');
+
         return $candidates
-            ->sortBy(fn (User $rider) => $this->activeDeliveryCount($rider->id) * 1_000_000 + $rider->id)
+            ->sortBy(fn (User $rider) => ($activeCounts[$rider->id] ?? 0) * 1_000_000 + $rider->id)
             ->first();
     }
 

@@ -83,7 +83,13 @@ class AuthController extends Controller
     public function sendOtp(Request $request): JsonResponse
     {
         $data = $request->validate(['phone' => 'required|string']);
-        $this->otp->send($data['phone']);
+        $result = $this->otp->send($data['phone']);
+        $devMode = empty(config('services.semaphore.key'));
+
+        if (! $devMode && ! $result['delivered']) {
+            return response()->json(['message' => 'Could not send OTP. Please try again.'], 503);
+        }
+
         return response()->json(['message' => 'OTP sent.']);
     }
 
