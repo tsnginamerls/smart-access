@@ -1,8 +1,6 @@
-<div class="relative" x-data="{ hover: false }" @mouseenter="hover = true" @mouseleave="hover = false">
-    {{-- The icon itself is the link — clicking anywhere on it goes straight
-         to the real cart/checkout page. Hovering just peeks at what's inside. --}}
-    <a href="{{ route('buyer.cart') }}"
-       class="relative flex p-2 rounded-lg text-stone-500 hover:text-orange-600 hover:bg-orange-50 transition-colors">
+<div class="relative" x-data="{ open: false }" @click.outside="open = false" @keydown.escape.window="open = false">
+    <button type="button" @click="open = !open"
+            class="relative p-2 rounded-lg text-stone-500 hover:text-orange-600 hover:bg-orange-50 transition-colors">
         <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
             <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M3 3h2l.4 2M7 13h10l4-8H5.4M7 13L5.4 5M7 13l-2.293 2.293c-.63.63-.184 1.707.707 1.707H17m0 0a2 2 0 100 4 2 2 0 000-4zm-8 2a2 2 0 11-4 0 2 2 0 014 0z"/>
         </svg>
@@ -11,62 +9,77 @@
                 {{ $count > 99 ? '99+' : $count }}
             </span>
         @endif
-    </a>
+    </button>
 
-    {{-- Floating view-only preview — no remove/checkout controls here on
-         purpose; click the icon above for that. --}}
-    <div x-show="hover" x-cloak
-         x-transition:enter="transition ease-out duration-150"
-         x-transition:enter-start="opacity-0 scale-95 -translate-y-1"
+    <div x-show="open" x-cloak
+         x-transition:enter="transition ease-out duration-200"
+         x-transition:enter-start="opacity-0 scale-95 -translate-y-2"
          x-transition:enter-end="opacity-100 scale-100 translate-y-0"
-         x-transition:leave="transition ease-in duration-100"
+         x-transition:leave="transition ease-in duration-150"
          x-transition:leave-start="opacity-100 scale-100"
-         x-transition:leave-end="opacity-0 scale-95"
-         class="absolute right-0 mt-2 w-[320px] max-w-[calc(100vw-2rem)] bg-white border border-stone-200 rounded-2xl shadow-2xl z-50 origin-top-right overflow-hidden">
+         x-transition:leave-end="opacity-0 scale-95 -translate-y-2"
+         class="absolute right-0 mt-2 w-[340px] max-w-[calc(100vw-2.5rem)] max-h-[70vh] bg-white rounded-2xl shadow-2xl border border-stone-200 flex flex-col overflow-hidden origin-top-right z-50">
 
-        <div class="flex items-center justify-between px-4 py-3.5 border-b border-stone-100">
-            <p class="text-sm font-bold text-stone-800">Your Cart</p>
-            @if($count > 0)
-                <span class="text-[11px] font-semibold text-orange-600 bg-orange-50 px-2 py-0.5 rounded-full">{{ $count }} {{ Str::plural('item', $count) }}</span>
+        {{-- Header — same style as the FAQ Help widget for a consistent feel --}}
+        <div class="shrink-0 bg-orange-600 text-white px-4 py-3.5 flex items-center justify-between gap-2">
+            <div class="min-w-0">
+                <p class="font-bold text-sm leading-tight">Your Cart</p>
+                <p class="text-orange-100 text-xs mt-0.5">
+                    {{ $count > 0 ? $count . ' ' . Str::plural('item', $count) : 'Nothing added yet' }}
+                </p>
+            </div>
+            <button type="button" @click="open = false" class="shrink-0 text-white/80 hover:text-white transition-colors">
+                <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"/></svg>
+            </button>
+        </div>
+
+        <div class="flex-1 overflow-y-auto">
+            @if($items->isEmpty())
+                <div class="px-4 py-10 text-center">
+                    <div class="w-12 h-12 rounded-full bg-stone-100 flex items-center justify-center mx-auto mb-3">
+                        <svg class="w-6 h-6 text-stone-300" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5" d="M3 3h2l.4 2M7 13h10l4-8H5.4M7 13L5.4 5M7 13l-2.293 2.293c-.63.63-.184 1.707.707 1.707H17m0 0a2 2 0 100 4 2 2 0 000-4zm-8 2a2 2 0 11-4 0 2 2 0 014 0z"/></svg>
+                    </div>
+                    <p class="text-sm font-medium text-stone-500">Your cart is empty</p>
+                </div>
+            @else
+                <div class="divide-y divide-stone-50">
+                    @foreach($items as $item)
+                        <div class="flex items-center gap-3 px-4 py-3">
+                            <div class="w-12 h-12 rounded-lg overflow-hidden bg-stone-100 shrink-0">
+                                @if($item->product?->thumbnail)
+                                    <img src="{{ storage_url($item->product->thumbnail) }}"
+                                         class="w-full h-full object-cover" loading="lazy" decoding="async">
+                                @else
+                                    <div class="w-full h-full flex items-center justify-center text-lg">🛍️</div>
+                                @endif
+                            </div>
+                            <div class="flex-1 min-w-0">
+                                <p class="text-xs font-semibold text-stone-800 truncate">
+                                    {{ $item->product?->name_bisaya ?: $item->product?->name_en ?? 'Product' }}
+                                </p>
+                                @if($item->variant)
+                                    <p class="text-[11px] text-stone-400 truncate">{{ $item->variant->label }}</p>
+                                @endif
+                                <p class="text-[11px] text-stone-400 mt-0.5">{{ $item->qty }} × ₱{{ number_format($item->effectivePrice(), 2) }}</p>
+                            </div>
+                            <span class="text-xs font-bold text-orange-600 shrink-0">₱{{ $item->subtotal }}</span>
+                        </div>
+                    @endforeach
+                </div>
             @endif
         </div>
 
-        @if($items->isEmpty())
-            <div class="px-4 py-8 text-center">
-                <div class="w-11 h-11 rounded-full bg-stone-100 flex items-center justify-center mx-auto mb-2.5">
-                    <svg class="w-5 h-5 text-stone-300" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5" d="M3 3h2l.4 2M7 13h10l4-8H5.4M7 13L5.4 5M7 13l-2.293 2.293c-.63.63-.184 1.707.707 1.707H17m0 0a2 2 0 100 4 2 2 0 000-4zm-8 2a2 2 0 11-4 0 2 2 0 014 0z"/></svg>
+        {{-- Footer — this is the one, explicit place to actually go place the order --}}
+        @if($items->isNotEmpty())
+            <div class="shrink-0 px-4 py-3.5 border-t border-stone-100 bg-stone-50/60">
+                <div class="flex items-center justify-between mb-3">
+                    <span class="text-xs font-semibold text-stone-500">Total</span>
+                    <span class="text-base font-bold text-orange-600">₱{{ number_format($total, 2) }}</span>
                 </div>
-                <p class="text-sm font-medium text-stone-500">Your cart is empty</p>
-            </div>
-        @else
-            <div class="max-h-72 overflow-y-auto divide-y divide-stone-50">
-                @foreach($items as $item)
-                    <div class="flex items-center gap-3 px-4 py-3">
-                        <div class="w-11 h-11 rounded-lg overflow-hidden bg-stone-100 shrink-0">
-                            @if($item->product?->thumbnail)
-                                <img src="{{ storage_url($item->product->thumbnail) }}"
-                                     class="w-full h-full object-cover" loading="lazy" decoding="async">
-                            @else
-                                <div class="w-full h-full flex items-center justify-center text-base">🛍️</div>
-                            @endif
-                        </div>
-                        <div class="flex-1 min-w-0">
-                            <p class="text-xs font-semibold text-stone-800 truncate">
-                                {{ $item->product?->name_bisaya ?: $item->product?->name_en ?? 'Product' }}
-                            </p>
-                            @if($item->variant)
-                                <p class="text-[11px] text-stone-400 truncate">{{ $item->variant->label }}</p>
-                            @endif
-                            <p class="text-[11px] text-stone-400 mt-0.5">{{ $item->qty }} × ₱{{ number_format($item->effectivePrice(), 2) }}</p>
-                        </div>
-                        <span class="text-xs font-bold text-orange-600 shrink-0">₱{{ $item->subtotal }}</span>
-                    </div>
-                @endforeach
-            </div>
-
-            <div class="flex items-center justify-between px-4 py-3 border-t border-stone-100 bg-stone-50/60">
-                <span class="text-xs font-semibold text-stone-500">Total</span>
-                <span class="text-base font-bold text-orange-600">₱{{ number_format($total, 2) }}</span>
+                <a href="{{ route('buyer.cart') }}"
+                   class="block w-full text-center bg-orange-600 text-white text-sm font-semibold py-2.5 rounded-xl hover:bg-orange-700 active:scale-[0.98] transition-all shadow-sm shadow-orange-200">
+                    View Cart &amp; Checkout
+                </a>
             </div>
         @endif
     </div>
