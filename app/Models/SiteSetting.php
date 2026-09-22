@@ -7,7 +7,22 @@ use Illuminate\Support\Facades\Cache;
 
 class SiteSetting extends Model
 {
-    protected $fillable = ['site_name', 'tagline', 'logo_path'];
+    protected $fillable = [
+        'site_name', 'tagline', 'logo_path',
+        'footer_text', 'show_version', 'timezone',
+        'maintenance_mode', 'maintenance_message',
+        'login_max_attempts', 'login_lockout_minutes',
+        'smtp_host', 'smtp_port', 'smtp_username', 'smtp_password',
+        'smtp_from_address', 'smtp_from_name',
+        'admin_2fa_enabled',
+    ];
+
+    protected $casts = [
+        'show_version'      => 'boolean',
+        'maintenance_mode'  => 'boolean',
+        'admin_2fa_enabled' => 'boolean',
+        'smtp_password'     => 'encrypted',
+    ];
 
     private const CACHE_KEY = 'site_settings';
 
@@ -28,10 +43,21 @@ class SiteSetting extends Model
         $attributes = Cache::rememberForever(self::CACHE_KEY, function () {
             $existing = static::query()->oldest('id')->first();
 
-            return ($existing ?? static::query()->create([
+            if ($existing) {
+                return $existing->getAttributes();
+            }
+
+            // ->fresh() after create(): Eloquent's create() only returns the
+            // attributes we explicitly passed in (plus the new id) — it does
+            // NOT reload DB-computed column defaults (show_version,
+            // login_max_attempts, timezone, etc. all rely on their migration
+            // ->default(...)). Without re-fetching, those come back null in
+            // PHP even though the DB row itself has the real default value,
+            // which then blows up any typed property expecting a bool/int.
+            return static::query()->create([
                 'site_name' => 'Smart Market',
                 'tagline'   => 'Surigao del Sur',
-            ]))->getAttributes();
+            ])->fresh()->getAttributes();
         });
 
         $model = new static();

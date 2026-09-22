@@ -1,5 +1,6 @@
 <?php
 
+use App\Http\Middleware\MaintenanceModeMiddleware;
 use App\Http\Middleware\RiderMiddleware;
 use App\Http\Middleware\RoleMiddleware;
 use App\Http\Middleware\SecurityHeaders;
@@ -31,7 +32,10 @@ return Application::configure(basePath: dirname(__DIR__))
         $middleware->statefulApi();
 
         // Session-based UI locale (Bisaya by default) — web only, not the API.
-        $middleware->web(append: SetLocale::class);
+        // Maintenance mode runs after locale so its page still respects the
+        // buyer's chosen language, and web-only for the same reason as
+        // above: the API is a separate token-based surface.
+        $middleware->web(append: [SetLocale::class, MaintenanceModeMiddleware::class]);
 
         $middleware->append(SecurityHeaders::class);
 

@@ -344,7 +344,12 @@
             </div>
             <div class="border-t border-stone-800 pt-6 flex flex-col sm:flex-row items-center justify-between gap-3 text-xs text-stone-600">
                 <p>&copy; {{ date('Y') }} {{ $site->site_name }}. {{ __('nav.footer_rights') }}</p>
-                <p>Carrascal &middot; Cantilan &middot; Madrid &middot; Carmen &middot; Lanuza, Surigao del Sur</p>
+                <p>
+                    {{ $site->footer_text ?: 'Carrascal · Cantilan · Madrid · Carmen · Lanuza, Surigao del Sur' }}
+                    @if($site->show_version)
+                        <span class="text-stone-700">&middot; v{{ config('app.version') }}</span>
+                    @endif
+                </p>
             </div>
         </div>
     </footer>

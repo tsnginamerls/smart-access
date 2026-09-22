@@ -4,8 +4,11 @@ namespace App\Http\Controllers\Web;
 
 use App\Http\Controllers\Controller;
 use App\Models\Seller;
+use App\Models\SiteSetting;
 use App\Models\User;
+use App\Services\AdminTwoFactorService;
 use App\Services\AuditService;
+use App\Services\LoginLockoutService;
 use App\Services\OtpService;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
@@ -15,7 +18,11 @@ use Illuminate\Validation\ValidationException;
 
 class WebAuthController extends Controller
 {
-    public function __construct(private OtpService $otp) {}
+    public function __construct(
+        private OtpService $otp,
+        private LoginLockoutService $lockout,
+        private AdminTwoFactorService $twoFactor,
+    ) {}
 
     public function loginPost(Request $request)
     {
@@ -24,13 +31,49 @@ class WebAuthController extends Controller
             'password' => 'required|string',
         ]);
 
+        $ip = $request->ip();
+
+        if ($this->lockout->isLockedOut($data['login'], $ip)) {
+            throw ValidationException::withMessages([
+                'login' => "Too many failed attempts. Try again in {$this->lockout->minutesRemaining($data['login'], $ip)} minute(s).",
+            ]);
+        }
+
         try {
             $user = User::where('email', $data['login'])
                 ->orWhere('phone', $data['login'])
                 ->first();
 
             if (! $user || ! Hash::check($data['password'], $user->password)) {
+                $this->lockout->recordFailure($data['login'], $ip);
                 throw ValidationException::withMessages(['login' => 'Invalid credentials.']);
+            }
+
+            $this->lockout->clear($data['login'], $ip);
+
+            $settings = SiteSetting::current();
+
+            // Maintenance mode: only admins may actually sign in while it's
+            // on (MaintenanceModeMiddleware handles blocking everything
+            // else for a non-admin who's already logged in).
+            if ($settings->maintenance_mode && ! $user->isAdmin()) {
+                throw ValidationException::withMessages([
+                    'login' => 'Smart Market is temporarily under maintenance. Please try again later.',
+                ]);
+            }
+
+            if ($settings->admin_2fa_enabled && $user->isAdmin()) {
+                $request->session()->put('pending_2fa_user_id', $user->id);
+                $request->session()->put('pending_2fa_remember', $request->boolean('remember'));
+
+                $delivered = $this->twoFactor->sendCode($user);
+
+                return redirect()->route('2fa.verify')->with(
+                    $delivered ? 'status' : 'error',
+                    $delivered
+                        ? 'A login code was emailed to you.'
+                        : 'Could not email a login code right now — use a backup code, or try again shortly.'
+                );
             }
 
             Auth::login($user, $request->boolean('remember'));
@@ -50,6 +93,63 @@ class WebAuthController extends Controller
             return redirect()->route('login')
                 ->withErrors(['login' => 'Login failed (' . class_basename($e) . '). Please try again.']);
         }
+    }
+
+    public function twoFactorVerifyForm(Request $request)
+    {
+        if (! $request->session()->has('pending_2fa_user_id')) {
+            return redirect()->route('login');
+        }
+
+        return view('auth.two-factor');
+    }
+
+    public function twoFactorVerifyPost(Request $request)
+    {
+        $data = $request->validate(['code' => 'required|string']);
+
+        $userId = $request->session()->get('pending_2fa_user_id');
+        $user = $userId ? User::find($userId) : null;
+
+        if (! $user) {
+            return redirect()->route('login')->withErrors(['code' => 'Your session expired. Please log in again.']);
+        }
+
+        $code = trim($data['code']);
+        $verified = strlen(preg_replace('/[^0-9]/', '', $code)) === 6
+            ? $this->twoFactor->verifyCode($user, preg_replace('/[^0-9]/', '', $code))
+            : $this->twoFactor->verifyBackupCode($user, $code);
+
+        if (! $verified) {
+            return back()->withErrors(['code' => 'Invalid or expired code.']);
+        }
+
+        $remember = $request->session()->pull('pending_2fa_remember', false);
+        $request->session()->forget('pending_2fa_user_id');
+
+        Auth::login($user, $remember);
+        $request->session()->regenerate();
+
+        AuditService::log('auth.login', "User logged in: {$user->name} ({$user->role})", $user);
+
+        return $this->redirectByRole($user);
+    }
+
+    public function twoFactorResendPost(Request $request)
+    {
+        $userId = $request->session()->get('pending_2fa_user_id');
+        $user = $userId ? User::find($userId) : null;
+
+        if (! $user) {
+            return redirect()->route('login');
+        }
+
+        $delivered = $this->twoFactor->sendCode($user);
+
+        return redirect()->route('2fa.verify')->with(
+            $delivered ? 'status' : 'error',
+            $delivered ? 'A new code was emailed to you.' : 'Could not email a code right now — try a backup code.'
+        );
     }
 
     public function registerPost(Request $request)

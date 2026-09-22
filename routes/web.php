@@ -39,6 +39,12 @@ Route::middleware('guest')->group(function () {
     Route::post('/otp/send', [WebAuthController::class, 'otpSendPost'])->name('otp.send')->middleware('throttle:otp-send');
     Route::post('/otp/verify', [WebAuthController::class, 'otpVerifyPost'])->name('otp.verify')->middleware('throttle:otp-verify');
 
+    // Admin 2FA — the second step of login when SiteSetting::admin_2fa_enabled
+    // is on and the account signing in has role=admin.
+    Route::get('/2fa/verify', [WebAuthController::class, 'twoFactorVerifyForm'])->name('2fa.verify');
+    Route::post('/2fa/verify', [WebAuthController::class, 'twoFactorVerifyPost'])->name('2fa.verify.post')->middleware('throttle:admin-2fa-verify');
+    Route::post('/2fa/resend', [WebAuthController::class, 'twoFactorResendPost'])->name('2fa.resend')->middleware('throttle:admin-2fa-resend');
+
     // Password reset via SMS OTP
     Route::get('/forgot-password', [PasswordResetController::class, 'showForgotForm'])->name('password.forgot');
     Route::post('/forgot-password', [PasswordResetController::class, 'sendOtp'])->name('password.forgot.send')->middleware('throttle:otp-send');
