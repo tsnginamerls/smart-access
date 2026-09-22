@@ -7,15 +7,22 @@ use Illuminate\Support\Facades\Auth;
 use Livewire\Component;
 
 /**
- * The nav bar's cart icon + item-count badge, with a hover-triggered,
- * view-only floating preview of what's in the cart (no remove/checkout
- * actions in the preview itself — clicking the icon goes straight to the
- * real cart page for that). Re-renders live — without a full page reload —
- * whenever any component dispatches 'cart-updated' (ProductGrid's
- * quick-add, ProductDetail's addToCart, BuyerCart's updateQty/remove).
+ * Two renderings of the same cart data, picked via the $floating prop:
+ *  - floating=false (default): the plain icon + count badge in the nav bar,
+ *    linking straight to the real cart page.
+ *  - floating=true: a standalone round floating button (bottom-right,
+ *    stacked above the FAQ Help widget) whose panel opens in the same
+ *    style/position as that widget — a view-only preview (no remove/
+ *    checkout actions inside it; the single "View Cart & Checkout" button
+ *    is the one explicit path to actually check out).
+ * Both re-render live — without a full page reload — whenever any
+ * component dispatches 'cart-updated' (ProductGrid's quick-add,
+ * ProductDetail's addToCart, BuyerCart's updateQty/remove).
  */
 class CartBadge extends Component
 {
+    public bool $floating = false;
+
     protected $listeners = ['cart-updated' => '$refresh'];
 
     public function render()
