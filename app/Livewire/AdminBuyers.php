@@ -60,6 +60,25 @@ class AdminBuyers extends Component
         $this->dispatch('toast', message: "✓ {$buyer->name}'s ID has been verified.", type: 'success');
     }
 
+    public function unverify(int $userId): void
+    {
+        $buyer = User::where('role', 'buyer')->findOrFail($userId);
+        $buyer->forceFill([
+            'id_verification_status' => 'pending',
+            'id_verified_at'         => null,
+            'id_verified_by'         => null,
+        ])->save();
+
+        AuditService::log(
+            'buyer.id_verification_revoked',
+            "Admin revoked ID verification for buyer: {$buyer->name} (#{$buyer->id})",
+            $buyer,
+            ['user_id' => $buyer->id]
+        );
+
+        $this->dispatch('toast', message: "{$buyer->name}'s ID verification has been revoked.", type: 'error');
+    }
+
     public function openRejectForm(int $userId): void
     {
         $this->rejectingId     = $userId;

@@ -149,6 +149,12 @@
                                             </span>
                                             Verify
                                         </button>
+                                    @elseif($buyer->id_verification_status === 'verified')
+                                        <button wire:click="unverify({{ $buyer->id }})" wire:loading.attr="disabled" wire:target="unverify({{ $buyer->id }})"
+                                                class="inline-flex items-center gap-1.5 px-3 py-1.5 bg-white border border-red-200 text-red-600 text-xs font-semibold rounded-lg hover:bg-red-50 transition-all disabled:opacity-60">
+                                            <span wire:loading.remove wire:target="unverify({{ $buyer->id }})">Revoke</span>
+                                            <span wire:loading wire:target="unverify({{ $buyer->id }})">…</span>
+                                        </button>
                                     @endif
                                 </div>
                             </td>
@@ -328,7 +334,16 @@
                     Close
                 </button>
 
-                @if($b->id_document_path && $b->id_verification_status !== 'verified')
+                @if($b->id_verification_status === 'verified')
+                    <div class="flex-1 flex justify-end gap-2">
+                        <button wire:click="unverify({{ $b->id }})"
+                                wire:loading.attr="disabled" wire:target="unverify({{ $b->id }})"
+                                class="flex items-center gap-2 px-5 py-2.5 border border-red-200 bg-white text-red-600 text-sm font-bold rounded-xl hover:bg-red-50 transition-colors disabled:opacity-60">
+                            <span wire:loading.remove wire:target="unverify({{ $b->id }})">Revoke Verification</span>
+                            <span wire:loading wire:target="unverify({{ $b->id }})">Revoking…</span>
+                        </button>
+                    </div>
+                @elseif($b->id_document_path)
                     <div class="flex-1 flex justify-end gap-2">
                         <button wire:click="openRejectForm({{ $b->id }})"
                                 class="flex items-center gap-1.5 px-4 py-2.5 border border-red-200 bg-white text-red-600 text-sm font-semibold rounded-xl hover:bg-red-50 transition-colors">

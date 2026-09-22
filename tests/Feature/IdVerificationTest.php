@@ -125,6 +125,27 @@ class IdVerificationTest extends TestCase
         $this->assertNotNull($buyer->id_verified_at);
     }
 
+    public function test_admin_can_revoke_a_verified_buyers_id(): void
+    {
+        $admin = User::factory()->create(['role' => 'admin']);
+        $buyer = User::factory()->create([
+            'role'                   => 'buyer',
+            'id_document_path'       => 'id-documents/buyer.jpg',
+            'id_verification_status' => 'verified',
+            'id_verified_at'         => now(),
+            'id_verified_by'         => $admin->id,
+        ]);
+
+        Livewire::actingAs($admin)
+            ->test(\App\Livewire\AdminBuyers::class)
+            ->call('unverify', $buyer->id);
+
+        $buyer->refresh();
+        $this->assertSame('pending', $buyer->id_verification_status);
+        $this->assertNull($buyer->id_verified_at);
+        $this->assertNull($buyer->id_verified_by);
+    }
+
     public function test_admin_rejecting_a_seller_also_rejects_their_id(): void
     {
         $admin = User::factory()->create(['role' => 'admin']);
