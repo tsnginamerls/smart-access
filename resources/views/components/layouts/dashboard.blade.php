@@ -261,10 +261,16 @@ document.addEventListener('DOMContentLoaded', () => {
 @endif
 
 // Show the loading overlay the instant a real navigation link is clicked —
-// skip anything Livewire already handles itself (wire:click pagination
-// links etc.), new-tab clicks, and non-navigating hrefs.
+// skip anything Livewire's own wire:navigate handles itself (sidebar links),
+// new-tab clicks, and non-navigating hrefs. wire:navigate links get the same
+// centered overlay via the livewire:navigate/livewire:navigated events below
+// instead of Livewire's default thin top progress bar, so every navigation
+// in the admin panel looks and feels the same.
 (function () {
     const overlay = document.getElementById('page-loading-overlay');
+    const show = () => { overlay.classList.remove('hidden'); overlay.classList.add('flex'); };
+    const hide = () => { overlay.classList.add('hidden'); overlay.classList.remove('flex'); };
+
     document.addEventListener('click', function (e) {
         const link = e.target.closest('a[href]');
         if (!link) return;
@@ -274,22 +280,19 @@ document.addEventListener('DOMContentLoaded', () => {
         const href = link.getAttribute('href');
         if (!href || href.startsWith('#') || href.startsWith('javascript:') || href.startsWith('mailto:') || href.startsWith('tel:')) return;
 
-        overlay.classList.remove('hidden');
-        overlay.classList.add('flex');
+        show();
     });
 
     document.addEventListener('submit', function (e) {
-        if (e.target instanceof HTMLFormElement) {
-            overlay.classList.remove('hidden');
-            overlay.classList.add('flex');
-        }
+        if (e.target instanceof HTMLFormElement) show();
     });
 
+    // wire:navigate lifecycle — fired for the sidebar links above.
+    document.addEventListener('livewire:navigate', show);
+    document.addEventListener('livewire:navigated', hide);
+
     // Back/forward-cache restores can leave it stuck showing — always reset on show.
-    window.addEventListener('pageshow', function () {
-        overlay.classList.add('hidden');
-        overlay.classList.remove('flex');
-    });
+    window.addEventListener('pageshow', hide);
 })();
 </script>
 </body>
