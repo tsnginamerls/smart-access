@@ -3,12 +3,15 @@
 namespace App\Http\Controllers\Web;
 
 use App\Http\Controllers\Controller;
+use App\Mail\BuyerRegistrationReceived;
+use App\Mail\SellerRegistrationReceived;
 use App\Models\Seller;
 use App\Models\SiteSetting;
 use App\Models\User;
 use App\Services\AdminTwoFactorService;
 use App\Services\AuditService;
 use App\Services\LoginLockoutService;
+use App\Services\MailNotifier;
 use App\Services\OtpService;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
@@ -204,7 +207,12 @@ class WebAuthController extends Controller
                 Seller::create(['user_id' => $user->id]);
             }
 
-            AuditService::log('auth.register', "New buyer registered: {$user->name} (phone: {$user->phone})", $user);
+            AuditService::log('auth.register', "New {$user->role} registered: {$user->name} (phone: {$user->phone})", $user);
+
+            MailNotifier::send(
+                $user->email,
+                $user->isSeller() ? new SellerRegistrationReceived($user) : new BuyerRegistrationReceived($user)
+            );
 
             Auth::login($user);
             $request->session()->regenerate();
@@ -230,6 +238,7 @@ class WebAuthController extends Controller
             $data = $request->validate([
                 'name'               => 'required|string|max:255',
                 'phone'              => 'required|string|unique:users,phone',
+                'email'              => 'nullable|email|unique:users,email',
                 'password'           => 'required|string|min:8|confirmed',
                 'business_name'      => 'required|string|max:255',
                 'bio'                => 'required|string|max:1000',
@@ -256,6 +265,7 @@ class WebAuthController extends Controller
             $user = User::create([
                 'name'             => $data['name'],
                 'phone'            => $data['phone'],
+                'email'            => $data['email'] ?? null,
                 'password'         => $data['password'],
                 'role'             => 'seller',
                 'avatar'           => $request->hasFile('avatar')
@@ -292,6 +302,8 @@ class WebAuthController extends Controller
             ]);
 
             AuditService::log('auth.register', "New seller registered: {$user->name} (phone: {$user->phone})", $user);
+
+            MailNotifier::send($user->email, new SellerRegistrationReceived($user));
 
             Auth::login($user);
             $request->session()->regenerate();

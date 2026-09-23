@@ -41,6 +41,7 @@ return [
     'tab_rider' => 'Rider',
     'email_optional' => 'Email',
     'optional' => '(opsyonal)',
+    'registration_email_hint' => 'Ipadala namo dinhi ang mga update sa rehistro ug pag-apruba, kung gihatag.',
     'create_account_btn' => 'Paghimo og account',
 
     // ── Rider register page ──

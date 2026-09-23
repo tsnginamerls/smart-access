@@ -41,6 +41,7 @@ return [
     'tab_rider' => 'Rider',
     'email_optional' => 'Email',
     'optional' => '(optional)',
+    'registration_email_hint' => "We'll send registration and approval updates here, if provided.",
     'create_account_btn' => 'Create account',
 
     // ── Rider register page ──

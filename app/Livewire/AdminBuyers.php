@@ -2,8 +2,11 @@
 
 namespace App\Livewire;
 
+use App\Mail\BuyerIdRejected;
+use App\Mail\BuyerIdVerified;
 use App\Models\User;
 use App\Services\AuditService;
+use App\Services\MailNotifier;
 use Illuminate\Support\Facades\Auth;
 use Livewire\Component;
 use Livewire\WithPagination;
@@ -57,6 +60,8 @@ class AdminBuyers extends Component
             ['user_id' => $buyer->id]
         );
 
+        MailNotifier::send($buyer->email, new BuyerIdVerified($buyer));
+
         $this->dispatch('toast', message: "✓ {$buyer->name}'s ID has been verified.", type: 'success');
     }
 
@@ -102,6 +107,8 @@ class AdminBuyers extends Component
             $buyer,
             ['user_id' => $buyer->id, 'reason' => $this->rejectionReason]
         );
+
+        MailNotifier::send($buyer->email, new BuyerIdRejected($buyer, $this->rejectionReason));
 
         $this->showRejectForm  = false;
         $this->rejectionReason = '';

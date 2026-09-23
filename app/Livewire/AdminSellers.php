@@ -2,8 +2,11 @@
 
 namespace App\Livewire;
 
+use App\Mail\SellerAccountApproved;
+use App\Mail\SellerAccountRejected;
 use App\Models\Seller;
 use App\Services\AuditService;
+use App\Services\MailNotifier;
 use App\Services\SmsService;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\Response;
@@ -110,6 +113,8 @@ class AdminSellers extends Component
             );
         }
 
+        MailNotifier::send($seller->user->email, new SellerAccountRejected($seller->user, $this->rejectionReason));
+
         $this->showRejectForm  = false;
         $this->rejectionReason = '';
         $this->rejectingId     = null;
@@ -154,6 +159,8 @@ class AdminSellers extends Component
                 'Congratulations! Your Smart Market seller application has been approved. You can now start listing products.'
             );
         }
+
+        MailNotifier::send($seller->user->email, new SellerAccountApproved($seller->user));
     }
 
     /**
