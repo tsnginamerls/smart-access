@@ -76,7 +76,30 @@
                 </button>
             @endif
         </div>
+
+        <button wire:click="exportCsv"
+                class="inline-flex items-center gap-1.5 px-3.5 py-2 bg-white border border-stone-200 text-stone-600 text-sm font-medium rounded-xl hover:bg-stone-50 hover:border-stone-300 transition-all shadow-sm">
+            <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 16v2a2 2 0 002 2h12a2 2 0 002-2v-2M7 10l5 5 5-5M12 15V3"/></svg>
+            Export
+        </button>
     </div>
+
+    {{-- Bulk approve bar — pending tab only, appears once at least one row is checked --}}
+    @if($filter === 'pending' && count($selected) > 0)
+        <div class="flex items-center gap-3 bg-stone-900 text-white rounded-xl px-4 py-3 mb-4 shadow-sm">
+            <span class="text-sm font-semibold">{{ count($selected) }} selected</span>
+            <div class="flex-1"></div>
+            <button wire:click="$set('selected', [])" class="text-xs font-medium text-stone-300 hover:text-white transition-colors">
+                Clear
+            </button>
+            <button wire:click="bulkApprove" wire:loading.attr="disabled" wire:target="bulkApprove"
+                    wire:confirm="Approve all {{ count($selected) }} selected sellers? Any with incomplete documents will be skipped."
+                    class="inline-flex items-center gap-1.5 px-4 py-1.5 bg-emerald-600 text-white text-xs font-semibold rounded-lg hover:bg-emerald-700 transition-all disabled:opacity-60">
+                <span wire:loading.remove wire:target="bulkApprove">Approve Selected</span>
+                <span wire:loading wire:target="bulkApprove">Approving…</span>
+            </button>
+        </div>
+    @endif
 
     {{-- Table --}}
     <div class="bg-white rounded-2xl border border-stone-200 shadow-sm overflow-hidden">
@@ -84,8 +107,18 @@
             <table class="w-full text-sm min-w-[640px]">
                 <thead>
                     <tr class="border-b border-stone-100 bg-stone-50/80">
+                        @if($filter === 'pending')
+                            <th class="pl-5 pr-2 py-3.5 w-8">
+                                <input type="checkbox"
+                                       x-data
+                                       @click="$wire.selected = $event.target.checked ? {{ $sellers->pluck('id')->toJson() }} : []"
+                                       :checked="{{ count($selected) > 0 && count($selected) === $sellers->count() ? 'true' : 'false' }}"
+                                       class="w-[16px] h-[16px] rounded border-stone-300 text-orange-600 focus:ring-orange-400 focus:ring-offset-0">
+                            </th>
+                        @endif
                         <th class="px-5 py-3.5 text-left text-[11px] font-bold text-stone-400 uppercase tracking-wider">Seller</th>
                         <th class="px-5 py-3.5 text-left text-[11px] font-bold text-stone-400 uppercase tracking-wider">Business</th>
+                        <th class="px-5 py-3.5 text-left text-[11px] font-bold text-stone-400 uppercase tracking-wider hidden lg:table-cell">Docs</th>
                         <th class="px-5 py-3.5 text-left text-[11px] font-bold text-stone-400 uppercase tracking-wider hidden lg:table-cell">Joined</th>
                         <th class="px-5 py-3.5 text-left text-[11px] font-bold text-stone-400 uppercase tracking-wider">Status</th>
                         <th class="px-5 py-3.5 text-right text-[11px] font-bold text-stone-400 uppercase tracking-wider">Actions</th>
@@ -93,7 +126,14 @@
                 </thead>
                 <tbody class="divide-y divide-stone-50">
                     @forelse($sellers as $seller)
+                        @php $docCount = $seller->verificationDocumentsSubmittedCount(); @endphp
                         <tr class="hover:bg-orange-50/30 transition-colors group">
+                            @if($filter === 'pending')
+                                <td class="pl-5 pr-2 py-4">
+                                    <input type="checkbox" wire:model.live="selected" value="{{ $seller->id }}"
+                                           class="w-[16px] h-[16px] rounded border-stone-300 text-orange-600 focus:ring-orange-400 focus:ring-offset-0">
+                                </td>
+                            @endif
                             <td class="px-5 py-4">
                                 <div class="flex items-center gap-3">
                                     <div class="w-9 h-9 rounded-full bg-gradient-to-br from-stone-700 to-stone-900 flex items-center justify-center text-white font-bold text-sm shrink-0">
@@ -107,6 +147,15 @@
                             </td>
                             <td class="px-5 py-4">
                                 <p class="font-medium text-stone-700">{{ $seller->business_name ?? '—' }}</p>
+                                @if(!$seller->lgu_verified && !$seller->rejection_reason)
+                                    <p class="text-[11px] text-stone-400 mt-0.5">Waiting {{ $seller->created_at->diffInDays(now()) }}d</p>
+                                @endif
+                            </td>
+                            <td class="px-5 py-4 hidden lg:table-cell">
+                                <span class="inline-flex items-center gap-1 text-[11px] font-semibold px-2 py-1 rounded-md
+                                             {{ $docCount === \App\Models\Seller::VERIFICATION_DOCUMENT_TOTAL ? 'bg-emerald-50 text-emerald-700' : 'bg-amber-50 text-amber-700' }}">
+                                    {{ $docCount }}/{{ \App\Models\Seller::VERIFICATION_DOCUMENT_TOTAL }}
+                                </span>
                             </td>
                             <td class="px-5 py-4 hidden lg:table-cell">
                                 <span class="text-xs text-stone-400">{{ $seller->created_at->format('M d, Y') }}</span>
@@ -159,7 +208,7 @@
                         </tr>
                     @empty
                         <tr>
-                            <td colspan="5" class="px-5 py-20 text-center">
+                            <td colspan="{{ $filter === 'pending' ? 7 : 6 }}" class="px-5 py-20 text-center">
                                 <div class="w-14 h-14 bg-stone-100 rounded-2xl flex items-center justify-center mx-auto mb-3">
                                     <svg class="w-7 h-7 text-stone-300" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5" d="M17 20h5v-2a3 3 0 00-5.356-1.857M17 20H7m10 0v-2c0-.656-.126-1.283-.356-1.857M7 20H2v-2a3 3 0 015.356-1.857M7 20v-2c0-.656.126-1.283.356-1.857m0 0a5.002 5.002 0 019.288 0M15 7a3 3 0 11-6 0 3 3 0 016 0z"/></svg>
                                 </div>
@@ -358,7 +407,14 @@
 
                 {{-- ── Section 4: Documents ── --}}
                 <div class="px-6 pt-5 pb-4">
-                    <p class="text-[10px] font-bold text-stone-400 uppercase tracking-widest mb-3">Accreditation Documents</p>
+                    <div class="flex items-center justify-between mb-3">
+                        <p class="text-[10px] font-bold text-stone-400 uppercase tracking-widest">Accreditation Documents</p>
+                        @php $docCount = $s->verificationDocumentsSubmittedCount(); @endphp
+                        <span class="text-[11px] font-semibold px-2 py-0.5 rounded-md
+                                     {{ $docCount === \App\Models\Seller::VERIFICATION_DOCUMENT_TOTAL ? 'bg-emerald-50 text-emerald-700' : 'bg-amber-50 text-amber-700' }}">
+                            {{ $docCount }}/{{ \App\Models\Seller::VERIFICATION_DOCUMENT_TOTAL }} submitted
+                        </span>
+                    </div>
 
                     @php $hasAnyDoc = collect($docs)->contains(fn($d) => !empty($d['path'])); @endphp
 
@@ -423,6 +479,18 @@
                                 <p class="text-sm font-bold text-emerald-800">{{ $s->verified_at?->format('M d, Y') ?? '—' }}</p>
                             </div>
                         </div>
+                    </div>
+                @endif
+
+                {{-- ── Incomplete-documents warning ── --}}
+                @if(!$s->lgu_verified && !$s->hasAllVerificationDocuments())
+                    <div class="mx-6 mb-4 bg-amber-50 border border-amber-200 rounded-xl px-4 py-3 flex items-start gap-2.5">
+                        <svg class="w-4 h-4 text-amber-500 mt-0.5 shrink-0" fill="currentColor" viewBox="0 0 20 20">
+                            <path fill-rule="evenodd" d="M8.257 3.099c.765-1.36 2.722-1.36 3.486 0l5.58 9.92c.75 1.334-.213 2.98-1.742 2.98H4.42c-1.53 0-2.493-1.646-1.743-2.98l5.58-9.92zM11 13a1 1 0 11-2 0 1 1 0 012 0zm-1-8a1 1 0 00-1 1v3a1 1 0 002 0V6a1 1 0 00-1-1z" clip-rule="evenodd"/>
+                        </svg>
+                        <p class="text-xs text-amber-800 leading-relaxed">
+                            Missing {{ \App\Models\Seller::VERIFICATION_DOCUMENT_TOTAL - $s->verificationDocumentsSubmittedCount() }} of {{ \App\Models\Seller::VERIFICATION_DOCUMENT_TOTAL }} required documents. You can still approve, but consider asking for the missing files first.
+                        </p>
                     </div>
                 @endif
 

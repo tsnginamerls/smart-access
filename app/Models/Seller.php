@@ -90,6 +90,25 @@ class Seller extends Model
         return $this->latitude !== null && $this->longitude !== null;
     }
 
+    /** The 4 documents an LGU admin checks during seller review. */
+    public const VERIFICATION_DOCUMENT_TOTAL = 4;
+
+    /** How many of the 4 verification documents this seller has actually submitted. */
+    public function verificationDocumentsSubmittedCount(): int
+    {
+        return collect([
+            $this->dti_cert_path,
+            $this->sanitary_permit_path,
+            $this->barangay_clearance_path,
+            $this->user?->id_document_path,
+        ])->filter()->count();
+    }
+
+    public function hasAllVerificationDocuments(): bool
+    {
+        return $this->verificationDocumentsSubmittedCount() === self::VERIFICATION_DOCUMENT_TOTAL;
+    }
+
     public function growthScore(): int
     {
         $totalOrders    = $this->orderItems()->count();
