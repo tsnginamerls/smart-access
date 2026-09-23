@@ -1,5 +1,6 @@
 <?php
 
+use App\Http\Controllers\Admin\AdminBackupController;
 use App\Http\Controllers\Admin\AdminDocumentController;
 use App\Http\Controllers\Api\ProductController;
 use App\Http\Controllers\Web\AdminSettingsController;
@@ -116,6 +117,8 @@ Route::middleware('auth')->group(function () {
         Route::get('/audit-log', fn () => view('admin.audit-log'))->name('audit-log');
         Route::get('/settings', fn () => view('admin.settings'))->name('settings');
         Route::post('/settings/logo', [AdminSettingsController::class, 'uploadLogo'])->name('settings.logo.upload');
+        Route::get('/backups', fn () => view('admin.backups'))->name('backups');
+        Route::get('/backups/{filename}/download', [AdminBackupController::class, 'download'])->name('backups.download');
         Route::get('/system-health', fn () => view('admin.system-health'))->name('system-health');
         Route::get('/error-logs', fn () => view('admin.error-logs'))->name('error-logs');
     });
