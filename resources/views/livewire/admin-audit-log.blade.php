@@ -79,7 +79,7 @@
                                 @php
                                     $actionColor = match(true) {
                                         str_contains($log->action, 'approved') => 'bg-emerald-100 text-emerald-700',
-                                        str_contains($log->action, 'rejected') || str_contains($log->action, 'revoked') => 'bg-red-100 text-red-700',
+                                        str_contains($log->action, 'rejected') || str_contains($log->action, 'revoked') || str_contains($log->action, 'deleted') => 'bg-red-100 text-red-700',
                                         str_contains($log->action, 'completed') => 'bg-violet-100 text-violet-700',
                                         str_contains($log->action, 'ready') => 'bg-green-100 text-green-700',
                                         str_contains($log->action, 'login') => 'bg-blue-100 text-blue-700',

@@ -54,6 +54,12 @@
                                            {{ $product->featured ? 'bg-amber-50 border-amber-200 text-amber-700' : 'border-stone-200 text-stone-400 hover:border-stone-300' }}">
                                 ★ {{ $product->featured ? 'Featured' : 'Feature' }}
                             </button>
+                            <button wire:click="delete({{ $product->id }})"
+                                    wire:confirm="Remove &quot;{{ $product->name_en }}&quot; from the marketplace?"
+                                    wire:loading.attr="disabled" wire:target="delete({{ $product->id }})"
+                                    class="text-[10px] font-semibold px-1.5 py-0.5 rounded-md border border-red-200 text-red-600 disabled:opacity-60">
+                                Delete
+                            </button>
                         </div>
                     </div>
                 </div>
@@ -79,6 +85,7 @@
                         <th class="px-5 py-3 text-center text-[11px] font-semibold text-stone-500 uppercase tracking-wider">Stock</th>
                         <th class="px-5 py-3 text-center text-[11px] font-semibold text-stone-500 uppercase tracking-wider">Seal</th>
                         <th class="px-5 py-3 text-center text-[11px] font-semibold text-stone-500 uppercase tracking-wider">Featured</th>
+                        <th class="px-5 py-3 text-right text-[11px] font-semibold text-stone-500 uppercase tracking-wider">Actions</th>
                     </tr>
                 </thead>
                 <tbody class="divide-y divide-stone-100">
@@ -137,10 +144,20 @@
                                     {{ $product->featured ? 'Featured' : 'Feature' }}
                                 </button>
                             </td>
+                            <td class="px-5 py-3.5 text-right">
+                                <button wire:click="delete({{ $product->id }})"
+                                        wire:confirm="Remove &quot;{{ $product->name_en }}&quot; from the marketplace? The seller's other listings are unaffected."
+                                        wire:loading.attr="disabled" wire:target="delete({{ $product->id }})"
+                                        class="inline-flex items-center gap-1 text-xs px-3 py-1.5 rounded-lg border border-red-200 text-red-600 font-medium hover:bg-red-50 transition-all disabled:opacity-60">
+                                    <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16"/></svg>
+                                    <span wire:loading.remove wire:target="delete({{ $product->id }})">Delete</span>
+                                    <span wire:loading wire:target="delete({{ $product->id }})">…</span>
+                                </button>
+                            </td>
                         </tr>
                     @empty
                         <tr>
-                            <td colspan="6" class="px-5 py-16 text-center">
+                            <td colspan="7" class="px-5 py-16 text-center">
                                 <div class="w-12 h-12 bg-stone-100 rounded-full flex items-center justify-center mx-auto mb-3">
                                     <svg class="w-6 h-6 text-stone-400" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5" d="M20 7l-8-4-8 4m16 0l-8 4m8-4v10l-8 4m0-10L4 7m8 4v10M4 7v10l8 4"/></svg>
                                 </div>

@@ -3,6 +3,7 @@
 namespace App\Livewire;
 
 use App\Models\Product;
+use App\Services\AuditService;
 use Livewire\Component;
 use Livewire\WithPagination;
 
@@ -16,6 +17,30 @@ class AdminProducts extends Component
     {
         $product = Product::findOrFail($productId);
         $product->update(['featured' => ! $product->featured]);
+    }
+
+    /**
+     * Soft-deletes the listing (Product uses SoftDeletes, so this doesn't
+     * touch existing order history that references it) and records who did
+     * it and whose listing it was — this is an admin acting on another
+     * seller's data, the same accountability bar as seller approve/reject.
+     */
+    public function delete(int $productId): void
+    {
+        $product = Product::with('seller.user')->findOrFail($productId);
+        $name = $product->name_en;
+        $sellerName = $product->seller?->user?->name ?? 'unknown seller';
+
+        $product->delete();
+
+        AuditService::log(
+            'product.deleted',
+            "Admin removed product listing: {$name} (seller: {$sellerName})",
+            $product,
+            ['product_id' => $productId, 'product_name' => $name, 'seller_name' => $sellerName]
+        );
+
+        $this->dispatch('toast', message: "\"{$name}\" has been removed.", type: 'warning');
     }
 
     public function render()
