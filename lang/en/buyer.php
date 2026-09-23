@@ -42,6 +42,7 @@ return [
     'no_orders_yet' => 'No orders yet',
     'purchase_history_hint' => 'Your purchase history will appear here',
     'recommended_for_you' => 'Recommended for You',
+    'recommended_badge' => 'For You',
 
     // ── Orders list ──
     'my_orders_heading' => 'My Orders',

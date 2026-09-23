@@ -42,6 +42,7 @@ return [
     'no_orders_yet' => "Wala pa'y order",
     'purchase_history_hint' => 'Makita dinhi ang imong history sa pagpamalit',
     'recommended_for_you' => 'Girekomenda Para Nimo',
+    'recommended_badge' => 'Para Nimo',
 
     // ── Orders list ──
     'my_orders_heading' => 'Akong mga Order',

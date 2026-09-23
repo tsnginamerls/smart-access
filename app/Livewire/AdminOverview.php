@@ -24,22 +24,47 @@ class AdminOverview extends Component
      */
     public function render()
     {
-        $stats = Cache::remember('admin_overview:dashboard', now()->addMinutes(2), function () {
+        $cached = Cache::remember('admin_overview:dashboard', now()->addMinutes(2), function () {
+            // 7-day revenue trend for the hero mini-chart — one query, grouped
+            // in PHP (same portable-across-Postgres/MySQL approach used by
+            // AdminAnalytics, rather than a DB-specific date-format function).
+            // The result is a plain array (via ->values()->all()), not
+            // Eloquent models, so it's safe to cache — see AdminAnalytics'
+            // note on why hydrated models can't go through this cache store.
+            $since = now()->subDays(6)->startOfDay();
+            $dailyRevenue = Order::where('status', 'completed')
+                ->where('completed_at', '>=', $since)
+                ->get(['completed_at', 'total'])
+                ->groupBy(fn ($order) => $order->completed_at->format('Y-m-d'))
+                ->map(fn ($orders) => (float) $orders->sum('total'));
+
+            $revenueTrend = collect(range(6, 0))->map(function ($i) use ($dailyRevenue) {
+                $date = now()->subDays($i);
+                return [
+                    'label'   => $date->format('D'),
+                    'revenue' => (float) ($dailyRevenue[$date->format('Y-m-d')] ?? 0),
+                ];
+            })->values()->all();
+
             return [
-                'total_sellers'    => Seller::count(),
-                'verified_sellers' => Seller::where('lgu_verified', true)->count(),
-                'pending_sellers'  => Seller::where('lgu_verified', false)->count(),
-                'total_buyers'     => User::where('role', 'buyer')->count(),
-                'total_products'   => Product::where('active', true)->count(),
-                'total_orders'     => Order::count(),
-                'completed_orders' => Order::where('status', 'completed')->count(),
-                'pending_orders'   => Order::where('status', 'pending')->count(),
-                'total_revenue'    => Order::where('status', 'completed')->sum('total'),
+                'stats' => [
+                    'total_sellers'    => Seller::count(),
+                    'verified_sellers' => Seller::where('lgu_verified', true)->count(),
+                    'pending_sellers'  => Seller::where('lgu_verified', false)->count(),
+                    'total_buyers'     => User::where('role', 'buyer')->count(),
+                    'total_products'   => Product::where('active', true)->count(),
+                    'total_orders'     => Order::count(),
+                    'completed_orders' => Order::where('status', 'completed')->count(),
+                    'pending_orders'   => Order::where('status', 'pending')->count(),
+                    'total_revenue'    => Order::where('status', 'completed')->sum('total'),
+                ],
+                'revenueTrend' => $revenueTrend,
             ];
         });
 
         return view('livewire.admin-overview', [
-            'stats' => $stats,
+            'stats'        => $cached['stats'],
+            'revenueTrend' => collect($cached['revenueTrend']),
             'recentSellers' => Seller::with('user')
                 ->where('lgu_verified', false)->latest()->take(5)->get(),
         ]);

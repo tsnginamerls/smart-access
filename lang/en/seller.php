@@ -24,6 +24,7 @@ return [
     'awaiting_lgu_verification' => 'Awaiting LGU Verification',
     'awaiting_lgu_verification_body' => 'Your account is pending verification. Products will be visible to buyers once approved by the LGU.',
     'lgu_verified_banner' => 'LGU Verified — your products are live and visible to buyers',
+    'lgu_verified_badge' => 'LGU Verified',
     'production_capacity' => 'Production Capacity',
     'production_capacity_sub' => 'Let buyers know if you can take new orders.',
     'capacity_available' => 'Available',

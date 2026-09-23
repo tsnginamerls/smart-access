@@ -24,6 +24,7 @@ return [
     'awaiting_lgu_verification' => 'Naghulat sa LGU Verification',
     'awaiting_lgu_verification_body' => 'Naghulat pa og verification ang imong akawnt. Makita sa mga mamalitay ang imong mga produkto human na-aprobahan sa LGU.',
     'lgu_verified_banner' => 'LGU Verified — buhi na ug makita sa mga mamalitay ang imong mga produkto',
+    'lgu_verified_badge' => 'LGU Verified',
     'production_capacity' => 'Kapasidad sa Produksyon',
     'production_capacity_sub' => 'Ipahibalo sa mga mamalitay kon makadawat ka pa ba og bag-ong order.',
     'capacity_available' => 'Available',

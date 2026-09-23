@@ -125,9 +125,16 @@
     @if(!$topProducts->isEmpty() || $revenueTimeline->sum('revenue') > 0)
         <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.0/dist/chart.umd.min.js"></script>
         <script>
-        window.addEventListener('load', function () {
+        // livewire:navigated (not window 'load') so these charts also
+        // re-initialize after a wire:navigate soft transition, not just a
+        // hard page load — the sidebar nav uses wire:navigate, which never
+        // fires a fresh 'load' event. Chart.getChart(...)?.destroy() guards
+        // against "canvas already in use" if morphdom ever reuses the same
+        // canvas element instead of creating a fresh one.
+        document.addEventListener('livewire:navigated', function () {
             const revCtx = document.getElementById('revenueChart');
             if (revCtx) {
+                Chart.getChart(revCtx)?.destroy();
                 new Chart(revCtx, {
                     type: 'line',
                     data: {
@@ -179,6 +186,7 @@
 
             const barCtx = document.getElementById('topProductsChart');
             if (barCtx) {
+                Chart.getChart(barCtx)?.destroy();
                 new Chart(barCtx, {
                     type: 'bar',
                     data: {
@@ -217,6 +225,7 @@
             if (dCtx) {
                 const v = {{ $stats['verified_sellers'] ?? 0 }};
                 const p = {{ $stats['pending_sellers'] ?? 0 }};
+                Chart.getChart(dCtx)?.destroy();
                 new Chart(dCtx, {
                     type: 'doughnut',
                     data: {
