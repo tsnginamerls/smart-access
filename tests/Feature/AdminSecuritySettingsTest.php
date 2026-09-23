@@ -83,6 +83,32 @@ class AdminSecuritySettingsTest extends TestCase
         $this->assertSame('Asia/Tokyo', date_default_timezone_get());
     }
 
+    /**
+     * Regression: a stray .env value of MAIL_SCHEME=tls made every real SMTP
+     * send fail outright ("the tls scheme is not supported") because Symfony
+     * Mailer only accepts "smtp" or "smtps" as a transport scheme, never the
+     * literal word "tls". Admin-configured SMTP must set a valid scheme
+     * itself and never depend on whatever .env happens to have.
+     */
+    public function test_system_config_service_sets_a_valid_scheme_for_port_587(): void
+    {
+        config(['mail.mailers.smtp.scheme' => 'tls']); // simulate the bad .env value
+        SiteSetting::current()->update(['smtp_host' => 'smtp.gmail.com', 'smtp_port' => 587]);
+
+        SystemConfigService::apply();
+
+        $this->assertSame('smtp', config('mail.mailers.smtp.scheme'));
+    }
+
+    public function test_system_config_service_sets_smtps_for_port_465(): void
+    {
+        SiteSetting::current()->update(['smtp_host' => 'smtp.gmail.com', 'smtp_port' => 465]);
+
+        SystemConfigService::apply();
+
+        $this->assertSame('smtps', config('mail.mailers.smtp.scheme'));
+    }
+
     // ---- Login lockout ----
 
     public function test_a_login_is_locked_out_after_the_configured_number_of_failed_attempts(): void

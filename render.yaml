@@ -96,8 +96,13 @@ services:
         value: smtp.gmail.com
       - key: MAIL_PORT
         value: 587
-      - key: MAIL_ENCRYPTION
-        value: tls
+      # config/mail.php reads MAIL_SCHEME, not MAIL_ENCRYPTION (that key
+      # doesn't exist in Laravel's mail config since the switch to Symfony
+      # Mailer) — "smtp" is correct for port 587's STARTTLS, "smtps" for
+      # port 465's implicit TLS. This was previously the literal word "tls",
+      # which Symfony Mailer rejects outright ("scheme not supported").
+      - key: MAIL_SCHEME
+        value: smtp
       - key: MAIL_FROM_NAME
         value: "Smart Market"
       - key: MAIL_FROM_ADDRESS
