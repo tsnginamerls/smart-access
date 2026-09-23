@@ -32,7 +32,7 @@
     @endif
     @foreach($group['links'] as $link)
         @php $active = request()->routeIs($link['route']); @endphp
-        <a href="{{ route($link['route']) }}"
+        <a href="{{ route($link['route']) }}" wire:navigate
            class="flex items-center gap-3 px-3 py-2.5 rounded-xl text-sm font-medium transition-all duration-150
                   {{ $active
                       ? 'bg-orange-600 text-white shadow-sm'

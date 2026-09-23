@@ -17,7 +17,7 @@ $navLinks = [
 <x-layouts.dashboard title="Admin Dashboard">
     <x-slot:sidebar>
         @foreach($navLinks as $link)
-            <a href="{{ route($link['route']) }}"
+            <a href="{{ route($link['route']) }}" wire:navigate
                class="flex items-center gap-3 px-3 py-2 rounded-xl text-sm transition-colors
                       {{ $link['active']
                           ? 'bg-stone-800 text-white font-semibold'
