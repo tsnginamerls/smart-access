@@ -311,13 +311,17 @@
                 </div>
                 <div>
                     <label class="block text-sm font-medium text-stone-700 mb-1.5">Username (Email)</label>
-                    <input wire:model="smtp_username" type="text" placeholder="you@gmail.com"
+                    {{-- autocomplete="off" (+ new-password below) stops the browser from
+                         treating this text-field-then-password-field pair as a login form
+                         and autofilling a saved credential (e.g. a demo account's password)
+                         into these unrelated SMTP config fields. --}}
+                    <input wire:model="smtp_username" type="text" placeholder="you@gmail.com" autocomplete="off"
                            class="w-full border border-stone-300 rounded-xl px-4 py-2.5 text-sm focus:outline-none focus:ring-2 focus:ring-orange-400 focus:border-transparent">
                     @error('smtp_username')<p class="text-red-500 text-xs mt-1">{{ $message }}</p>@enderror
                 </div>
                 <div>
                     <label class="block text-sm font-medium text-stone-700 mb-1.5">Password / App Password</label>
-                    <input wire:model="smtp_password" type="password" placeholder="Leave blank to keep current password"
+                    <input wire:model="smtp_password" type="password" placeholder="Leave blank to keep current password" autocomplete="new-password"
                            class="w-full border border-stone-300 rounded-xl px-4 py-2.5 text-sm focus:outline-none focus:ring-2 focus:ring-orange-400 focus:border-transparent">
                     @error('smtp_password')<p class="text-red-500 text-xs mt-1">{{ $message }}</p>@enderror
                 </div>
