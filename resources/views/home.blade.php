@@ -26,7 +26,7 @@
             <div class="max-w-lg">
 
                 {{-- Location badge --}}
-                <span class="inline-flex items-center gap-2 bg-white/15 text-white/90 text-xs font-semibold px-4 py-2 rounded-full mb-6 backdrop-blur-sm border border-white/20">
+                <span class="reveal inline-flex items-center gap-2 bg-white/15 text-white/90 text-xs font-semibold px-4 py-2 rounded-full mb-6 backdrop-blur-sm border border-white/20">
                     <span>🇵🇭</span>
                     Carrascal · Cantilan · Madrid · Carmen · Lanuza, Surigao del Sur
                 </span>
@@ -105,10 +105,10 @@
                 </h2>
                 <p class="text-stone-500 text-sm mt-1">{{ __('home.trending_subtitle') }}</p>
             </div>
-            <div class="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-6 gap-3">
+            <div class="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-6 gap-3 reveal-grid">
                 @foreach($trending as $p)
                     <a href="{{ route('products.show', $p) }}"
-                       class="bg-white rounded-xl border border-stone-200 overflow-hidden hover:shadow-md hover:-translate-y-0.5 transition-all group">
+                       class="reveal bg-white rounded-xl border border-stone-200 overflow-hidden hover:shadow-md hover:-translate-y-0.5 transition-all group">
                         @if($p->thumbnail)
                             <img src="{{ storage_url($p->thumbnail) }}" class="w-full aspect-square object-cover group-hover:scale-105 transition-transform duration-300" loading="lazy" decoding="async">
                         @else
@@ -129,10 +129,10 @@
         <template x-if="items.length > 0">
             <div class="pb-12">
                 <h2 class="text-xl font-bold text-stone-800 mb-5">{{ __('home.recently_viewed') }}</h2>
-                <div class="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-6 gap-3">
+                <div class="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-6 gap-3 reveal-grid">
                     <template x-for="p in items" :key="p.id">
                         <a :href="'/products/' + p.id"
-                           class="bg-white rounded-xl border border-stone-200 overflow-hidden hover:shadow-md hover:-translate-y-0.5 transition-all group">
+                           class="reveal bg-white rounded-xl border border-stone-200 overflow-hidden hover:shadow-md hover:-translate-y-0.5 transition-all group">
                             <template x-if="p.thumbnail">
                                 <img :src="'/storage/' + p.thumbnail" class="w-full aspect-square object-cover group-hover:scale-105 transition-transform duration-300" loading="lazy" decoding="async">
                             </template>
@@ -163,13 +163,13 @@
                     <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5l7 7-7 7"/></svg>
                 </a>
             </div>
-            <div class="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 gap-4">
+            <div class="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 gap-4 reveal-grid">
                 @foreach(\App\Models\Category::where('active', true)->withCount('products')->get() as $cat)
                     @php
                         $sample = $cat->products()->whereNotNull('thumbnail')->latest()->first();
                     @endphp
                     <a href="{{ route('catalog') }}?categoryId={{ $cat->id }}"
-                       class="group relative rounded-2xl overflow-hidden shadow-sm hover:shadow-xl transition-all duration-300 active:scale-[0.98]"
+                       class="reveal group relative rounded-2xl overflow-hidden shadow-sm hover:shadow-xl transition-all duration-300 active:scale-[0.98]"
                        style="aspect-ratio: 4/3;">
                         {{-- Background image or gradient fallback --}}
                         @if($sample?->thumbnail)

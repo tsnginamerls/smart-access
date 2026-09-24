@@ -125,9 +125,9 @@
                 @endif
             </div>
         @else
-            <div class="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-4">
+            <div class="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-4 reveal-grid">
                 @foreach($products as $product)
-                    <div class="bg-white rounded-2xl border border-stone-200 shadow-sm overflow-hidden hover:shadow-md hover:-translate-y-0.5 transition-all duration-200 group relative">
+                    <div class="reveal bg-white rounded-2xl border border-stone-200 shadow-sm overflow-hidden hover:shadow-md hover:-translate-y-0.5 transition-all duration-200 group relative">
                         <a href="{{ route('products.show', $product) }}" class="block">
                         <div class="relative overflow-hidden">
                             @if($product->thumbnail)

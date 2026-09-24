@@ -15,8 +15,8 @@
                     </svg>
                     <span class="text-green-200 text-sm font-semibold uppercase tracking-wide">Harvest Calendar</span>
                 </div>
-                <h1 class="text-2xl font-extrabold mb-1">What's In Season?</h1>
-                <p class="text-green-200 text-sm max-w-md">Track seasonal availability of local products from CarCanMadCarLan farmers. Set alerts so you never miss harvest time.</p>
+                <h1 class="reveal text-2xl font-extrabold mb-1">What's In Season?</h1>
+                <p class="reveal text-green-200 text-sm max-w-md">Track seasonal availability of local products from CarCanMadCarLan farmers. Set alerts so you never miss harvest time.</p>
             </div>
             <div class="bg-white/15 backdrop-blur rounded-xl px-4 py-3 text-center shrink-0">
                 <p class="text-green-200 text-xs font-semibold uppercase tracking-wide mb-1">Viewing</p>

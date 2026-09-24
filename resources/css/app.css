@@ -52,3 +52,45 @@ body {
 input:-webkit-autofill {
     animation-name: autofill-detect;
 }
+
+/* Scroll-triggered reveals (landing page, product grids): opt in an element
+   with .reveal, resources/js/scroll-reveal.js adds .reveal-visible once it
+   scrolls into view. Uses the `animation` mechanism rather than `transition`
+   deliberately — several of these cards already have Tailwind's
+   `transition-all` for their hover effect, and a `transition` shorthand here
+   would silently overwrite that (transition-property/-duration aren't
+   merged across rules, the later one in the cascade wins outright).
+   `animation` is a separate mechanism that can't collide with it.
+   .reveal-grid's direct children stagger via nth-child (animation-delay
+   only, set as its own longhand so it composes with the rule below rather
+   than resetting it) so Blade @foreach, Alpine x-for and Livewire-rendered
+   grids all get the same cascading effect with zero per-item JS/Blade
+   bookkeeping. Reduced-motion users see everything already in place — no
+   dependency on JS behavior. */
+.reveal {
+    opacity: 0;
+    transform: translateY(24px);
+}
+.reveal-visible {
+    animation-name: reveal-in;
+    animation-duration: .6s;
+    animation-timing-function: ease-out;
+    animation-fill-mode: forwards;
+}
+@keyframes reveal-in {
+    from { opacity: 0; transform: translateY(24px); }
+    to   { opacity: 1; transform: translateY(0); }
+}
+.reveal-grid > .reveal:nth-child(1) { animation-delay: 0ms; }
+.reveal-grid > .reveal:nth-child(2) { animation-delay: 60ms; }
+.reveal-grid > .reveal:nth-child(3) { animation-delay: 120ms; }
+.reveal-grid > .reveal:nth-child(4) { animation-delay: 180ms; }
+.reveal-grid > .reveal:nth-child(5) { animation-delay: 240ms; }
+.reveal-grid > .reveal:nth-child(6) { animation-delay: 300ms; }
+.reveal-grid > .reveal:nth-child(7) { animation-delay: 360ms; }
+.reveal-grid > .reveal:nth-child(8) { animation-delay: 420ms; }
+.reveal-grid > .reveal:nth-child(n+9) { animation-delay: 480ms; }
+@media (prefers-reduced-motion: reduce) {
+    .reveal { opacity: 1; transform: none; }
+    .reveal-visible { animation: none; }
+}
