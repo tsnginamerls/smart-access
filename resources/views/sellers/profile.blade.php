@@ -113,14 +113,14 @@
 
                     {{-- Growth Score --}}
                     <div class="shrink-0 text-center">
-                        <div class="relative w-20 h-20 mx-auto mb-1">
+                        <div class="relative w-20 h-20 mx-auto mb-1" x-ref="growthRing"
+                             x-effect="data && window.animateGrowthRing($refs.growthRing, data.growth_score)">
                             <svg class="w-20 h-20 -rotate-90" viewBox="0 0 80 80">
                                 <circle cx="40" cy="40" r="34" fill="none" stroke="#e7e5e4" stroke-width="8"/>
-                                <circle cx="40" cy="40" r="34" fill="none" stroke="#f4891a" stroke-width="8"
-                                        stroke-linecap="round"
-                                        :stroke-dasharray="`${(data?.growth_score ?? 0) * 2.136} 213.6`"/>
+                                <circle class="growth-ring-progress" cx="40" cy="40" r="34" fill="none" stroke="#dc2626" stroke-width="8"
+                                        stroke-linecap="round" stroke-dasharray="0 213.6" style="transition: stroke .3s linear"/>
                             </svg>
-                            <span class="absolute inset-0 flex items-center justify-center text-lg font-bold text-orange-600" x-text="(data?.growth_score ?? '…')"></span>
+                            <span class="growth-ring-value absolute inset-0 flex items-center justify-center text-lg font-bold text-stone-700">…</span>
                         </div>
                         <p class="text-xs text-stone-500 font-semibold">{{ __('seller.growth_score_label') }}</p>
                     </div>

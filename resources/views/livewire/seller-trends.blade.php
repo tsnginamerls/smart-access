@@ -59,16 +59,16 @@
                 </div>
                 <h2 class="font-bold text-stone-800">{{ __('seller.growth_score_heading') }}</h2>
             </div>
-            <div class="text-right">
-                <span class="text-3xl font-bold text-orange-600">{{ $growthScore }}</span>
-                <span class="text-base text-stone-400 font-normal">/100</span>
+            <div class="relative w-16 h-16 shrink-0" x-data x-init="window.animateGrowthRing($el, {{ $growthScore }})">
+                <svg class="w-16 h-16 -rotate-90" viewBox="0 0 80 80">
+                    <circle cx="40" cy="40" r="34" fill="none" stroke="#e7e5e4" stroke-width="8"/>
+                    <circle class="growth-ring-progress" cx="40" cy="40" r="34" fill="none" stroke="#dc2626" stroke-width="8"
+                            stroke-linecap="round" stroke-dasharray="0 213.6" style="transition: stroke .3s linear"/>
+                </svg>
+                <span class="growth-ring-value absolute inset-0 flex items-center justify-center text-base font-bold text-stone-700">0</span>
             </div>
         </div>
         <div class="p-6">
-            <div class="w-full bg-stone-100 rounded-full h-3 mb-5">
-                <div class="bg-gradient-to-r from-orange-400 to-orange-600 h-3 rounded-full transition-all duration-700"
-                     style="width: {{ $growthScore }}%"></div>
-            </div>
             <div class="grid grid-cols-1 sm:grid-cols-3 gap-4">
                 <div class="bg-stone-50 border border-stone-100 rounded-xl p-4 text-center">
                     <div class="w-8 h-8 bg-green-100 rounded-lg flex items-center justify-center mx-auto mb-2">

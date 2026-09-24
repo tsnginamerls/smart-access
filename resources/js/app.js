@@ -1,6 +1,7 @@
 import './bootstrap';
 import './image-compress';
 import './fly-to-cart';
+import './growth-ring';
 import { Livewire, Alpine } from '../../vendor/livewire/livewire/dist/livewire.esm';
 
 window.Alpine = Alpine;
