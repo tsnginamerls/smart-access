@@ -129,14 +129,28 @@
         @elseif($order->isDelivery() && $order->delivery_status)
             <div class="mt-4 pt-4 border-t border-stone-100">
                 <p class="text-stone-400 text-xs uppercase mb-3">{{ __('delivery.tracking_title') }}</p>
-                <div class="flex items-center gap-1 mb-2">
-                    @foreach(\App\Models\Order::DELIVERY_STAGES as $stage)
-                        @php
-                            $reached = array_search($order->delivery_status, \App\Models\Order::DELIVERY_STAGES, true)
-                                >= array_search($stage, \App\Models\Order::DELIVERY_STAGES, true);
-                        @endphp
-                        <div class="flex-1 h-1.5 rounded-full {{ $reached ? 'bg-orange-500' : 'bg-stone-200' }}"></div>
-                    @endforeach
+                @php
+                    $deliveryStages = \App\Models\Order::DELIVERY_STAGES;
+                    $deliveryStageIdx = array_search($order->delivery_status, $deliveryStages, true);
+                    $deliveryFillPct = count($deliveryStages) > 1 ? ($deliveryStageIdx / (count($deliveryStages) - 1)) * 100 : 100;
+                @endphp
+                <div class="relative mb-3 py-1">
+                    {{-- Track + smoothly-extending fill --}}
+                    <div class="h-1.5 bg-stone-200 rounded-full overflow-hidden">
+                        <div class="h-full bg-orange-500 rounded-full transition-all duration-700 ease-out" style="width: {{ $deliveryFillPct }}%"></div>
+                    </div>
+                    {{-- Stage dots, current one pulsing --}}
+                    <div class="absolute inset-0 flex items-center justify-between">
+                        @foreach($deliveryStages as $i => $stage)
+                            @php $stageReached = $i <= $deliveryStageIdx; @endphp
+                            <div class="relative w-3 h-3" wire:key="delivery-stage-{{ $stage }}">
+                                @if($i === $deliveryStageIdx)
+                                    <span class="absolute inset-0 rounded-full bg-orange-400 animate-ping opacity-75"></span>
+                                @endif
+                                <span class="relative block w-3 h-3 rounded-full border-2 border-white transition-colors duration-500 {{ $stageReached ? 'bg-orange-600' : 'bg-stone-300' }}"></span>
+                            </div>
+                        @endforeach
+                    </div>
                 </div>
                 <div class="flex items-center justify-between text-xs text-stone-500">
                     <span class="font-semibold text-stone-700">{{ __('delivery.stage_' . $order->delivery_status) }}</span>
@@ -255,20 +269,27 @@
             @else
                 @foreach($steps as $key => $label)
                     @php $idx = array_search($key, $statusOrder); @endphp
-                    <div class="flex items-center {{ $loop->last ? '' : 'flex-1' }}">
+                    <div class="flex items-center {{ $loop->last ? '' : 'flex-1' }}" wire:key="step-{{ $key }}">
                         <div class="flex flex-col items-center gap-1">
-                            <div class="w-8 h-8 rounded-full flex items-center justify-center text-xs font-bold
-                                {{ $idx <= $currentIndex ? 'bg-orange-600 text-white' : 'bg-stone-100 text-stone-400' }}">
-                                @if($idx < $currentIndex)
-                                    <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M5 13l4 4L19 7"/></svg>
-                                @else
-                                    {{ $idx + 1 }}
+                            <div class="relative w-8 h-8">
+                                @if($idx === $currentIndex)
+                                    <span class="absolute inset-0 rounded-full bg-orange-400 animate-ping opacity-75"></span>
                                 @endif
+                                <div class="relative w-8 h-8 rounded-full flex items-center justify-center text-xs font-bold transition-colors duration-500
+                                    {{ $idx <= $currentIndex ? 'bg-orange-600 text-white' : 'bg-stone-100 text-stone-400' }}">
+                                    @if($idx < $currentIndex)
+                                        <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M5 13l4 4L19 7"/></svg>
+                                    @else
+                                        {{ $idx + 1 }}
+                                    @endif
+                                </div>
                             </div>
-                            <span class="text-[10px] text-stone-500 whitespace-nowrap">{{ $label }}</span>
+                            <span class="text-[10px] whitespace-nowrap transition-colors duration-500 {{ $idx === $currentIndex ? 'text-orange-600 font-semibold' : 'text-stone-500' }}">{{ $label }}</span>
                         </div>
                         @if(!$loop->last)
-                            <div class="flex-1 h-0.5 mx-1 mb-4 {{ $idx < $currentIndex ? 'bg-orange-600' : 'bg-stone-200' }}"></div>
+                            <div class="flex-1 h-0.5 mx-1 mb-4 bg-stone-200 rounded-full overflow-hidden">
+                                <div class="h-full bg-orange-600 rounded-full transition-all duration-700 ease-out" style="width: {{ $idx < $currentIndex ? '100%' : '0%' }}"></div>
+                            </div>
                         @endif
                     </div>
                 @endforeach
