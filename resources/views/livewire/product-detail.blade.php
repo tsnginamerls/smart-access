@@ -25,6 +25,7 @@
                     <img src="{{ $primarySrc }}"
                          :src="activeImg || '{{ $primarySrc }}'"
                          alt="{{ $product->name_en }}"
+                         style="view-transition-name: product-image-{{ $product->id }}"
                          class="w-full h-full object-cover"
                          id="prod-main-img"
                          fetchpriority="high" decoding="async"
@@ -39,7 +40,7 @@
                         {{ $emoji }}
                     </div>
                 @else
-                    <div class="w-full h-full flex items-center justify-center text-7xl">
+                    <div style="view-transition-name: product-image-{{ $product->id }}" class="w-full h-full flex items-center justify-center text-7xl">
                         {{ $emoji }}
                     </div>
                 @endif
@@ -319,10 +320,10 @@
                         <a :href="'/products/' + p.id"
                            class="bg-white rounded-xl border border-stone-200 overflow-hidden hover:shadow-md hover:-translate-y-0.5 transition-all group">
                             <template x-if="p.thumbnail">
-                                <img :src="'/storage/' + p.thumbnail" class="w-full aspect-square object-cover group-hover:scale-105 transition-transform duration-300" loading="lazy" decoding="async">
+                                <img :src="'/storage/' + p.thumbnail" :style="'view-transition-name: product-image-' + p.id" class="w-full aspect-square object-cover group-hover:scale-105 transition-transform duration-300" loading="lazy" decoding="async">
                             </template>
                             <template x-if="!p.thumbnail">
-                                <div class="w-full aspect-square bg-orange-50 flex items-center justify-center text-2xl">🛍️</div>
+                                <div :style="'view-transition-name: product-image-' + p.id" class="w-full aspect-square bg-orange-50 flex items-center justify-center text-2xl">🛍️</div>
                             </template>
                             <div class="p-2">
                                 <p class="text-xs font-semibold text-stone-700 truncate" x-text="p.name_en"></p>

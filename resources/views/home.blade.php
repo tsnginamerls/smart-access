@@ -1,5 +1,20 @@
 <x-layouts.app title="Home">
 
+    {{-- Idea #9: cross-document View Transitions — clicking a product card
+         morphs its image straight into the product page's hero image
+         instead of a hard page-load flash. This is a same-origin
+         full-page navigation (this layout never uses wire:navigate), so
+         it needs the newer cross-document View Transitions API, not
+         document.startViewTransition(). Chrome/Edge only; every other
+         browser just ignores this at-rule and navigates normally — true
+         no-JS graceful degradation, matching product-grid.blade.php's and
+         catalog/show.blade.php's matching view-transition-name values. --}}
+    @push('head')
+    <style>
+        @view-transition { navigation: auto; }
+    </style>
+    @endpush
+
     @php
         // Panel feedback item 9: data-driven "Trending" products, additive
         // to (not a replacement for) the admin-curated Featured section
@@ -110,9 +125,9 @@
                     <a href="{{ route('products.show', $p) }}"
                        class="reveal bg-white rounded-xl border border-stone-200 overflow-hidden hover:shadow-md hover:-translate-y-0.5 transition-all group">
                         @if($p->thumbnail)
-                            <img src="{{ storage_url($p->thumbnail) }}" class="w-full aspect-square object-cover group-hover:scale-105 transition-transform duration-300" loading="lazy" decoding="async">
+                            <img src="{{ storage_url($p->thumbnail) }}" style="view-transition-name: product-image-{{ $p->id }}" class="w-full aspect-square object-cover group-hover:scale-105 transition-transform duration-300" loading="lazy" decoding="async">
                         @else
-                            <div class="w-full aspect-square bg-orange-50 flex items-center justify-center text-2xl">🛍️</div>
+                            <div style="view-transition-name: product-image-{{ $p->id }}" class="w-full aspect-square bg-orange-50 flex items-center justify-center text-2xl">🛍️</div>
                         @endif
                         <div class="p-2">
                             <p class="text-xs font-semibold text-stone-700 truncate">{{ $p->localized_name }}</p>
@@ -150,10 +165,10 @@
                         <a :href="'/products/' + p.id"
                            class="reveal bg-white rounded-xl border border-stone-200 overflow-hidden hover:shadow-md hover:-translate-y-0.5 transition-all group">
                             <template x-if="p.thumbnail">
-                                <img :src="'/storage/' + p.thumbnail" class="w-full aspect-square object-cover group-hover:scale-105 transition-transform duration-300" loading="lazy" decoding="async">
+                                <img :src="'/storage/' + p.thumbnail" :style="'view-transition-name: product-image-' + p.id" class="w-full aspect-square object-cover group-hover:scale-105 transition-transform duration-300" loading="lazy" decoding="async">
                             </template>
                             <template x-if="!p.thumbnail">
-                                <div class="w-full aspect-square bg-orange-50 flex items-center justify-center text-2xl">🛍️</div>
+                                <div :style="'view-transition-name: product-image-' + p.id" class="w-full aspect-square bg-orange-50 flex items-center justify-center text-2xl">🛍️</div>
                             </template>
                             <div class="p-2">
                                 <p class="text-xs font-semibold text-stone-700 truncate" x-text="p.name_en"></p>

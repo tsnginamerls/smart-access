@@ -1,4 +1,13 @@
 <x-layouts.app title="Products">
+    {{-- Idea #9: see home.blade.php for the full explanation — this opts
+         the catalog page into the same cross-document view transition as
+         the homepage and product detail page. --}}
+    @push('head')
+    <style>
+        @view-transition { navigation: auto; }
+    </style>
+    @endpush
+
     {{-- Page Header --}}
     <div class="bg-gradient-to-b from-orange-50 to-stone-50 border-b border-stone-200">
         <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8">
