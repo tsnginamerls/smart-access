@@ -15,6 +15,7 @@ return [
     'legend_seller' => 'Tigbaligya',
     'legend_cluster' => 'Cluster (tap aron ma-expand)',
     'legend_your_location' => 'Imong lokasyon',
+    'legend_fresh_harvest' => 'Presko nga ani karong bulana',
 
     'search_placeholder' => 'Pangitaa ang tigbaligya o barangay…',
     'found_suffix' => ' nakit-an',
@@ -44,4 +45,5 @@ return [
     'lgu_verified' => '✅ Gi-verify sa LGU',
     'no_ratings_yet' => 'Wala pay rating',
     'view_store' => 'Tan-awa ang Tindahan →',
+    'fresh_harvest' => 'Presko nga ani',
 ];

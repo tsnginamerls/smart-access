@@ -10,27 +10,34 @@ class MarketplaceController extends Controller
 {
     public function mapData(): JsonResponse
     {
+        $currentMonth = now()->month;
+
         $sellers = Seller::with([
-                'products' => fn ($q) => $q->where('active', true)->with('reviews'),
+                'products' => fn ($q) => $q->where('active', true)->with(['reviews', 'harvestCalendar']),
             ])
             ->where('lgu_verified', true)
             ->whereNotNull('latitude')
             ->whereNotNull('longitude')
             ->get()
             ->map(fn ($s) => [
-                'id'              => $s->id,
-                'user_name'       => $s->user->name,
-                'business_name'   => $s->business_name,
-                'address'         => $s->address,
-                'latitude'        => (float) $s->latitude,
-                'longitude'       => (float) $s->longitude,
-                'lgu_verified'    => $s->lgu_verified,
-                'product_count'   => $s->products->count(),
-                'avg_rating'      => round(
+                'id'                => $s->id,
+                'user_name'         => $s->user->name,
+                'business_name'     => $s->business_name,
+                'address'           => $s->address,
+                'latitude'          => (float) $s->latitude,
+                'longitude'         => (float) $s->longitude,
+                'lgu_verified'      => $s->lgu_verified,
+                'product_count'     => $s->products->count(),
+                'avg_rating'        => round(
                     $s->products->flatMap(fn ($p) => $p->reviews)->avg('rating') ?? 0,
                     1
                 ),
-                'capacity_status' => $s->capacity_status,
+                'capacity_status'   => $s->capacity_status,
+                'has_fresh_harvest' => $s->products->contains(
+                    fn ($p) => $p->harvestCalendar->contains(
+                        fn ($h) => $h->month === $currentMonth && in_array($h->availability, ['in_season', 'limited'], true)
+                    )
+                ),
             ]);
 
         return response()->json($sellers);

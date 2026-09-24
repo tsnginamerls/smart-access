@@ -95,7 +95,7 @@
     "src": "node_modules/leaflet/dist/images/marker-shadow.png"
   },
   "resources/css/app.css": {
-    "file": "assets/app-BFX5TXFC.css",
+    "file": "assets/app-BWtj3nmf.css",
     "name": "app",
     "names": [
       "app.css"
@@ -113,7 +113,7 @@
     ]
   },
   "resources/js/map.js": {
-    "file": "assets/map-CTejfvQ1.js",
+    "file": "assets/map-JPTTRZqE.js",
     "name": "map",
     "src": "resources/js/map.js",
     "isEntry": true,

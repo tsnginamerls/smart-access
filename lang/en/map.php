@@ -15,6 +15,7 @@ return [
     'legend_seller' => 'Seller',
     'legend_cluster' => 'Cluster (tap to expand)',
     'legend_your_location' => 'Your location',
+    'legend_fresh_harvest' => 'Fresh harvest this month',
 
     'search_placeholder' => 'Search seller or barangay…',
     'found_suffix' => ' found',
@@ -44,4 +45,5 @@ return [
     'lgu_verified' => '✅ LGU Verified',
     'no_ratings_yet' => 'No ratings yet',
     'view_store' => 'View Store →',
+    'fresh_harvest' => 'Fresh harvest',
 ];

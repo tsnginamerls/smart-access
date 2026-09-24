@@ -27,7 +27,7 @@ const T = window.mapTranslations ?? {
     outsideAreaMsg: 'You are not in the Carcanmadcarlan area, but you can still browse sellers.',
     lguVerified: '✅ LGU Verified', noRatingsYet: 'No ratings yet', viewStore: 'View Store →',
     statusOpen: '🟢 Open', statusLimited: '🟡 Limited', statusUnavailable: '🔴 Unavailable',
-    wordProduct: 'product',
+    wordProduct: 'product', freshHarvest: 'Fresh harvest',
 };
 
 // English pluralizes by appending "s"; Bisaya nouns are invariant.
@@ -294,7 +294,7 @@ window.initMarketplaceMap = function (containerId, sellers) {
         },
     });
 
-    sellers.forEach(seller => {
+    sellers.forEach((seller, index) => {
         if (!seller.latitude || !seller.longitude) return;
 
         const capColor = { available: '#16a34a', limited: '#d97706', unavailable: '#dc2626' }[seller.capacity_status] ?? '#6b7280';
@@ -312,10 +312,16 @@ window.initMarketplaceMap = function (containerId, sellers) {
         // Waze URL (fallback for mobile)
         const wazeUrl = `https://waze.com/ul?ll=${lat},${lng}&navigate=yes`;
 
+        const dropDelay = Math.min(index * 35, 600);
+        const harvestRing = seller.has_fresh_harvest ? '<span class="marker-harvest-ring"></span>' : '';
+
         const icon = L.divIcon({
             className: '',
-            html: `<div style="background:#ea580c;width:42px;height:42px;border-radius:50% 50% 50% 0;transform:rotate(-45deg);border:3px solid #fff;box-shadow:0 4px 12px rgba(0,0,0,.35);display:flex;align-items:center;justify-content:center;">
-                     <span style="transform:rotate(45deg);font-size:19px;line-height:1;">🏪</span>
+            html: `<div class="marker-pin-wrap" style="position:relative;width:42px;height:42px;animation-delay:${dropDelay}ms;">
+                     ${harvestRing}
+                     <div style="position:relative;z-index:1;background:#ea580c;width:42px;height:42px;border-radius:50% 50% 50% 0;transform:rotate(-45deg);border:3px solid #fff;box-shadow:0 4px 12px rgba(0,0,0,.35);display:flex;align-items:center;justify-content:center;">
+                       <span style="transform:rotate(45deg);font-size:19px;line-height:1;">🏪</span>
+                     </div>
                    </div>`,
             iconSize: [42, 42], iconAnchor: [21, 42], popupAnchor: [0, -48],
         });
@@ -328,6 +334,7 @@ window.initMarketplaceMap = function (containerId, sellers) {
                 <div style="display:flex;flex-wrap:wrap;gap:4px;margin-bottom:6px;">
                     <span style="font-size:11px;background:#dcfce7;color:#15803d;padding:2px 8px;border-radius:999px;font-weight:600;">${T.lguVerified}</span>
                     <span style="font-size:11px;background:${capColor}22;color:${capColor};padding:2px 8px;border-radius:999px;font-weight:600;">${capLabel}</span>
+                    ${seller.has_fresh_harvest ? `<span style="font-size:11px;background:#dcfce7;color:#15803d;padding:2px 8px;border-radius:999px;font-weight:600;">🌾 ${T.freshHarvest || 'Fresh harvest'}</span>` : ''}
                 </div>
                 <div style="margin-bottom:5px;">${stars} <span style="font-size:11px;color:#9ca3af;">${rating ? rating + ' / 5' : T.noRatingsYet}</span></div>
                 <p style="color:#78716c;font-size:12px;margin:0 0 10px;">📍 ${seller.barangay || seller.address || 'Surigao del Sur'} · ${seller.product_count} ${pluralize(seller.product_count, T.wordProduct)}</p>

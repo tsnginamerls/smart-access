@@ -64,6 +64,31 @@
             background: #ea580c !important;
             color: #fff !important;
         }
+
+        /* ── Seller marker entrance + fresh-harvest pulse ── */
+        .marker-pin-wrap { animation: marker-drop-in .5s cubic-bezier(.34,1.56,.64,1) both; }
+        @keyframes marker-drop-in {
+            0%   { transform: translateY(-24px) scale(.4); opacity: 0; }
+            60%  { transform: translateY(4px) scale(1.08); opacity: 1; }
+            100% { transform: translateY(0) scale(1); opacity: 1; }
+        }
+        .marker-harvest-ring {
+            position: absolute;
+            inset: -7px;
+            border-radius: 50%;
+            background: rgba(22,163,74,.4);
+            animation: marker-harvest-pulse 1.8s ease-out infinite;
+            pointer-events: none;
+        }
+        @keyframes marker-harvest-pulse {
+            0%   { transform: scale(.7); opacity: .9; }
+            70%  { transform: scale(1.7); opacity: 0; }
+            100% { opacity: 0; }
+        }
+        @media (prefers-reduced-motion: reduce) {
+            .marker-pin-wrap { animation: none; }
+            .marker-harvest-ring { animation: none; opacity: .55; }
+        }
     </style>
 </head>
 <body class="h-full font-sans antialiased bg-stone-100">
@@ -156,6 +181,13 @@
                         <span class="flex items-center gap-1.5">
                             <span class="inline-block w-3.5 h-3.5 bg-blue-600 rounded-full border-2 border-white shadow-sm ring-2 ring-blue-300"></span>
                             {{ __('map.legend_your_location') }}
+                        </span>
+                        <span class="flex items-center gap-1.5">
+                            <span class="relative inline-block w-4 h-4">
+                                <span class="absolute inset-0 rounded-full bg-green-500/40 animate-ping"></span>
+                                <span class="relative inline-block w-4 h-4 bg-orange-500 rounded-full border-2 border-white shadow-sm"></span>
+                            </span>
+                            {{ __('map.legend_fresh_harvest') }}
                         </span>
                     </div>
                     <p class="text-xs text-stone-400">
@@ -299,6 +331,7 @@
             'statusLimited'     => __('map.status_limited'),
             'statusUnavailable' => __('map.status_unavailable'),
             'wordProduct'       => __('map.word_product'),
+            'freshHarvest'      => __('map.fresh_harvest'),
         ];
     @endphp
     <script>
