@@ -46,4 +46,25 @@ return [
         'webhook_secret' => env('PAYMONGO_WEBHOOK_SECRET'),
     ],
 
+    // Where r2:check-usage sends its "nearing the free tier" SMS/email.
+    // Falls back to the admin user's own phone/email (see R2CheckUsageCommand)
+    // when left unset, but an explicit value here doesn't break if that
+    // account's contact details ever change.
+    'alerts' => [
+        'admin_phone' => env('ALERT_ADMIN_PHONE'),
+        'admin_email' => env('ALERT_ADMIN_EMAIL'),
+        // Overridable so tests don't need to write literal gigabytes of
+        // fake file content to exercise threshold-crossing behavior.
+        'r2_free_tier_bytes' => env('R2_FREE_TIER_BYTES', 10_000_000_000),
+    ],
+
+    // Shared secret for the POST /api/cron/run-scheduler endpoint — see
+    // routes/api.php and app/Http/Controllers/Api/CronController.php.
+    // Render's free plan has no built-in cron primitive, so an external
+    // free scheduler (cron-job.org, UptimeRobot, etc.) hits this route on a
+    // timer to actually fire Laravel's scheduler in production.
+    'cron' => [
+        'secret' => env('CRON_SECRET'),
+    ],
+
 ];

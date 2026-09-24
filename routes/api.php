@@ -29,6 +29,10 @@ Route::get('marketplace/map', [\App\Http\Controllers\Api\MarketplaceController::
 Route::get('sellers/{seller}', [\App\Http\Controllers\Api\MarketplaceController::class, 'sellerProfile']);
 Route::get('products/{product}/recommendations', [ProductController::class, 'recommendations']);
 
+// External-scheduler trigger for Laravel's own scheduler — see CronController.
+Route::post('cron/run-scheduler', [\App\Http\Controllers\Api\CronController::class, 'runScheduler'])
+    ->middleware('throttle:30,1');
+
 // Authenticated routes
 Route::middleware('auth:sanctum')->group(function () {
     Route::post('auth/logout', [AuthController::class, 'logout']);

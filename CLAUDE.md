@@ -35,6 +35,8 @@ php artisan storage:link
 | `PAYMONGO_PUBLIC_KEY` | Paymongo sandbox public key |
 | `PAYMONGO_WEBHOOK_SECRET` | Paymongo webhook signing secret |
 | `R2_ACCESS_KEY_ID` / `R2_SECRET_ACCESS_KEY` / `R2_BUCKET` / `R2_PRIVATE_BUCKET` / `R2_ENDPOINT` / `R2_URL` | Cloudflare R2 credentials — production file storage only, not needed locally |
+| `CRON_SECRET` | Shared secret for `POST /api/cron/run-scheduler` — production only, not needed locally (`php artisan schedule:work` covers local dev) |
+| `ALERT_ADMIN_PHONE` / `ALERT_ADMIN_EMAIL` | Optional — where `r2:check-usage` sends its free-tier alert; falls back to the seeded admin account if unset |
 
 ## Demo Credentials (after seeding)
 | Role | Email | Password |
@@ -88,6 +90,23 @@ php artisan storage:link
 | Trending Products | `Product::trending()` — cached weighted score from `product_views` + `order_items` |
 | Seller Trust Badges | `Seller::trustScore()` + `trustBadges()`, shown on `sellers/profile.blade.php` |
 | Rider Delivery Simulation | `is_rider` flag + `orders.delivery_status`/`rider_id`, `RiderDashboard` at `/rider/dashboard` |
+| R2 Storage Alert | `R2CheckUsageCommand` (`r2:check-usage`) — see Scheduling section below |
+
+## Scheduling (Render has no cron)
+`routes/console.php` registers three `Schedule::command(...)` jobs (`stock:alert`
+daily, `harvest:notify` daily, `r2:check-usage` hourly), but **Render's free
+plan has no cron primitive and nothing in the Dockerfile/supervisord config
+calls `php artisan schedule:run`** — so none of these fire on their own in
+production. `POST /api/cron/run-scheduler` (`CronController`, header/query
+param `secret` matching `CRON_SECRET`) is the trigger point: point a free
+external pinger (cron-job.org, UptimeRobot, etc. — not built into this repo,
+must be set up separately) at it every 15-30 minutes. `r2:check-usage` is
+hourly rather than daily specifically because it doesn't depend on landing on
+an exact minute — it's idempotent and cheap, and self-throttles its actual
+alert via `Cache` (one alert per crossed threshold — 80/90/100% of the 10GB
+free tier — per 30 days), so an imprecise external trigger cadence is fine.
+Locally, use `php artisan schedule:work` instead; the cron route isn't needed
+for local dev.
 
 > The Barangay map/directory and Impact Tracker features were removed. The
 > `barangays` / `impact_stats` tables and the vestigial `barangay_id` columns

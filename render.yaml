@@ -89,6 +89,20 @@ services:
       - key: R2_URL
         sync: false   # public bucket's r2.dev URL or custom domain, e.g. https://pub-xxxx.r2.dev
 
+      # r2:check-usage alert destination — set values in Render dashboard,
+      # or leave both unset to fall back to the seeded admin account
+      - key: ALERT_ADMIN_PHONE
+        sync: false
+      - key: ALERT_ADMIN_EMAIL
+        sync: false
+
+      # Shared secret for POST /api/cron/run-scheduler (see CronController) —
+      # generate a random string and set the SAME value on whichever free
+      # external scheduler (cron-job.org, UptimeRobot, etc.) pings this route,
+      # since Render's free plan has no cron of its own
+      - key: CRON_SECRET
+        sync: false
+
       # Mail (Gmail SMTP) — set values in Render dashboard
       - key: MAIL_MAILER
         value: smtp
