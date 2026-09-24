@@ -38,7 +38,12 @@
                     'bg-orange-600':t.type==='warning'
                  }"
                  class="pointer-events-auto flex items-center gap-3 text-white text-sm font-medium px-4 py-3 rounded-xl shadow-lg min-w-[220px] max-w-xs">
-                <span x-text="t.type==='success'?'✓':t.type==='error'?'✕':'ℹ'" class="text-base leading-none"></span>
+                <template x-if="t.icon === 'bell'">
+                    <svg class="w-5 h-5 shrink-0 toast-bell-shake" fill="currentColor" stroke="currentColor" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5" d="M15 17h5l-1.405-1.405A2.032 2.032 0 0118 14.158V11a6.002 6.002 0 00-4-5.659V5a2 2 0 10-4 0v.341C7.67 6.165 6 8.388 6 11v3.159c0 .538-.214 1.055-.595 1.436L4 17h5m6 0v1a3 3 0 11-6 0v-1m6 0H9"/>
+                    </svg>
+                </template>
+                <span x-text="t.icon !== 'bell' ? (t.type==='success'?'✓':t.type==='error'?'✕':'ℹ') : ''" class="text-base leading-none"></span>
                 <span x-text="t.message" class="flex-1"></span>
                 <button @click="remove(t.id)" class="opacity-70 hover:opacity-100 text-lg leading-none">×</button>
             </div>
@@ -437,9 +442,9 @@
         function toastManager() {
             return {
                 toasts: [],
-                add({ message, type = 'success', duration = 3500 }) {
+                add({ message, type = 'success', icon = null, duration = 3500 }) {
                     const id = Date.now();
-                    this.toasts.push({ id, message, type, visible: true });
+                    this.toasts.push({ id, message, type, icon, visible: true });
                     setTimeout(() => this.remove(id), duration);
                 },
                 remove(id) {

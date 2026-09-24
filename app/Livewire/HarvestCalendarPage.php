@@ -37,7 +37,7 @@ class HarvestCalendarPage extends Component
                 'product_id' => $productId,
                 'user_id'    => Auth::id(),
             ]);
-            $this->dispatch('toast', message: 'Alert set! We\'ll notify you when this product is in season.', type: 'success');
+            $this->dispatch('toast', message: 'Alert set! We\'ll notify you when this product is in season. 🧺', type: 'success', icon: 'bell');
         }
     }
 
