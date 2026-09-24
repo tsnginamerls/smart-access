@@ -163,6 +163,7 @@
                                     @if($product->variants_count === 0 && $product->stock > 0)
                                         <button type="button"
                                                 wire:click.prevent.stop="quickAdd({{ $product->id }})"
+                                                onclick="window.flyToCart && window.flyToCart(this)"
                                                 wire:loading.attr="disabled" wire:target="quickAdd({{ $product->id }})"
                                                 title="Add to cart"
                                                 class="w-7 h-7 rounded-full bg-orange-600 text-white flex items-center justify-center hover:bg-orange-700 active:scale-90 transition-all disabled:opacity-50 shrink-0">

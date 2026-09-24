@@ -85,7 +85,7 @@
             @endif
         </div>
 
-        <button type="button" @click="open = !open"
+        <button type="button" @click="open = !open" data-cart-icon="floating"
                 class="relative w-14 h-14 rounded-full bg-orange-600 text-white shadow-lg shadow-orange-600/30 flex items-center justify-center hover:bg-orange-700 active:scale-95 transition-all"
                 title="Your Cart" aria-label="Your Cart" :aria-expanded="open.toString()">
             <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24">
@@ -101,7 +101,7 @@
 @else
     {{-- Plain nav icon + count badge — a quick link straight to the cart page;
          the floating button above is where the preview lives. --}}
-    <a href="{{ route('buyer.cart') }}"
+    <a href="{{ route('buyer.cart') }}" data-cart-icon="nav"
        class="relative p-2 rounded-lg text-stone-500 hover:text-orange-600 hover:bg-orange-50 transition-colors"
        title="Your Cart">
         <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
