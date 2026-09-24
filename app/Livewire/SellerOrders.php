@@ -7,7 +7,7 @@ use App\Models\OrderItem;
 use App\Models\User;
 use App\Services\AuditService;
 use App\Services\RiderAssignmentService;
-use App\Services\SmsService;
+use App\Services\SellerOrderFulfillmentService;
 use Illuminate\Pagination\LengthAwarePaginator;
 use Illuminate\Support\Facades\Auth;
 use Livewire\Component;
@@ -27,86 +27,19 @@ class SellerOrders extends Component
      * one order_id (see BuyerCart::checkout() — "one order per seller"). The
      * Orders page groups by that shared id, so these two actions confirm /
      * ready-up every line under an order_id at once instead of one product
-     * at a time.
+     * at a time. The actual logic lives in SellerOrderFulfillmentService,
+     * shared with SellerDashboard's pending-orders widget so the two
+     * surfaces can't drift apart again (see that service's docblock).
      */
     public function confirmOrder(int $orderId): void
     {
-        $sellerId = Auth::user()->seller->id;
-
-        $updated = OrderItem::where('order_id', $orderId)
-            ->where('seller_id', $sellerId)
-            ->where('seller_status', 'pending')
-            ->update(['seller_status' => 'confirmed']);
-
-        if ($updated > 0) {
-            $this->propagateOrderStatus($orderId);
-        }
+        app(SellerOrderFulfillmentService::class)->confirmOrder($orderId, Auth::user()->seller);
     }
 
     public function markOrderReady(int $orderId): void
     {
-        $sellerId = Auth::user()->seller->id;
-
-        $itemsQuery = OrderItem::where('order_id', $orderId)->where('seller_id', $sellerId);
-        if (! $itemsQuery->exists()) {
-            $this->dispatch('toast', message: __('seller.order_not_found_toast'), type: 'error');
-            return;
-        }
-
-        $itemsQuery->where('seller_status', '!=', 'ready')->update(['seller_status' => 'ready']);
-        $this->propagateOrderStatus($orderId);
-
-        $order = Order::with('buyer')->find($orderId);
-        if (! $order) {
-            $this->dispatch('toast', message: __('seller.order_not_found_toast'), type: 'error');
-            return;
-        }
-        $order->refresh();
-
-        // Delivery-simulation orders skip the pickup OTP entirely — the
-        // system auto-assigns the best available rider instead (see
-        // RiderAssignmentService, shared with the API's SellerOrderController
-        // so both surfaces match orders to riders the same way); a seller
-        // only has to pick manually when literally no rider is available
-        // right now.
-        if ($order->status === 'ready' && $order->isDelivery()) {
-            $bestRider = app(RiderAssignmentService::class)->findBestAvailableRider(Auth::user()->seller->municipality);
-
-            if ($bestRider) {
-                $this->doAssignRider($order, $bestRider, true);
-                return;
-            }
-
-            $this->dispatch('toast', message: __('seller.order_marked_ready_no_rider_toast'), type: 'success');
-            return;
-        }
-
-        if ($order->status === 'ready' && ! $order->delivery_otp) {
-            $otp = str_pad((string) random_int(0, 999999), 6, '0', STR_PAD_LEFT);
-            $order->update([
-                'delivery_otp'            => $otp,
-                'delivery_otp_expires_at' => now()->addHours(24),
-            ]);
-
-            $buyer = $order->buyer;
-            if ($buyer?->phone) {
-                $msg = "Smart Market: Your order {$order->order_number} is READY for pickup. "
-                     . "Your pickup OTP is: {$otp}. Show this to the seller to confirm delivery. "
-                     . "Valid for 24 hours.";
-                app(SmsService::class)->send($buyer->phone, $msg);
-            }
-
-            AuditService::log(
-                'order.ready',
-                "Order {$order->order_number} marked ready; delivery OTP sent to buyer.",
-                $order
-            );
-
-            $this->dispatch('toast', message: __('seller.order_marked_ready_otp_toast'), type: 'success');
-            return;
-        }
-
-        $this->dispatch('toast', message: __('seller.order_marked_ready_toast'), type: 'success');
+        $result = app(SellerOrderFulfillmentService::class)->markOrderReady($orderId, Auth::user()->seller);
+        $this->dispatch('toast', message: $result['message'], type: $result['type']);
     }
 
     /**
@@ -150,6 +83,11 @@ class SellerOrders extends Component
 
     public function openOtpConfirm(int $orderId): void
     {
+        if (! $this->ownsOrder($orderId)) {
+            $this->dispatch('toast', message: __('seller.order_not_found_toast'), type: 'error');
+            return;
+        }
+
         $this->confirmingOrderId = $orderId;
         $this->otpInput          = '';
         $this->resetErrorBag();
@@ -164,6 +102,15 @@ class SellerOrders extends Component
     public function confirmDelivery(): void
     {
         $this->validate(['otpInput' => 'required|string|size:6']);
+
+        // confirmingOrderId is a public property, settable directly by the
+        // client between renders — re-check ownership here even though
+        // openOtpConfirm() already checked it, rather than trusting that
+        // this method can only be reached after that one ran.
+        if (! $this->confirmingOrderId || ! $this->ownsOrder($this->confirmingOrderId)) {
+            $this->addError('otpInput', __('seller.order_not_found_toast'));
+            return;
+        }
 
         $order = Order::findOrFail($this->confirmingOrderId);
 
@@ -188,20 +135,11 @@ class SellerOrders extends Component
         $this->dispatch('toast', message: __('seller.order_completed_toast', ['order' => $order->order_number]), type: 'success');
     }
 
-    private function propagateOrderStatus(int $orderId): void
+    private function ownsOrder(int $orderId): bool
     {
-        $order = Order::find($orderId);
-        if (! $order || $order->status === 'completed' || $order->status === 'cancelled') {
-            return;
-        }
-
-        $statuses = OrderItem::where('order_id', $orderId)->pluck('seller_status');
-
-        if ($statuses->every(fn ($s) => $s === 'ready')) {
-            $order->update(['status' => 'ready']);
-        } elseif ($statuses->every(fn ($s) => in_array($s, ['confirmed', 'ready']))) {
-            $order->update(['status' => 'confirmed']);
-        }
+        return OrderItem::where('order_id', $orderId)
+            ->where('seller_id', Auth::user()->seller->id)
+            ->exists();
     }
 
     public function render()

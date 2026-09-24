@@ -51,7 +51,7 @@ class AdminAnalytics extends Component
             return [
                 'stats' => [
                     'total_sellers'    => Seller::count(),
-                    'pending_sellers'  => Seller::where('lgu_verified', false)->count(),
+                    'pending_sellers'  => Seller::where('lgu_verified', false)->whereNull('rejection_reason')->count(),
                     'verified_sellers' => Seller::where('lgu_verified', true)->count(),
                     'total_buyers'     => User::where('role', 'buyer')->count(),
                     'total_products'   => Product::where('active', true)->count(),

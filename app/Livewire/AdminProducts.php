@@ -17,6 +17,12 @@ class AdminProducts extends Component
     {
         $product = Product::findOrFail($productId);
         $product->update(['featured' => ! $product->featured]);
+
+        AuditService::log(
+            $product->featured ? 'product.featured' : 'product.unfeatured',
+            ($product->featured ? 'Featured' : 'Unfeatured') . " product: {$product->name_en}",
+            $product
+        );
     }
 
     /**

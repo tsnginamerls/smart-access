@@ -72,7 +72,7 @@ class SellerProfileForm extends Component
         $rules = [
             'name'             => 'required|string|max:255',
             'email'            => 'nullable|email|max:255|unique:users,email,' . $user->id,
-            'phone'            => 'nullable|string|max:20',
+            'phone'            => 'nullable|string|max:20|unique:users,phone,' . $user->id,
             'business_name'    => 'nullable|string|max:255',
             'bio'              => 'nullable|string',
             'gcash_number'     => 'nullable|string|max:20',

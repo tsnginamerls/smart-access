@@ -5,6 +5,7 @@ namespace App\Livewire;
 use App\Models\Seller;
 use App\Models\User;
 use App\Services\AuditService;
+use Illuminate\Support\Str;
 use Livewire\Component;
 use Livewire\WithPagination;
 
@@ -31,6 +32,24 @@ class AdminRiders extends Component
     public function toggleRider(int $userId): void
     {
         $user = User::findOrFail($userId);
+
+        // Disabling is_rider immediately 403s them out of /rider routes
+        // (RiderMiddleware checks User::isRider()), but doesn't touch any
+        // order they're currently carrying — rider_id/delivery_status are
+        // left pointing at someone who can no longer act on it, and nothing
+        // else in the app (seller UI only offers "assign a rider" while
+        // rider_id is still null) can ever move that order again. Block the
+        // revoke instead of silently stranding it; the admin needs to wait
+        // for the delivery to finish first.
+        if ($user->is_rider) {
+            $activeDeliveries = $user->deliveries()->whereNotIn('delivery_status', ['delivered', 'failed'])->count();
+
+            if ($activeDeliveries > 0) {
+                $this->dispatch('toast', message: "{$user->name} has {$activeDeliveries} active " . Str::plural('delivery', $activeDeliveries) . " in progress — can't remove rider access until " . ($activeDeliveries === 1 ? 'it' : 'they') . " finish.", type: 'error');
+                return;
+            }
+        }
+
         $user->forceFill(['is_rider' => ! $user->is_rider])->save();
 
         AuditService::log(

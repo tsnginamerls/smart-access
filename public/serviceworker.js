@@ -1,10 +1,11 @@
-const CACHE_NAME = 'smart-market-v3';
+const CACHE_NAME = 'smart-market-v4';
 const OFFLINE_URL = '/offline';
 
 const PRECACHE = [
     '/',
     '/products',
     '/manifest.json',
+    OFFLINE_URL,
 ];
 
 self.addEventListener('install', event => {
@@ -40,10 +41,16 @@ self.addEventListener('fetch', event => {
         return;
     }
 
-    // Network-first for pages
+    // Network-first for pages: try the network, then this exact page from
+    // cache, then fall back to the cached homepage (still useful — real
+    // cached content beats a generic message), and only show the offline
+    // fallback page as the last resort (e.g. first-ever visit with nothing
+    // cached yet).
     event.respondWith(
         fetch(event.request).catch(() =>
-            caches.match(event.request).then(cached => cached || caches.match('/'))
+            caches.match(event.request)
+                .then(cached => cached || caches.match('/'))
+                .then(cached => cached || caches.match(OFFLINE_URL))
         )
     );
 });

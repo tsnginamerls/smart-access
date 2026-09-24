@@ -3,6 +3,7 @@
 namespace App\Livewire;
 
 use App\Models\OrderItem;
+use App\Services\SellerOrderFulfillmentService;
 use Illuminate\Support\Facades\Auth;
 use Livewire\Component;
 
@@ -21,14 +22,22 @@ class SellerDashboard extends Component
         $this->dispatch('toast', message: 'Capacity status updated!', type: 'success');
     }
 
+    /**
+     * This widget lists individual order items, but every action here acts
+     * on the item's WHOLE order (SellerOrderFulfillmentService — shared with
+     * the full Orders page at /seller/orders, see that service's docblock
+     * for why: a multi-product checkout from this seller shares one
+     * order_id, and confirming/readying only one line here used to leave
+     * its sibling lines behind at 'pending', and skipped OTP generation and
+     * rider auto-assignment entirely).
+     */
     public function confirmOrder(int $itemId): void
     {
         $item = OrderItem::where('id', $itemId)
             ->where('seller_id', Auth::user()->seller->id)
             ->firstOrFail();
 
-        $item->update(['seller_status' => 'confirmed']);
-        $this->propagateOrderStatus($item->order_id);
+        app(SellerOrderFulfillmentService::class)->confirmOrder($item->order_id, Auth::user()->seller);
         $this->dispatch('toast', message: 'Order confirmed.', type: 'success');
     }
 
@@ -38,25 +47,8 @@ class SellerDashboard extends Component
             ->where('seller_id', Auth::user()->seller->id)
             ->firstOrFail();
 
-        $item->update(['seller_status' => 'ready']);
-        $this->propagateOrderStatus($item->order_id);
-        $this->dispatch('toast', message: 'Order marked as ready for pickup.', type: 'success');
-    }
-
-    private function propagateOrderStatus(int $orderId): void
-    {
-        $order = \App\Models\Order::find($orderId);
-        if (! $order || $order->status === 'completed' || $order->status === 'cancelled') {
-            return;
-        }
-
-        $statuses = OrderItem::where('order_id', $orderId)->pluck('seller_status');
-
-        if ($statuses->every(fn ($s) => $s === 'ready')) {
-            $order->update(['status' => 'ready']);
-        } elseif ($statuses->every(fn ($s) => in_array($s, ['confirmed', 'ready']))) {
-            $order->update(['status' => 'confirmed']);
-        }
+        $result = app(SellerOrderFulfillmentService::class)->markOrderReady($item->order_id, Auth::user()->seller);
+        $this->dispatch('toast', message: $result['message'], type: $result['type']);
     }
 
     public function render()

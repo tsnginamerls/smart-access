@@ -36,6 +36,44 @@ class RiderDeliveryExtrasTest extends TestCase
         $this->assertSame('Cantilan', $seller->fresh()->municipality);
     }
 
+    /**
+     * Regression test: the phone field had no uniqueness validation while
+     * email did, even though users.phone has a DB-level unique constraint —
+     * saving a phone number already taken by another account threw an
+     * uncaught QueryException (500) instead of a normal validation error.
+     */
+    public function test_saving_a_phone_number_already_used_by_another_account_is_rejected_cleanly(): void
+    {
+        User::factory()->create(['phone' => '09171234567']);
+
+        $sellerUser = User::factory()->create(['role' => 'seller']);
+        Seller::create(['user_id' => $sellerUser->id, 'business_name' => 'Test Seller Co']);
+
+        Livewire::actingAs($sellerUser)
+            ->test(SellerProfileForm::class)
+            ->set('name', $sellerUser->name)
+            ->set('phone', '09171234567')
+            ->call('save')
+            ->assertHasErrors('phone');
+
+        $this->assertNotSame('09171234567', $sellerUser->fresh()->phone);
+    }
+
+    public function test_keeping_your_own_existing_phone_number_still_saves_fine(): void
+    {
+        $sellerUser = User::factory()->create(['role' => 'seller', 'phone' => '09171234567']);
+        Seller::create(['user_id' => $sellerUser->id, 'business_name' => 'Test Seller Co']);
+
+        Livewire::actingAs($sellerUser)
+            ->test(SellerProfileForm::class)
+            ->set('name', 'Updated Name')
+            ->set('phone', '09171234567')
+            ->call('save')
+            ->assertHasNoErrors();
+
+        $this->assertSame('Updated Name', $sellerUser->fresh()->name);
+    }
+
     public function test_an_invalid_municipality_is_rejected(): void
     {
         $sellerUser = User::factory()->create(['role' => 'seller']);

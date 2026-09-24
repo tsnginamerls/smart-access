@@ -50,7 +50,7 @@ class AdminOverview extends Component
                 'stats' => [
                     'total_sellers'    => Seller::count(),
                     'verified_sellers' => Seller::where('lgu_verified', true)->count(),
-                    'pending_sellers'  => Seller::where('lgu_verified', false)->count(),
+                    'pending_sellers'  => Seller::where('lgu_verified', false)->whereNull('rejection_reason')->count(),
                     'total_buyers'     => User::where('role', 'buyer')->count(),
                     'total_products'   => Product::where('active', true)->count(),
                     'total_orders'     => Order::count(),
@@ -66,7 +66,7 @@ class AdminOverview extends Component
             'stats'        => $cached['stats'],
             'revenueTrend' => collect($cached['revenueTrend']),
             'recentSellers' => Seller::with('user')
-                ->where('lgu_verified', false)->latest()->take(5)->get(),
+                ->where('lgu_verified', false)->whereNull('rejection_reason')->latest()->take(5)->get(),
         ]);
     }
 }

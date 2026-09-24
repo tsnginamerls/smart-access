@@ -70,7 +70,11 @@ class ChatBox extends Component
         ];
 
         if ($this->attachment) {
-            $this->validate(['attachment' => 'nullable|file|max:10240']);
+            // Must repeat the #[Rule] attribute's mimes constraint here —
+            // Livewire only applies attribute rules when validate() is
+            // called with no arguments; an explicit rules array like this
+            // one replaces them entirely rather than merging.
+            $this->validate(['attachment' => 'nullable|file|max:10240|mimes:jpg,jpeg,png,gif,webp,pdf,doc,docx,txt,xlsx,csv']);
             $path = $this->attachment->store('messages', config('filesystems.public_disk'));
             $mime = $this->attachment->getMimeType();
             $data['file_path'] = $path;
@@ -98,7 +102,9 @@ class ChatBox extends Component
             return;
         }
 
-        $this->validate(['voice' => 'nullable|file|max:10240']);
+        // Same reasoning as sendMessage() above — must repeat the mimes
+        // constraint from the #[Rule] attribute explicitly.
+        $this->validate(['voice' => 'nullable|file|max:10240|mimes:webm,ogg,mp4,wav,m4a']);
         $path = $this->voice->store('messages/voice', config('filesystems.public_disk'));
 
         $msg = Message::create([
