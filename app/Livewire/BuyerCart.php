@@ -107,14 +107,18 @@ class BuyerCart extends Component
             return;
         }
 
-        $item = CartItem::with('product')->where('id', $itemId)->where('user_id', Auth::id())->first();
+        $item = CartItem::with(['product', 'variant'])->where('id', $itemId)->where('user_id', Auth::id())->first();
         if (! $item) {
             return;
         }
 
-        // Don't let the stepper go below the seller's stated minimum order.
+        // Don't let the stepper go below the seller's stated minimum order,
+        // or above what's actually in stock — previously uncapped, so a
+        // buyer could set any quantity here and only find out it didn't fit
+        // once they hit "Place Order" (BuyerCart::checkout()'s stock lock).
         $minOrder = $item->product->min_order ?? 1;
-        $item->update(['qty' => max($qty, $minOrder)]);
+        $stock = $item->variant?->stock ?? $item->product->stock;
+        $item->update(['qty' => min(max($qty, $minOrder), max($minOrder, $stock))]);
         $this->dispatch('cart-updated');
     }
 

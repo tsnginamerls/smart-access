@@ -49,7 +49,9 @@ class ProductDetail extends Component
 
     public function incrementQty(): void
     {
-        $this->qty++;
+        if ($this->displayStock() > 0) {
+            $this->qty = min($this->qty + 1, $this->displayStock());
+        }
     }
 
     public function decrementQty(): void
@@ -111,6 +113,21 @@ class ProductDetail extends Component
         }
         $existing = $query->first();
 
+        // Cap against the TOTAL the cart would hold (whatever's already in
+        // there plus this add), not just this add in isolation — otherwise
+        // adding 2 more of something you already have 2 of, with only 3 in
+        // stock, would silently succeed and only get caught much later at
+        // checkout (BuyerCart::checkout()'s stock lock).
+        $stock = $this->displayStock();
+        $alreadyInCart = $existing?->qty ?? 0;
+        if ($alreadyInCart + $this->qty > $stock) {
+            $room = max(0, $stock - $alreadyInCart);
+            $this->dispatch('toast', message: $room > 0
+                ? "Only {$room} more available — you already have {$alreadyInCart} in your cart."
+                : "You already have all {$stock} available in your cart.", type: 'error');
+            return;
+        }
+
         if ($existing) {
             $existing->increment('qty', $this->qty);
         } else {
@@ -156,6 +173,11 @@ class ProductDetail extends Component
 
         if (! $this->isAvailable()) {
             $this->dispatch('toast', message: 'This product is out of stock.', type: 'error');
+            return;
+        }
+
+        if ($this->qty > $this->displayStock()) {
+            $this->dispatch('toast', message: "Only {$this->displayStock()} available right now.", type: 'error');
             return;
         }
 

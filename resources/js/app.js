@@ -50,8 +50,20 @@ window.reviewsSection = function (productId, loggedIn) {
                 body: JSON.stringify({ rating: this.newRating, body: this.newBody }),
             });
             this.submitting = false;
-            this.reviewMsg = res.ok ? 'Review submitted! Thank you.' : 'Could not submit. Make sure you purchased this product.';
-            if (res.ok) { this.newRating = 0; this.newBody = ''; }
+
+            if (res.ok) {
+                this.reviewMsg = 'Review submitted! Thank you.';
+                this.newRating = 0;
+                this.newBody = '';
+                // The review list/average-rating badge below are rendered
+                // server-side by the ProductDetail Livewire component, not
+                // by this Alpine fetch — without this, a submitted review
+                // never actually appeared until the buyer manually reloaded.
+                this.$wire.$refresh();
+            } else {
+                const data = await res.json().catch(() => ({}));
+                this.reviewMsg = data.message || 'Could not submit your review. Please try again.';
+            }
         }
     };
 };
