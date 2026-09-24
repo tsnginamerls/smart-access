@@ -10,10 +10,11 @@ window.Alpine = Alpine;
 
 window.recommendations = function (productId) {
     return {
-        items: [],
+        items: [], loading: true,
         async init() {
             const res = await fetch(`/api/products/${productId}/recommendations`);
             this.items = await res.json();
+            this.loading = false;
         }
     };
 };
@@ -22,10 +23,11 @@ window.recommendations = function (productId) {
 // recommendations() above, fed by ProductController::recentlyViewed().
 window.recentlyViewed = function () {
     return {
-        items: [],
+        items: [], loading: true,
         async init() {
             const res = await fetch('/api/products/recently-viewed');
             this.items = await res.json();
+            this.loading = false;
         }
     };
 };

@@ -219,10 +219,10 @@
                     <template x-if="loading">
                         <div class="space-y-2">
                             <template x-for="i in 4" :key="i">
-                                <div class="bg-white rounded-xl border border-stone-200 p-4 animate-pulse">
-                                    <div class="h-4 bg-stone-200 rounded w-2/3 mb-2"></div>
-                                    <div class="h-3 bg-stone-200 rounded w-1/2 mb-3"></div>
-                                    <div class="h-3 bg-stone-200 rounded w-1/3"></div>
+                                <div class="bg-white rounded-xl border border-stone-200 p-4">
+                                    <div class="h-4 bg-stone-200 rounded w-2/3 mb-2 shimmer"></div>
+                                    <div class="h-3 bg-stone-200 rounded w-1/2 mb-3 shimmer"></div>
+                                    <div class="h-3 bg-stone-200 rounded w-1/3 shimmer"></div>
                                 </div>
                             </template>
                         </div>

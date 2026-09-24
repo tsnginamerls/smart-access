@@ -295,7 +295,23 @@
 
     {{-- Recommendations --}}
     <div class="mt-14" x-data="recommendations({{ $product->id }})">
-        <template x-if="items.length > 0">
+        <template x-if="loading">
+            <div>
+                <h2 class="text-xl font-bold text-stone-800 mb-5">You Might Also Like</h2>
+                <div class="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-6 gap-3">
+                    <template x-for="i in 6" :key="i">
+                        <div class="bg-white rounded-xl border border-stone-200 overflow-hidden">
+                            <div class="w-full aspect-square bg-stone-100 shimmer"></div>
+                            <div class="p-2 space-y-1.5">
+                                <div class="h-3 bg-stone-100 rounded w-4/5 shimmer"></div>
+                                <div class="h-3 bg-stone-100 rounded w-2/5 shimmer"></div>
+                            </div>
+                        </div>
+                    </template>
+                </div>
+            </div>
+        </template>
+        <template x-if="!loading && items.length > 0">
             <div>
                 <h2 class="text-xl font-bold text-stone-800 mb-5">You Might Also Like</h2>
                 <div class="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-6 gap-3">

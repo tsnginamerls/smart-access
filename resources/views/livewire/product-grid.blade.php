@@ -96,12 +96,12 @@
     <div wire:loading.block wire:target="search,categoryId,seasonal,inStockOnly,minPrice,maxPrice,sortBy">
         <div class="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-4">
             @for($i = 0; $i < 8; $i++)
-                <div class="bg-white rounded-2xl border border-stone-200 overflow-hidden animate-pulse">
-                    <div class="w-full aspect-square bg-stone-100"></div>
+                <div class="bg-white rounded-2xl border border-stone-200 overflow-hidden">
+                    <div class="w-full aspect-square bg-stone-100 shimmer"></div>
                     <div class="p-3 space-y-2">
-                        <div class="h-4 bg-stone-100 rounded w-4/5"></div>
-                        <div class="h-3 bg-stone-100 rounded w-2/5"></div>
-                        <div class="h-4 bg-stone-100 rounded w-1/3 mt-1"></div>
+                        <div class="h-4 bg-stone-100 rounded w-4/5 shimmer"></div>
+                        <div class="h-3 bg-stone-100 rounded w-2/5 shimmer"></div>
+                        <div class="h-4 bg-stone-100 rounded w-1/3 mt-1 shimmer"></div>
                     </div>
                 </div>
             @endfor
