@@ -72,7 +72,7 @@
         </div>
 
         {{-- Phone + Email side-by-side --}}
-        <div class="grid grid-cols-2 gap-3">
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
             <div>
                 <label class="block text-[0.8125rem] font-semibold text-stone-700 mb-1.5">
                     {{ __('auth.phone') }} <span class="text-orange-500">*</span>
@@ -115,7 +115,7 @@
                 Required so admin can confirm you're a real person, not a scam account. Reviewed after you sign up — you can browse right away.
             </p>
 
-            <div class="grid grid-cols-2 gap-3 mb-3">
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-3 mb-3">
                 <div>
                     <label class="block text-[0.75rem] font-medium text-stone-600 mb-1">ID type</label>
                     <select name="id_type" required
@@ -152,7 +152,7 @@
                 Saved to your account so checkout can pre-fill it — you can still edit it per order.
             </p>
 
-            <div class="grid grid-cols-2 gap-3 mb-3">
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-3 mb-3">
                 <div>
                     <label class="block text-[0.75rem] font-medium text-stone-600 mb-1">Purok/Sitio</label>
                     <input name="purok" type="text" value="{{ old('purok') }}" required

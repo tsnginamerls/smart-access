@@ -128,9 +128,9 @@
                         </div>
                         <div class="flex gap-2">
                             <a href="{{ route('seller.products.edit', $product) }}"
-                               class="text-xs px-3 py-1.5 border border-stone-300 rounded-lg hover:bg-stone-50 font-medium">{{ __('seller.edit_button') }}</a>
+                               class="text-xs px-3.5 py-2.5 min-h-[40px] flex items-center border border-stone-300 rounded-lg hover:bg-stone-50 font-medium">{{ __('seller.edit_button') }}</a>
                             <button wire:click="delete({{ $product->id }})" wire:confirm="{{ __('seller.delete_confirm_generic') }}"
-                                    class="text-xs px-3 py-1.5 border border-red-200 text-red-600 rounded-lg hover:bg-red-50 font-medium">{{ __('seller.delete_button') }}</button>
+                                    class="text-xs px-3.5 py-2.5 min-h-[40px] border border-red-200 text-red-600 rounded-lg hover:bg-red-50 font-medium">{{ __('seller.delete_button') }}</button>
                         </div>
                     </div>
                 </div>

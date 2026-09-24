@@ -64,7 +64,74 @@
 
     {{-- Table --}}
     <div class="bg-white rounded-2xl border border-stone-200 shadow-sm overflow-hidden">
-        <div class="overflow-x-auto">
+
+        {{-- Mobile cards --}}
+        <div class="md:hidden divide-y divide-stone-100">
+            @forelse($riders as $rider)
+                <div class="p-4">
+                    <div class="flex items-start gap-3">
+                        <div class="w-10 h-10 rounded-full bg-gradient-to-br from-stone-700 to-stone-900 flex items-center justify-center text-white font-bold text-sm shrink-0">
+                            {{ strtoupper(substr($rider->name ?? '?', 0, 1)) }}
+                        </div>
+                        <div class="flex-1 min-w-0">
+                            <div class="flex items-start justify-between gap-2">
+                                <div class="min-w-0">
+                                    <p class="font-semibold text-stone-800 truncate">{{ $rider->name }}</p>
+                                    <p class="text-xs text-stone-400 truncate">{{ $rider->phone ?? $rider->email }}</p>
+                                </div>
+                                <span class="shrink-0 inline-flex items-center gap-1.5 text-[11px] font-semibold px-2 py-0.5 rounded-lg
+                                    {{ match($rider->rider_status) {
+                                        'available' => 'text-emerald-700 bg-emerald-50 border border-emerald-200',
+                                        'busy'      => 'text-amber-700 bg-amber-50 border border-amber-200',
+                                        default     => 'text-stone-500 bg-stone-100 border border-stone-200',
+                                    } }}">
+                                    <span class="w-1.5 h-1.5 rounded-full {{ $rider->rider_status === 'available' ? 'bg-emerald-500' : ($rider->rider_status === 'busy' ? 'bg-amber-500' : 'bg-stone-400') }}"></span>
+                                    {{ ucfirst($rider->rider_status) }}
+                                </span>
+                            </div>
+                            <div class="flex items-center gap-3 mt-1.5 flex-wrap text-xs text-stone-500">
+                                <span>{{ $rider->active_deliveries_count }} active</span>
+                                <span class="text-stone-300">·</span>
+                                <span class="text-emerald-600 font-medium">{{ $rider->delivered_count }} delivered</span>
+                            </div>
+                            <div class="mt-2">
+                                @if($editingId === $rider->id)
+                                    <div class="flex items-center gap-1.5">
+                                        <select wire:model="editingMunicipality" class="flex-1 min-w-0 text-xs border border-stone-200 rounded-lg px-2 py-2">
+                                            <option value="">—</option>
+                                            @foreach($municipalities as $m)
+                                                <option value="{{ $m }}">{{ $m }}</option>
+                                            @endforeach
+                                        </select>
+                                        <button wire:click="saveMunicipality" class="text-xs px-2.5 py-2 bg-emerald-600 text-white rounded-lg hover:bg-emerald-700 shrink-0">Save</button>
+                                        <button wire:click="cancelEditMunicipality" class="text-xs px-2 py-2 text-stone-500 shrink-0">Cancel</button>
+                                    </div>
+                                @else
+                                    <button wire:click="editMunicipality({{ $rider->id }})" class="text-xs font-medium {{ $rider->municipality ? 'text-stone-700' : 'text-amber-600 italic' }}">
+                                        📍 {{ $rider->municipality ?: 'Not set — tap to add' }}
+                                    </button>
+                                @endif
+                            </div>
+                        </div>
+                    </div>
+                    <button wire:click="toggleRider({{ $rider->id }})" wire:confirm="Remove rider access for {{ $rider->name }}?"
+                            class="w-full mt-3 inline-flex items-center justify-center gap-1.5 px-3 py-2 min-h-[40px] border border-red-200 bg-white text-red-600 text-xs font-semibold rounded-lg active:scale-95 transition-all">
+                        Remove Rider
+                    </button>
+                </div>
+            @empty
+                <div class="px-5 py-16 text-center">
+                    <div class="w-14 h-14 bg-stone-100 rounded-2xl flex items-center justify-center mx-auto mb-3">
+                        <svg class="w-7 h-7 text-stone-300" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5" d="M8 16l-4-4m0 0l4-4m-4 4h18"/></svg>
+                    </div>
+                    <p class="text-sm font-semibold text-stone-600">No riders yet</p>
+                    <p class="text-xs text-stone-400 mt-1">Enable a rider from an account's profile in <a href="{{ route('admin.buyers') }}" class="text-orange-600 hover:underline">Buyers</a>.</p>
+                </div>
+            @endforelse
+        </div>
+
+        {{-- Desktop table --}}
+        <div class="hidden md:block overflow-x-auto">
             <table class="w-full text-sm min-w-[700px]">
                 <thead>
                     <tr class="border-b border-stone-100 bg-stone-50/80">

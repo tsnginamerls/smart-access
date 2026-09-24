@@ -103,7 +103,78 @@
 
     {{-- Table --}}
     <div class="bg-white rounded-2xl border border-stone-200 shadow-sm overflow-hidden">
-        <div class="overflow-x-auto">
+
+        {{-- Mobile cards --}}
+        <div class="md:hidden divide-y divide-stone-100">
+            @forelse($sellers as $seller)
+                @php $docCount = $seller->verificationDocumentsSubmittedCount(); @endphp
+                <div class="p-4">
+                    <div class="flex items-start gap-3">
+                        @if($filter === 'pending')
+                            <input type="checkbox" wire:model.live="selected" value="{{ $seller->id }}"
+                                   class="w-[18px] h-[18px] mt-2 rounded border-stone-300 text-orange-600 focus:ring-orange-400 focus:ring-offset-0 shrink-0">
+                        @endif
+                        <div class="w-10 h-10 rounded-full bg-gradient-to-br from-stone-700 to-stone-900 flex items-center justify-center text-white font-bold text-sm shrink-0">
+                            {{ strtoupper(substr($seller->user->name ?? '?', 0, 1)) }}
+                        </div>
+                        <div class="flex-1 min-w-0">
+                            <div class="flex items-start justify-between gap-2">
+                                <div class="min-w-0">
+                                    <p class="font-semibold text-stone-800 truncate">{{ $seller->user->name }}</p>
+                                    <p class="text-xs text-stone-400 truncate">{{ $seller->user->email ?? $seller->user->phone }}</p>
+                                </div>
+                                @if($seller->lgu_verified)
+                                    <span class="shrink-0 inline-flex items-center gap-1 text-[11px] font-semibold text-emerald-700 bg-emerald-50 border border-emerald-200 px-2 py-0.5 rounded-lg">Verified</span>
+                                @elseif($seller->rejection_reason)
+                                    <span class="shrink-0 text-[11px] font-semibold text-red-700 bg-red-50 border border-red-200 px-2 py-0.5 rounded-lg">Rejected</span>
+                                @else
+                                    <span class="shrink-0 inline-flex items-center gap-1 text-[11px] font-semibold text-amber-700 bg-amber-50 border border-amber-200 px-2 py-0.5 rounded-lg">Pending</span>
+                                @endif
+                            </div>
+                            <p class="text-sm text-stone-600 mt-1">{{ $seller->business_name ?? '—' }}</p>
+                            <div class="flex items-center gap-2 mt-1.5 flex-wrap">
+                                <span class="text-[11px] font-semibold px-1.5 py-0.5 rounded-md {{ $docCount === \App\Models\Seller::VERIFICATION_DOCUMENT_TOTAL ? 'bg-emerald-50 text-emerald-700' : 'bg-amber-50 text-amber-700' }}">
+                                    {{ $docCount }}/{{ \App\Models\Seller::VERIFICATION_DOCUMENT_TOTAL }} docs
+                                </span>
+                                @if(!$seller->lgu_verified && !$seller->rejection_reason)
+                                    <span class="text-[11px] text-stone-400">Waiting {{ $seller->created_at->diffInDays(now()) }}d</span>
+                                @endif
+                            </div>
+                        </div>
+                    </div>
+                    <div class="flex items-center gap-2 mt-3">
+                        <button wire:click="viewSeller({{ $seller->id }})"
+                                class="flex-1 inline-flex items-center justify-center gap-1.5 px-3 py-2 min-h-[40px] bg-white border border-stone-200 text-stone-600 text-xs font-semibold rounded-lg active:scale-95 transition-all">
+                            Review
+                        </button>
+                        @if(!$seller->lgu_verified)
+                            <button wire:click="verify({{ $seller->id }})" wire:loading.attr="disabled" wire:target="verify({{ $seller->id }})"
+                                    class="flex-1 inline-flex items-center justify-center gap-1.5 px-3 py-2 min-h-[40px] bg-emerald-600 text-white text-xs font-semibold rounded-lg active:scale-95 transition-all disabled:opacity-60">
+                                <span wire:loading.remove wire:target="verify({{ $seller->id }})">Approve</span>
+                                <span wire:loading wire:target="verify({{ $seller->id }})">…</span>
+                            </button>
+                        @else
+                            <button wire:click="unverify({{ $seller->id }})" wire:loading.attr="disabled" wire:target="unverify({{ $seller->id }})"
+                                    class="flex-1 inline-flex items-center justify-center gap-1.5 px-3 py-2 min-h-[40px] bg-white border border-red-200 text-red-600 text-xs font-semibold rounded-lg active:scale-95 transition-all disabled:opacity-60">
+                                <span wire:loading.remove wire:target="unverify({{ $seller->id }})">Revoke</span>
+                                <span wire:loading wire:target="unverify({{ $seller->id }})">…</span>
+                            </button>
+                        @endif
+                    </div>
+                </div>
+            @empty
+                <div class="px-5 py-16 text-center">
+                    <div class="w-14 h-14 bg-stone-100 rounded-2xl flex items-center justify-center mx-auto mb-3">
+                        <svg class="w-7 h-7 text-stone-300" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5" d="M17 20h5v-2a3 3 0 00-5.356-1.857M17 20H7m10 0v-2c0-.656-.126-1.283-.356-1.857M7 20H2v-2a3 3 0 015.356-1.857M7 20v-2c0-.656.126-1.283.356-1.857m0 0a5.002 5.002 0 019.288 0M15 7a3 3 0 11-6 0 3 3 0 016 0z"/></svg>
+                    </div>
+                    <p class="text-sm font-semibold text-stone-600">No sellers found</p>
+                    <p class="text-xs text-stone-400 mt-1">{{ $search ? 'Try a different search term' : 'No sellers match this filter' }}</p>
+                </div>
+            @endforelse
+        </div>
+
+        {{-- Desktop table --}}
+        <div class="hidden md:block overflow-x-auto">
             <table class="w-full text-sm min-w-[640px]">
                 <thead>
                     <tr class="border-b border-stone-100 bg-stone-50/80">
@@ -287,7 +358,7 @@
                         </span>
                     @endif
                     <button wire:click="closeView()"
-                            class="w-8 h-8 bg-stone-100 hover:bg-stone-200 rounded-lg flex items-center justify-center text-stone-500 hover:text-stone-800 transition-colors ml-1">
+                            class="w-10 h-10 bg-stone-100 hover:bg-stone-200 rounded-lg flex items-center justify-center text-stone-500 hover:text-stone-800 transition-colors ml-1">
                         <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M6 18L18 6M6 6l12 12"/></svg>
                     </button>
                 </div>

@@ -181,7 +181,7 @@
                         <span>{{ auth()->user()->phone }}</span>
                     </div>
 
-                    <div class="grid grid-cols-2 gap-2.5">
+                    <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
                         <div>
                             <label class="block text-xs font-medium text-stone-500 mb-1">{{ __('delivery.purok_label') }}</label>
                             <input wire:model="deliveryPurok" type="text" placeholder="{{ __('delivery.purok_placeholder') }}"
@@ -293,7 +293,7 @@
                     </svg>
                     <p class="text-sm font-semibold text-stone-700">{{ __('buyer.schedule_pickup') }} <span class="text-stone-400 font-normal text-xs">({{ __('delivery.optional') }})</span></p>
                 </div>
-                <div class="grid grid-cols-2 gap-2">
+                <div class="grid grid-cols-1 sm:grid-cols-2 gap-2">
                     <input wire:model="scheduledDate" type="date"
                            min="{{ now()->addDay()->toDateString() }}"
                            max="{{ now()->addDays(14)->toDateString() }}"
@@ -430,7 +430,7 @@
              x-transition:enter="transition ease-out duration-200" x-transition:enter-start="opacity-0" x-transition:enter-end="opacity-100"
              x-transition:leave="transition ease-in duration-150" x-transition:leave-start="opacity-100" x-transition:leave-end="opacity-0">
             <div class="absolute inset-0 bg-black/40" @click="showPaymentModal = false"></div>
-            <div class="relative bg-white w-full sm:max-w-md sm:rounded-2xl rounded-t-2xl"
+            <div class="relative bg-white w-full sm:max-w-md sm:rounded-2xl rounded-t-2xl max-h-[80vh] overflow-y-auto"
                  x-transition:enter="transition ease-out duration-200" x-transition:enter-start="translate-y-4 opacity-0" x-transition:enter-end="translate-y-0 opacity-100">
                 <div class="flex items-center justify-between px-5 py-4 border-b border-stone-100">
                     <p class="font-bold text-stone-800">{{ __('buyer.payment_method_heading') }}</p>
@@ -490,7 +490,7 @@
              x-transition:enter="transition ease-out duration-200" x-transition:enter-start="opacity-0" x-transition:enter-end="opacity-100"
              x-transition:leave="transition ease-in duration-150" x-transition:leave-start="opacity-100" x-transition:leave-end="opacity-0">
             <div class="absolute inset-0 bg-black/40" @click="showVoucherModal = false"></div>
-            <div class="relative bg-white w-full sm:max-w-md sm:rounded-2xl rounded-t-2xl"
+            <div class="relative bg-white w-full sm:max-w-md sm:rounded-2xl rounded-t-2xl max-h-[80vh] overflow-y-auto"
                  x-transition:enter="transition ease-out duration-200" x-transition:enter-start="translate-y-4 opacity-0" x-transition:enter-end="translate-y-0 opacity-100">
                 <div class="flex items-center justify-between px-5 py-4 border-b border-stone-100">
                     <p class="font-bold text-stone-800">{{ __('buyer.vouchers') }}</p>

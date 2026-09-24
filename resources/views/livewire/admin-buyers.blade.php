@@ -78,7 +78,67 @@
 
     {{-- Table --}}
     <div class="bg-white rounded-2xl border border-stone-200 shadow-sm overflow-hidden">
-        <div class="overflow-x-auto">
+
+        {{-- Mobile cards --}}
+        <div class="md:hidden divide-y divide-stone-100">
+            @forelse($buyers as $buyer)
+                <div class="p-4">
+                    <div class="flex items-start gap-3">
+                        <div class="w-10 h-10 rounded-full bg-gradient-to-br from-stone-700 to-stone-900 flex items-center justify-center text-white font-bold text-sm shrink-0">
+                            {{ strtoupper(substr($buyer->name ?? '?', 0, 1)) }}
+                        </div>
+                        <div class="flex-1 min-w-0">
+                            <div class="flex items-start justify-between gap-2">
+                                <div class="min-w-0">
+                                    <p class="font-semibold text-stone-800 truncate">{{ $buyer->name }}</p>
+                                    <p class="text-xs text-stone-400 truncate">{{ $buyer->email ?? $buyer->phone }}</p>
+                                </div>
+                                @if($buyer->id_verification_status === 'verified')
+                                    <span class="shrink-0 inline-flex items-center gap-1 text-[11px] font-semibold text-emerald-700 bg-emerald-50 border border-emerald-200 px-2 py-0.5 rounded-lg">Verified</span>
+                                @elseif($buyer->id_verification_status === 'rejected')
+                                    <span class="shrink-0 text-[11px] font-semibold text-red-700 bg-red-50 border border-red-200 px-2 py-0.5 rounded-lg">Rejected</span>
+                                @elseif($buyer->id_verification_status === 'pending')
+                                    <span class="shrink-0 inline-flex items-center gap-1 text-[11px] font-semibold text-amber-700 bg-amber-50 border border-amber-200 px-2 py-0.5 rounded-lg">Pending</span>
+                                @else
+                                    <span class="shrink-0 text-[11px] font-semibold text-stone-500 bg-stone-100 border border-stone-200 px-2 py-0.5 rounded-lg">No ID</span>
+                                @endif
+                            </div>
+                            <p class="text-xs text-stone-400 mt-1">{{ \App\Models\User::ID_TYPES[$buyer->id_type] ?? 'No ID type on file' }} · {{ $buyer->created_at->format('M d, Y') }}</p>
+                        </div>
+                    </div>
+                    <div class="flex items-center gap-2 mt-3">
+                        <button wire:click="viewBuyer({{ $buyer->id }})"
+                                class="flex-1 inline-flex items-center justify-center gap-1.5 px-3 py-2 min-h-[40px] bg-white border border-stone-200 text-stone-600 text-xs font-semibold rounded-lg active:scale-95 transition-all">
+                            Review
+                        </button>
+                        @if($buyer->id_verification_status !== 'verified' && $buyer->id_document_path)
+                            <button wire:click="verify({{ $buyer->id }})" wire:loading.attr="disabled" wire:target="verify({{ $buyer->id }})"
+                                    class="flex-1 inline-flex items-center justify-center gap-1.5 px-3 py-2 min-h-[40px] bg-emerald-600 text-white text-xs font-semibold rounded-lg active:scale-95 transition-all disabled:opacity-60">
+                                <span wire:loading.remove wire:target="verify({{ $buyer->id }})">Verify</span>
+                                <span wire:loading wire:target="verify({{ $buyer->id }})">…</span>
+                            </button>
+                        @elseif($buyer->id_verification_status === 'verified')
+                            <button wire:click="unverify({{ $buyer->id }})" wire:loading.attr="disabled" wire:target="unverify({{ $buyer->id }})"
+                                    class="flex-1 inline-flex items-center justify-center gap-1.5 px-3 py-2 min-h-[40px] bg-white border border-red-200 text-red-600 text-xs font-semibold rounded-lg active:scale-95 transition-all disabled:opacity-60">
+                                <span wire:loading.remove wire:target="unverify({{ $buyer->id }})">Revoke</span>
+                                <span wire:loading wire:target="unverify({{ $buyer->id }})">…</span>
+                            </button>
+                        @endif
+                    </div>
+                </div>
+            @empty
+                <div class="px-5 py-16 text-center">
+                    <div class="w-14 h-14 bg-stone-100 rounded-2xl flex items-center justify-center mx-auto mb-3">
+                        <svg class="w-7 h-7 text-stone-300" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5" d="M16 7a4 4 0 11-8 0 4 4 0 018 0zM12 14a7 7 0 00-7 7h14a7 7 0 00-7-7z"/></svg>
+                    </div>
+                    <p class="text-sm font-semibold text-stone-600">No buyers found</p>
+                    <p class="text-xs text-stone-400 mt-1">{{ $search ? 'Try a different search term' : 'No buyers match this filter' }}</p>
+                </div>
+            @endforelse
+        </div>
+
+        {{-- Desktop table --}}
+        <div class="hidden md:block overflow-x-auto">
             <table class="w-full text-sm min-w-[640px]">
                 <thead>
                     <tr class="border-b border-stone-100 bg-stone-50/80">
@@ -222,7 +282,7 @@
                     </div>
                 </div>
                 <button wire:click="closeView()"
-                        class="w-8 h-8 bg-stone-100 hover:bg-stone-200 rounded-lg flex items-center justify-center text-stone-500 hover:text-stone-800 transition-colors shrink-0">
+                        class="w-10 h-10 bg-stone-100 hover:bg-stone-200 rounded-lg flex items-center justify-center text-stone-500 hover:text-stone-800 transition-colors shrink-0">
                     <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M6 18L18 6M6 6l12 12"/></svg>
                 </button>
             </div>

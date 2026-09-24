@@ -149,7 +149,46 @@
             <h2 class="font-bold text-stone-800">Full Year Availability</h2>
             <span class="text-xs text-stone-400">All {{ $products->count() }} tracked products</span>
         </div>
-        <div class="overflow-x-auto">
+        {{-- Mobile: compact per-product month-dot strip (avoids a 14-column horizontal-scroll table) --}}
+        <div class="md:hidden divide-y divide-stone-100">
+            @foreach($products as $product)
+                @php $isAlerted = in_array($product->id, $alertedIds); @endphp
+                <div class="p-4">
+                    <div class="flex items-center justify-between gap-3 mb-2.5">
+                        <div class="min-w-0">
+                            <a href="{{ route('products.show', $product) }}"
+                               class="font-semibold text-stone-800 text-sm hover:text-green-700 transition-colors line-clamp-1">
+                                {{ $product->name_en }}
+                            </a>
+                            <p class="text-[11px] text-stone-400 mt-0.5">{{ $product->seller->user->name }}</p>
+                        </div>
+                        <button wire:click="toggleAlert({{ $product->id }})"
+                                class="shrink-0 inline-flex items-center justify-center w-9 h-9 min-w-[40px] min-h-[40px] rounded-lg border transition-all active:scale-95
+                                       {{ $isAlerted
+                                           ? 'bg-orange-50 border-orange-200 text-orange-600'
+                                           : 'border-stone-200 text-stone-300' }}">
+                            <svg class="w-4 h-4" fill="{{ $isAlerted ? 'currentColor' : 'none' }}" stroke="currentColor" viewBox="0 0 24 24">
+                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 17h5l-1.405-1.405A2.032 2.032 0 0118 14.158V11a6.002 6.002 0 00-4-5.659V5a2 2 0 10-4 0v.341C7.67 6.165 6 8.388 6 11v3.159c0 .538-.214 1.055-.595 1.436L4 17h5m6 0v1a3 3 0 11-6 0v-1m6 0H9"/>
+                            </svg>
+                        </button>
+                    </div>
+                    <div class="grid grid-cols-12 gap-1">
+                        @foreach(range(1, 12) as $m)
+                            @php $entry = $product->harvestCalendar->firstWhere('month', $m); @endphp
+                            <div class="flex flex-col items-center gap-1">
+                                <span class="w-3.5 h-3.5 rounded-full block
+                                    {{ $entry?->availability === 'in_season' ? 'bg-green-500' : ($entry?->availability === 'limited' ? 'bg-amber-400' : ($entry ? 'bg-stone-200' : 'bg-stone-100')) }}
+                                    {{ $m === $selectedMonth ? 'ring-2 ring-green-600 ring-offset-1' : '' }}"></span>
+                                <span class="text-[9px] font-medium {{ $m === $selectedMonth ? 'text-green-700' : 'text-stone-400' }}">{{ substr($months[$m], 0, 1) }}</span>
+                            </div>
+                        @endforeach
+                    </div>
+                </div>
+            @endforeach
+        </div>
+
+        {{-- Desktop: full month-by-month table --}}
+        <div class="hidden md:block overflow-x-auto">
             <table class="w-full text-xs min-w-[600px]">
                 <thead>
                     <tr class="bg-stone-50 border-b border-stone-100">

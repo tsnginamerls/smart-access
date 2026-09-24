@@ -234,21 +234,21 @@
                         <div class="flex gap-2 flex-wrap pt-3 border-t border-stone-100">
                             @if($group->seller_status === 'pending')
                                 <button wire:click="confirmOrder({{ $group->order_id }})" wire:loading.attr="disabled"
-                                        class="text-xs px-3 py-1.5 bg-blue-600 text-white rounded-lg hover:bg-blue-700 active:scale-95 transition-all font-medium">
+                                        class="text-xs px-3.5 py-2.5 min-h-[40px] bg-blue-600 text-white rounded-lg hover:bg-blue-700 active:scale-95 transition-all font-medium">
                                     <span wire:loading.remove wire:target="confirmOrder({{ $group->order_id }})">{{ __('seller.confirm_button') }}</span>
                                     <span wire:loading wire:target="confirmOrder({{ $group->order_id }})">…</span>
                                 </button>
                             @endif
                             @if($group->seller_status !== 'ready')
                                 <button wire:click="markOrderReady({{ $group->order_id }})" wire:loading.attr="disabled"
-                                        class="text-xs px-3 py-1.5 bg-green-600 text-white rounded-lg hover:bg-green-700 active:scale-95 transition-all font-medium">
+                                        class="text-xs px-3.5 py-2.5 min-h-[40px] bg-green-600 text-white rounded-lg hover:bg-green-700 active:scale-95 transition-all font-medium">
                                     <span wire:loading.remove wire:target="markOrderReady({{ $group->order_id }})">{{ __('seller.mark_ready') }}</span>
                                     <span wire:loading wire:target="markOrderReady({{ $group->order_id }})">…</span>
                                 </button>
                             @endif
                             @if($group->seller_status === 'ready' && $group->order->status === 'ready' && ! $group->order->isDelivery())
                                 <button wire:click="openOtpConfirm({{ $group->order_id }})"
-                                        class="text-xs px-3 py-1.5 bg-emerald-700 text-white rounded-lg hover:bg-emerald-800 active:scale-95 transition-all font-medium">
+                                        class="text-xs px-3.5 py-2.5 min-h-[40px] bg-emerald-700 text-white rounded-lg hover:bg-emerald-800 active:scale-95 transition-all font-medium">
                                     {{ __('seller.confirm_delivery_button') }}
                                 </button>
                             @endif
@@ -258,13 +258,13 @@
                                         <span class="text-xs text-stone-400 italic">{{ __('delivery.no_riders_available') }}</span>
                                     @else
                                         <div x-data="{ riderId: '{{ $riders->first()?->id }}' }" class="flex items-center gap-1.5">
-                                            <select x-model="riderId" class="text-xs border border-stone-200 rounded-lg px-2 py-1.5">
+                                            <select x-model="riderId" class="text-xs border border-stone-200 rounded-lg px-2 py-2.5 min-h-[40px]">
                                                 @foreach($riders as $rider)
                                                     <option value="{{ $rider->id }}">{{ $rider->name }}</option>
                                                 @endforeach
                                             </select>
                                             <button type="button" @click="$wire.assignRider({{ $group->order_id }}, riderId)"
-                                                    class="text-xs px-3 py-1.5 bg-emerald-700 text-white rounded-lg hover:bg-emerald-800 active:scale-95 transition-all font-medium">
+                                                    class="text-xs px-3.5 py-2.5 min-h-[40px] bg-emerald-700 text-white rounded-lg hover:bg-emerald-800 active:scale-95 transition-all font-medium">
                                                 {{ __('delivery.assign_rider_button') }}
                                             </button>
                                         </div>
@@ -276,7 +276,7 @@
                                 @endif
                             @endif
                             <a href="{{ route('messages.start', $group->order->buyer_id) }}"
-                               class="text-xs px-3 py-1.5 border border-stone-200 text-stone-600 rounded-lg hover:bg-orange-50 hover:text-orange-700 transition-all font-medium">
+                               class="text-xs px-3.5 py-2.5 min-h-[40px] flex items-center border border-stone-200 text-stone-600 rounded-lg hover:bg-orange-50 hover:text-orange-700 transition-all font-medium">
                                 {{ __('buyer.message_link') }}
                             </a>
                         </div>
