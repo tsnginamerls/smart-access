@@ -35,7 +35,7 @@
             <div class="w-full lg:w-80 shrink-0">
                 <div class="flex items-baseline justify-between mb-2">
                     <p class="text-orange-300 text-[11px] font-bold uppercase tracking-[0.18em]">Last 7 Days</p>
-                    <p class="text-lg font-bold text-white tabular-nums">₱{{ number_format($revenueTrend->sum('revenue'), 0) }}</p>
+                    <p class="text-lg font-bold text-white tabular-nums" data-count-target="{{ $revenueTrend->sum('revenue') }}" data-count-prefix="₱">₱0</p>
                 </div>
                 <div style="height: 84px;">
                     <canvas id="revenueTrendChart"></canvas>
@@ -59,7 +59,7 @@
                     </svg>
                 </div>
             </div>
-            <p class="text-2xl font-black text-stone-900 leading-none mb-1.5">₱{{ number_format($stats['total_revenue'], 0) }}</p>
+            <p class="text-2xl font-black text-stone-900 leading-none mb-1.5" data-count-target="{{ $stats['total_revenue'] }}" data-count-prefix="₱">₱0</p>
             <p class="text-xs text-stone-400">{{ number_format($stats['completed_orders']) }} completed orders</p>
         </a>
 
@@ -75,7 +75,7 @@
                     </svg>
                 </div>
             </div>
-            <p class="text-2xl font-black text-stone-900 leading-none mb-1.5">{{ number_format($stats['total_orders']) }}</p>
+            <p class="text-2xl font-black text-stone-900 leading-none mb-1.5" data-count-target="{{ $stats['total_orders'] }}">0</p>
             @if($stats['pending_orders'] > 0)
                 <span class="text-xs font-medium text-amber-700 bg-amber-50 border border-amber-100 rounded-md px-1.5 py-0.5">{{ $stats['pending_orders'] }} pending</span>
             @else
@@ -95,7 +95,7 @@
                     </svg>
                 </div>
             </div>
-            <p class="text-2xl font-black text-stone-900 leading-none mb-1.5">{{ number_format($stats['total_sellers']) }}</p>
+            <p class="text-2xl font-black text-stone-900 leading-none mb-1.5" data-count-target="{{ $stats['total_sellers'] }}">0</p>
             <div class="flex flex-wrap gap-1">
                 <span class="text-xs font-medium text-emerald-700 bg-emerald-50 border border-emerald-100 rounded-md px-1.5 py-0.5">{{ $stats['verified_sellers'] }} verified</span>
                 @if($stats['pending_sellers'] > 0)
@@ -116,7 +116,7 @@
                     </svg>
                 </div>
             </div>
-            <p class="text-2xl font-black text-stone-900 leading-none mb-1.5">{{ number_format($stats['total_buyers']) }}</p>
+            <p class="text-2xl font-black text-stone-900 leading-none mb-1.5" data-count-target="{{ $stats['total_buyers'] }}">0</p>
             <p class="text-xs text-stone-400">{{ number_format($stats['total_products']) }} products listed</p>
         </a>
     </div>
