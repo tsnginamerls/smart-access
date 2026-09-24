@@ -66,31 +66,44 @@
             <form method="POST" action="{{ route('login.post') }}" class="space-y-4">
                 @csrf
 
-                <div>
-                    <label class="block text-[0.8125rem] font-semibold text-stone-700 mb-1.5">{{ __('auth.email_or_phone') }}</label>
+                <div class="relative" x-data="{ focused: false, val: @js(old('login', '')) }">
                     <div class="relative">
-                        <span class="absolute left-3 top-1/2 -translate-y-1/2 text-stone-400 pointer-events-none">
+                        <span class="absolute left-3 top-1/2 -translate-y-1/2 text-stone-400 pointer-events-none transition-opacity duration-200"
+                              :class="focused ? 'opacity-40' : ''">
                             <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                                 <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M3 8l7.89 5.26a2 2 0 002.22 0L21 8M5 19h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v10a2 2 0 002 2z"/>
                             </svg>
                         </span>
-                        <input name="login" type="text" value="{{ old('login') }}"
-                               placeholder="email@example.com or 09xxxxxxxxx"
+                        <input id="login-field" name="login" type="text" x-model="val"
+                               x-init="val = $el.value"
+                               @focus="focused = true" @blur="focused = false"
+                               @animationstart="val = $el.value"
+                               :placeholder="focused ? 'email@example.com or 09xxxxxxxxx' : ''"
                                autocomplete="username"
                                class="w-full border {{ $errors->has('login') ? 'border-red-400 bg-red-50' : 'border-stone-200' }} rounded-xl pl-9 pr-3 py-2.5 text-sm focus:outline-none focus:ring-2 focus:ring-orange-500/20 focus:border-orange-400 transition-all"
                                required autofocus>
                     </div>
+                    <label for="login-field"
+                           class="transition-all duration-200"
+                           :class="(focused || val.length > 0)
+                               ? 'block text-xs font-semibold text-orange-600 mt-1.5 ml-1'
+                               : 'absolute left-9 top-1/2 -translate-y-1/2 text-sm text-stone-400 pointer-events-none'">
+                        {{ __('auth.email_or_phone') }}
+                    </label>
                 </div>
 
-                <div>
-                    <label class="block text-[0.8125rem] font-semibold text-stone-700 mb-1.5">{{ __('auth.password') }}</label>
+                <div class="relative" x-data="{ focused: false, val: '' }">
                     <div class="relative">
-                        <span class="absolute left-3 top-1/2 -translate-y-1/2 text-stone-400 pointer-events-none">
+                        <span class="absolute left-3 top-1/2 -translate-y-1/2 text-stone-400 pointer-events-none transition-opacity duration-200"
+                              :class="focused ? 'opacity-40' : ''">
                             <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                                 <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 15v2m-6 4h12a2 2 0 002-2v-6a2 2 0 00-2-2H6a2 2 0 00-2 2v6a2 2 0 002 2zm10-10V7a4 4 0 00-8 0v4h8z"/>
                             </svg>
                         </span>
-                        <input name="password" :type="showPass ? 'text' : 'password'"
+                        <input id="password-field" name="password" :type="showPass ? 'text' : 'password'" x-model="val"
+                               x-init="val = $el.value"
+                               @focus="focused = true" @blur="focused = false"
+                               @animationstart="val = $el.value"
                                autocomplete="current-password"
                                class="w-full border border-stone-200 rounded-xl pl-9 pr-10 py-2.5 text-sm focus:outline-none focus:ring-2 focus:ring-orange-500/20 focus:border-orange-400 transition-all"
                                required>
@@ -105,6 +118,13 @@
                             </svg>
                         </button>
                     </div>
+                    <label for="password-field"
+                           class="transition-all duration-200"
+                           :class="(focused || val.length > 0)
+                               ? 'block text-xs font-semibold text-orange-600 mt-1.5 ml-1'
+                               : 'absolute left-9 top-1/2 -translate-y-1/2 text-sm text-stone-400 pointer-events-none'">
+                        {{ __('auth.password') }}
+                    </label>
                 </div>
 
                 <div class="flex items-center justify-between">
@@ -135,19 +155,29 @@
             <div x-show="!sent">
                 <form method="POST" action="{{ route('otp.send') }}" class="space-y-4">
                     @csrf
-                    <div>
-                        <label class="block text-[0.8125rem] font-semibold text-stone-700 mb-1.5">{{ __('auth.phone_number') }}</label>
+                    <div class="relative" x-data="{ focused: false, val: @js(old('phone', session('otp_phone', ''))) }">
                         <div class="relative">
-                            <span class="absolute left-3 top-1/2 -translate-y-1/2 text-stone-400 pointer-events-none">
+                            <span class="absolute left-3 top-1/2 -translate-y-1/2 text-stone-400 pointer-events-none transition-opacity duration-200"
+                                  :class="focused ? 'opacity-40' : ''">
                                 <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                                     <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M3 5a2 2 0 012-2h3.28a1 1 0 01.948.684l1.498 4.493a1 1 0 01-.502 1.21l-2.257 1.13a11.042 11.042 0 005.516 5.516l1.13-2.257a1 1 0 011.21-.502l4.493 1.498a1 1 0 01.684.949V19a2 2 0 01-2 2h-1C9.716 21 3 14.284 3 6V5z"/>
                                 </svg>
                             </span>
-                            <input name="phone" type="tel" placeholder="09xxxxxxxxx"
-                                   value="{{ old('phone', session('otp_phone')) }}"
+                            <input id="otp-phone-field" name="phone" type="tel" x-model="val"
+                                   x-init="val = $el.value"
+                                   @focus="focused = true" @blur="focused = false"
+                                   @animationstart="val = $el.value"
+                                   :placeholder="focused ? '09xxxxxxxxx' : ''"
                                    class="w-full border border-stone-200 rounded-xl pl-9 pr-3 py-2.5 text-sm focus:outline-none focus:ring-2 focus:ring-orange-500/20 focus:border-orange-400 transition-all"
                                    required>
                         </div>
+                        <label for="otp-phone-field"
+                               class="transition-all duration-200"
+                               :class="(focused || val.length > 0)
+                                   ? 'block text-xs font-semibold text-orange-600 mt-1.5 ml-1'
+                                   : 'absolute left-9 top-1/2 -translate-y-1/2 text-sm text-stone-400 pointer-events-none'">
+                            {{ __('auth.phone_number') }}
+                        </label>
                         <p class="text-xs text-stone-400 mt-1">{{ __('auth.otp_send_hint') }}</p>
                     </div>
                     <button type="submit"

@@ -40,3 +40,15 @@ html {
 body {
     line-height: 1.6;
 }
+
+/* Floating-label form fields (auth pages): browser autofill sets an input's
+   value directly without firing a normal 'input' event, so Alpine's
+   x-model/@input alone can't detect it. This fires a harmless animation on
+   autofill that Alpine listens for via @animationstart to resync its state. */
+@keyframes autofill-detect {
+    from { opacity: 1; }
+    to { opacity: 1; }
+}
+input:-webkit-autofill {
+    animation-name: autofill-detect;
+}
