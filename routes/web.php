@@ -89,7 +89,7 @@ Route::middleware('auth')->group(function () {
     // Seller pages
     Route::prefix('seller')->middleware('role:seller')->name('seller.')->group(function () {
         // Pending approval page — accessible before approval
-        Route::get('/pending', fn () => view('seller.pending'))->name('pending');
+        Route::get('/pending', fn () => view('seller.pending', ['seller' => auth()->user()->seller]))->name('pending');
 
         // All other seller pages require approval
         Route::middleware('seller.approved')->group(function () {

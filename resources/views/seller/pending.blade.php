@@ -1,23 +1,40 @@
-<x-layouts.guest :title="__('seller.pending_page_title')">
+<x-layouts.guest :title="$seller->rejection_reason ? __('seller.rejected_page_title') : __('seller.pending_page_title')">
+
+    @php $isRejected = filled($seller->rejection_reason); @endphp
 
     <div class="text-center px-0 py-2 sm:py-0">
 
         {{-- Animated icon --}}
         <div class="relative w-24 h-24 mx-auto mb-6">
-            <div class="absolute inset-0 rounded-full bg-orange-100 animate-ping opacity-30"></div>
-            <div class="relative w-24 h-24 bg-orange-100 rounded-full flex items-center justify-center">
-                <svg class="w-11 h-11 text-orange-500" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5"
-                          d="M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z"/>
-                </svg>
+            @unless($isRejected)
+                <div class="absolute inset-0 rounded-full bg-orange-100 animate-ping opacity-30"></div>
+            @endunless
+            <div class="relative w-24 h-24 {{ $isRejected ? 'bg-red-100' : 'bg-orange-100' }} rounded-full flex items-center justify-center">
+                @if($isRejected)
+                    <svg class="w-11 h-11 text-red-500" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5" d="M6 18L18 6M6 6l12 12"/>
+                    </svg>
+                @else
+                    <svg class="w-11 h-11 text-orange-500" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5"
+                              d="M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z"/>
+                    </svg>
+                @endif
             </div>
         </div>
 
-        <h2 class="text-2xl font-bold text-stone-800 mb-2">{{ __('seller.pending_heading') }}</h2>
+        <h2 class="text-2xl font-bold text-stone-800 mb-2">{{ $isRejected ? __('seller.rejected_heading') : __('seller.pending_heading') }}</h2>
         <p class="text-stone-500 text-sm mb-7 leading-relaxed max-w-xs mx-auto">
-            {!! __('seller.pending_body') !!}
+            {!! $isRejected ? __('seller.rejected_body') : __('seller.pending_body') !!}
         </p>
 
+        @if($isRejected)
+            {{-- Rejection reason card --}}
+            <div class="bg-red-50 border border-red-200 rounded-2xl px-5 py-4 mb-6 text-left">
+                <p class="text-[11px] font-bold text-red-700 uppercase tracking-wide mb-1.5">{{ __('seller.rejected_reason_label') }}</p>
+                <p class="text-sm text-red-800 leading-relaxed">{{ $seller->rejection_reason }}</p>
+            </div>
+        @else
         {{-- Status steps card --}}
         <div class="bg-orange-50 border border-orange-200 rounded-2xl px-5 py-5 mb-6 text-left space-y-4">
 
@@ -66,9 +83,10 @@
                 </div>
             </div>
         </div>
+        @endif
 
         <p class="text-xs text-stone-400 mb-6 leading-relaxed">
-            {!! __('seller.pending_footer_note') !!}
+            {!! $isRejected ? __('seller.rejected_footer_note') : __('seller.pending_footer_note') !!}
         </p>
 
         <form method="POST" action="{{ route('logout') }}">

@@ -285,6 +285,14 @@ return [
     'pending_step3_sub' => 'Available once approved',
     'pending_footer_note' => "You will receive access to your dashboard once the admin approves your account.<br>This usually takes 1–2 business days. We'll notify you by SMS, and by email if you provided one.",
 
+    // ── Rejected-application state (same page, shown instead of the above
+    // once lgu_verified=false AND a rejection_reason is on file) ──
+    'rejected_page_title' => 'Application Not Approved',
+    'rejected_heading' => "Application Wasn't Approved",
+    'rejected_body' => "Your seller application was reviewed and wasn't approved this time.",
+    'rejected_reason_label' => 'Reason given by the admin',
+    'rejected_footer_note' => "We already sent this reason by SMS" . ', and by email if you provided one, at the time of the decision. If you\'d like to discuss it or submit corrected documents, please get in touch with the Smart Market admin team directly.',
+
     // ── Products / trends / profile wrapper pages ──
     'add_product_page_title' => 'Add Product',
     'add_new_product_heading' => 'Add New Product',
