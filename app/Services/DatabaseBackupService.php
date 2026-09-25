@@ -19,6 +19,18 @@ use Illuminate\Support\Facades\Storage;
  * same result. Restore procedure: fresh database -> `php artisan migrate`
  * -> run this file against it.
  *
+ * Tables are written in foreign-key dependency order (parents before the
+ * children that reference them — see orderTablesByDependency()) rather
+ * than relying on `SET session_replication_role = 'replica'` to bypass FK
+ * checking during restore. That command requires Postgres superuser (or an
+ * explicit SET privilege grant), which a managed database's own app-level
+ * user often doesn't have — a restore could fail with a permissions error
+ * on exactly the command meant to make it safe. Dependency-ordered inserts
+ * never hit an FK violation in the first place, so they restore correctly
+ * under any database user's normal privileges. (No table here has a
+ * self-referencing foreign key, e.g. a parent_id — if one's ever added,
+ * this ordering would need row-level, not just table-level, ordering too.)
+ *
  * Stored on config('filesystems.private_disk') — the same disk government
  * ID uploads use — since a full data dump contains real buyer/seller PII
  * (names, phone numbers, addresses, order history) and must never be
@@ -45,16 +57,16 @@ class DatabaseBackupService
         fwrite($handle, "-- Generated: " . now()->toDateTimeString() . "\n");
         fwrite($handle, "-- Data only — restore against a freshly migrated database:\n");
         fwrite($handle, "--   php artisan migrate --force  (creates the schema)\n");
-        fwrite($handle, "--   psql \$DATABASE_URL < this-file.sql  (loads the data)\n\n");
-        fwrite($handle, "SET session_replication_role = 'replica';\n\n");
+        fwrite($handle, "--   psql \$DATABASE_URL < this-file.sql  (loads the data)\n");
+        fwrite($handle, "-- Tables below are already ordered so every foreign key a row\n");
+        fwrite($handle, "-- points to was inserted earlier in this same file — no elevated\n");
+        fwrite($handle, "-- database privileges are required to load it.\n\n");
 
-        $tables = Schema::getTableListing(null, false);
+        $tables = $this->orderTablesByDependency(
+            array_values(array_diff(Schema::getTableListing(null, false), self::EXCLUDED_TABLES))
+        );
 
         foreach ($tables as $table) {
-            if (in_array($table, self::EXCLUDED_TABLES, true)) {
-                continue;
-            }
-
             $columns = Schema::getColumnListing($table);
             if (empty($columns)) {
                 continue;
@@ -87,7 +99,6 @@ class DatabaseBackupService
             }
         }
 
-        fwrite($handle, "SET session_replication_role = 'origin';\n");
         fclose($handle);
 
         $stream = fopen($tmpPath, 'r');
@@ -96,6 +107,55 @@ class DatabaseBackupService
         unlink($tmpPath);
 
         return $filename;
+    }
+
+    /**
+     * Topologically sorts $tables so every table appears after every other
+     * table it has a foreign key into (its dependencies) — a plain
+     * depth-first post-order traversal. A cycle (which no table in this
+     * schema currently has) is broken defensively rather than looping
+     * forever; it would need row-level ordering to restore cleanly anyway,
+     * which is out of scope for a table-level sort.
+     *
+     * @param  list<string>  $tables
+     * @return list<string>
+     */
+    private function orderTablesByDependency(array $tables): array
+    {
+        $tableSet = array_flip($tables);
+        $dependencies = [];
+
+        foreach ($tables as $table) {
+            $dependencies[$table] = collect(Schema::getForeignKeys($table))
+                ->pluck('foreign_table')
+                ->filter(fn ($target) => $target !== $table && isset($tableSet[$target]))
+                ->unique()
+                ->values()
+                ->all();
+        }
+
+        $ordered = [];
+        $done = [];
+        $visiting = [];
+
+        $visit = function (string $table) use (&$visit, &$ordered, &$done, &$visiting, $dependencies) {
+            if (isset($done[$table]) || isset($visiting[$table])) {
+                return;
+            }
+            $visiting[$table] = true;
+            foreach ($dependencies[$table] as $dependency) {
+                $visit($dependency);
+            }
+            unset($visiting[$table]);
+            $done[$table] = true;
+            $ordered[] = $table;
+        };
+
+        foreach ($tables as $table) {
+            $visit($table);
+        }
+
+        return $ordered;
     }
 
     public function list(): Collection
