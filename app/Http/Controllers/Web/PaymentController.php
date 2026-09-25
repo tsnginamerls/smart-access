@@ -171,9 +171,23 @@ class PaymentController extends Controller
                 return response('Unauthorized', 401);
             }
 
+            // PayMongo always sends BOTH a test (te=) and live (li=)
+            // signature in the same header, comma-separated alongside the
+            // timestamp — which one to actually check against is determined
+            // by which mode YOUR secret key is in, never by which of the two
+            // happens to be present (both always are). Previously this used
+            // te= whenever truthy and only fell back to li= if it wasn't —
+            // since PayMongo always sends a real te= value regardless of
+            // mode, live-mode webhooks (verified with a live secret) would
+            // always be checked against the wrong (test) signature and
+            // rejected. See PayMongo's own webhook best-practices docs:
+            // "use te for test mode events and li for live mode events."
             [$timestamp, $testSig, $liveSig] = array_pad(explode(',', $signature, 3), 3, '');
-            $t   = str_replace('t=', '', $timestamp);
-            $sig = str_replace('te=', '', $testSig) ?: str_replace('li=', '', $liveSig ?? '');
+            $t = str_replace('t=', '', $timestamp);
+            $isLiveMode = str_starts_with(config('services.paymongo.secret_key', ''), 'sk_live_');
+            $sig = $isLiveMode
+                ? str_replace('li=', '', $liveSig)
+                : str_replace('te=', '', $testSig);
             $expected = hash_hmac('sha256', "{$t}.{$payload}", $secret);
 
             if (! hash_equals($expected, $sig)) {
