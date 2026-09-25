@@ -1,0 +1,102 @@
+<?php
+
+namespace App\Livewire;
+
+use App\Models\Seller;
+use App\Models\User;
+use App\Services\AuditService;
+use Illuminate\Support\Facades\Auth;
+use Livewire\Component;
+use Livewire\WithFileUploads;
+
+/**
+ * Lets a rejected seller fix and resubmit their documents on their EXISTING
+ * account, without touching registration/uniqueness at all — the original
+ * gap here wasn't just that the UI didn't show a resubmit form, it's that
+ * re-registering from scratch was a dead end too (phone/email stay taken by
+ * the rejected account, and there was no admin path to free them up). Every
+ * document is optional to re-upload individually: a rejection might only be
+ * about one document, so a seller shouldn't be forced to re-supply files
+ * that were never the problem — anything left blank keeps its existing path.
+ */
+class SellerResubmitDocuments extends Component
+{
+    use WithFileUploads;
+
+    public string $id_type = '';
+    public string $id_number = '';
+    public $id_document = null;
+    public $dti_cert = null;
+    public $sanitary_permit = null;
+    public $barangay_clearance = null;
+
+    public function mount(): void
+    {
+        $user = Auth::user();
+        $this->id_type = $user->id_type ?? '';
+        $this->id_number = $user->id_number ?? '';
+    }
+
+    public function resubmit(): void
+    {
+        $user = Auth::user();
+        $seller = $user->seller;
+
+        $this->validate([
+            'id_type' => 'required|in:' . implode(',', array_keys(User::ID_TYPES)),
+            'id_number' => 'required|string|max:50',
+            // Required only if there's no existing document on file at all
+            // (shouldn't normally happen — registration requires one — but
+            // don't leave a seller with literally no ID on record).
+            'id_document' => ($user->id_document_path ? 'nullable' : 'required') . '|file|mimes:jpeg,png,jpg,pdf|max:5120',
+            'dti_cert' => 'nullable|file|mimes:jpeg,png,jpg,pdf|max:5120',
+            'sanitary_permit' => 'nullable|file|mimes:jpeg,png,jpg,pdf|max:5120',
+            'barangay_clearance' => 'nullable|file|mimes:jpeg,png,jpg,pdf|max:5120',
+        ]);
+
+        $userUpdates = [
+            'id_type' => $this->id_type,
+            'id_number' => $this->id_number,
+        ];
+
+        if ($this->id_document) {
+            $userUpdates['id_document_path'] = $this->id_document->store('id-documents', config('filesystems.private_disk'));
+        }
+
+        $user->update($userUpdates);
+        $user->forceFill([
+            'id_verification_status' => 'pending',
+            'id_rejection_reason' => null,
+        ])->save();
+
+        $sellerUpdates = ['rejection_reason' => null];
+
+        if ($this->dti_cert) {
+            $sellerUpdates['dti_cert_path'] = $this->dti_cert->store('sellers/docs', config('filesystems.public_disk'));
+        }
+        if ($this->sanitary_permit) {
+            $sellerUpdates['sanitary_permit_path'] = $this->sanitary_permit->store('sellers/docs', config('filesystems.public_disk'));
+        }
+        if ($this->barangay_clearance) {
+            $sellerUpdates['barangay_clearance_path'] = $this->barangay_clearance->store('sellers/docs', config('filesystems.public_disk'));
+        }
+
+        $seller->update($sellerUpdates);
+
+        AuditService::log(
+            'seller.resubmitted',
+            "Seller resubmitted documents after rejection: {$user->name} (#{$seller->id})",
+            $seller
+        );
+
+        // Full redirect rather than a Livewire refresh — seller.pending is a
+        // plain Blade route that re-fetches $seller fresh, and the page
+        // branches its whole layout on rejection_reason being present.
+        $this->redirect(route('seller.pending'));
+    }
+
+    public function render()
+    {
+        return view('livewire.seller-resubmit-documents', ['idTypes' => User::ID_TYPES]);
+    }
+}

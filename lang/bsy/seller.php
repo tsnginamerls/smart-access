@@ -292,6 +292,21 @@ return [
     'rejected_reason_label' => 'Katarungan gikan sa admin',
     'rejected_footer_note' => 'Gipadala na namo kini nga katarungan pinaagi sa SMS, ug email kung naghatag ka og usa, sa panahon nga gihimo ang desisyon. Kung gusto nimo kini hisgutan o magsumite og sayo nga mga dokumento, palihug kontaka direkta ang admin team sa Smart Market.',
 
+    // ── Resubmit-documents form ──
+    'resubmit_heading' => 'Ayoha ug I-resubmit',
+    'resubmit_subtext' => 'I-update ang dokumento nga hinungdan sa problema sa taas — ang bisan unsa nga imong biyaan nga blangko magpabilin sa naa na sa file — ug ibalik namo ang imong akawnt para sa review.',
+    'resubmit_id_type' => 'Klase sa ID',
+    'resubmit_id_number' => 'Numero sa ID',
+    'resubmit_select_id' => 'Pili og ID…',
+    'resubmit_id_document' => 'Government ID',
+    'resubmit_dti' => 'DTI Certificate',
+    'resubmit_sanitary' => 'Sanitary Permit',
+    'resubmit_barangay' => 'Barangay Clearance',
+    'resubmit_click_upload' => 'I-klik para mag-upload og file…',
+    'resubmit_file_hint' => 'JPG, PNG, o PDF — max 5MB.',
+    'resubmit_button' => 'I-resubmit para sa Review',
+    'resubmit_submitting' => 'Gisumite…',
+
     // ── Products / trends / profile wrapper pages ──
     'add_product_page_title' => 'Pagdugang og Produkto',
     'add_new_product_heading' => 'Pagdugang og Bag-ong Produkto',

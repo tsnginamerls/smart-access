@@ -34,6 +34,8 @@
                 <p class="text-[11px] font-bold text-red-700 uppercase tracking-wide mb-1.5">{{ __('seller.rejected_reason_label') }}</p>
                 <p class="text-sm text-red-800 leading-relaxed">{{ $seller->rejection_reason }}</p>
             </div>
+
+            <livewire:seller-resubmit-documents />
         @else
         {{-- Status steps card --}}
         <div class="bg-orange-50 border border-orange-200 rounded-2xl px-5 py-5 mb-6 text-left space-y-4">

@@ -293,6 +293,21 @@ return [
     'rejected_reason_label' => 'Reason given by the admin',
     'rejected_footer_note' => "We already sent this reason by SMS" . ', and by email if you provided one, at the time of the decision. If you\'d like to discuss it or submit corrected documents, please get in touch with the Smart Market admin team directly.',
 
+    // ── Resubmit-documents form (shown on the rejected state) ──
+    'resubmit_heading' => 'Fix and Resubmit',
+    'resubmit_subtext' => "Update whichever document caused the issue above — anything you leave blank keeps what's already on file — and we'll send your account back for review.",
+    'resubmit_id_type' => 'ID Type',
+    'resubmit_id_number' => 'ID Number',
+    'resubmit_select_id' => 'Select ID…',
+    'resubmit_id_document' => 'Government ID',
+    'resubmit_dti' => 'DTI Certificate',
+    'resubmit_sanitary' => 'Sanitary Permit',
+    'resubmit_barangay' => 'Barangay Clearance',
+    'resubmit_click_upload' => 'Click to upload file…',
+    'resubmit_file_hint' => 'JPG, PNG, or PDF — max 5MB.',
+    'resubmit_button' => 'Resubmit for Review',
+    'resubmit_submitting' => 'Submitting…',
+
     // ── Products / trends / profile wrapper pages ──
     'add_product_page_title' => 'Add Product',
     'add_new_product_heading' => 'Add New Product',
