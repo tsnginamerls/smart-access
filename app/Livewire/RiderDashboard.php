@@ -204,6 +204,13 @@ class RiderDashboard extends Component
             ->latest()
             ->paginate(20);
 
-        return view('livewire.rider-dashboard', compact('orders'));
+        // Lifetime stats (not scoped to the current filter/page) so the
+        // summary strip stays stable while a rider flips between tabs.
+        $deliveredCount = Order::where('rider_id', Auth::id())->where('delivery_status', 'delivered')->count();
+        $failedCount = Order::where('rider_id', Auth::id())->where('delivery_status', 'failed')->count();
+        $attempted = $deliveredCount + $failedCount;
+        $successRate = $attempted > 0 ? (int) round(($deliveredCount / $attempted) * 100) : null;
+
+        return view('livewire.rider-dashboard', compact('orders', 'deliveredCount', 'failedCount', 'successRate'));
     }
 }

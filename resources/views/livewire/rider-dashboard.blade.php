@@ -23,6 +23,22 @@
         <svg class="w-4 h-4 text-stone-300 group-hover:text-orange-400 group-hover:translate-x-0.5 transition-all" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5l7 7-7 7"/></svg>
     </a>
 
+    {{-- Lifetime delivery stats --}}
+    <div class="grid grid-cols-1 sm:grid-cols-3 gap-3 mb-5">
+        <div class="bg-white rounded-2xl border border-stone-200 p-4 text-center">
+            <p class="text-2xl font-black text-emerald-600">{{ $deliveredCount }}</p>
+            <p class="text-xs text-stone-500 mt-0.5">{{ __('delivery.stat_delivered') }}</p>
+        </div>
+        <div class="bg-white rounded-2xl border border-stone-200 p-4 text-center">
+            <p class="text-2xl font-black text-red-500">{{ $failedCount }}</p>
+            <p class="text-xs text-stone-500 mt-0.5">{{ __('delivery.stat_failed') }}</p>
+        </div>
+        <div class="bg-white rounded-2xl border border-stone-200 p-4 text-center">
+            <p class="text-2xl font-black text-stone-800">{{ $successRate !== null ? $successRate . '%' : '—' }}</p>
+            <p class="text-xs text-stone-500 mt-0.5">{{ __('delivery.stat_success_rate') }}</p>
+        </div>
+    </div>
+
     {{-- Filter tabs --}}
     <div class="flex items-center gap-2 mb-5">
         <button wire:click="$set('filter', 'active')"
@@ -58,12 +74,33 @@
                         </span>
                     </div>
 
+                    {{-- Itemized products — the actual delivery history a rider can point
+                         back to, not just an order number. --}}
+                    <div class="bg-stone-50 rounded-xl p-3 mb-3 space-y-1.5">
+                        @foreach($order->items as $item)
+                            <div class="flex items-center justify-between gap-3 text-xs">
+                                <span class="text-stone-600 truncate">
+                                    {{ $item->product?->name_bisaya ?: $item->product?->name_en ?? __('delivery.item_unavailable') }}
+                                    @if($item->variant_label)
+                                        <span class="text-stone-400">· {{ $item->variant_label }}</span>
+                                    @endif
+                                </span>
+                                <span class="text-stone-500 font-medium shrink-0">×{{ $item->qty }}</span>
+                            </div>
+                        @endforeach
+                    </div>
+
+                    @if($order->delivery_status === 'delivered' && $order->completed_at)
+                        <p class="text-xs text-stone-400 mb-3">{{ __('delivery.delivered_on', ['date' => $order->completed_at->format('M d, Y g:i A')]) }}</p>
+                    @endif
+
                     @if($order->delivery_status === 'failed')
                         <div class="bg-red-50 border border-red-200 rounded-xl p-3 mb-3">
                             <p class="text-xs text-red-700">{{ __('delivery.delivery_failed_message', ['reason' => $order->delivery_failed_reason]) }}</p>
                         </div>
                         <button wire:click="retryDelivery({{ $order->id }})"
-                                class="w-full bg-stone-800 text-white text-sm font-semibold py-2.5 rounded-xl hover:bg-stone-900 active:scale-[0.98] transition-all">
+                                wire:loading.attr="disabled" wire:target="retryDelivery({{ $order->id }})"
+                                class="w-full bg-stone-800 text-white text-sm font-semibold py-2.5 rounded-xl hover:bg-stone-900 active:scale-[0.98] transition-all disabled:opacity-60">
                             {{ __('delivery.retry_button') }}
                         </button>
                     @else
@@ -81,11 +118,13 @@
                         @if($order->delivery_status !== 'delivered')
                             <div class="flex gap-2">
                                 <button wire:click="advance({{ $order->id }})"
-                                        class="flex-1 bg-orange-600 text-white text-sm font-semibold py-2.5 rounded-xl hover:bg-orange-700 active:scale-[0.98] transition-all">
+                                        wire:loading.attr="disabled" wire:target="advance({{ $order->id }})"
+                                        class="flex-1 bg-orange-600 text-white text-sm font-semibold py-2.5 rounded-xl hover:bg-orange-700 active:scale-[0.98] transition-all disabled:opacity-60">
                                     {{ __('delivery.advance_to', ['stage' => __('delivery.stage_' . $order->nextDeliveryStage())]) }}
                                 </button>
                                 <button wire:click="openFailModal({{ $order->id }})"
-                                        class="px-4 border border-red-200 text-red-600 text-sm font-semibold rounded-xl hover:bg-red-50 transition-all">
+                                        wire:loading.attr="disabled" wire:target="openFailModal({{ $order->id }})"
+                                        class="px-4 border border-red-200 text-red-600 text-sm font-semibold rounded-xl hover:bg-red-50 transition-all disabled:opacity-60">
                                     {{ __('delivery.mark_failed_button') }}
                                 </button>
                             </div>

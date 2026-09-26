@@ -9,6 +9,13 @@ return [
     'no_orders' => 'Wala pay delivery dinhi.',
     'advance_to' => 'Markahi og :stage',
     'delivery_complete' => 'Nahuman na ang delivery',
+    'item_unavailable' => 'Wala nay produkto',
+    'delivered_on' => 'Nahatod niadtong :date',
+
+    // Rider dashboard: lifetime stats strip
+    'stat_delivered' => 'Nahatod na',
+    'stat_failed' => 'Napakyas nga Pagsulay',
+    'stat_success_rate' => 'Success Rate',
 
     // Delivery stages (shared: rider dashboard, buyer tracker)
     'stage_assigned' => 'Gi-asayn',

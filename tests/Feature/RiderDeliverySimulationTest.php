@@ -402,6 +402,58 @@ class RiderDeliverySimulationTest extends TestCase
         $this->assertSame('assigned', $order->fresh()->delivery_status);
     }
 
+    public function test_the_delivered_tab_shows_which_products_were_in_the_order(): void
+    {
+        [$product, $seller] = $this->makeProduct();
+        $product->update(['name_en' => 'Fresh Coconut Vinegar']);
+        $rider = User::factory()->create(['role' => 'buyer', 'is_rider' => true]);
+        $buyer = User::factory()->create(['role' => 'buyer']);
+        $order = Order::create([
+            'buyer_id' => $buyer->id, 'status' => 'completed', 'completed_at' => now(),
+            'subtotal' => 100, 'total' => 100, 'fulfillment_method' => 'delivery',
+            'delivery_address' => 'Test Address', 'rider_id' => $rider->id, 'delivery_status' => 'delivered',
+        ]);
+        OrderItem::create([
+            'order_id' => $order->id, 'product_id' => $product->id, 'seller_id' => $seller->id,
+            'qty' => 1, 'unit_price' => 100, 'subtotal' => 100,
+        ]);
+
+        $response = Livewire::actingAs($rider)->test(RiderDashboard::class)->set('filter', 'delivered');
+
+        $response->assertSee('Fresh Coconut Vinegar');
+    }
+
+    public function test_lifetime_stats_reflect_delivered_and_failed_counts_across_both_tabs(): void
+    {
+        [$product, $seller] = $this->makeProduct();
+        $rider = User::factory()->create(['role' => 'buyer', 'is_rider' => true]);
+
+        $makeOrder = function (string $deliveryStatus) use ($product, $seller, $rider) {
+            $order = Order::create([
+                'buyer_id' => User::factory()->create(['role' => 'buyer'])->id,
+                'status' => $deliveryStatus === 'delivered' ? 'completed' : 'ready',
+                'subtotal' => 100, 'total' => 100, 'fulfillment_method' => 'delivery',
+                'delivery_address' => 'Test Address', 'rider_id' => $rider->id, 'delivery_status' => $deliveryStatus,
+            ]);
+            OrderItem::create([
+                'order_id' => $order->id, 'product_id' => $product->id, 'seller_id' => $seller->id,
+                'qty' => 1, 'unit_price' => 100, 'subtotal' => 100,
+            ]);
+            return $order;
+        };
+
+        $makeOrder('delivered');
+        $makeOrder('delivered');
+        $makeOrder('failed');
+        $makeOrder('assigned'); // still active, doesn't count as attempted
+
+        $component = Livewire::actingAs($rider)->test(RiderDashboard::class);
+
+        $this->assertSame(2, $component->viewData('deliveredCount'));
+        $this->assertSame(1, $component->viewData('failedCount'));
+        $this->assertSame(67, $component->viewData('successRate'));
+    }
+
     public function test_a_non_rider_user_cannot_reach_the_rider_dashboard(): void
     {
         $buyer = User::factory()->create(['role' => 'buyer', 'is_rider' => false]);

@@ -9,6 +9,13 @@ return [
     'no_orders' => 'No deliveries here yet.',
     'advance_to' => 'Mark as :stage',
     'delivery_complete' => 'Delivery complete',
+    'item_unavailable' => 'Product no longer available',
+    'delivered_on' => 'Delivered on :date',
+
+    // Rider dashboard: lifetime stats strip
+    'stat_delivered' => 'Delivered',
+    'stat_failed' => 'Failed Attempts',
+    'stat_success_rate' => 'Success Rate',
 
     // Delivery stages (shared: rider dashboard, buyer tracker)
     'stage_assigned' => 'Assigned',
