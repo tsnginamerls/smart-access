@@ -9,7 +9,6 @@ return [
 
     'chip_verified_sellers' => '🛡️ LGU-Verified Sellers',
     'chip_direct_from_farmers' => '📦 Direct from Farmers',
-    'chip_sms_alerts' => '📲 SMS Order Alerts',
 
     'impact_heading' => 'Real Impact in Surigao del Sur',
     'impact_families' => 'Families',
@@ -45,7 +44,6 @@ return [
     'join_subtext' => 'Sell your products to buyers across the region. LGU-verified for buyer trust and greater reach.',
     'perk_free' => 'Free to register',
     'perk_badge' => 'LGU-verified badge',
-    'perk_sms' => 'SMS order alerts',
     'perk_seal' => 'Authenticity seal & QR',
     'register_as_seller' => 'Register as Seller',
 ];

@@ -9,7 +9,6 @@ return [
 
     'chip_verified_sellers' => '🛡️ Gi-verify sa LGU nga mga Tigbaligya',
     'chip_direct_from_farmers' => '📦 Direkta gikan sa mga Mag-uuma',
-    'chip_sms_alerts' => '📲 SMS Pahibalo sa Order',
 
     'impact_heading' => 'Tinuod nga Epekto sa Surigao del Sur',
     'impact_families' => 'Pamilya',
@@ -45,7 +44,6 @@ return [
     'join_subtext' => 'Ibaligya ang imong mga produkto sa mga mamalitay sa tibuok rehiyon. Gi-verify sa LGU alang sa pagsalig sa mamalitay ug mas dakong abot.',
     'perk_free' => 'Libre ang pagrehistro',
     'perk_badge' => 'Badge nga gi-verify sa LGU',
-    'perk_sms' => 'SMS pahibalo sa order',
     'perk_seal' => 'Selyo sa Pagkatinuod & QR',
     'register_as_seller' => 'Register isip Tigbaligya',
 ];

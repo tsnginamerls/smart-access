@@ -76,8 +76,8 @@
         </div>
     @else
         {{-- Desktop table --}}
-        <div class="hidden sm:block bg-white rounded-2xl border border-stone-200 overflow-hidden">
-            <table class="w-full text-sm">
+        <div class="hidden sm:block bg-white rounded-2xl border border-stone-200 overflow-x-auto">
+            <table class="w-full text-sm min-w-[720px]">
                 <thead class="bg-stone-50 border-b border-stone-200">
                     <tr>
                         <th class="px-5 py-3 text-left text-xs font-semibold text-stone-500 uppercase tracking-wide">{{ __('seller.table_order') }}</th>

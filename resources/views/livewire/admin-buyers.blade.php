@@ -6,7 +6,7 @@
         $verifiedCount = \App\Models\User::where('role', 'buyer')->where('id_verification_status', 'verified')->count();
     @endphp
 
-    <div class="grid grid-cols-3 gap-4 mb-6">
+    <div class="grid grid-cols-1 sm:grid-cols-3 gap-4 mb-6">
         <div class="bg-white rounded-2xl border border-stone-200 shadow-sm p-4 flex items-center gap-3">
             <div class="w-9 h-9 bg-stone-100 rounded-xl flex items-center justify-center shrink-0">
                 <svg class="w-4 h-4 text-stone-500" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M16 7a4 4 0 11-8 0 4 4 0 018 0zM12 14a7 7 0 00-7 7h14a7 7 0 00-7-7z"/></svg>

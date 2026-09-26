@@ -359,8 +359,12 @@
         </div>
     </footer>
 
-    {{-- Floating cart button (buyers only) — stacked directly above the FAQ
-         Help widget below, same size/shadow/panel style. --}}
+    {{-- Floating cart button (buyers only) — sits beside the FAQ Help widget
+         below (not stacked above it) so the two buttons only occupy one
+         56px-tall row near the bottom of the screen instead of a ~160px-tall
+         column. Stacking them vertically used to plant that whole column
+         directly on top of page content (e.g. the catalog filter fields) on
+         shorter phone screens, blocking clicks to whatever was underneath. --}}
     @auth
         @if(auth()->user()->isBuyer())
             <livewire:cart-badge :floating="true" />
@@ -371,7 +375,7 @@
          Bottom offset clears the fixed "Proceed to Checkout" bar on the
          buyer cart page; z-40 matches that bar (later in the DOM so it
          paints on top) and stays below modals (z-50) and toasts (z-[200]).
-         Same open/close behavior as the floating cart button above it: on
+         Same open/close behavior as the floating cart button beside it: on
          a mouse/trackpad, hovering opens the panel automatically; on
          touch, hover doesn't fire, so a tap toggles it instead. --}}
     <div x-data="{ open: false, selected: null, canHover: window.matchMedia('(hover: hover) and (pointer: fine)').matches }"

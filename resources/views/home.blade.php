@@ -77,7 +77,7 @@
 
                 {{-- Trust chips — clearly separated below buttons --}}
                 <div class="flex flex-wrap gap-2">
-                    @foreach([__('home.chip_verified_sellers'), __('home.chip_direct_from_farmers'), __('home.chip_sms_alerts')] as $chip)
+                    @foreach([__('home.chip_verified_sellers'), __('home.chip_direct_from_farmers')] as $chip)
                         <span class="inline-flex items-center bg-black/35 backdrop-blur-sm text-white/75 text-xs font-medium px-3 py-1.5 rounded-full border border-white/15">
                             {{ $chip }}
                         </span>
@@ -270,12 +270,6 @@
                         <svg class="w-3.5 h-3.5 text-green-600" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M5 13l4 4L19 7"/></svg>
                     </div>
                     {{ __('home.perk_badge') }}
-                </div>
-                <div class="flex items-center gap-2 text-stone-600 text-sm">
-                    <div class="w-6 h-6 rounded-full bg-green-100 flex items-center justify-center shrink-0">
-                        <svg class="w-3.5 h-3.5 text-green-600" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M5 13l4 4L19 7"/></svg>
-                    </div>
-                    {{ __('home.perk_sms') }}
                 </div>
                 <div class="flex items-center gap-2 text-stone-600 text-sm">
                     <div class="w-6 h-6 rounded-full bg-green-100 flex items-center justify-center shrink-0">

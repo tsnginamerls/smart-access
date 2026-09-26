@@ -297,7 +297,7 @@
         </div>
 
         {{-- Stats --}}
-        <div class="mt-5 grid grid-cols-3 gap-3">
+        <div class="mt-5 grid grid-cols-1 sm:grid-cols-3 gap-3">
             <div class="bg-white rounded-xl border border-stone-200 px-4 py-3 text-center">
                 <p class="text-xl font-bold text-orange-600" x-text="sellers.length"></p>
                 <p class="text-xs text-stone-500 mt-0.5">{{ __('map.stat_verified_sellers') }}</p>
