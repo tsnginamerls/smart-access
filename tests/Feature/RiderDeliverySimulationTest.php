@@ -454,6 +454,138 @@ class RiderDeliverySimulationTest extends TestCase
         $this->assertSame(67, $component->viewData('successRate'));
     }
 
+    public function test_advancing_through_stages_stamps_each_timestamp(): void
+    {
+        $this->mock(SmsService::class)->shouldReceive('send')->times(3)->andReturn(true);
+
+        [, $seller] = $this->makeProduct();
+        $rider = User::factory()->create(['role' => 'buyer', 'is_rider' => true]);
+        $order = $this->makeDeliveryOrder($seller, $rider, 'assigned');
+        $this->assertNull($order->picked_up_at);
+
+        $component = Livewire::actingAs($rider)->test(RiderDashboard::class);
+
+        $component->call('advance', $order->id);
+        $this->assertNotNull($order->fresh()->picked_up_at);
+
+        $component->call('advance', $order->id);
+        $this->assertNotNull($order->fresh()->out_for_delivery_at);
+
+        $component->call('advance', $order->id);
+        $component->set('codCollectedInput', true)->call('deliverWithProof');
+        $this->assertNotNull($order->fresh()->delivered_at);
+    }
+
+    public function test_assigning_a_rider_stamps_assigned_at_once_and_a_retry_does_not_reset_it(): void
+    {
+        [$product, $seller, $sellerUser] = $this->makeProduct();
+        $rider = User::factory()->create(['role' => 'buyer', 'is_rider' => true]);
+        $order = Order::create([
+            'buyer_id' => User::factory()->create(['role' => 'buyer'])->id,
+            'status' => 'ready', 'subtotal' => 100, 'total' => 100,
+            'fulfillment_method' => 'delivery', 'delivery_address' => 'Test Address',
+        ]);
+        OrderItem::create([
+            'order_id' => $order->id, 'product_id' => $product->id, 'seller_id' => $seller->id,
+            'qty' => 1, 'unit_price' => 100, 'subtotal' => 100, 'seller_status' => 'ready',
+        ]);
+
+        Livewire::actingAs($sellerUser)->test(SellerOrders::class)->call('assignRider', $order->id, $rider->id);
+        $firstAssignedAt = $order->fresh()->assigned_at;
+        $this->assertNotNull($firstAssignedAt);
+
+        // Fail then retry — assigned_at should be untouched, since the stat
+        // it feeds (average delivery time) is meant to reflect the order's
+        // whole lifetime, not just the latest attempt.
+        Livewire::actingAs($rider)->test(RiderDashboard::class)
+            ->call('openFailModal', $order->id)
+            ->set('failReason', 'Buyer not home')
+            ->call('markFailed');
+        Livewire::actingAs($rider)->test(RiderDashboard::class)->call('retryDelivery', $order->id);
+
+        $this->assertEquals($firstAssignedAt->timestamp, $order->fresh()->assigned_at->timestamp);
+    }
+
+    public function test_average_delivery_time_is_computed_from_assigned_to_delivered(): void
+    {
+        [$product, $seller] = $this->makeProduct();
+        $rider = User::factory()->create(['role' => 'buyer', 'is_rider' => true]);
+
+        $order = Order::create([
+            'buyer_id' => User::factory()->create(['role' => 'buyer'])->id,
+            'status' => 'completed', 'subtotal' => 100, 'total' => 100,
+            'fulfillment_method' => 'delivery', 'delivery_address' => 'Test Address',
+            'rider_id' => $rider->id, 'delivery_status' => 'delivered',
+            'assigned_at' => now()->subMinutes(30), 'delivered_at' => now(),
+        ]);
+        OrderItem::create([
+            'order_id' => $order->id, 'product_id' => $product->id, 'seller_id' => $seller->id,
+            'qty' => 1, 'unit_price' => 100, 'subtotal' => 100,
+        ]);
+
+        $component = Livewire::actingAs($rider)->test(RiderDashboard::class);
+
+        $this->assertSame('30 min', $component->viewData('avgDeliveryTime'));
+    }
+
+    public function test_estimated_earnings_is_delivered_count_times_the_configured_rate(): void
+    {
+        config(['services.rider_delivery_fee' => 75]);
+        [$product, $seller] = $this->makeProduct();
+        $rider = User::factory()->create(['role' => 'buyer', 'is_rider' => true]);
+
+        foreach (range(1, 2) as $i) {
+            $order = Order::create([
+                'buyer_id' => User::factory()->create(['role' => 'buyer'])->id,
+                'status' => 'completed', 'subtotal' => 100, 'total' => 100,
+                'fulfillment_method' => 'delivery', 'delivery_address' => 'Test Address',
+                'rider_id' => $rider->id, 'delivery_status' => 'delivered',
+            ]);
+            OrderItem::create([
+                'order_id' => $order->id, 'product_id' => $product->id, 'seller_id' => $seller->id,
+                'qty' => 1, 'unit_price' => 100, 'subtotal' => 100,
+            ]);
+        }
+
+        $component = Livewire::actingAs($rider)->test(RiderDashboard::class);
+
+        $this->assertEquals(150.0, $component->viewData('estimatedEarnings'));
+    }
+
+    public function test_searching_delivery_history_by_order_number(): void
+    {
+        [$product, $seller] = $this->makeProduct();
+        $rider = User::factory()->create(['role' => 'buyer', 'is_rider' => true]);
+
+        $match = Order::create([
+            'buyer_id' => User::factory()->create(['role' => 'buyer'])->id,
+            'status' => 'completed', 'subtotal' => 100, 'total' => 100,
+            'fulfillment_method' => 'delivery', 'delivery_address' => 'Test Address',
+            'rider_id' => $rider->id, 'delivery_status' => 'delivered',
+        ]);
+        OrderItem::create([
+            'order_id' => $match->id, 'product_id' => $product->id, 'seller_id' => $seller->id,
+            'qty' => 1, 'unit_price' => 100, 'subtotal' => 100,
+        ]);
+        $other = Order::create([
+            'buyer_id' => User::factory()->create(['role' => 'buyer'])->id,
+            'status' => 'completed', 'subtotal' => 100, 'total' => 100,
+            'fulfillment_method' => 'delivery', 'delivery_address' => 'Test Address',
+            'rider_id' => $rider->id, 'delivery_status' => 'delivered',
+        ]);
+        OrderItem::create([
+            'order_id' => $other->id, 'product_id' => $product->id, 'seller_id' => $seller->id,
+            'qty' => 1, 'unit_price' => 100, 'subtotal' => 100,
+        ]);
+
+        $response = Livewire::actingAs($rider)->test(RiderDashboard::class)
+            ->set('filter', 'delivered')
+            ->set('search', $match->order_number);
+
+        $response->assertSee($match->order_number);
+        $response->assertDontSee($other->order_number);
+    }
+
     public function test_a_non_rider_user_cannot_reach_the_rider_dashboard(): void
     {
         $buyer = User::factory()->create(['role' => 'buyer', 'is_rider' => false]);

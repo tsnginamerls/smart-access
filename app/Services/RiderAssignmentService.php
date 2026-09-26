@@ -69,7 +69,16 @@ class RiderAssignmentService
      */
     public function assignRider(Order $order, User $rider, bool $auto = false): void
     {
-        $order->update(['rider_id' => $rider->id, 'delivery_status' => 'assigned']);
+        // Only stamped on first assignment — a later retryDelivery() after a
+        // failed attempt re-enters 'assigned' but shouldn't reset the clock,
+        // since the average-delivery-time stat on the rider dashboard is
+        // meant to reflect the order's whole lifetime, not just its latest
+        // attempt.
+        $order->update([
+            'rider_id' => $rider->id,
+            'delivery_status' => 'assigned',
+            'assigned_at' => $order->assigned_at ?? now(),
+        ]);
 
         AuditService::log(
             $auto ? 'order.rider_auto_assigned' : 'order.rider_assigned',

@@ -16,6 +16,14 @@ return [
     'stat_delivered' => 'Nahatod na',
     'stat_failed' => 'Napakyas nga Pagsulay',
     'stat_success_rate' => 'Success Rate',
+    'stat_avg_time' => 'Average nga Oras sa Delivery',
+    'stat_estimated_earnings' => 'Gibanabana nga Kita',
+    'earnings_disclaimer' => 'Gibanabana base sa fixed rate matag delivery — dili kini opisyal nga bayad.',
+
+    // Rider dashboard: search/date filters over delivery history
+    'search_placeholder' => 'Pangitaa ang order number o ngalan sa mamalitay…',
+    'date_to_label' => 'hangtod',
+    'clear_filters' => 'Klaruhon ang mga filter',
 
     // Delivery stages (shared: rider dashboard, buyer tracker)
     'stage_assigned' => 'Gi-asayn',

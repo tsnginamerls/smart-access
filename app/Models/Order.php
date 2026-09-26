@@ -27,6 +27,7 @@ class Order extends Model
         'delivery_otp', 'delivery_otp_expires_at',
         'fulfillment_method', 'delivery_status', 'rider_id', 'delivery_address',
         'delivery_proof_path', 'cod_collected', 'delivery_failed_reason',
+        'assigned_at', 'picked_up_at', 'out_for_delivery_at', 'delivered_at',
     ];
 
     protected function casts(): array
@@ -40,6 +41,10 @@ class Order extends Model
             'confirmed_at' => 'datetime',
             'completed_at' => 'datetime',
             'delivery_otp_expires_at' => 'datetime',
+            'assigned_at' => 'datetime',
+            'picked_up_at' => 'datetime',
+            'out_for_delivery_at' => 'datetime',
+            'delivered_at' => 'datetime',
         ];
     }
 

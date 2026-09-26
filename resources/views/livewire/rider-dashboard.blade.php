@@ -24,7 +24,7 @@
     </a>
 
     {{-- Lifetime delivery stats --}}
-    <div class="grid grid-cols-1 sm:grid-cols-3 gap-3 mb-5">
+    <div class="grid grid-cols-2 sm:grid-cols-5 gap-3 mb-5">
         <div class="bg-white rounded-2xl border border-stone-200 p-4 text-center">
             <p class="text-2xl font-black text-emerald-600">{{ $deliveredCount }}</p>
             <p class="text-xs text-stone-500 mt-0.5">{{ __('delivery.stat_delivered') }}</p>
@@ -37,7 +37,16 @@
             <p class="text-2xl font-black text-stone-800">{{ $successRate !== null ? $successRate . '%' : '—' }}</p>
             <p class="text-xs text-stone-500 mt-0.5">{{ __('delivery.stat_success_rate') }}</p>
         </div>
+        <div class="bg-white rounded-2xl border border-stone-200 p-4 text-center">
+            <p class="text-2xl font-black text-stone-800">{{ $avgDeliveryTime ?? '—' }}</p>
+            <p class="text-xs text-stone-500 mt-0.5">{{ __('delivery.stat_avg_time') }}</p>
+        </div>
+        <div class="bg-white rounded-2xl border border-stone-200 p-4 text-center">
+            <p class="text-2xl font-black text-orange-600">₱{{ number_format($estimatedEarnings, 0) }}</p>
+            <p class="text-xs text-stone-500 mt-0.5">{{ __('delivery.stat_estimated_earnings') }}</p>
+        </div>
     </div>
+    <p class="text-[11px] text-stone-400 -mt-3 mb-5">{{ __('delivery.earnings_disclaimer') }}</p>
 
     {{-- Filter tabs --}}
     <div class="flex items-center gap-2 mb-5">
@@ -49,6 +58,29 @@
                 class="px-4 py-2 rounded-xl text-sm font-semibold transition-colors {{ $filter === 'delivered' ? 'bg-orange-600 text-white' : 'bg-white text-stone-600 border border-stone-200' }}">
             {{ __('delivery.filter_delivered') }}
         </button>
+    </div>
+
+    {{-- Search + date range --}}
+    <div class="flex flex-wrap items-center gap-3 mb-5">
+        <div class="relative flex-1 min-w-0 max-w-sm">
+            <svg class="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-stone-400 pointer-events-none"
+                 fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z"/>
+            </svg>
+            <input wire:model.live.debounce.300ms="search" type="text"
+                   placeholder="{{ __('delivery.search_placeholder') }}"
+                   class="w-full border border-stone-200 bg-white rounded-xl pl-9 pr-4 py-2 text-sm placeholder:text-stone-400 focus:outline-none focus:ring-2 focus:ring-orange-400 shadow-sm">
+        </div>
+        <input wire:model.live="dateFrom" type="date"
+               class="border border-stone-200 bg-white rounded-xl px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-orange-400 shadow-sm">
+        <span class="text-xs text-stone-400">{{ __('delivery.date_to_label') }}</span>
+        <input wire:model.live="dateTo" type="date"
+               class="border border-stone-200 bg-white rounded-xl px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-orange-400 shadow-sm">
+        @if($search || $dateFrom || $dateTo)
+            <button wire:click="clearFilters" class="text-xs text-stone-400 hover:text-orange-600 transition-colors px-2 py-1 rounded-lg hover:bg-orange-50">
+                {{ __('delivery.clear_filters') }}
+            </button>
+        @endif
     </div>
 
     @if($orders->isEmpty())

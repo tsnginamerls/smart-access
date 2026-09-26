@@ -23,6 +23,19 @@ class RiderDashboard extends Component
     use WithPagination, WithFileUploads;
 
     public string $filter = 'active'; // active | delivered
+    public string $search = '';
+    public string $dateFrom = '';
+    public string $dateTo = '';
+
+    public function updatedFilter(): void { $this->resetPage(); }
+    public function updatedSearch(): void { $this->resetPage(); }
+    public function updatedDateFrom(): void { $this->resetPage(); }
+    public function updatedDateTo(): void { $this->resetPage(); }
+
+    public function clearFilters(): void
+    {
+        $this->reset('search', 'dateFrom', 'dateTo');
+    }
 
     // Deliver-with-proof modal state (the final out_for_delivery -> delivered step).
     public ?int $deliveringOrderId = null;
@@ -51,7 +64,14 @@ class RiderDashboard extends Component
             return;
         }
 
-        $order->update(['delivery_status' => $next]);
+        $updates = ['delivery_status' => $next];
+        if ($next === 'picked_up') {
+            $updates['picked_up_at'] = now();
+        } elseif ($next === 'out_for_delivery') {
+            $updates['out_for_delivery_at'] = now();
+        }
+
+        $order->update($updates);
         $this->notifyStage($order, $next);
         $this->dispatch('toast', message: "Order #{$order->order_number} advanced to " . str_replace('_', ' ', $next) . '.', type: 'success');
     }
@@ -92,6 +112,7 @@ class RiderDashboard extends Component
             'delivery_status' => 'delivered',
             'status' => 'completed',
             'completed_at' => now(),
+            'delivered_at' => now(),
             'delivery_proof_path' => $proofPath,
             'cod_collected' => $this->codCollectedInput,
         ]);
@@ -201,16 +222,51 @@ class RiderDashboard extends Component
                 fn ($q) => $q->whereNotIn('delivery_status', ['delivered', 'failed']),
                 fn ($q) => $q->whereIn('delivery_status', ['delivered', 'failed']),
             )
+            ->when($this->search, function ($q) {
+                $term = '%' . $this->search . '%';
+                $q->where(function ($inner) use ($term) {
+                    $inner->where('order_number', 'like', $term)
+                          ->orWhereHas('buyer', fn ($b) => $b->where('name', 'like', $term));
+                });
+            })
+            ->when($this->dateFrom, fn ($q) => $q->whereDate('created_at', '>=', $this->dateFrom))
+            ->when($this->dateTo, fn ($q) => $q->whereDate('created_at', '<=', $this->dateTo))
             ->latest()
             ->paginate(20);
 
-        // Lifetime stats (not scoped to the current filter/page) so the
-        // summary strip stays stable while a rider flips between tabs.
+        // Lifetime stats (not scoped to the current filter/search/page) so
+        // the summary strip stays stable while a rider flips between tabs
+        // or searches their history.
         $deliveredCount = Order::where('rider_id', Auth::id())->where('delivery_status', 'delivered')->count();
         $failedCount = Order::where('rider_id', Auth::id())->where('delivery_status', 'failed')->count();
         $attempted = $deliveredCount + $failedCount;
         $successRate = $attempted > 0 ? (int) round(($deliveredCount / $attempted) * 100) : null;
 
-        return view('livewire.rider-dashboard', compact('orders', 'deliveredCount', 'failedCount', 'successRate'));
+        $avgDeliveryMinutes = Order::where('rider_id', Auth::id())
+            ->where('delivery_status', 'delivered')
+            ->whereNotNull('assigned_at')
+            ->whereNotNull('delivered_at')
+            ->get(['assigned_at', 'delivered_at'])
+            ->avg(fn (Order $o) => $o->assigned_at->diffInMinutes($o->delivered_at));
+
+        $avgDeliveryTime = $avgDeliveryMinutes !== null ? $this->formatMinutes((int) round($avgDeliveryMinutes)) : null;
+
+        $estimatedEarnings = $deliveredCount * (float) config('services.rider_delivery_fee', 50);
+
+        return view('livewire.rider-dashboard', compact(
+            'orders', 'deliveredCount', 'failedCount', 'successRate', 'avgDeliveryTime', 'estimatedEarnings'
+        ));
+    }
+
+    private function formatMinutes(int $minutes): string
+    {
+        if ($minutes < 60) {
+            return $minutes . ' min';
+        }
+
+        $hours = intdiv($minutes, 60);
+        $remaining = $minutes % 60;
+
+        return $remaining > 0 ? "{$hours}h {$remaining}m" : "{$hours}h";
     }
 }

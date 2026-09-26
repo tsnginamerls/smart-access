@@ -58,6 +58,12 @@ return [
         'r2_free_tier_bytes' => env('R2_FREE_TIER_BYTES', 10_000_000_000),
     ],
 
+    // Flat estimate shown on the rider dashboard ("Estimated Earnings" stat)
+    // — deliveredCount * this rate. There's no real payout/disbursement
+    // system behind it; it's a display-only estimate for a rider to gauge
+    // their own activity, not a payroll record.
+    'rider_delivery_fee' => env('RIDER_DELIVERY_FEE', 50),
+
     // Shared secret for the POST /api/cron/run-scheduler endpoint — see
     // routes/api.php and app/Http/Controllers/Api/CronController.php.
     // Render's free plan has no built-in cron primitive, so an external

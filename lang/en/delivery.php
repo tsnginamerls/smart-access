@@ -16,6 +16,14 @@ return [
     'stat_delivered' => 'Delivered',
     'stat_failed' => 'Failed Attempts',
     'stat_success_rate' => 'Success Rate',
+    'stat_avg_time' => 'Avg. Delivery Time',
+    'stat_estimated_earnings' => 'Est. Earnings',
+    'earnings_disclaimer' => 'Estimated at a flat rate per delivery — not a payout record.',
+
+    // Rider dashboard: search/date filters over delivery history
+    'search_placeholder' => 'Search order number or buyer name…',
+    'date_to_label' => 'to',
+    'clear_filters' => 'Clear filters',
 
     // Delivery stages (shared: rider dashboard, buyer tracker)
     'stage_assigned' => 'Assigned',
