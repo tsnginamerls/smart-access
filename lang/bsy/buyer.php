@@ -116,6 +116,8 @@ return [
     'subtotal' => 'Subtotal',
     'pickup_fee' => 'Bayad sa Pick-up',
     'free' => 'Libre',
+    'delivery_fee_estimated' => 'Bayad sa delivery (gibanabana)',
+    'delivery_fee_note' => 'Gibanabana base sa imong munisipyo — dili kini eksakto nga pag-compute base sa gilay-on.',
     'voucher_discount' => 'Discount sa Voucher',
     'multi_seller_note' => 'Ang mga item gikan sa :count ka lain-laing seller — ipahigayon kini isip :count ka managlahing order.',
     'secure_order_note' => 'Sigurado nga order · LGU-verified nga mga seller',

@@ -67,6 +67,7 @@ return [
     'table_buyer' => 'Buyer',
     'table_total' => 'Total',
     'table_status' => 'Status',
+    'buyer_delivery_fee_note' => 'Buyer also paid ₱:amount delivery fee (not part of this amount)',
     'confirm_delivery_button' => 'Confirm Delivery',
     'pickup_prefix' => 'Pickup: :date',
     'otp_incorrect' => 'Incorrect or expired OTP. Ask the buyer to check their SMS.',

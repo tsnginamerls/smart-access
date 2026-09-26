@@ -64,6 +64,15 @@ return [
     // their own activity, not a payroll record.
     'rider_delivery_fee' => env('RIDER_DELIVERY_FEE', 50),
 
+    // Flat-rate delivery fee charged to the BUYER on a delivery order
+    // (never a pickup order) — see App\Support\DeliveryFeeCalculator.
+    // "Local" means the seller and the buyer's chosen delivery municipality
+    // match; anything else (including an unset seller municipality) is
+    // "cross-town". This is a flat estimate, not a real distance/routing
+    // calculation.
+    'delivery_fee_local' => env('DELIVERY_FEE_LOCAL', 30),
+    'delivery_fee_cross_town' => env('DELIVERY_FEE_CROSS_TOWN', 60),
+
     // Shared secret for the POST /api/cron/run-scheduler endpoint — see
     // routes/api.php and app/Http/Controllers/Api/CronController.php.
     // Render's free plan has no built-in cron primitive, so an external

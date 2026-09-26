@@ -21,7 +21,7 @@ class Order extends Model
 
     protected $fillable = [
         'order_number', 'buyer_id', 'pickup_point_id', 'status', 'payment_method',
-        'payment_status', 'paymongo_payment_intent_id', 'subtotal', 'total',
+        'payment_status', 'paymongo_payment_intent_id', 'subtotal', 'total', 'delivery_fee',
         'notes', 'scheduled_pickup_at', 'confirmed_at', 'completed_at',
         'is_group_order', 'group_order_id',
         'delivery_otp', 'delivery_otp_expires_at',
@@ -35,6 +35,7 @@ class Order extends Model
         return [
             'subtotal' => 'decimal:2',
             'total' => 'decimal:2',
+            'delivery_fee' => 'decimal:2',
             'is_group_order' => 'boolean',
             'cod_collected' => 'boolean',
             'scheduled_pickup_at' => 'datetime',

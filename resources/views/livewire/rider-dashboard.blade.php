@@ -172,8 +172,31 @@
                     <div class="flex flex-wrap items-start justify-between gap-3 mb-3">
                         <div>
                             <p class="font-semibold text-stone-800">#{{ $order->order_number }}</p>
-                            <p class="text-xs text-stone-400 mt-0.5">{{ $order->buyer->name }} · {{ $order->buyer->phone }}</p>
-                            <p class="text-xs text-stone-500 mt-1">{{ $order->delivery_address }}</p>
+                            <p class="text-xs text-stone-400 mt-0.5">
+                                {{ $order->buyer->name }}
+                                @if($order->buyer->phone)
+                                    · <a href="tel:{{ $order->buyer->phone }}" class="text-orange-600 font-semibold hover:underline">{{ $order->buyer->phone }}</a>
+                                @endif
+                            </p>
+                            @if($order->delivery_address)
+                                <div x-data="{ copied: false }" class="flex items-start gap-1.5 mt-1">
+                                    <a href="https://www.google.com/maps/search/?api=1&query={{ urlencode($order->delivery_address) }}"
+                                       target="_blank" rel="noopener"
+                                       class="text-xs text-stone-500 hover:text-orange-600 hover:underline inline-flex items-start gap-1">
+                                        <svg class="w-3.5 h-3.5 mt-0.5 shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M17.657 16.657L13.414 20.9a1.998 1.998 0 01-2.827 0l-4.244-4.243a8 8 0 1111.314 0z"/><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 11a3 3 0 11-6 0 3 3 0 016 0z"/></svg>
+                                        {{ $order->delivery_address }}
+                                    </a>
+                                    <button type="button"
+                                            @click.prevent="navigator.clipboard.writeText(@js($order->delivery_address)); copied = true; setTimeout(() => copied = false, 1500)"
+                                            class="shrink-0 text-stone-300 hover:text-orange-600 transition-colors" title="{{ __('delivery.copy_address') }}">
+                                        <svg x-show="!copied" class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M8 16H6a2 2 0 01-2-2V6a2 2 0 012-2h8a2 2 0 012 2v2m-6 12h8a2 2 0 002-2v-8a2 2 0 00-2-2h-8a2 2 0 00-2 2v8a2 2 0 002 2z"/></svg>
+                                        <svg x-show="copied" x-cloak class="w-3.5 h-3.5 text-emerald-500" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 13l4 4L19 7"/></svg>
+                                    </button>
+                                </div>
+                            @endif
+                            @if($order->assigned_at && $order->delivery_status !== 'delivered')
+                                <p class="text-[11px] text-stone-400 mt-1">{{ __('delivery.assigned_ago', ['time' => $order->assigned_at->diffForHumans()]) }}</p>
+                            @endif
                             @php $towns = $order->route_towns; @endphp
                             @if($towns['pickup'] || $towns['dropoff'])
                                 <div class="flex flex-wrap items-center gap-1.5 mt-2 text-xs">
@@ -190,6 +213,9 @@
                             @endif
                             @if($order->payment_method === 'cod')
                                 <p class="text-xs font-semibold text-orange-600 mt-1">COD · ₱{{ number_format($order->total, 2) }}</p>
+                            @endif
+                            @if($order->delivery_fee > 0)
+                                <p class="text-[11px] text-stone-400 mt-0.5">{{ __('delivery.includes_fee', ['amount' => number_format($order->delivery_fee, 2)]) }}</p>
                             @endif
                         </div>
                         <span class="text-xs font-semibold px-2.5 py-1 rounded-full shrink-0

@@ -117,6 +117,9 @@
                             </td>
                             <td class="px-5 py-4 text-right">
                                 <span class="font-bold text-orange-600">₱{{ number_format($group->subtotal, 2) }}</span>
+                                @if($group->order->delivery_fee > 0)
+                                    <p class="text-[10px] text-stone-400 mt-0.5">{{ __('seller.buyer_delivery_fee_note', ['amount' => number_format($group->order->delivery_fee, 2)]) }}</p>
+                                @endif
                             </td>
                             <td class="px-5 py-4 text-center">
                                 <span class="inline-block px-2.5 py-1 rounded-full text-xs font-semibold
@@ -223,7 +226,12 @@
                         </div>
                         <div class="flex items-center justify-between text-sm mb-3">
                             <span class="text-stone-500">{{ $group->order->buyer->name }}</span>
-                            <span class="font-bold text-orange-600">₱{{ number_format($group->subtotal, 2) }}</span>
+                            <span class="text-right">
+                                <span class="font-bold text-orange-600">₱{{ number_format($group->subtotal, 2) }}</span>
+                                @if($group->order->delivery_fee > 0)
+                                    <span class="block text-[10px] text-stone-400">{{ __('seller.buyer_delivery_fee_note', ['amount' => number_format($group->order->delivery_fee, 2)]) }}</span>
+                                @endif
+                            </span>
                         </div>
                         @if($group->order->scheduled_pickup_at)
                             <div class="flex items-center gap-1 text-xs text-orange-600 font-medium mb-3">

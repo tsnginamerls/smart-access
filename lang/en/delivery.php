@@ -25,6 +25,11 @@ return [
     'date_to_label' => 'to',
     'clear_filters' => 'Clear filters',
 
+    // Rider dashboard: per-order quick actions
+    'copy_address' => 'Copy address',
+    'assigned_ago' => 'Assigned :time',
+    'includes_fee' => 'Includes ₱:amount delivery fee',
+
     // Delivery stages (shared: rider dashboard, buyer tracker)
     'stage_assigned' => 'Assigned',
     'stage_picked_up' => 'Picked Up',

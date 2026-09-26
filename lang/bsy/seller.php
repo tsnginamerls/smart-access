@@ -67,6 +67,7 @@ return [
     'table_buyer' => 'Mamalitay',
     'table_total' => 'Total',
     'table_status' => 'Status',
+    'buyer_delivery_fee_note' => 'Nagbayad pud ang mamalitay og ₱:amount nga delivery fee (dili kini apil niini nga kantidad)',
     'confirm_delivery_button' => 'Kumpirmahon ang Delivery',
     'pickup_prefix' => 'Pickup: :date',
     'otp_incorrect' => 'Sayop o na-expire na ang OTP. Papahibaloa ang mamalitay nga susihon ang ilang SMS.',

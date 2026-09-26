@@ -236,9 +236,21 @@
                 </div>
             @endforeach
         </div>
-        <div class="px-5 py-4 border-t border-stone-100 flex justify-between font-bold text-stone-800">
-            <span>{{ __('buyer.total') }}</span>
-            <span class="text-orange-600">₱{{ number_format($order->total, 2) }}</span>
+        <div class="px-5 py-4 border-t border-stone-100 space-y-1.5">
+            @if($order->delivery_fee > 0)
+                <div class="flex justify-between text-sm text-stone-500">
+                    <span>{{ __('buyer.subtotal') }}</span>
+                    <span>₱{{ number_format($order->subtotal, 2) }}</span>
+                </div>
+                <div class="flex justify-between text-sm text-stone-500">
+                    <span>{{ __('buyer.delivery_fee_estimated') }}</span>
+                    <span>₱{{ number_format($order->delivery_fee, 2) }}</span>
+                </div>
+            @endif
+            <div class="flex justify-between font-bold text-stone-800">
+                <span>{{ __('buyer.total') }}</span>
+                <span class="text-orange-600">₱{{ number_format($order->total, 2) }}</span>
+            </div>
         </div>
     </div>
 

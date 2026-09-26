@@ -342,10 +342,17 @@
                         <span>{{ __('buyer.subtotal') }} ({{ count($selectedItemIds) }} {{ Str::plural('item', count($selectedItemIds)) }})</span>
                         <span class="font-medium">₱{{ number_format($total, 2) }}</span>
                     </div>
-                    <div class="flex justify-between text-stone-500">
-                        <span>{{ __('buyer.pickup_fee') }}</span>
-                        <span class="text-green-600 font-medium">{{ __('buyer.free') }}</span>
-                    </div>
+                    @if($fulfillmentMethod === 'delivery')
+                        <div class="flex justify-between text-stone-500">
+                            <span>{{ __('buyer.delivery_fee_estimated') }}</span>
+                            <span class="font-medium">₱{{ number_format($estimatedDeliveryFee, 2) }}</span>
+                        </div>
+                    @else
+                        <div class="flex justify-between text-stone-500">
+                            <span>{{ __('buyer.pickup_fee') }}</span>
+                            <span class="text-green-600 font-medium">{{ __('buyer.free') }}</span>
+                        </div>
+                    @endif
                     <div class="flex justify-between text-stone-400">
                         <span>{{ __('buyer.voucher_discount') }}</span>
                         <span>₱0.00</span>
@@ -354,8 +361,11 @@
                 <div class="border-t border-stone-100 my-3"></div>
                 <div class="flex justify-between font-bold text-stone-800">
                     <span>{{ __('buyer.total') }}</span>
-                    <span class="text-orange-600 text-lg">₱{{ number_format($total, 2) }}</span>
+                    <span class="text-orange-600 text-lg">₱{{ number_format($grandTotal, 2) }}</span>
                 </div>
+                @if($fulfillmentMethod === 'delivery')
+                    <p class="text-[11px] text-stone-400 mt-2">{{ __('buyer.delivery_fee_note') }}</p>
+                @endif
                 @if($checkoutItemsBySeller->count() > 1)
                     <p class="text-xs text-stone-400 mt-3 flex items-center gap-1.5">
                         <svg class="w-3.5 h-3.5 shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13 16h-1v-4h-1m1-4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z"/></svg>

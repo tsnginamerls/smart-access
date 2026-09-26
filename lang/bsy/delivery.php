@@ -25,6 +25,11 @@ return [
     'date_to_label' => 'hangtod',
     'clear_filters' => 'Klaruhon ang mga filter',
 
+    // Rider dashboard: per-order quick actions
+    'copy_address' => 'Kopyaha ang address',
+    'assigned_ago' => 'Gi-asayn :time',
+    'includes_fee' => 'Naa nay ₱:amount nga delivery fee',
+
     // Delivery stages (shared: rider dashboard, buyer tracker)
     'stage_assigned' => 'Gi-asayn',
     'stage_picked_up' => 'Gikuha na',

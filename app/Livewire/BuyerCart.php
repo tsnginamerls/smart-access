@@ -7,6 +7,7 @@ use App\Models\Order;
 use App\Models\PickupPoint;
 use App\Models\Product;
 use App\Models\ProductVariant;
+use App\Support\DeliveryFeeCalculator;
 use Carbon\Carbon;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\DB;
@@ -243,6 +244,10 @@ class BuyerCart extends Component
                 foreach ($bySeller as $sellerId => $sellerItems) {
                     $subtotal = $sellerItems->sum(fn ($i) => $i->effectivePrice() * $i->qty);
 
+                    $deliveryFee = $this->fulfillmentMethod === 'delivery'
+                        ? DeliveryFeeCalculator::estimate($sellerItems->first()->product->seller->municipality, $this->deliveryMunicipality)
+                        : 0.0;
+
                     $order = Order::create([
                         'buyer_id'            => Auth::id(),
                         'pickup_point_id'     => $this->fulfillmentMethod === 'delivery' ? null : ($this->pickupPointId ?: null),
@@ -250,7 +255,8 @@ class BuyerCart extends Component
                         'notes'               => $this->notes,
                         'scheduled_pickup_at' => $scheduledAt,
                         'subtotal'            => $subtotal,
-                        'total'               => $subtotal,
+                        'delivery_fee'        => $deliveryFee,
+                        'total'               => $subtotal + $deliveryFee,
                         'fulfillment_method'  => $this->fulfillmentMethod,
                         'delivery_address'    => $this->fulfillmentMethod === 'delivery' ? $composedDeliveryAddress : null,
                     ]);
@@ -352,9 +358,18 @@ class BuyerCart extends Component
                 'total'  => $group->sum(fn ($i) => $i->effectivePrice() * $i->qty),
             ]);
 
+        // Estimated only — the real, persisted fee is computed the same way
+        // inside checkout() once the order actually exists. Always 0 for
+        // pickup, which has no delivery leg to estimate.
+        $estimatedDeliveryFee = $this->fulfillmentMethod === 'delivery'
+            ? $checkoutItemsBySeller->sum(fn ($group) => DeliveryFeeCalculator::estimate($group['seller']->municipality, $this->deliveryMunicipality))
+            : 0.0;
+        $grandTotal = $total + $estimatedDeliveryFee;
+
         return view('livewire.buyer-cart', compact(
             'items', 'total', 'pickupPoints', 'selectedPickupPoint',
-            'itemsBySeller', 'allSelected', 'someSelected', 'checkoutItemsBySeller'
+            'itemsBySeller', 'allSelected', 'someSelected', 'checkoutItemsBySeller',
+            'estimatedDeliveryFee', 'grandTotal'
         ));
     }
 }

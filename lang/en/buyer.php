@@ -116,6 +116,8 @@ return [
     'subtotal' => 'Subtotal',
     'pickup_fee' => 'Pick-up fee',
     'free' => 'Free',
+    'delivery_fee_estimated' => 'Delivery fee (estimated)',
+    'delivery_fee_note' => 'A flat estimate based on your municipality — not a real distance-based calculation.',
     'voucher_discount' => 'Voucher discount',
     'multi_seller_note' => 'Items are from :count different sellers — this will be placed as :count separate orders.',
     'secure_order_note' => 'Secure order · LGU-verified sellers',
