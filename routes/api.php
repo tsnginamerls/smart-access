@@ -39,7 +39,7 @@ Route::middleware('auth:sanctum')->group(function () {
     Route::get('auth/me', [AuthController::class, 'me']);
 
     // Cart (buyers)
-    Route::middleware('role:buyer,seller')->group(function () {
+    Route::middleware(['role:buyer,seller', 'not_rider'])->group(function () {
         Route::get('cart', [CartController::class, 'index']);
         Route::post('cart', [CartController::class, 'store']);
         Route::put('cart/{cartItem}', [CartController::class, 'update']);
@@ -47,7 +47,7 @@ Route::middleware('auth:sanctum')->group(function () {
     });
 
     // Orders (buyers)
-    Route::middleware('role:buyer')->group(function () {
+    Route::middleware(['role:buyer', 'not_rider'])->group(function () {
         Route::post('orders', [OrderController::class, 'store']);
         Route::get('orders', [OrderController::class, 'index']);
         Route::get('orders/{order}', [OrderController::class, 'show']);

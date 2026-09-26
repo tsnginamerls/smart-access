@@ -68,8 +68,9 @@ Route::middleware('auth')->group(function () {
         })->name('show');
     });
 
-    // Buyer pages
-    Route::middleware('role:buyer')->name('buyer.')->group(function () {
+    // Buyer pages — rider accounts are delivery-only and get bounced back to
+    // their rider dashboard (see NotRiderMiddleware).
+    Route::middleware(['role:buyer', 'not_rider'])->name('buyer.')->group(function () {
         Route::get('/dashboard', fn () => view('buyer.dashboard'))->name('dashboard');
         Route::get('/cart', fn () => view('buyer.cart'))->name('cart');
         Route::get('/orders', fn () => view('buyer.orders'))->name('orders');

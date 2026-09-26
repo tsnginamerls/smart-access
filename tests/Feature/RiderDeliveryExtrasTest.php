@@ -181,16 +181,16 @@ class RiderDeliveryExtrasTest extends TestCase
 
     // ---- Riders are admin-managed only (no public rider signup) ----
 
-    public function test_a_rider_logging_in_lands_on_the_buyer_dashboard_not_the_rider_one(): void
+    public function test_a_rider_logging_in_lands_on_the_rider_dashboard(): void
     {
-        // Riders are always the admin "Make Rider" toggle (is_rider on an
-        // existing buyer account) — there's no self-service application, so
-        // this is the only path an is_rider account can come from.
+        // Rider accounts are dedicated, delivery-only logins the admin
+        // creates (AdminRiders::createRider()) — their one dashboard is the
+        // rider one; buyer pages bounce them back (NotRiderMiddleware).
         $rider = User::factory()->create(['role' => 'buyer', 'is_rider' => true, 'phone' => '09221110013', 'password' => 'password123']);
 
         $response = $this->post(route('login.post'), ['login' => $rider->phone, 'password' => 'password123']);
 
-        $response->assertRedirect(route('buyer.dashboard'));
+        $response->assertRedirect(route('rider.dashboard'));
     }
 
     public function test_rider_documents_are_admin_only(): void

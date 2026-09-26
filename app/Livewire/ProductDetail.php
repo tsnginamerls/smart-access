@@ -94,6 +94,12 @@ class ProductDetail extends Component
             return;
         }
 
+        // Rider accounts are delivery-only — see NotRiderMiddleware.
+        if (Auth::user()->isRider()) {
+            $this->dispatch('toast', message: __('delivery.rider_cannot_order'), type: 'error');
+            return;
+        }
+
         if ($this->product->variants->isNotEmpty() && ! $this->selectedVariantId) {
             $this->dispatch('toast', message: 'Please select a variant first.', type: 'error');
             return;
@@ -157,6 +163,11 @@ class ProductDetail extends Component
 
         if (! Auth::user()->isBuyer()) {
             $this->dispatch('toast', message: 'Only buyer accounts can check out.', type: 'error');
+            return;
+        }
+
+        if (Auth::user()->isRider()) {
+            $this->dispatch('toast', message: __('delivery.rider_cannot_order'), type: 'error');
             return;
         }
 

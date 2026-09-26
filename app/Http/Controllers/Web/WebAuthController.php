@@ -415,6 +415,10 @@ class WebAuthController extends Controller
             return redirect()->route($approved ? 'seller.dashboard' : 'seller.pending');
         }
 
+        if ($user->isRider()) {
+            return redirect()->route('rider.dashboard');
+        }
+
         return match ($user->role) {
             'admin'  => redirect()->route('admin.dashboard'),
             default  => redirect()->route('buyer.dashboard'),

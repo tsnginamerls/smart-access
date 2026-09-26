@@ -35,6 +35,11 @@
         </div>
     </div>
 
+    <div class="bg-stone-50 border border-stone-200 rounded-xl px-4 py-3 mb-5 text-xs text-stone-600">
+        Rider accounts are <span class="font-semibold">delivery-only</span> — they open straight to the Rider Dashboard and can't add to cart or check out.
+        A rider who also wants to shop needs a separate buyer account (a different phone number / email).
+    </div>
+
     @if($unassignedCount > 0)
         <div class="bg-amber-50 border border-amber-200 rounded-xl px-4 py-3 mb-5 text-xs text-amber-800">
             {{ $unassignedCount }} rider{{ $unassignedCount === 1 ? '' : 's' }} without a municipality set — they'll still show up when a seller assigns a rider manually, but won't be auto-suggested.
@@ -51,6 +56,12 @@
         </select>
 
         <div class="flex-1"></div>
+
+        <button wire:click="openCreate"
+                class="order-last sm:order-none w-full sm:w-auto inline-flex items-center justify-center gap-1.5 px-4 py-2 min-h-[40px] bg-orange-600 text-white text-sm font-semibold rounded-xl hover:bg-orange-700 active:scale-95 transition-all shadow-sm">
+            <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M12 4v16m8-8H4"/></svg>
+            Create Rider Account
+        </button>
 
         <div class="relative">
             <svg class="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-stone-400 pointer-events-none" fill="none" stroke="currentColor" viewBox="0 0 24 24">
@@ -125,7 +136,7 @@
                         <svg class="w-7 h-7 text-stone-300" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5" d="M8 16l-4-4m0 0l4-4m-4 4h18"/></svg>
                     </div>
                     <p class="text-sm font-semibold text-stone-600">No riders yet</p>
-                    <p class="text-xs text-stone-400 mt-1">Enable a rider from an account's profile in <a href="{{ route('admin.buyers') }}" class="text-orange-600 hover:underline">Buyers</a>.</p>
+                    <p class="text-xs text-stone-400 mt-1">Use <button type="button" wire:click="openCreate" class="text-orange-600 hover:underline font-semibold">Create Rider Account</button> to add a delivery-only rider.</p>
                 </div>
             @endforelse
         </div>
@@ -204,7 +215,7 @@
                                     <svg class="w-7 h-7 text-stone-300" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5" d="M8 16l-4-4m0 0l4-4m-4 4h18"/></svg>
                                 </div>
                                 <p class="text-sm font-semibold text-stone-600">No riders yet</p>
-                                <p class="text-xs text-stone-400 mt-1">Enable a rider from an account's profile in <a href="{{ route('admin.buyers') }}" class="text-orange-600 hover:underline">Buyers</a>.</p>
+                                <p class="text-xs text-stone-400 mt-1">Use <button type="button" wire:click="openCreate" class="text-orange-600 hover:underline font-semibold">Create Rider Account</button> to add a delivery-only rider.</p>
                             </td>
                         </tr>
                     @endforelse
@@ -218,4 +229,74 @@
             </div>
         @endif
     </div>
+
+    {{-- Create rider account modal --}}
+    @if($showCreate)
+        <div class="fixed inset-0 bg-black/40 backdrop-blur-sm z-50 flex items-end sm:items-center justify-center p-0 sm:p-4" wire:keydown.escape="closeCreate">
+            <form wire:submit="createRider" class="bg-white w-full sm:max-w-md rounded-t-2xl sm:rounded-2xl shadow-2xl p-5 sm:p-6 max-h-[92vh] overflow-y-auto">
+                <div class="flex items-start justify-between gap-3 mb-1">
+                    <h3 class="text-lg font-bold text-stone-800">Create Rider Account</h3>
+                    <button type="button" wire:click="closeCreate" class="p-1 text-stone-400 hover:text-stone-700" aria-label="Close">
+                        <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"/></svg>
+                    </button>
+                </div>
+                <p class="text-xs text-stone-500 mb-4">A separate, delivery-only login. Use a phone number that isn't already on a buyer or seller account.</p>
+
+                <div class="space-y-3">
+                    <div>
+                        <label class="block text-xs font-semibold text-stone-600 mb-1">Full name</label>
+                        <input wire:model="newName" type="text" class="w-full border border-stone-300 rounded-xl px-3 py-2.5 text-sm focus:outline-none focus:ring-2 focus:ring-orange-400">
+                        @error('newName') <p class="text-xs text-red-600 mt-1">{{ $message }}</p> @enderror
+                    </div>
+                    <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                        <div>
+                            <label class="block text-xs font-semibold text-stone-600 mb-1">Phone (login)</label>
+                            <input wire:model="newPhone" type="tel" placeholder="09XXXXXXXXX" class="w-full border border-stone-300 rounded-xl px-3 py-2.5 text-sm focus:outline-none focus:ring-2 focus:ring-orange-400">
+                            @error('newPhone') <p class="text-xs text-red-600 mt-1">{{ $message }}</p> @enderror
+                        </div>
+                        <div>
+                            <label class="block text-xs font-semibold text-stone-600 mb-1">Email <span class="font-normal text-stone-400">(optional)</span></label>
+                            <input wire:model="newEmail" type="email" class="w-full border border-stone-300 rounded-xl px-3 py-2.5 text-sm focus:outline-none focus:ring-2 focus:ring-orange-400">
+                            @error('newEmail') <p class="text-xs text-red-600 mt-1">{{ $message }}</p> @enderror
+                        </div>
+                    </div>
+                    <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                        <div>
+                            <label class="block text-xs font-semibold text-stone-600 mb-1">Municipality</label>
+                            <select wire:model="newMunicipality" class="w-full border border-stone-300 rounded-xl px-3 py-2.5 text-sm bg-white focus:outline-none focus:ring-2 focus:ring-orange-400">
+                                <option value="">Select town…</option>
+                                @foreach($municipalities as $m)
+                                    <option value="{{ $m }}">{{ $m }}</option>
+                                @endforeach
+                            </select>
+                            @error('newMunicipality') <p class="text-xs text-red-600 mt-1">{{ $message }}</p> @enderror
+                        </div>
+                        <div>
+                            <label class="block text-xs font-semibold text-stone-600 mb-1">Vehicle</label>
+                            <select wire:model="newVehicleType" class="w-full border border-stone-300 rounded-xl px-3 py-2.5 text-sm bg-white focus:outline-none focus:ring-2 focus:ring-orange-400">
+                                @foreach(\App\Models\User::VEHICLE_TYPES as $v)
+                                    <option value="{{ $v }}">{{ ucfirst($v) }}</option>
+                                @endforeach
+                            </select>
+                            @error('newVehicleType') <p class="text-xs text-red-600 mt-1">{{ $message }}</p> @enderror
+                        </div>
+                    </div>
+                    <div>
+                        <label class="block text-xs font-semibold text-stone-600 mb-1">Temporary password</label>
+                        <input wire:model="newPassword" type="text" autocomplete="new-password" class="w-full border border-stone-300 rounded-xl px-3 py-2.5 text-sm font-mono focus:outline-none focus:ring-2 focus:ring-orange-400">
+                        <p class="text-[11px] text-stone-400 mt-1">At least 8 characters. Give it to the rider in person; they can change it via Forgot Password.</p>
+                        @error('newPassword') <p class="text-xs text-red-600 mt-1">{{ $message }}</p> @enderror
+                    </div>
+                </div>
+
+                <div class="flex gap-3 mt-5">
+                    <button type="button" wire:click="closeCreate" class="flex-1 py-2.5 border border-stone-300 rounded-xl text-sm font-medium text-stone-600 hover:bg-stone-50">Cancel</button>
+                    <button type="submit" wire:loading.attr="disabled" wire:target="createRider"
+                            class="flex-1 py-2.5 bg-orange-600 text-white rounded-xl text-sm font-semibold hover:bg-orange-700 disabled:opacity-60">
+                        Create Rider
+                    </button>
+                </div>
+            </form>
+        </div>
+    @endif
 </div>

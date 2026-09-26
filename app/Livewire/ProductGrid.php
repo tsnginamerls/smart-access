@@ -44,6 +44,12 @@ class ProductGrid extends Component
             return;
         }
 
+        // Rider accounts are delivery-only — see NotRiderMiddleware.
+        if (Auth::user()->isRider()) {
+            $this->dispatch('toast', message: __('delivery.rider_cannot_order'), type: 'error');
+            return;
+        }
+
         $product = Product::withCount('variants')->findOrFail($productId);
 
         if ($product->variants_count > 0) {

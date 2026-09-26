@@ -122,8 +122,8 @@
                             </a>
                         @endif
 
-                        {{-- Cart badge (buyers only) --}}
-                        @if(auth()->user()->isBuyer())
+                        {{-- Cart badge (buyers only — rider accounts are delivery-only) --}}
+                        @if(auth()->user()->isBuyer() && ! auth()->user()->isRider())
                             <livewire:cart-badge />
                         @endif
 
@@ -156,7 +156,7 @@
                                  x-transition:leave-end="opacity-0 scale-95"
                                  class="absolute right-0 mt-1.5 w-52 bg-white border border-stone-200 rounded-xl shadow-xl py-1.5 z-50 origin-top-right">
                                 <div class="px-4 py-2 border-b border-stone-100 mb-1">
-                                    <p class="text-xs font-semibold text-stone-500 uppercase tracking-wide">{{ ucfirst(auth()->user()->role) }}</p>
+                                    <p class="text-xs font-semibold text-stone-500 uppercase tracking-wide">{{ ucfirst(auth()->user()->roleLabel()) }}</p>
                                     <p class="text-sm font-medium text-stone-800 truncate">{{ auth()->user()->name }}</p>
                                 </div>
                                 @if(auth()->user()->isSeller())
@@ -171,7 +171,7 @@
                                         Admin Panel
                                     </a>
                                 @endif
-                                @if(auth()->user()->isBuyer())
+                                @if(auth()->user()->isBuyer() && ! auth()->user()->isRider())
                                     <a href="{{ route('buyer.dashboard') }}" class="flex items-center gap-2.5 px-4 py-2 text-sm text-stone-700 hover:bg-orange-50 hover:text-orange-700 transition-colors">
                                         <svg class="w-4 h-4 text-stone-400" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M3 12l2-2m0 0l7-7 7 7M5 10v10a1 1 0 001 1h3m10-11l2 2m-2-2v10a1 1 0 01-1 1h-3m-6 0a1 1 0 001-1v-4a1 1 0 011-1h2a1 1 0 011 1v4a1 1 0 001 1m-6 0h6"/></svg>
                                         My Dashboard
@@ -329,7 +329,7 @@
                     <p class="text-stone-300 text-xs uppercase font-bold tracking-widest mb-4">{{ __('nav.footer_account') }}</p>
                     <ul class="space-y-2.5 text-sm">
                         @auth
-                            @if(auth()->user()->isBuyer())
+                            @if(auth()->user()->isBuyer() && ! auth()->user()->isRider())
                                 <li><a href="{{ route('buyer.dashboard') }}" class="hover:text-orange-400 transition-colors">{{ __('nav.footer_my_dashboard') }}</a></li>
                                 <li><a href="{{ route('buyer.orders') }}" class="hover:text-orange-400 transition-colors">{{ __('nav.footer_my_orders') }}</a></li>
                             @endif
@@ -366,7 +366,7 @@
          directly on top of page content (e.g. the catalog filter fields) on
          shorter phone screens, blocking clicks to whatever was underneath. --}}
     @auth
-        @if(auth()->user()->isBuyer())
+        @if(auth()->user()->isBuyer() && ! auth()->user()->isRider())
             <livewire:cart-badge :floating="true" />
         @endif
     @endauth

@@ -11,11 +11,12 @@ use Livewire\WithPagination;
 
 /**
  * Admin management surface for riders (panel feedback items 10-11 extras).
- * Riders are admin-managed only — there's no public rider signup; an admin
- * flips is_rider on an existing account (the "Make Rider" shortcut, also
- * available inline in the Buyers review modal via the same toggleRider
- * method), then optionally assigns it a municipality here so the seller-side
- * auto-suggest (findBestAvailableRider() in SellerOrders) can match it.
+ * Riders are admin-managed only — there's no public rider signup. A rider is
+ * a dedicated, delivery-only account the admin creates here (createRider());
+ * it can't shop (NotRiderMiddleware + the cart/checkout guards), so a rider
+ * who also wants to buy uses a separate buyer account. Each rider gets a
+ * municipality so the seller-side auto-suggest (findBestAvailableRider() in
+ * SellerOrders) can match them to sellers in the same town.
  */
 class AdminRiders extends Component
 {
@@ -26,12 +27,82 @@ class AdminRiders extends Component
     public ?int $editingId = null;
     public string $editingMunicipality = '';
 
+    // "Create rider account" modal
+    public bool $showCreate = false;
+    public string $newName = '';
+    public string $newPhone = '';
+    public string $newEmail = '';
+    public string $newPassword = '';
+    public string $newMunicipality = '';
+    public string $newVehicleType = 'motorcycle';
+
     public function updatedMunicipalityFilter(): void { $this->resetPage(); }
     public function updatedSearch(): void { $this->resetPage(); }
+
+    public function openCreate(): void
+    {
+        $this->reset('newName', 'newPhone', 'newEmail', 'newPassword', 'newMunicipality', 'newVehicleType');
+        $this->resetErrorBag();
+        $this->showCreate = true;
+    }
+
+    public function closeCreate(): void
+    {
+        $this->showCreate = false;
+        $this->reset('newPassword');
+    }
+
+    public function createRider(): void
+    {
+        $data = $this->validate([
+            'newName'         => 'required|string|max:255',
+            'newPhone'        => 'required|string|max:20|unique:users,phone',
+            'newEmail'        => 'nullable|email|max:255|unique:users,email',
+            'newPassword'     => 'required|string|min:8',
+            'newMunicipality' => 'required|in:' . implode(',', Seller::MUNICIPALITIES),
+            'newVehicleType'  => 'required|in:' . implode(',', User::VEHICLE_TYPES),
+        ], [], [
+            'newName' => 'name', 'newPhone' => 'phone', 'newEmail' => 'email',
+            'newPassword' => 'password', 'newMunicipality' => 'municipality', 'newVehicleType' => 'vehicle type',
+        ]);
+
+        $rider = User::create([
+            'name'         => $data['newName'],
+            'phone'        => $data['newPhone'],
+            'email'        => $data['newEmail'] ?: null,
+            'password'     => $data['newPassword'],
+            'role'         => 'buyer',
+            'municipality' => $data['newMunicipality'],
+            'vehicle_type' => $data['newVehicleType'],
+            'rider_status' => 'offline',
+        ]);
+
+        // Admin-only fields (excluded from $fillable). The admin creating the
+        // account in person is the identity check, so it starts verified.
+        $rider->forceFill([
+            'is_rider'               => true,
+            'id_verification_status' => 'verified',
+            'id_verified_at'         => now(),
+            'id_verified_by'         => auth()->id(),
+        ])->save();
+
+        AuditService::log('user.rider_created', "Created rider account {$rider->name} (#{$rider->id}) for {$rider->municipality}", $rider);
+
+        $this->closeCreate();
+        $this->dispatch('toast', message: "Rider account for {$rider->name} created. Share the login phone and password with them.", type: 'success');
+    }
 
     public function toggleRider(int $userId): void
     {
         $user = User::findOrFail($userId);
+
+        // Rider accounts are delivery-only, so an account that already shops
+        // (orders or a cart) is never converted — the admin creates a separate
+        // rider account instead, keeping the person's buyer history intact.
+        if (! $user->is_rider && ($user->orders()->exists() || $user->cartItems()->exists())) {
+            $this->dispatch('toast', message: "{$user->name} already uses this account for shopping. Create a separate rider account instead.", type: 'error');
+            return;
+        }
 
         // Disabling is_rider immediately 403s them out of /rider routes
         // (RiderMiddleware checks User::isRider()), but doesn't touch any

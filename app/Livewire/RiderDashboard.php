@@ -3,6 +3,7 @@
 namespace App\Livewire;
 
 use App\Models\Order;
+use App\Models\Seller;
 use App\Models\User;
 use App\Services\AuditService;
 use App\Services\SmsService;
@@ -27,14 +28,22 @@ class RiderDashboard extends Component
     public string $dateFrom = '';
     public string $dateTo = '';
 
-    public function updatedFilter(): void { $this->resetPage(); }
+    // Per-town view (Carrascal → Lanuza): 'all' or one of
+    // Seller::MUNICIPALITIES, matched against the pickup (seller's) town.
+    public string $townFilter = 'all';
+    // Active tab only: 'all' or one of the in-progress DELIVERY_STAGES.
+    public string $stageFilter = 'all';
+
+    public function updatedFilter(): void { $this->resetPage(); $this->stageFilter = 'all'; }
+    public function updatedTownFilter(): void { $this->resetPage(); }
+    public function updatedStageFilter(): void { $this->resetPage(); }
     public function updatedSearch(): void { $this->resetPage(); }
     public function updatedDateFrom(): void { $this->resetPage(); }
     public function updatedDateTo(): void { $this->resetPage(); }
 
     public function clearFilters(): void
     {
-        $this->reset('search', 'dateFrom', 'dateTo');
+        $this->reset('search', 'dateFrom', 'dateTo', 'townFilter', 'stageFilter');
     }
 
     // Deliver-with-proof modal state (the final out_for_delivery -> delivered step).
@@ -213,14 +222,46 @@ class RiderDashboard extends Component
         }
     }
 
+    /**
+     * Pickup town (the seller's municipality — one seller per order, see
+     * BuyerCart::checkout()) and drop-off town (the buyer's saved
+     * municipality, else whichever service-area town the free-text delivery
+     * address mentions). Either can be null when nothing's been recorded.
+     *
+     * @return array{pickup: ?string, dropoff: ?string}
+     */
+    private function routeTowns(Order $order): array
+    {
+        $pickup = $order->items->first()?->product?->seller?->municipality;
+
+        $dropoff = $order->buyer?->municipality;
+        if (! $dropoff && $order->delivery_address) {
+            $dropoff = collect(Seller::MUNICIPALITIES)
+                ->first(fn ($town) => str_contains(mb_strtolower($order->delivery_address), mb_strtolower($town)));
+        }
+
+        return ['pickup' => $pickup, 'dropoff' => $dropoff];
+    }
+
     public function render()
     {
-        $orders = Order::with(['buyer', 'items.product'])
-            ->where('rider_id', Auth::id())
+        $rider = Auth::user();
+        $inProgress = array_values(array_diff(Order::DELIVERY_STAGES, ['delivered']));
+
+        $orders = Order::with(['buyer', 'items.product.seller'])
+            ->where('rider_id', $rider->id)
             ->when(
                 $this->filter === 'active',
                 fn ($q) => $q->whereNotIn('delivery_status', ['delivered', 'failed']),
                 fn ($q) => $q->whereIn('delivery_status', ['delivered', 'failed']),
+            )
+            ->when(
+                $this->filter === 'active' && in_array($this->stageFilter, $inProgress, true),
+                fn ($q) => $q->where('delivery_status', $this->stageFilter),
+            )
+            ->when(
+                in_array($this->townFilter, Seller::MUNICIPALITIES, true),
+                fn ($q) => $q->whereHas('items.product.seller', fn ($s) => $s->where('municipality', $this->townFilter)),
             )
             ->when($this->search, function ($q) {
                 $term = '%' . $this->search . '%';
@@ -233,6 +274,37 @@ class RiderDashboard extends Component
             ->when($this->dateTo, fn ($q) => $q->whereDate('created_at', '<=', $this->dateTo))
             ->latest()
             ->paginate(20);
+
+        // Attach route towns and, for active work, float pickups in the
+        // rider's own town to the top of the page (same preference
+        // RiderAssignmentService uses when auto-assigning).
+        $orders->setCollection(
+            $orders->getCollection()
+                ->each(fn (Order $o) => $o->setAttribute('route_towns', $this->routeTowns($o)))
+                ->when(
+                    $this->filter === 'active' && $rider->municipality,
+                    fn ($c) => $c->sortBy(fn (Order $o) => $o->route_towns['pickup'] === $rider->municipality ? 0 : 1)->values(),
+                )
+        );
+
+        // Coverage: active deliveries per pickup town, Carrascal → Lanuza.
+        $activeByTown = array_fill_keys(Seller::MUNICIPALITIES, 0);
+        $unknownTownCount = 0;
+        Order::with('items.product.seller')
+            ->where('rider_id', $rider->id)
+            ->whereNotIn('delivery_status', ['delivered', 'failed'])
+            ->get()
+            ->each(function (Order $o) use (&$activeByTown, &$unknownTownCount) {
+                $town = $this->routeTowns($o)['pickup'];
+                isset($activeByTown[$town]) ? $activeByTown[$town]++ : $unknownTownCount++;
+            });
+
+        // Today's summary.
+        $today = [
+            'assigned'  => Order::where('rider_id', $rider->id)->whereDate('assigned_at', today())->count(),
+            'delivered' => Order::where('rider_id', $rider->id)->where('delivery_status', 'delivered')->whereDate('delivered_at', today())->count(),
+            'failed'    => Order::where('rider_id', $rider->id)->where('delivery_status', 'failed')->whereDate('updated_at', today())->count(),
+        ];
 
         // Lifetime stats (not scoped to the current filter/search/page) so
         // the summary strip stays stable while a rider flips between tabs
@@ -254,8 +326,9 @@ class RiderDashboard extends Component
         $estimatedEarnings = $deliveredCount * (float) config('services.rider_delivery_fee', 50);
 
         return view('livewire.rider-dashboard', compact(
-            'orders', 'deliveredCount', 'failedCount', 'successRate', 'avgDeliveryTime', 'estimatedEarnings'
-        ));
+            'orders', 'deliveredCount', 'failedCount', 'successRate', 'avgDeliveryTime', 'estimatedEarnings',
+            'rider', 'activeByTown', 'unknownTownCount', 'today', 'inProgress'
+        ) + ['municipalities' => Seller::MUNICIPALITIES]);
     }
 
     private function formatMinutes(int $minutes): string

@@ -1,11 +1,73 @@
 <div x-data>
+    {{-- Rider identity + home town --}}
+    <div class="bg-gradient-to-br from-stone-800 to-stone-900 text-white rounded-2xl p-4 sm:p-5 mb-5">
+        <div class="flex flex-wrap items-center justify-between gap-3">
+            <div class="min-w-0">
+                <p class="text-[11px] uppercase tracking-widest text-stone-400 font-semibold">{{ __('delivery.rider_account') }}</p>
+                <p class="text-lg font-bold truncate">{{ $rider->name }}</p>
+            </div>
+            @if($rider->municipality)
+                <span class="inline-flex items-center gap-1.5 bg-orange-500/15 border border-orange-400/40 text-orange-200 text-sm font-semibold px-3 py-1.5 rounded-full">
+                    <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M17.657 16.657L13.414 20.9a1.998 1.998 0 01-2.827 0l-4.244-4.243a8 8 0 1111.314 0z"/><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 11a3 3 0 11-6 0 3 3 0 016 0z"/></svg>
+                    {{ __('delivery.home_town', ['town' => $rider->municipality]) }}
+                </span>
+            @else
+                <span class="text-xs text-amber-200 bg-amber-500/15 border border-amber-400/40 px-3 py-1.5 rounded-full">{{ __('delivery.no_home_town') }}</span>
+            @endif
+        </div>
+
+        {{-- Today's summary --}}
+        <div class="grid grid-cols-3 gap-2 mt-4">
+            <div class="bg-white/5 rounded-xl p-3 text-center">
+                <p class="text-xl font-black">{{ $today['assigned'] }}</p>
+                <p class="text-[11px] text-stone-400">{{ __('delivery.today_assigned') }}</p>
+            </div>
+            <div class="bg-white/5 rounded-xl p-3 text-center">
+                <p class="text-xl font-black text-emerald-300">{{ $today['delivered'] }}</p>
+                <p class="text-[11px] text-stone-400">{{ __('delivery.today_delivered') }}</p>
+            </div>
+            <div class="bg-white/5 rounded-xl p-3 text-center">
+                <p class="text-xl font-black text-red-300">{{ $today['failed'] }}</p>
+                <p class="text-[11px] text-stone-400">{{ __('delivery.today_failed') }}</p>
+            </div>
+        </div>
+    </div>
+
+    {{-- Coverage area: active deliveries per pickup town, Carrascal → Lanuza --}}
+    <div class="bg-white rounded-2xl border border-stone-200 p-4 mb-5">
+        <div class="flex items-center justify-between gap-2 mb-3">
+            <p class="text-sm font-semibold text-stone-700">{{ __('delivery.coverage_title') }}</p>
+            <p class="text-[11px] text-stone-400">{{ __('delivery.coverage_hint') }}</p>
+        </div>
+        <div class="grid grid-cols-3 sm:grid-cols-6 gap-2">
+            <button wire:click="$set('townFilter', 'all')"
+                    class="min-h-[56px] rounded-xl border-2 px-2 py-2 text-center transition-all
+                           {{ $townFilter === 'all' ? 'border-orange-500 bg-orange-50' : 'border-stone-200 bg-white hover:border-stone-300' }}">
+                <p class="text-base font-black text-stone-800 leading-none">{{ array_sum($activeByTown) + $unknownTownCount }}</p>
+                <p class="text-[11px] text-stone-500 mt-1">{{ __('delivery.all_towns') }}</p>
+            </button>
+            @foreach($municipalities as $town)
+                @php $isHome = $town === $rider->municipality; @endphp
+                <button wire:click="$set('townFilter', '{{ $town }}')"
+                        class="min-h-[56px] rounded-xl border-2 px-2 py-2 text-center transition-all relative
+                               {{ $townFilter === $town ? 'border-orange-500 bg-orange-50' : ($isHome ? 'border-emerald-300 bg-emerald-50/50 hover:border-emerald-400' : 'border-stone-200 bg-white hover:border-stone-300') }}">
+                    <p class="text-base font-black leading-none {{ $activeByTown[$town] > 0 ? 'text-stone-800' : 'text-stone-300' }}">{{ $activeByTown[$town] }}</p>
+                    <p class="text-[11px] mt-1 truncate {{ $isHome ? 'text-emerald-700 font-semibold' : 'text-stone-500' }}">{{ $town }}</p>
+                    @if($isHome)
+                        <span class="absolute -top-1.5 left-1/2 -translate-x-1/2 text-[9px] font-bold uppercase tracking-wide bg-emerald-600 text-white px-1.5 rounded">{{ __('delivery.home_badge') }}</span>
+                    @endif
+                </button>
+            @endforeach
+        </div>
+    </div>
+
     {{-- Availability toggle --}}
     <div class="bg-white rounded-2xl border border-stone-200 p-4 mb-5 flex flex-wrap items-center justify-between gap-3">
         <span class="text-sm font-semibold text-stone-700">{{ __('delivery.availability_label') }}</span>
         <div class="flex items-center gap-1.5">
             @foreach(\App\Models\User::RIDER_STATUSES as $status)
                 <button wire:click="setAvailability('{{ $status }}')"
-                        class="px-3.5 py-1.5 rounded-full text-xs font-semibold border-2 transition-all
+                        class="px-3.5 py-2 min-h-[40px] rounded-full text-xs font-semibold border-2 transition-all
                                {{ auth()->user()->rider_status === $status
                                    ? match($status) { 'available' => 'border-emerald-500 bg-emerald-50 text-emerald-800', 'busy' => 'border-amber-500 bg-amber-50 text-amber-800', default => 'border-stone-400 bg-stone-100 text-stone-700' }
                                    : 'border-stone-200 text-stone-500 hover:border-stone-300 bg-white' }}">
@@ -60,6 +122,22 @@
         </button>
     </div>
 
+    @if($filter === 'active')
+        {{-- Stage chips (active tab only) --}}
+        <div class="flex items-center gap-2 mb-5 overflow-x-auto pb-1 -mx-1 px-1">
+            <button wire:click="$set('stageFilter', 'all')"
+                    class="shrink-0 px-3 py-1.5 rounded-full text-xs font-semibold border transition-colors {{ $stageFilter === 'all' ? 'bg-stone-800 text-white border-stone-800' : 'bg-white text-stone-600 border-stone-200' }}">
+                {{ __('delivery.all_stages') }}
+            </button>
+            @foreach($inProgress as $stage)
+                <button wire:click="$set('stageFilter', '{{ $stage }}')"
+                        class="shrink-0 px-3 py-1.5 rounded-full text-xs font-semibold border transition-colors {{ $stageFilter === $stage ? 'bg-stone-800 text-white border-stone-800' : 'bg-white text-stone-600 border-stone-200' }}">
+                    {{ __('delivery.stage_' . $stage) }}
+                </button>
+            @endforeach
+        </div>
+    @endif
+
     {{-- Search + date range --}}
     <div class="flex flex-wrap items-center gap-3 mb-5">
         <div class="relative flex-1 min-w-0 max-w-sm">
@@ -76,7 +154,7 @@
         <span class="text-xs text-stone-400">{{ __('delivery.date_to_label') }}</span>
         <input wire:model.live="dateTo" type="date"
                class="border border-stone-200 bg-white rounded-xl px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-orange-400 shadow-sm">
-        @if($search || $dateFrom || $dateTo)
+        @if($search || $dateFrom || $dateTo || $townFilter !== 'all' || $stageFilter !== 'all')
             <button wire:click="clearFilters" class="text-xs text-stone-400 hover:text-orange-600 transition-colors px-2 py-1 rounded-lg hover:bg-orange-50">
                 {{ __('delivery.clear_filters') }}
             </button>
@@ -96,6 +174,20 @@
                             <p class="font-semibold text-stone-800">#{{ $order->order_number }}</p>
                             <p class="text-xs text-stone-400 mt-0.5">{{ $order->buyer->name }} · {{ $order->buyer->phone }}</p>
                             <p class="text-xs text-stone-500 mt-1">{{ $order->delivery_address }}</p>
+                            @php $towns = $order->route_towns; @endphp
+                            @if($towns['pickup'] || $towns['dropoff'])
+                                <div class="flex flex-wrap items-center gap-1.5 mt-2 text-xs">
+                                    <span class="font-semibold text-stone-700">{{ $towns['pickup'] ?? '?' }}</span>
+                                    <svg class="w-3.5 h-3.5 text-stone-400" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M17 8l4 4m0 0l-4 4m4-4H3"/></svg>
+                                    <span class="font-semibold text-stone-700">{{ $towns['dropoff'] ?? '?' }}</span>
+                                    @if($towns['pickup'] && $towns['dropoff'])
+                                        <span class="ml-1 px-2 py-0.5 rounded-full text-[10px] font-bold uppercase tracking-wide
+                                            {{ $towns['pickup'] === $towns['dropoff'] ? 'bg-emerald-50 text-emerald-700 border border-emerald-200' : 'bg-violet-50 text-violet-700 border border-violet-200' }}">
+                                            {{ $towns['pickup'] === $towns['dropoff'] ? __('delivery.route_local') : __('delivery.route_cross_town') }}
+                                        </span>
+                                    @endif
+                                </div>
+                            @endif
                             @if($order->payment_method === 'cod')
                                 <p class="text-xs font-semibold text-orange-600 mt-1">COD · ₱{{ number_format($order->total, 2) }}</p>
                             @endif
@@ -132,7 +224,7 @@
                         </div>
                         <button wire:click="retryDelivery({{ $order->id }})"
                                 wire:loading.attr="disabled" wire:target="retryDelivery({{ $order->id }})"
-                                class="w-full bg-stone-800 text-white text-sm font-semibold py-2.5 rounded-xl hover:bg-stone-900 active:scale-[0.98] transition-all disabled:opacity-60">
+                                class="w-full min-h-[48px] bg-stone-800 text-white text-sm font-semibold py-3 rounded-xl hover:bg-stone-900 active:scale-[0.98] transition-all disabled:opacity-60">
                             {{ __('delivery.retry_button') }}
                         </button>
                     @else
@@ -151,12 +243,12 @@
                             <div class="flex gap-2">
                                 <button wire:click="advance({{ $order->id }})"
                                         wire:loading.attr="disabled" wire:target="advance({{ $order->id }})"
-                                        class="flex-1 bg-orange-600 text-white text-sm font-semibold py-2.5 rounded-xl hover:bg-orange-700 active:scale-[0.98] transition-all disabled:opacity-60">
+                                        class="flex-1 min-h-[48px] bg-orange-600 text-white text-sm font-semibold py-3 rounded-xl hover:bg-orange-700 active:scale-[0.98] transition-all disabled:opacity-60">
                                     {{ __('delivery.advance_to', ['stage' => __('delivery.stage_' . $order->nextDeliveryStage())]) }}
                                 </button>
                                 <button wire:click="openFailModal({{ $order->id }})"
                                         wire:loading.attr="disabled" wire:target="openFailModal({{ $order->id }})"
-                                        class="px-4 border border-red-200 text-red-600 text-sm font-semibold rounded-xl hover:bg-red-50 transition-all disabled:opacity-60">
+                                        class="px-4 min-h-[48px] border border-red-200 text-red-600 text-sm font-semibold rounded-xl hover:bg-red-50 transition-all disabled:opacity-60">
                                     {{ __('delivery.mark_failed_button') }}
                                 </button>
                             </div>

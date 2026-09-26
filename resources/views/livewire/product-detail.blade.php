@@ -214,6 +214,12 @@
 
                     </div>
 
+                    @if(auth()->user()?->isRider())
+                        {{-- Rider accounts are delivery-only (NotRiderMiddleware) --}}
+                        <div class="bg-stone-50 border border-stone-200 rounded-xl px-4 py-3 text-sm text-stone-600">
+                            {{ __('delivery.rider_cannot_order') }}
+                        </div>
+                    @else
                     <div class="flex flex-col sm:flex-row gap-3">
                         {{-- Buy Now — top/primary, highest-intent action --}}
                         <button wire:click="buyNow" wire:loading.attr="disabled" wire:loading.class="opacity-70 cursor-wait" wire:target="buyNow,addToCart"
@@ -241,10 +247,11 @@
                             </span>
                         </button>
                     </div>
+                    @endif
 
                     {{-- Message Seller --}}
                     @auth
-                        @if(auth()->user()->isBuyer())
+                        @if(auth()->user()->isBuyer() && ! auth()->user()->isRider())
                             <a href="{{ route('messages.start', $product->seller->user_id) }}"
                                class="flex items-center justify-center gap-2 w-full border-2 border-stone-300 text-stone-600 font-semibold py-3 rounded-xl hover:border-orange-400 hover:text-orange-600 hover:bg-orange-50 active:scale-[0.98] transition-all text-sm">
                                 <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">

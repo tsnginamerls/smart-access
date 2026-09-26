@@ -96,4 +96,20 @@ return [
     'landmark_label' => 'Landmark',
     'landmark_placeholder' => 'pananglitan: duol sa barangay hall',
     'province_label' => 'Probinsya',
+
+    // Rider-only accounts + per-town dashboard
+    'rider_cannot_order' => 'Ang rider account dili maka-order. Palihug gamita ang lain nga buyer account kung mopalit.',
+    'rider_account' => 'Rider account',
+    'home_town' => 'Rider · :town',
+    'home_badge' => 'Lungsod',
+    'no_home_town' => 'Wala pay lungsod — pangutana sa admin nga i-assign ka',
+    'today_assigned' => 'Na-assign karon',
+    'today_delivered' => 'Na-deliver karon',
+    'today_failed' => 'Napakyas karon',
+    'coverage_title' => 'Akong sakop nga lugar',
+    'coverage_hint' => 'Aktibong delivery matag lungsod sa pickup',
+    'all_towns' => 'Tanang lungsod',
+    'all_stages' => 'Tanang yugto',
+    'route_local' => 'Lokal',
+    'route_cross_town' => 'Lahi nga lungsod',
 ];

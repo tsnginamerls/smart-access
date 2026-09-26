@@ -96,4 +96,20 @@ return [
     'landmark_label' => 'Landmark',
     'landmark_placeholder' => 'e.g. near the barangay hall',
     'province_label' => 'Province',
+
+    // Rider-only accounts + per-town dashboard
+    'rider_cannot_order' => "Rider accounts can't place orders. Please use a separate buyer account to shop.",
+    'rider_account' => 'Rider account',
+    'home_town' => 'Rider · :town',
+    'home_badge' => 'Home',
+    'no_home_town' => 'No home town set yet — ask the admin to assign one',
+    'today_assigned' => 'Assigned today',
+    'today_delivered' => 'Delivered today',
+    'today_failed' => 'Failed today',
+    'coverage_title' => 'My coverage area',
+    'coverage_hint' => 'Active deliveries by pickup town',
+    'all_towns' => 'All towns',
+    'all_stages' => 'All stages',
+    'route_local' => 'Local',
+    'route_cross_town' => 'Cross-town',
 ];

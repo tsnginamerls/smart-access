@@ -72,6 +72,16 @@ class User extends Authenticatable
     public function isIdVerified(): bool { return $this->id_verification_status === 'verified'; }
     public function isRider(): bool { return (bool) $this->is_rider; }
 
+    /**
+     * What to call this account in the UI. A rider is stored as role=buyer
+     * (is_rider is a flag, not a role) but is a delivery-only account, so it
+     * should never be labelled "buyer" anywhere a person can see it.
+     */
+    public function roleLabel(): string
+    {
+        return $this->isRider() ? 'rider' : (string) $this->role;
+    }
+
     /** Formatted purok/street/barangay/municipality/province, or null if nothing's been set yet. */
     public function fullAddress(): ?string
     {

@@ -1,6 +1,7 @@
 <?php
 
 use App\Http\Middleware\MaintenanceModeMiddleware;
+use App\Http\Middleware\NotRiderMiddleware;
 use App\Http\Middleware\RiderMiddleware;
 use App\Http\Middleware\RoleMiddleware;
 use App\Http\Middleware\SecurityHeaders;
@@ -27,6 +28,7 @@ return Application::configure(basePath: dirname(__DIR__))
             'role'             => RoleMiddleware::class,
             'seller.approved'  => SellerApprovedMiddleware::class,
             'rider'            => RiderMiddleware::class,
+            'not_rider'        => NotRiderMiddleware::class,
         ]);
 
         $middleware->statefulApi();

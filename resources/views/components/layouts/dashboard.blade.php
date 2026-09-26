@@ -139,7 +139,7 @@
         <div class="px-4 pt-3 pb-1.5 shrink-0">
             <span class="inline-flex items-center gap-1.5 text-[9px] font-bold uppercase tracking-[0.15em] text-orange-400 bg-orange-500/10 border border-orange-500/20 rounded-md px-2 py-1">
                 <svg class="w-1.5 h-1.5 fill-current" viewBox="0 0 6 6"><circle cx="3" cy="3" r="3"/></svg>
-                {{ $authUser->role }}
+                {{ $authUser->roleLabel() }}
             </span>
         </div>
 
