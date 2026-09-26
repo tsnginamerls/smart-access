@@ -1,5 +1,6 @@
 import './bootstrap';
 import './image-compress';
+import './image-fallback';
 import './fly-to-cart';
 import './growth-ring';
 import './count-up';
