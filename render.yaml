@@ -103,11 +103,14 @@ services:
       - key: CRON_SECRET
         sync: false
 
-      # Mail (Gmail SMTP) — set values in Render dashboard
+      # Mail (Brevo SMTP) — set values in Render dashboard. Brevo's free tier
+      # (300 emails/day) covers admin-2FA and password-reset code volume for
+      # this app comfortably; any other SMTP provider works too, just swap
+      # MAIL_HOST/PORT.
       - key: MAIL_MAILER
         value: smtp
       - key: MAIL_HOST
-        value: smtp.gmail.com
+        value: smtp-relay.brevo.com
       - key: MAIL_PORT
         value: 587
       # config/mail.php reads MAIL_SCHEME, not MAIL_ENCRYPTION (that key
@@ -120,11 +123,11 @@ services:
       - key: MAIL_FROM_NAME
         value: "Smart Market"
       - key: MAIL_FROM_ADDRESS
-        sync: false   # Your Gmail address
+        sync: false   # Your Brevo-verified sender address
       - key: MAIL_USERNAME
-        sync: false   # Your Gmail address
+        sync: false   # Your Brevo SMTP login (from Brevo's SMTP & API settings)
       - key: MAIL_PASSWORD
-        sync: false   # Your 16-character Gmail App Password
+        sync: false   # Your Brevo SMTP key (not your account password)
 
       # SMS (Semaphore) — set value in Render dashboard
       - key: SEMAPHORE_API_KEY

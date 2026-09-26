@@ -183,9 +183,9 @@ return [
 
     // ── Forgot password page ──
     'forgot_heading' => 'Forgot Password?',
-    'forgot_subtitle' => "Enter your registered phone number and we'll send you a reset code via SMS.",
-    'phone_number_field' => 'Phone Number',
-    'forgot_phone_hint' => 'The phone number linked to your Smart Market account',
+    'forgot_subtitle' => "Enter your registered phone number or email and we'll send you a reset code.",
+    'forgot_identifier_field' => 'Phone or Email',
+    'forgot_identifier_hint' => 'The phone number or email linked to your Smart Market account',
     'send_reset_btn' => 'Send Reset Code',
     'back_to_login' => 'Back to Login',
 
@@ -193,13 +193,15 @@ return [
     'reset_heading' => 'Reset Password',
     'reset_subtitle_pre' => 'Enter the 6-digit code sent to',
     'reset_subtitle_post' => 'and choose a new password.',
-    'reset_code_sent' => 'Reset code sent! Check your SMS.',
+    'reset_code_sent_sms' => 'Reset code sent! Check your SMS.',
+    'reset_code_sent_email' => 'Reset code sent! Check your email.',
     'otp_code_label' => '6-Digit OTP Code',
-    'otp_code_hint' => 'Enter the 6-digit code from your SMS',
+    'otp_code_hint_sms' => 'Enter the 6-digit code from your SMS',
+    'otp_code_hint_email' => 'Enter the 6-digit code from your email',
     'new_password_label' => 'New Password',
     'new_password_placeholder' => 'At least 8 characters',
     'confirm_new_password_label' => 'Confirm New Password',
     'confirm_new_password_placeholder' => 'Repeat new password',
     'reset_btn' => 'Reset Password',
-    'try_different_number' => 'Try a different number',
+    'try_different_identifier' => 'Try a different number or email',
 ];

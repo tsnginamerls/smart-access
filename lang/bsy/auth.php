@@ -183,9 +183,9 @@ return [
 
     // ── Forgot password page ──
     'forgot_heading' => 'Nalimtan ang Password?',
-    'forgot_subtitle' => 'Isulod ang imong narehistro nga numero sa telepono ug padad-an ka namo og reset code pinaagi sa SMS.',
-    'phone_number_field' => 'Numero sa Telepono',
-    'forgot_phone_hint' => 'Ang numero sa telepono nga naka-link sa imong Smart Market nga akawnt',
+    'forgot_subtitle' => 'Isulod ang imong narehistro nga numero sa telepono o email ug padad-an ka namo og reset code.',
+    'forgot_identifier_field' => 'Numero sa Telepono o Email',
+    'forgot_identifier_hint' => 'Ang numero sa telepono o email nga naka-link sa imong Smart Market nga akawnt',
     'send_reset_btn' => 'Ipadala ang Reset Code',
     'back_to_login' => 'Balik sa Pag-sulod',
 
@@ -193,13 +193,15 @@ return [
     'reset_heading' => 'I-reset ang Password',
     'reset_subtitle_pre' => 'Isulod ang 6-digit nga code nga gipadala sa',
     'reset_subtitle_post' => 'ug pagpili og bag-ong password.',
-    'reset_code_sent' => 'Napadala na ang reset code! Susiha ang imong SMS.',
+    'reset_code_sent_sms' => 'Napadala na ang reset code! Susiha ang imong SMS.',
+    'reset_code_sent_email' => 'Napadala na ang reset code! Susiha ang imong email.',
     'otp_code_label' => '6-Digit nga OTP Code',
-    'otp_code_hint' => 'Isulod ang 6-digit nga code gikan sa imong SMS',
+    'otp_code_hint_sms' => 'Isulod ang 6-digit nga code gikan sa imong SMS',
+    'otp_code_hint_email' => 'Isulod ang 6-digit nga code gikan sa imong email',
     'new_password_label' => 'Bag-ong Password',
     'new_password_placeholder' => 'Labing menos 8 ka karakter',
     'confirm_new_password_label' => 'Kumpirmaha ang Bag-ong Password',
     'confirm_new_password_placeholder' => 'Balika ang bag-ong password',
     'reset_btn' => 'I-reset ang Password',
-    'try_different_number' => 'Sulayi ang laing numero',
+    'try_different_identifier' => 'Sulayi ang laing numero o email',
 ];

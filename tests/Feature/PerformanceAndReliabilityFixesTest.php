@@ -130,8 +130,8 @@ class PerformanceAndReliabilityFixesTest extends TestCase
             $mock->shouldReceive('send')->andReturn(false);
         });
 
-        $response = $this->post(route('password.forgot.send'), ['phone' => $user->phone]);
+        $response = $this->post(route('password.forgot.send'), ['identifier' => $user->phone]);
 
-        $response->assertSessionHasErrors('phone');
+        $response->assertSessionHasErrors('identifier');
     }
 }

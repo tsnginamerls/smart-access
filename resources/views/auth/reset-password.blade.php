@@ -7,7 +7,7 @@
             </svg>
         </div>
         <h2 class="text-2xl font-bold text-stone-800 mb-1">{{ __('auth.reset_heading') }}</h2>
-        <p class="text-stone-400 text-sm max-w-xs mx-auto">{{ __('auth.reset_subtitle_pre') }} <strong class="text-stone-600">{{ session('reset_phone') }}</strong> {{ __('auth.reset_subtitle_post') }}</p>
+        <p class="text-stone-400 text-sm max-w-xs mx-auto">{{ __('auth.reset_subtitle_pre') }} <strong class="text-stone-600">{{ session('reset_identifier') }}</strong> {{ __('auth.reset_subtitle_post') }}</p>
     </div>
 
     @if($errors->any())
@@ -20,20 +20,20 @@
     @if(session('otp_sent'))
         <div class="bg-blue-50 border border-blue-200 text-blue-700 rounded-xl px-4 py-3 mb-5 text-sm flex items-center gap-2">
             <svg class="w-4 h-4 shrink-0" fill="currentColor" viewBox="0 0 20 20"><path d="M2 5a2 2 0 012-2h7a2 2 0 012 2v4a2 2 0 01-2 2H9l-3 3v-3H4a2 2 0 01-2-2V5z"/></svg>
-            {{ __('auth.reset_code_sent') }}
+            {{ session('reset_channel') === 'email' ? __('auth.reset_code_sent_email') : __('auth.reset_code_sent_sms') }}
         </div>
     @endif
 
     <form method="POST" action="{{ route('password.reset') }}" class="space-y-5" x-data="{ showPw: false, showPwC: false }">
         @csrf
-        <input type="hidden" name="phone" value="{{ session('reset_phone') }}">
+        <input type="hidden" name="identifier" value="{{ session('reset_identifier') }}">
 
         <div>
             <label class="block text-sm font-semibold text-stone-700 mb-1.5">{{ __('auth.otp_code_label') }}</label>
             <input name="code" type="text" maxlength="6" placeholder="000000"
                    class="w-full border {{ $errors->has('code') ? 'border-red-400 bg-red-50' : 'border-stone-300' }} rounded-xl py-3 text-2xl tracking-[0.5em] text-center font-bold focus:outline-none focus:ring-2 focus:ring-orange-400 focus:border-transparent transition-all"
                    autocomplete="one-time-code" inputmode="numeric" required autofocus>
-            <p class="text-xs text-stone-400 mt-1.5 text-center">{{ __('auth.otp_code_hint') }}</p>
+            <p class="text-xs text-stone-400 mt-1.5 text-center">{{ session('reset_channel') === 'email' ? __('auth.otp_code_hint_email') : __('auth.otp_code_hint_sms') }}</p>
         </div>
 
         <div>
@@ -77,7 +77,7 @@
     <div class="mt-7 pt-5 border-t border-stone-100 text-center text-sm">
         <a href="{{ route('password.forgot') }}" class="text-stone-500 hover:text-orange-600 transition-colors inline-flex items-center gap-1">
             <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M10 19l-7-7m0 0l7-7m-7 7h18"/></svg>
-            {{ __('auth.try_different_number') }}
+            {{ __('auth.try_different_identifier') }}
         </a>
     </div>
 

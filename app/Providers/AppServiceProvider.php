@@ -46,19 +46,22 @@ class AppServiceProvider extends ServiceProvider
         });
 
         // OTP send costs real money per SMS (Semaphore), so this is limited
-        // per phone number (the expensive resource) as well as per IP.
+        // per phone number (the expensive resource) as well as per IP. Also
+        // covers the forgot-password flow's "identifier" field, which can be
+        // a phone or an email (the reset-by-email path costs nothing per
+        // send, but still needs throttling against spamming someone's inbox).
         RateLimiter::for('otp-send', function (Request $request) {
-            $phone = preg_replace('/\D/', '', (string) $request->input('phone', ''));
+            $key = self::otpRateLimitKey($request);
             return [
-                Limit::perMinutes(5, 3)->by('otp-phone:' . $phone),
+                Limit::perMinutes(5, 3)->by('otp-phone:' . $key),
                 Limit::perMinute(10)->by('otp-ip:' . $request->ip()),
             ];
         });
 
         // OTP verify: the code is only 6 digits, so guessing must be throttled.
         RateLimiter::for('otp-verify', function (Request $request) {
-            $phone = preg_replace('/\D/', '', (string) $request->input('phone', ''));
-            return Limit::perMinute(5)->by('otp-verify:' . $phone . '|' . $request->ip());
+            $key = self::otpRateLimitKey($request);
+            return Limit::perMinute(5)->by('otp-verify:' . $key . '|' . $request->ip());
         });
 
         // Admin 2FA — keyed by the pending login's session (not the request
@@ -73,6 +76,23 @@ class AppServiceProvider extends ServiceProvider
             $key = $request->session()->get('pending_2fa_user_id', 'none') . '|' . $request->ip();
             return Limit::perMinutes(5, 3)->by('admin-2fa-resend:' . $key);
         });
+    }
+
+    /**
+     * Login-OTP and register-OTP routes send a "phone" field; forgot-password
+     * sends an "identifier" that may be a phone OR an email. Digits-only
+     * normalization only makes sense for a phone — an email run through it
+     * would collapse to an empty string, putting every emailed reset request
+     * in one shared bucket, so emails are keyed by their lowercased value
+     * instead.
+     */
+    private static function otpRateLimitKey(Request $request): string
+    {
+        $value = (string) $request->input('identifier', $request->input('phone', ''));
+
+        return str_contains($value, '@')
+            ? Str::lower($value)
+            : preg_replace('/\D/', '', $value);
     }
 }
 
