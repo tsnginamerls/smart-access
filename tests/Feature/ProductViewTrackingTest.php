@@ -89,4 +89,24 @@ class ProductViewTrackingTest extends TestCase
         $response->assertOk();
         $response->assertJsonFragment(['id' => $product->id]);
     }
+
+    /**
+     * Regression: the Recently Viewed rail's Alpine.js template used to build
+     * its image src as '/storage/' + thumbnail — only ever correct against
+     * the local disk, and silently broken once files live on R2 in
+     * production. thumbnail_url (Product::getThumbnailUrlAttribute(),
+     * appended to every Product's JSON) is what the frontend now uses instead.
+     */
+    public function test_recently_viewed_api_response_includes_a_real_thumbnail_url(): void
+    {
+        $buyer = User::factory()->create(['role' => 'buyer']);
+        $product = $this->makeProduct();
+        $product->update(['thumbnail' => 'products/test-thumb.jpg']);
+        ProductView::create(['user_id' => $buyer->id, 'product_id' => $product->id, 'viewed_at' => now()]);
+
+        $response = $this->actingAs($buyer)->getJson('/api/products/recently-viewed');
+
+        $response->assertOk();
+        $response->assertJsonFragment(['thumbnail_url' => storage_url('products/test-thumb.jpg')]);
+    }
 }

@@ -13,6 +13,8 @@ class Product extends Model
 {
     use SoftDeletes;
 
+    protected $appends = ['thumbnail_url'];
+
     protected $fillable = [
         'seller_id', 'category_id',
         'name_en', 'name_fil', 'name_bisaya',
@@ -103,6 +105,21 @@ class Product extends Model
             'bsy' => $this->name_bisaya ?? $this->name_en,
             default => $this->name_en,
         };
+    }
+
+    /**
+     * The real, servable URL for this product's thumbnail — via
+     * storage_url(), which resolves through config('filesystems.public_disk')
+     * (R2 in production). Appended to JSON so client-side Alpine.js templates
+     * (home.blade.php's Recently Viewed rail, product-detail.blade.php's
+     * recommendations, sellers/profile.blade.php's product list) have a
+     * ready-to-use URL instead of guessing at a path — a hardcoded
+     * '/storage/' + thumbnail prefix only ever worked against the local disk
+     * and silently 404s once files live on R2.
+     */
+    public function getThumbnailUrlAttribute(): ?string
+    {
+        return storage_url($this->thumbnail);
     }
 
     public function isInStock(): bool
