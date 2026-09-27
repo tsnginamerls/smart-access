@@ -498,7 +498,24 @@
                                         $ext = strtolower(pathinfo($doc['path'], PATHINFO_EXTENSION));
                                         $isImage = in_array($ext, $imageExts);
                                     @endphp
-                                    <div class="border border-stone-200 rounded-xl overflow-hidden">
+                                    @if($doc['label'] === 'Government ID')
+                                        {{-- Typed ID type/number pinned directly above the photo — not
+                                             just listed separately up top — so checking one against the
+                                             other is a glance, not a scroll. No automated OCR match here
+                                             (see CLAUDE.md): a bad-quality phone photo would falsely
+                                             reject honest sellers more often than it'd catch a real fake,
+                                             so this stays a human, side-by-side check. --}}
+                                        <div class="bg-amber-50 border border-amber-200 border-b-0 rounded-t-xl px-4 py-3 flex items-center justify-between gap-3">
+                                            <div>
+                                                <p class="text-[10px] font-bold text-amber-700 uppercase tracking-widest">Check against photo</p>
+                                                <p class="text-sm font-black text-amber-900 tracking-wide">{{ $s->user->id_number ?? '—' }}</p>
+                                            </div>
+                                            <span class="text-xs font-semibold text-amber-700 bg-amber-100 px-2.5 py-1 rounded-full shrink-0">
+                                                {{ \App\Models\User::ID_TYPES[$s->user->id_type] ?? '—' }}
+                                            </span>
+                                        </div>
+                                    @endif
+                                    <div class="border border-stone-200 {{ $doc['label'] === 'Government ID' ? 'rounded-b-xl' : 'rounded-xl' }} overflow-hidden">
                                         {{-- Image preview --}}
                                         @if($isImage)
                                             <a href="{{ $url }}" target="_blank" title="Open full size">

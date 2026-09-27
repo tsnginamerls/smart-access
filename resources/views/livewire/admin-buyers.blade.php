@@ -313,7 +313,22 @@
                     <p class="text-[10px] font-bold text-stone-400 uppercase tracking-widest mb-3">Government ID</p>
 
                     @if($docUrl)
-                        <div class="border border-stone-200 rounded-xl overflow-hidden">
+                        {{-- Typed ID type/number pinned directly above the photo — not just
+                             listed separately up top — so checking one against the other is
+                             a glance, not a scroll. There's no automated OCR match here (see
+                             CLAUDE.md): a bad-quality phone photo would falsely reject honest
+                             sellers/buyers more often than it'd catch a real fake, so this
+                             stays a human, side-by-side check. --}}
+                        <div class="bg-amber-50 border border-amber-200 border-b-0 rounded-t-xl px-4 py-3 flex items-center justify-between gap-3">
+                            <div>
+                                <p class="text-[10px] font-bold text-amber-700 uppercase tracking-widest">Check against photo</p>
+                                <p class="text-sm font-black text-amber-900 tracking-wide">{{ $b->id_number ?? '—' }}</p>
+                            </div>
+                            <span class="text-xs font-semibold text-amber-700 bg-amber-100 px-2.5 py-1 rounded-full shrink-0">
+                                {{ \App\Models\User::ID_TYPES[$b->id_type] ?? '—' }}
+                            </span>
+                        </div>
+                        <div class="border border-stone-200 rounded-b-xl overflow-hidden">
                             @if($isImage)
                                 <a href="{{ $docUrl }}" target="_blank" title="Open full size">
                                     <img src="{{ $docUrl }}" alt="Government ID"
