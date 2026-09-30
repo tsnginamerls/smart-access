@@ -5,6 +5,7 @@ namespace App\Models;
 use App\Models\Review;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
+use Illuminate\Database\Eloquent\Relations\BelongsToMany;
 use Illuminate\Database\Eloquent\Relations\HasMany;
 
 class Seller extends Model
@@ -78,6 +79,17 @@ class Seller extends Model
     public function orderItems(): HasMany
     {
         return $this->hasMany(OrderItem::class);
+    }
+
+    /** Buyers following this seller. */
+    public function followers(): BelongsToMany
+    {
+        return $this->belongsToMany(User::class, 'seller_follows', 'seller_id', 'buyer_id')->withTimestamps();
+    }
+
+    public function followersCount(): int
+    {
+        return $this->followers()->count();
     }
 
     public function isAvailable(): bool

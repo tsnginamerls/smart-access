@@ -85,6 +85,9 @@
                             </div>
                         </div>
 
+                        {{-- Follow / Followers --}}
+                        <livewire:follow-seller-button :seller="$seller" :key="'follow-'.$seller->id" />
+
                         {{-- Message Seller button --}}
                         @auth
                             @if(auth()->user()->isBuyer())

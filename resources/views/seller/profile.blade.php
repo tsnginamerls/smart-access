@@ -10,4 +10,8 @@
     </nav>
 
     <livewire:seller-profile-form />
+
+    <div class="mt-5">
+        <livewire:seller-followers-list />
+    </div>
 </x-layouts.dashboard>

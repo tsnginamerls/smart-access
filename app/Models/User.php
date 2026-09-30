@@ -5,6 +5,7 @@ namespace App\Models;
 use Database\Factories\UserFactory;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
+use Illuminate\Database\Eloquent\Relations\BelongsToMany;
 use Illuminate\Database\Eloquent\Relations\HasMany;
 use Illuminate\Database\Eloquent\Relations\HasOne;
 use Illuminate\Database\Eloquent\SoftDeletes;
@@ -129,6 +130,17 @@ class User extends Authenticatable
     public function conversations(): HasMany
     {
         return $this->hasMany(Conversation::class, 'buyer_id');
+    }
+
+    /** Sellers this user (a buyer) follows. */
+    public function followedSellers(): BelongsToMany
+    {
+        return $this->belongsToMany(Seller::class, 'seller_follows', 'buyer_id', 'seller_id')->withTimestamps();
+    }
+
+    public function isFollowing(Seller $seller): bool
+    {
+        return $this->followedSellers()->where('sellers.id', $seller->id)->exists();
     }
 
     public function unreadMessageCount(): int

@@ -12,5 +12,9 @@
         </div>
 
         <livewire:buyer-profile-form />
+
+        <div class="mt-5">
+            <livewire:buyer-followed-sellers />
+        </div>
     </div>
 </x-layouts.app>

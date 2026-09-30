@@ -178,4 +178,9 @@ return [
     'settings_id_rejected' => 'Gikanselar',
     'settings_language_heading' => 'Pinulongan',
     'settings_language_sub' => 'Pilia ang gusto nimong pinulongan sa app.',
+    'settings_following_heading' => 'Gisundan',
+    'settings_following_sub' => 'Mga seller nga imong gisundan.',
+    'settings_following_empty' => 'Wala ka pay gisundan nga seller. Adtoa ang profile sa seller aron sundan sila.',
+    'settings_unfollow_button' => 'Unfollow',
+    'settings_unfollow_confirm' => 'Unfollow si :seller?',
 ];
