@@ -75,6 +75,7 @@ Route::middleware('auth')->group(function () {
         Route::get('/notifications', fn () => view('buyer.notifications'))->name('notifications');
         Route::get('/cart', fn () => view('buyer.cart'))->name('cart');
         Route::get('/orders', fn () => view('buyer.orders'))->name('orders');
+        Route::get('/settings', fn () => view('buyer.settings'))->name('settings');
         Route::get('/orders/{order}', fn (\App\Models\Order $order) => view('buyer.order-detail', compact('order')))->name('order-detail');
         Route::get('/orders/{order}/pay', [PaymentController::class, 'pay'])->name('pay');
         Route::get('/orders/{order}/payment-callback', [PaymentController::class, 'callback'])->name('payment.callback');
