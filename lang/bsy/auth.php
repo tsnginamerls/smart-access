@@ -8,6 +8,7 @@ return [
     'phone' => 'Telepono',
     'password' => 'Password',
     'confirm_password' => 'Kumpirmaha ang Password',
+    'password_requirements_hint' => 'Labing menos 8 ka letra, naay letra, numero, ug simbolo (pananglitan !@#$%).',
 
     // ── Login page ──
     'welcome_back' => 'Maayong pagbalik',

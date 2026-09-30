@@ -68,11 +68,11 @@ class BuyerSettingsTest extends TestCase
         $buyer = User::factory()->create(['role' => 'buyer']);
 
         Livewire::actingAs($buyer)->test(BuyerProfileForm::class)
-            ->set('new_password', 'newsecurepass')
-            ->set('confirm_password', 'newsecurepass')
+            ->set('new_password', 'NewSecure123!')
+            ->set('confirm_password', 'NewSecure123!')
             ->call('save');
 
-        $this->assertTrue(Hash::check('newsecurepass', $buyer->fresh()->password));
+        $this->assertTrue(Hash::check('NewSecure123!', $buyer->fresh()->password));
     }
 
     public function test_name_is_required(): void

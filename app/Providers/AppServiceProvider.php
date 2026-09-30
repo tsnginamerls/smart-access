@@ -11,6 +11,7 @@ use Illuminate\Support\Facades\Gate;
 use Illuminate\Support\Facades\RateLimiter;
 use Illuminate\Support\ServiceProvider;
 use Illuminate\Support\Str;
+use Illuminate\Validation\Rules\Password;
 
 class AppServiceProvider extends ServiceProvider
 {
@@ -21,6 +22,13 @@ class AppServiceProvider extends ServiceProvider
         Gate::policy(CartItem::class, CartItemPolicy::class);
 
         $this->registerRateLimiters();
+
+        // Every "password" / "new_password" validation rule in the app uses
+        // Password::default() (registration, password reset, the buyer/
+        // seller profile "change password" forms) so the requirement lives
+        // in exactly one place: minimum 8 characters plus at least one
+        // letter, one number, and one symbol.
+        Password::defaults(fn () => Password::min(8)->letters()->numbers()->symbols());
 
         // Admin-configurable timezone/SMTP settings, applied onto the runtime
         // config for real HTTP requests only — skipped for console commands

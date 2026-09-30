@@ -62,6 +62,7 @@
                                 @error('confirm_password')<p class="text-red-500 text-xs mt-1">{{ $message }}</p>@enderror
                             </div>
                         </div>
+                        <p class="text-[11px] text-stone-400 mt-2">{{ __('auth.password_requirements_hint') }}</p>
                     </div>
                 </div>
             </div>

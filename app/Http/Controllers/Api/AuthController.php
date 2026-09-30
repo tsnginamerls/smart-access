@@ -10,6 +10,7 @@ use App\Services\OtpService;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Hash;
+use Illuminate\Validation\Rules\Password;
 use Illuminate\Validation\ValidationException;
 
 class AuthController extends Controller
@@ -22,7 +23,7 @@ class AuthController extends Controller
             'name'        => 'required|string|max:255',
             'email'       => 'nullable|email|unique:users,email',
             'phone'       => 'required|string|unique:users,phone',
-            'password'    => 'required|string|min:8|confirmed',
+            'password'    => ['required', 'string', 'confirmed', Password::default()],
             'role'        => 'required|in:buyer,seller',
             'id_type'     => 'required|in:' . implode(',', array_keys(User::ID_TYPES)),
             'id_number'   => 'required|string|max:50',

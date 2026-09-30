@@ -19,8 +19,8 @@ class IdVerificationTest extends TestCase
         $response = $this->post(route('register.post'), [
             'name'                  => 'Juan Buyer',
             'phone'                 => '09111110001',
-            'password'              => 'password123',
-            'password_confirmation' => 'password123',
+            'password'              => 'Password123!',
+            'password_confirmation' => 'Password123!',
             'role'                  => 'buyer',
         ]);
 
@@ -36,8 +36,8 @@ class IdVerificationTest extends TestCase
         $response = $this->post(route('register.post'), [
             'name'                  => 'Juan Buyer',
             'phone'                 => '09111110002',
-            'password'              => 'password123',
-            'password_confirmation' => 'password123',
+            'password'              => 'Password123!',
+            'password_confirmation' => 'Password123!',
             'role'                  => 'buyer',
             'id_type'               => 'national_id',
             'id_number'             => '1234-5678-9012',
@@ -69,8 +69,8 @@ class IdVerificationTest extends TestCase
         $response = $this->post(route('register.seller.post'), [
             'name'                  => 'Maria Seller',
             'phone'                 => '09111110003',
-            'password'              => 'password123',
-            'password_confirmation' => 'password123',
+            'password'              => 'Password123!',
+            'password_confirmation' => 'Password123!',
             'business_name'         => 'Maria Store',
             'bio'                   => 'Selling local goods.',
             'latitude'              => 9.23,

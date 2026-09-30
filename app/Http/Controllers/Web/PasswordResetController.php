@@ -8,6 +8,7 @@ use App\Services\OtpService;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Hash;
+use Illuminate\Validation\Rules\Password;
 use Illuminate\View\View;
 
 class PasswordResetController extends Controller
@@ -77,7 +78,7 @@ class PasswordResetController extends Controller
         $request->validate([
             'identifier' => 'required|string',
             'code'       => 'required|string|size:6',
-            'password'   => 'required|string|min:8|confirmed',
+            'password'   => ['required', 'string', 'confirmed', Password::default()],
         ]);
 
         $identifier = $request->identifier;

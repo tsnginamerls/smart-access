@@ -17,6 +17,7 @@ use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\Hash;
 use Illuminate\Support\Facades\Log;
+use Illuminate\Validation\Rules\Password;
 use Illuminate\Validation\ValidationException;
 
 class WebAuthController extends Controller
@@ -162,7 +163,7 @@ class WebAuthController extends Controller
                 'name'        => 'required|string|max:255',
                 'phone'       => 'required|string|unique:users,phone',
                 'email'       => 'nullable|email|unique:users,email',
-                'password'    => 'required|string|min:8|confirmed',
+                'password'    => ['required', 'string', 'confirmed', Password::default()],
                 'role'        => 'required|in:buyer,seller',
                 'avatar'      => 'nullable|image|mimes:jpeg,png,jpg,webp|max:2048',
                 'id_type'     => 'required|in:' . implode(',', array_keys(User::ID_TYPES)),
@@ -239,7 +240,7 @@ class WebAuthController extends Controller
                 'name'               => 'required|string|max:255',
                 'phone'              => 'required|string|unique:users,phone',
                 'email'              => 'nullable|email|unique:users,email',
-                'password'           => 'required|string|min:8|confirmed',
+                'password'           => ['required', 'string', 'confirmed', Password::default()],
                 'business_name'      => 'required|string|max:255',
                 'bio'                => 'required|string|max:1000',
                 'latitude'           => 'required|numeric',

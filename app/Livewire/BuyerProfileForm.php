@@ -5,6 +5,7 @@ namespace App\Livewire;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\Hash;
 use Illuminate\Support\Facades\Storage;
+use Illuminate\Validation\Rules\Password;
 use Livewire\Component;
 use Livewire\WithFileUploads;
 
@@ -52,7 +53,7 @@ class BuyerProfileForm extends Component
             'email'            => 'nullable|email|max:255|unique:users,email,' . $user->id,
             'phone'            => 'nullable|string|max:20|unique:users,phone,' . $user->id,
             'photo'            => 'nullable|image|max:2048',
-            'new_password'     => 'nullable|min:8',
+            'new_password'     => ['nullable', Password::default()],
             'confirm_password' => 'nullable|same:new_password',
         ]);
 

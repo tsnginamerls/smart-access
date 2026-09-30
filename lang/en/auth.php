@@ -8,6 +8,7 @@ return [
     'phone' => 'Phone',
     'password' => 'Password',
     'confirm_password' => 'Confirm password',
+    'password_requirements_hint' => 'At least 8 characters, with a letter, a number, and a symbol (e.g. !@#$%).',
 
     // ── Login page ──
     'welcome_back' => 'Welcome back',
