@@ -92,9 +92,23 @@
                 <p class="text-stone-400 text-sm italic mb-3">"{{ $product->name_en }}" in English</p>
             @endif
 
-            <div class="flex items-baseline gap-2 mb-5">
+            <div class="flex items-baseline gap-2 mb-3">
                 <p class="text-3xl font-bold text-orange-600">₱{{ $displayPrice }}</p>
                 <span class="text-sm text-stone-400">per unit</span>
+            </div>
+
+            {{-- View Map / Seasonal Products --}}
+            <div class="grid grid-cols-2 gap-2 mb-5">
+                <a href="{{ route('marketplace.map') }}"
+                   class="flex items-center justify-center gap-1.5 px-3 py-2.5 bg-white border border-stone-200 rounded-xl text-sm font-semibold text-stone-700 hover:border-orange-300 hover:bg-orange-50 hover:text-orange-700 active:scale-95 transition-all">
+                    <svg class="w-4 h-4 shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 20l-5.447-2.724A1 1 0 013 16.382V5.618a1 1 0 011.447-.894L9 7m0 13l6-3m-6-10l6 3m0 10l5.447 2.724A1 1 0 0021 18.382V7.618a1 1 0 00-.553-.894L15 4m0 13V4m0 0L9 7"/></svg>
+                    View Map
+                </a>
+                <a href="{{ route('catalog', ['seasonal' => 1]) }}"
+                   class="flex items-center justify-center gap-1.5 px-3 py-2.5 bg-white border border-stone-200 rounded-xl text-sm font-semibold text-stone-700 hover:border-orange-300 hover:bg-orange-50 hover:text-orange-700 active:scale-95 transition-all">
+                    <svg class="w-4 h-4 shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M8 7V3m8 4V3m-9 8h10M5 21h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v12a2 2 0 002 2z"/></svg>
+                    Seasonal Products
+                </a>
             </div>
 
             {{-- Variant Selector --}}
