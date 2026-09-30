@@ -1,21 +1,18 @@
 @if($floating)
     {{-- Floating cart button — mirrors the FAQ Help widget exactly: a round
          button fixed to the bottom-right corner, panel sliding up from it.
-         Sits beside the Help widget's button (same bottom offset, shifted
-         left) rather than stacked above it — both offsets use the Tailwind
-         rem spacing scale (not raw px) so the gap stays correct even when
-         the text-size accessibility toggle scales the root font-size.
-         Keeping both buttons in one row (instead of a tall stacked column)
-         means they only ever block a slim strip near the bottom of the
-         screen, not ~160px of whatever page content happens to scroll
-         underneath on a shorter phone screen. On a mouse/trackpad, hovering
-         the button opens the preview automatically; on touch, hover doesn't
-         fire, so a tap toggles it instead. --}}
+         Stacked directly above the Help widget's button (same right offset,
+         taller bottom offset) rather than beside it — both offsets use the
+         Tailwind rem spacing scale (not raw px) so the gap stays correct
+         even when the text-size accessibility toggle scales the root
+         font-size. On a mouse/trackpad, hovering the button opens the
+         preview automatically; on touch, hover doesn't fire, so a tap
+         toggles it instead. --}}
     <div x-data="{ open: false, canHover: window.matchMedia('(hover: hover) and (pointer: fine)').matches }"
          @mouseenter="if (canHover) open = true"
          @mouseleave="if (canHover) open = false"
          @click.outside="open = false" @keydown.escape.window="open = false"
-         class="fixed bottom-24 right-24 z-40">
+         class="fixed bottom-40 right-5 z-40">
         <div x-show="open" x-cloak
              x-transition:enter="transition ease-out duration-200"
              x-transition:enter-start="opacity-0 scale-95 translate-y-4"

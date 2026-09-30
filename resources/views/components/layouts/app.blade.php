@@ -367,11 +367,11 @@
          Notifications (unread seller messages + seller-confirmed orders,
          see BuyerNotifications), My Profile (order tracking). Hidden at
          lg: and up, where the top nav + footer already cover navigation.
-         The floating cart/chat buttons below already sit at bottom-24
-         (96px) — comfortably above this bar's own 64px height, so they
-         don't need repositioning. buyer-cart.blade.php's sticky checkout
-         bar is the one thing that DOES need to shift up to clear it (its
-         own bottom-16 lg:bottom-0). --}}
+         The floating cart/chat buttons below sit at bottom-40/bottom-24
+         (160px/96px) — both comfortably above this bar's own 64px height,
+         so they don't need repositioning. buyer-cart.blade.php's sticky
+         checkout bar is the one thing that DOES need to shift up to clear
+         it (its own bottom-16 lg:bottom-0). --}}
     @auth
         @if(auth()->user()->isBuyer() && ! auth()->user()->isRider())
             @php $unreadCount = auth()->user()->unreadMessageCount(); @endphp
@@ -410,12 +410,8 @@
         @endif
     @endauth
 
-    {{-- Floating cart button (buyers only) — sits beside the FAQ Help widget
-         below (not stacked above it) so the two buttons only occupy one
-         56px-tall row near the bottom of the screen instead of a ~160px-tall
-         column. Stacking them vertically used to plant that whole column
-         directly on top of page content (e.g. the catalog filter fields) on
-         shorter phone screens, blocking clicks to whatever was underneath. --}}
+    {{-- Floating cart button (buyers only) — stacked directly above the FAQ
+         Help widget below, same size/shadow/panel style. --}}
     @auth
         @if(auth()->user()->isBuyer() && ! auth()->user()->isRider())
             <livewire:cart-badge :floating="true" />
