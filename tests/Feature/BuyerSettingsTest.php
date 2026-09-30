@@ -2,7 +2,9 @@
 
 namespace Tests\Feature;
 
+use App\Livewire\BuyerOrders;
 use App\Livewire\BuyerProfileForm;
+use App\Models\Order;
 use App\Models\User;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Support\Facades\Hash;
@@ -10,7 +12,8 @@ use Livewire\Livewire;
 use Tests\TestCase;
 
 /**
- * "My Profile" → gear icon → Settings page (buyer.settings). Account &
+ * "My Profile" bottom-nav tab → profile hub (buyer.settings): order-status
+ * shortcuts, quick links, Logout, plus the Settings cards. Account &
  * Security (name/email/phone/password/avatar), a read-only ID verification
  * status card, and a language toggle. See BuyerProfileForm.
  */
@@ -147,5 +150,35 @@ class BuyerSettingsTest extends TestCase
 
         $response->assertSee(route('locale.switch', 'bsy'), false);
         $response->assertSee(route('locale.switch', 'en'), false);
+    }
+
+    public function test_the_profile_page_shows_order_status_shortcuts_with_counts(): void
+    {
+        $buyer = User::factory()->create(['role' => 'buyer']);
+        foreach (['ready', 'ready', 'pending'] as $status) {
+            Order::create(['buyer_id' => $buyer->id, 'status' => $status, 'subtotal' => 100, 'total' => 100]);
+        }
+
+        $response = $this->actingAs($buyer)->get(route('buyer.settings'));
+
+        $response->assertOk();
+        $response->assertSee(route('buyer.orders', ['filter' => 'ready']), false);
+        $response->assertSee(route('buyer.orders', ['filter' => 'pending']), false);
+        $response->assertSee(route('buyer.orders'), false);
+        $response->assertSee(__('buyer.profile_logout'));
+    }
+
+    public function test_the_orders_list_opens_pre_filtered_from_the_url(): void
+    {
+        $buyer = User::factory()->create(['role' => 'buyer']);
+        $ready = Order::create(['buyer_id' => $buyer->id, 'status' => 'ready', 'subtotal' => 100, 'total' => 100]);
+        $pending = Order::create(['buyer_id' => $buyer->id, 'status' => 'pending', 'subtotal' => 100, 'total' => 100]);
+
+        Livewire::withQueryParams(['filter' => 'ready'])
+            ->actingAs($buyer)
+            ->test(BuyerOrders::class)
+            ->assertSet('filter', 'ready')
+            ->assertSee($ready->order_number)
+            ->assertDontSee($pending->order_number);
     }
 }

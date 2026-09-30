@@ -147,26 +147,25 @@ class BuyerNotificationsTest extends TestCase
         $response->assertDontSee(__('buyer.nav_notifications'));
     }
 
-    public function test_the_bottom_navs_my_profile_tab_points_to_the_orders_page(): void
+    public function test_the_bottom_navs_my_profile_tab_points_to_the_profile_page(): void
     {
         $buyer = User::factory()->create(['role' => 'buyer']);
 
         $response = $this->actingAs($buyer)->get(route('buyer.dashboard'));
 
-        $response->assertSee(route('buyer.orders'), false);
+        $response->assertSee(route('buyer.settings'), false);
     }
 
     /**
      * Regression: the top-nav avatar dropdown (which held Logout) is hidden
-     * for buyers on mobile/tablet, and nothing replaced it there until this
-     * — the orders page ("My Profile" in the bottom nav) is the one page
-     * every buyer reliably lands on, so that's where it goes instead.
+     * for buyers on mobile/tablet, so the My Profile page (the bottom nav's
+     * profile tab) must carry Logout instead.
      */
-    public function test_the_orders_page_has_a_logout_button_for_when_the_dropdown_is_hidden(): void
+    public function test_the_profile_page_has_a_logout_button_for_when_the_dropdown_is_hidden(): void
     {
         $buyer = User::factory()->create(['role' => 'buyer']);
 
-        $response = $this->actingAs($buyer)->get(route('buyer.orders'));
+        $response = $this->actingAs($buyer)->get(route('buyer.settings'));
 
         $response->assertOk();
         $response->assertSee(__('buyer.profile_logout'));

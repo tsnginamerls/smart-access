@@ -112,7 +112,7 @@
                         @endif
 
                         {{-- User dropdown — hidden for buyers on mobile/tablet, where the
-                             bottom app nav's "My Profile" tab (buyer.profile) now covers
+                             bottom app nav's "My Profile" tab (buyer.settings) now covers
                              everything this held (dashboard/orders/messages/logout);
                              still shown for buyers on desktop and for every other role
                              (sellers/admins/riders have no bottom nav of their own). --}}
@@ -354,7 +354,8 @@
     {{-- Bottom app nav (mobile/tablet only, buyers only) — a Shopee/Lazada-
          style fixed tab bar: Home (dashboard), Products (catalog),
          Notifications (unread seller messages + seller-confirmed orders,
-         see BuyerNotifications), My Profile (order tracking). Hidden at
+         see BuyerNotifications), My Profile (buyer.settings — profile hub
+         with order shortcuts, settings, and Logout). Hidden at
          lg: and up, where the top nav + footer already cover navigation.
          The floating cart/chat buttons below sit at bottom-40/bottom-24
          (160px/96px) — both comfortably above this bar's own 64px height,
@@ -389,8 +390,8 @@
                         </span>
                         <span class="text-[10px] font-semibold">{{ __('buyer.nav_notifications') }}</span>
                     </a>
-                    <a href="{{ route('buyer.orders') }}"
-                       class="flex flex-col items-center justify-center gap-1 transition-colors {{ request()->routeIs('buyer.orders') || request()->routeIs('buyer.order-detail') ? 'text-orange-600' : 'text-stone-400' }}">
+                    <a href="{{ route('buyer.settings') }}"
+                       class="flex flex-col items-center justify-center gap-1 transition-colors {{ request()->routeIs('buyer.settings') || request()->routeIs('buyer.orders') || request()->routeIs('buyer.order-detail') ? 'text-orange-600' : 'text-stone-400' }}">
                         <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M16 7a4 4 0 11-8 0 4 4 0 018 0zM12 14a7 7 0 00-7 7h14a7 7 0 00-7-7z"/></svg>
                         <span class="text-[10px] font-semibold">{{ __('buyer.nav_profile') }}</span>
                     </a>

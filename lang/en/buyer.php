@@ -152,6 +152,13 @@ return [
     'nav_notifications' => 'Notifs',
     'nav_profile' => 'My Profile',
     'profile_logout' => 'Logout',
+    'profile_view_all' => 'View all',
+    'profile_shortcuts' => 'Shortcuts',
+    'profile_messages' => 'Messages',
+    'profile_cart' => 'My Cart',
+    'profile_harvest' => 'Harvest Calendar',
+    'profile_map' => 'Seller Map',
+    'profile_member_since' => 'Member since :date',
 
     // ── Settings (My Profile → gear icon) ──
     'settings_page_title' => 'Settings',

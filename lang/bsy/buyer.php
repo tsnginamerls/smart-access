@@ -152,6 +152,13 @@ return [
     'nav_notifications' => 'Pahibalo',
     'nav_profile' => 'Akong Profile',
     'profile_logout' => 'Logout',
+    'profile_view_all' => 'Tan-awa tanan',
+    'profile_shortcuts' => 'Mga Shortcut',
+    'profile_messages' => 'Mga Mensahe',
+    'profile_cart' => 'Akong Cart',
+    'profile_harvest' => 'Kalendaryo sa Ani',
+    'profile_map' => 'Mapa sa Tigbaligya',
+    'profile_member_since' => 'Miyembro sukad :date',
 
     // ── Settings (My Profile → gear icon) ──
     'settings_page_title' => 'Mga Setting',

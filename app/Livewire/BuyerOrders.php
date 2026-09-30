@@ -4,6 +4,7 @@ namespace App\Livewire;
 
 use App\Models\Order;
 use Illuminate\Support\Facades\Auth;
+use Livewire\Attributes\Url;
 use Livewire\Component;
 use Livewire\WithPagination;
 
@@ -11,6 +12,9 @@ class BuyerOrders extends Component
 {
     use WithPagination;
 
+    // URL-bound so the My Profile page's status shortcuts can deep-link
+    // straight to a filtered list (e.g. /orders?filter=ready).
+    #[Url(except: 'all')]
     public string $filter = 'all';
 
     public function updatingFilter(): void
