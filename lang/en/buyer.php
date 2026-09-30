@@ -135,4 +135,20 @@ return [
     'insufficient_stock' => 'Sorry, ":product" only has :stock unit(s) left in stock.',
     'orders_placed_multi' => ":count orders placed (one per seller)! We'll text you when each is ready for pick-up.",
     'order_placed_single' => "Order #:order placed successfully! We'll text you when it's ready for pick-up.",
+
+    // ── Notifications tab (bottom nav) ──
+    'notif_page_title' => 'Notifications',
+    'notif_page_subtitle' => 'Seller messages and order updates, in one place.',
+    'notif_photo' => 'Photo',
+    'notif_voice_message' => 'Voice message',
+    'notif_order_confirmed_title' => 'Order confirmed',
+    'notif_order_confirmed_body' => 'The seller confirmed order #:order — it\'s being prepared.',
+    'notif_empty_title' => 'You\'re all caught up',
+    'notif_empty_body' => 'New seller messages and order updates will show up here.',
+
+    // ── Bottom nav (mobile/tablet only) ──
+    'nav_home' => 'Home',
+    'nav_products' => 'Products',
+    'nav_notifications' => 'Notifs',
+    'nav_profile' => 'My Profile',
 ];

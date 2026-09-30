@@ -135,4 +135,20 @@ return [
     'insufficient_stock' => 'Pasayloa, ":product" naay :stock ka piraso na lang nga stock.',
     'orders_placed_multi' => ':count ka order ang na-place (usa matag seller)! Text-an ka namo inig-andam sa matag usa para sa pick-up.',
     'order_placed_single' => 'Order #:order malampuson nga na-place! Text-an ka namo kon andam na kini para sa pick-up.',
+
+    // ── Notifications tab (bottom nav) ──
+    'notif_page_title' => 'Mga Pahibalo',
+    'notif_page_subtitle' => 'Mensahe sa mga tigbaligya ug update sa order, diri lang tanan.',
+    'notif_photo' => 'Litrato',
+    'notif_voice_message' => 'Voice message',
+    'notif_order_confirmed_title' => 'Nakumpirma ang order',
+    'notif_order_confirmed_body' => 'Gikumpirma sa tigbaligya ang order #:order — gina-andam na kini.',
+    'notif_empty_title' => 'Wala nay bag-o',
+    'notif_empty_body' => 'Ang bag-ong mensahe sa tigbaligya ug update sa order makita diri.',
+
+    // ── Bottom nav (mobile/tablet only) ──
+    'nav_home' => 'Home',
+    'nav_products' => 'Produkto',
+    'nav_notifications' => 'Pahibalo',
+    'nav_profile' => 'Akong Profile',
 ];

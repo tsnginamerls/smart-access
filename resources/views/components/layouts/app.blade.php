@@ -276,7 +276,10 @@
         </div>
     </nav>
 
-    <main class="min-h-screen">
+    {{-- Extra bottom padding only for buyers, who get the fixed bottom app
+         nav below (mobile/tablet only — matches its lg:hidden) — otherwise
+         that bar would sit on top of the last bit of page content. --}}
+    <main class="min-h-screen @auth @if(auth()->user()->isBuyer() && ! auth()->user()->isRider()) pb-20 lg:pb-0 @endif @endauth">
         {{ $slot }}
     </main>
 
@@ -358,6 +361,54 @@
             </div>
         </div>
     </footer>
+
+    {{-- Bottom app nav (mobile/tablet only, buyers only) — a Shopee/Lazada-
+         style fixed tab bar: Home (dashboard), Products (catalog),
+         Notifications (unread seller messages + seller-confirmed orders,
+         see BuyerNotifications), My Profile (order tracking). Hidden at
+         lg: and up, where the top nav + footer already cover navigation.
+         The floating cart/chat buttons below already sit at bottom-24
+         (96px) — comfortably above this bar's own 64px height, so they
+         don't need repositioning. buyer-cart.blade.php's sticky checkout
+         bar is the one thing that DOES need to shift up to clear it (its
+         own bottom-16 lg:bottom-0). --}}
+    @auth
+        @if(auth()->user()->isBuyer() && ! auth()->user()->isRider())
+            @php $unreadCount = auth()->user()->unreadMessageCount(); @endphp
+            <nav class="lg:hidden fixed bottom-0 inset-x-0 z-40 bg-white border-t border-stone-200 shadow-[0_-4px_16px_rgba(0,0,0,0.06)]"
+                 style="padding-bottom: env(safe-area-inset-bottom);">
+                <div class="grid grid-cols-4 h-16">
+                    <a href="{{ route('buyer.dashboard') }}"
+                       class="flex flex-col items-center justify-center gap-1 transition-colors {{ request()->routeIs('buyer.dashboard') ? 'text-orange-600' : 'text-stone-400' }}">
+                        <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M3 12l2-2m0 0l7-7 7 7M5 10v10a1 1 0 001 1h3m10-11l2 2m-2-2v10a1 1 0 01-1 1h-3m-6 0a1 1 0 001-1v-4a1 1 0 011-1h2a1 1 0 011 1v4a1 1 0 001 1m-6 0h6"/></svg>
+                        <span class="text-[10px] font-semibold">{{ __('buyer.nav_home') }}</span>
+                    </a>
+                    <a href="{{ route('catalog') }}"
+                       class="flex flex-col items-center justify-center gap-1 transition-colors {{ request()->routeIs('catalog') || request()->routeIs('products.show') ? 'text-orange-600' : 'text-stone-400' }}">
+                        <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M20 7l-8-4-8 4m16 0l-8 4m8-4v10l-8 4m0-10L4 7m8 4v10M4 7v10l8 4"/></svg>
+                        <span class="text-[10px] font-semibold">{{ __('buyer.nav_products') }}</span>
+                    </a>
+                    <a href="{{ route('buyer.notifications') }}"
+                       class="flex flex-col items-center justify-center gap-1 transition-colors {{ request()->routeIs('buyer.notifications') || request()->routeIs('messages.*') ? 'text-orange-600' : 'text-stone-400' }}">
+                        <span class="relative">
+                            <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 17h5l-1.405-1.405A2.032 2.032 0 0118 14.158V11a6.002 6.002 0 00-4-5.659V5a2 2 0 10-4 0v.341C7.67 6.165 6 8.388 6 11v3.159c0 .538-.214 1.055-.595 1.436L4 17h5m6 0v1a3 3 0 11-6 0v-1m6 0H9"/></svg>
+                            @if($unreadCount > 0)
+                                <span class="absolute -top-1 -right-1.5 min-w-[15px] h-[15px] bg-red-500 text-white text-[9px] font-bold rounded-full flex items-center justify-center px-0.5">
+                                    {{ $unreadCount > 9 ? '9+' : $unreadCount }}
+                                </span>
+                            @endif
+                        </span>
+                        <span class="text-[10px] font-semibold">{{ __('buyer.nav_notifications') }}</span>
+                    </a>
+                    <a href="{{ route('buyer.orders') }}"
+                       class="flex flex-col items-center justify-center gap-1 transition-colors {{ request()->routeIs('buyer.orders') || request()->routeIs('buyer.order-detail') ? 'text-orange-600' : 'text-stone-400' }}">
+                        <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M16 7a4 4 0 11-8 0 4 4 0 018 0zM12 14a7 7 0 00-7 7h14a7 7 0 00-7-7z"/></svg>
+                        <span class="text-[10px] font-semibold">{{ __('buyer.nav_profile') }}</span>
+                    </a>
+                </div>
+            </nav>
+        @endif
+    @endauth
 
     {{-- Floating cart button (buyers only) — sits beside the FAQ Help widget
          below (not stacked above it) so the two buttons only occupy one

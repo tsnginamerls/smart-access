@@ -18,7 +18,10 @@
         {{-- ================================================================ --}}
         {{-- STEP 1: SELECTABLE CART, GROUPED BY SELLER                       --}}
         {{-- ================================================================ --}}
-        <div class="space-y-3 pb-24">
+        {{-- pb-40 clears both the sticky checkout bar AND the bottom app nav
+             it now stacks above on mobile/tablet (layouts.app); lg:pb-24
+             matches the checkout bar's own lg:bottom-0 reset. --}}
+        <div class="space-y-3 pb-40 lg:pb-24">
             @foreach($itemsBySeller as $sellerId => $group)
                 <div class="bg-white rounded-2xl shadow-sm overflow-hidden">
                     {{-- Seller header with select-all-from-this-seller checkbox --}}
@@ -87,8 +90,11 @@
             @endif
         </div>
 
-        {{-- Sticky bar: select-all + running total of selected + Check out (N) --}}
-        <div class="fixed bottom-0 inset-x-0 bg-white border-t border-stone-200 shadow-[0_-4px_16px_rgba(0,0,0,0.06)] z-40">
+        {{-- Sticky bar: select-all + running total of selected + Check out (N).
+             bottom-16 clears the fixed bottom app nav (layouts.app, mobile/
+             tablet only, buyers); lg:bottom-0 flush again once that nav
+             disappears at the lg breakpoint. --}}
+        <div class="fixed bottom-16 lg:bottom-0 inset-x-0 bg-white border-t border-stone-200 shadow-[0_-4px_16px_rgba(0,0,0,0.06)] z-40">
             <div class="max-w-2xl mx-auto px-4 py-3 flex items-center gap-3">
                 <label class="flex items-center gap-2 cursor-pointer shrink-0">
                     <input type="checkbox" wire:click="toggleAll"
