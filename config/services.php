@@ -46,6 +46,14 @@ return [
         'webhook_secret' => env('PAYMONGO_WEBHOOK_SECRET'),
     ],
 
+    // Where admin login (2FA) codes are emailed. When set, this overrides the
+    // admin account's own email — needed because the seeded admin account's
+    // address (admin@smartmarket.ph) isn't a real inbox and there's no UI to
+    // change it. Set only in the hosting dashboard, never in the repo.
+    'admin_2fa' => [
+        'email' => env('ADMIN_2FA_EMAIL'),
+    ],
+
     // Where r2:check-usage sends its "nearing the free tier" SMS/email.
     // Falls back to the admin user's own phone/email (see R2CheckUsageCommand)
     // when left unset, but an explicit value here doesn't break if that

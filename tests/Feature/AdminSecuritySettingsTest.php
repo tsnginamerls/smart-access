@@ -244,7 +244,20 @@ class AdminSecuritySettingsTest extends TestCase
 
         $response->assertRedirect(route('2fa.verify'));
         $this->assertGuest();
-        Mail::assertSent(AdminTwoFactorCodeMail::class);
+        Mail::assertSent(AdminTwoFactorCodeMail::class, fn ($mail) => $mail->hasTo($admin->email));
+    }
+
+    public function test_the_2fa_code_goes_to_admin_2fa_email_when_it_is_set(): void
+    {
+        Mail::fake();
+        config(['services.admin_2fa.email' => 'real-inbox@example.com']);
+        SiteSetting::current()->update(['admin_2fa_enabled' => true]);
+        $admin = User::factory()->create(['role' => 'admin', 'email' => 'admin@smartmarket.ph', 'password' => bcrypt('password')]);
+
+        $this->post(route('login.post'), ['login' => $admin->email, 'password' => 'password']);
+
+        Mail::assertSent(AdminTwoFactorCodeMail::class, fn ($mail) => $mail->hasTo('real-inbox@example.com'));
+        Mail::assertNotSent(AdminTwoFactorCodeMail::class, fn ($mail) => $mail->hasTo('admin@smartmarket.ph'));
     }
 
     public function test_the_correct_2fa_code_completes_login(): void

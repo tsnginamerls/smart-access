@@ -129,6 +129,10 @@ services:
         sync: false   # Your full Gmail address
       - key: MAIL_PASSWORD
         sync: false   # A 16-character Gmail App Password (not your Gmail password)
+      # Real inbox that receives admin login (2FA) codes. Overrides the admin
+      # account's own email (the seeded admin@smartmarket.ph isn't a real inbox).
+      - key: ADMIN_2FA_EMAIL
+        sync: false
 
       # SMS (Semaphore) — set value in Render dashboard
       - key: SEMAPHORE_API_KEY

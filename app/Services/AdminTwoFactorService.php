@@ -37,17 +37,28 @@ class AdminTwoFactorService
             'expires_at' => now()->addMinutes(self::CODE_TTL_MINUTES),
         ]);
 
-        if (! $user->email) {
+        $to = self::deliveryAddress($user);
+
+        if (! $to) {
             return false;
         }
 
         try {
-            Mail::to($user->email)->send(new AdminTwoFactorCodeMail($code, self::CODE_TTL_MINUTES));
+            Mail::to($to)->send(new AdminTwoFactorCodeMail($code, self::CODE_TTL_MINUTES));
             return true;
         } catch (\Throwable $e) {
             Log::error("Admin 2FA email failed: {$e->getMessage()}");
             return false;
         }
+    }
+
+    /**
+     * ADMIN_2FA_EMAIL (config services.admin_2fa.email) wins over the admin
+     * account's own address, which for the seeded admin isn't a real inbox.
+     */
+    public static function deliveryAddress(User $user): ?string
+    {
+        return config('services.admin_2fa.email') ?: $user->email;
     }
 
     public function verifyCode(User $user, string $code): bool

@@ -32,6 +32,7 @@ php artisan storage:link
 | `DB_PASSWORD` | PostgreSQL password for user `markn` |
 | `SEMAPHORE_API_KEY` | SMS gateway (Philippines) |
 | `MAIL_USERNAME` / `MAIL_PASSWORD` / `MAIL_FROM_ADDRESS` | Gmail SMTP (`smtp.gmail.com`, port 587): full Gmail address + a 16-character Gmail **App Password**; `MAIL_FROM_ADDRESS` must equal `MAIL_USERNAME` — powers admin 2FA emails and the email-channel forgot-password code. Production switched from Brevo to Gmail (see known issue below) |
+| `ADMIN_2FA_EMAIL` | Real inbox that receives admin login (2FA) codes — overrides the admin account's own email (`AdminTwoFactorService::deliveryAddress()`), since the seeded `admin@smartmarket.ph` isn't a real inbox and there's no UI to change it. Set only in the Render dashboard |
 | `RIDER_DELIVERY_FEE` | Optional — flat amount per delivery shown in the rider dashboard's "Est. Earnings" stat (display-only, no real payout system); defaults to 50 if unset |
 | `DELIVERY_FEE_LOCAL` / `DELIVERY_FEE_CROSS_TOWN` | Optional — flat delivery fee charged to the buyer on delivery orders (`App\Support\DeliveryFeeCalculator`); defaults to 30/60 if unset |
 | `PAYMONGO_SECRET_KEY` | Paymongo sandbox secret |
