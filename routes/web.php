@@ -96,6 +96,7 @@ Route::middleware('auth')->group(function () {
         // All other seller pages require approval
         Route::middleware('seller.approved')->group(function () {
             Route::get('/dashboard', fn () => view('seller.dashboard'))->name('dashboard');
+            Route::get('/notifications', fn () => view('seller.notifications'))->name('notifications');
             Route::get('/products', fn () => view('seller.products.index'))->name('products');
             Route::get('/products/create', fn () => view('seller.products.create'))->name('products.create');
             Route::get('/products/{product}/edit', fn () => view('seller.products.edit'))->name('products.edit');

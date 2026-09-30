@@ -314,4 +314,20 @@ return [
     'edit_product_page_title' => 'I-edit ang Produkto',
     'edit_product_heading' => 'I-edit ang Produkto',
     'trends_breadcrumb_heading' => 'Trends & Growth Score',
+
+    // ── Bottom nav (mobile/tablet only) ──
+    'nav_home' => 'Home',
+    'nav_products' => 'Produkto',
+    'nav_notifications' => 'Pahibalo',
+    'nav_profile' => 'Order',
+
+    // ── Notifications tab (bottom nav + sidebar) ──
+    'notif_page_title' => 'Mga Pahibalo',
+    'notif_page_subtitle' => 'Bag-ong order, mensahe sa mamalitay, ug stock alert, diri lang tanan.',
+    'notif_new_order_title' => 'Bag-ong order',
+    'notif_new_order_body' => 'Ang order #:order gikan ni :buyer nagkinahanglan sa imong kumpirmasyon.',
+    'notif_low_stock_title' => 'Gamay na ang stock',
+    'notif_low_stock_body' => ':product kay :stock ka piraso na lang.',
+    'notif_empty_title' => 'Wala nay bag-o',
+    'notif_empty_body' => 'Ang bag-ong order, mensahe, ug stock alert makita diri.',
 ];
