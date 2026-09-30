@@ -64,6 +64,8 @@ class StructuredAddressTest extends TestCase
             'id_type'               => 'national_id',
             'id_number'             => '1234-5678-9012',
             'id_document'           => UploadedFile::fake()->image('id.jpg'),
+            'id_document_back'      => UploadedFile::fake()->image('id-back.jpg'),
+            'selfie'                => UploadedFile::fake()->image('selfie.jpg'),
         ]);
 
         $response->assertSessionHasErrors(['purok', 'barangay', 'municipality']);
@@ -80,6 +82,8 @@ class StructuredAddressTest extends TestCase
             'id_type'               => 'national_id',
             'id_number'             => '1234-5678-9012',
             'id_document'           => UploadedFile::fake()->image('id.jpg'),
+            'id_document_back'      => UploadedFile::fake()->image('id-back.jpg'),
+            'selfie'                => UploadedFile::fake()->image('selfie.jpg'),
             'purok'                 => 'Purok 1',
             'barangay'              => 'Somewhere',
             'municipality'          => 'Manila',
@@ -112,6 +116,8 @@ class StructuredAddressTest extends TestCase
             'id_type'               => 'national_id',
             'id_number'             => '9876-5432-1098',
             'id_document'           => UploadedFile::fake()->image('id.jpg'),
+            'id_document_back'      => UploadedFile::fake()->image('id-back.jpg'),
+            'selfie'                => UploadedFile::fake()->image('selfie.jpg'),
         ]);
 
         $response->assertSessionDoesntHaveErrors();

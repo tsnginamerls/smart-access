@@ -29,6 +29,8 @@ class SellerResubmitDocumentsTest extends TestCase
             'id_type' => 'national_id',
             'id_number' => '1234-5678',
             'id_document_path' => 'id-documents/old-id.jpg',
+            'id_document_back_path' => 'id-documents/old-id-back.jpg',
+            'selfie_path' => 'selfies/old-selfie.jpg',
         ]);
         $sellerUser->forceFill([
             'id_verification_status' => 'rejected',
@@ -83,9 +85,33 @@ class SellerResubmitDocumentsTest extends TestCase
             ->call('resubmit');
 
         // Only sanitary_permit was re-uploaded — the untouched dti_cert_path
-        // and the original id_document_path must survive unchanged.
+        // and the original id_document_path/back/selfie must survive unchanged.
         $this->assertSame('sellers/docs/original-dti.pdf', $seller->fresh()->dti_cert_path);
         $this->assertSame('id-documents/old-id.jpg', $sellerUser->fresh()->id_document_path);
+        $this->assertSame('id-documents/old-id-back.jpg', $sellerUser->fresh()->id_document_back_path);
+        $this->assertSame('selfies/old-selfie.jpg', $sellerUser->fresh()->selfie_path);
+    }
+
+    public function test_the_id_back_and_selfie_can_each_be_resubmitted_independently(): void
+    {
+        Storage::fake(config('filesystems.private_disk'));
+        Storage::fake(config('filesystems.public_disk'));
+        [$sellerUser] = $this->makeRejectedSeller();
+
+        Livewire::actingAs($sellerUser)
+            ->test(SellerResubmitDocuments::class)
+            ->set('id_type', 'national_id')
+            ->set('id_number', '1234-5678')
+            ->set('id_document_back', UploadedFile::fake()->image('new-back.jpg'))
+            ->set('selfie', UploadedFile::fake()->image('new-selfie.jpg'))
+            ->call('resubmit')
+            ->assertRedirect(route('seller.pending'));
+
+        $sellerUser->refresh();
+
+        $this->assertNotSame('id-documents/old-id-back.jpg', $sellerUser->id_document_back_path);
+        $this->assertNotSame('selfies/old-selfie.jpg', $sellerUser->selfie_path);
+        $this->assertSame('id-documents/old-id.jpg', $sellerUser->id_document_path);
     }
 
     public function test_after_resubmitting_the_pending_page_shows_the_waiting_state_again(): void

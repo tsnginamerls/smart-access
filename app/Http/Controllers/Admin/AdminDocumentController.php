@@ -26,6 +26,28 @@ class AdminDocumentController extends Controller
         return $disk->response($user->id_document_path);
     }
 
+    /** Back of the government ID — same private-disk, admin-only pattern as idDocument() above. */
+    public function idDocumentBack(User $user): StreamedResponse
+    {
+        abort_unless($user->id_document_back_path, 404);
+
+        $disk = Storage::disk(config('filesystems.private_disk'));
+        abort_unless($disk->exists($user->id_document_back_path), 404);
+
+        return $disk->response($user->id_document_back_path);
+    }
+
+    /** The registrant's selfie, checked against the ID photo during review. */
+    public function selfie(User $user): StreamedResponse
+    {
+        abort_unless($user->selfie_path, 404);
+
+        $disk = Storage::disk(config('filesystems.private_disk'));
+        abort_unless($disk->exists($user->selfie_path), 404);
+
+        return $disk->response($user->selfie_path);
+    }
+
     /**
      * Streams a rider applicant's driver's license or vehicle OR/CR — same
      * private-disk, admin-only pattern as idDocument() above.

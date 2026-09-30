@@ -45,6 +45,8 @@ class AccountApprovalEmailsTest extends TestCase
             'id_type'               => 'national_id',
             'id_number'             => '1234-5678-9012',
             'id_document'           => UploadedFile::fake()->image('id.jpg'),
+            'id_document_back'      => UploadedFile::fake()->image('id-back.jpg'),
+            'selfie'                => UploadedFile::fake()->image('selfie.jpg'),
             'purok'                 => 'Purok 3',
             'barangay'              => 'Poblacion',
             'municipality'          => 'Cantilan',
@@ -66,6 +68,8 @@ class AccountApprovalEmailsTest extends TestCase
             'id_type'               => 'national_id',
             'id_number'             => '1234-5678-9013',
             'id_document'           => UploadedFile::fake()->image('id.jpg'),
+            'id_document_back'      => UploadedFile::fake()->image('id-back.jpg'),
+            'selfie'                => UploadedFile::fake()->image('selfie.jpg'),
             'purok'                 => 'Purok 3',
             'barangay'              => 'Poblacion',
             'municipality'          => 'Cantilan',
@@ -94,6 +98,8 @@ class AccountApprovalEmailsTest extends TestCase
             'id_type'            => 'national_id',
             'id_number'          => '1234-5678-9014',
             'id_document'        => UploadedFile::fake()->image('id.jpg'),
+            'id_document_back'      => UploadedFile::fake()->image('id-back.jpg'),
+            'selfie'                => UploadedFile::fake()->image('selfie.jpg'),
         ]);
 
         Mail::assertQueued(SellerRegistrationReceived::class, fn ($mail) => $mail->hasTo('seller@example.com'));

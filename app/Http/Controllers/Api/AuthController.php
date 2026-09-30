@@ -25,9 +25,11 @@ class AuthController extends Controller
             'phone'       => 'required|string|unique:users,phone',
             'password'    => ['required', 'string', 'confirmed', Password::default()],
             'role'        => 'required|in:buyer,seller',
-            'id_type'     => 'required|in:' . implode(',', array_keys(User::ID_TYPES)),
-            'id_number'   => 'required|string|max:50',
-            'id_document' => 'required|file|mimes:jpeg,png,jpg,pdf|max:5120',
+            'id_type'          => 'required|in:' . implode(',', array_keys(User::ID_TYPES)),
+            'id_number'        => 'required|string|max:50',
+            'id_document'      => 'required|file|mimes:jpeg,png,jpg,pdf|max:5120',
+            'id_document_back' => 'required|file|mimes:jpeg,png,jpg,pdf|max:5120',
+            'selfie'           => 'required|image|mimes:jpeg,png,jpg|max:5120',
         ]);
 
         $user = User::create([
@@ -38,7 +40,9 @@ class AuthController extends Controller
             'role'             => $data['role'],
             'id_type'          => $data['id_type'],
             'id_number'        => $data['id_number'],
-            'id_document_path' => $request->file('id_document')->store('id-documents', config('filesystems.private_disk')),
+            'id_document_path'      => $request->file('id_document')->store('id-documents', config('filesystems.private_disk')),
+            'id_document_back_path' => $request->file('id_document_back')->store('id-documents', config('filesystems.private_disk')),
+            'selfie_path'           => $request->file('selfie')->store('selfies', config('filesystems.private_disk')),
         ]);
         // Excluded from $fillable so a registrant can't set it themselves.
         $user->forceFill(['id_verification_status' => 'pending'])->save();

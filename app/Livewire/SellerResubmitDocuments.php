@@ -26,6 +26,8 @@ class SellerResubmitDocuments extends Component
     public string $id_type = '';
     public string $id_number = '';
     public $id_document = null;
+    public $id_document_back = null;
+    public $selfie = null;
     public $dti_cert = null;
     public $sanitary_permit = null;
     public $barangay_clearance = null;
@@ -49,6 +51,8 @@ class SellerResubmitDocuments extends Component
             // (shouldn't normally happen — registration requires one — but
             // don't leave a seller with literally no ID on record).
             'id_document' => ($user->id_document_path ? 'nullable' : 'required') . '|file|mimes:jpeg,png,jpg,pdf|max:5120',
+            'id_document_back' => ($user->id_document_back_path ? 'nullable' : 'required') . '|file|mimes:jpeg,png,jpg,pdf|max:5120',
+            'selfie' => ($user->selfie_path ? 'nullable' : 'required') . '|image|mimes:jpeg,png,jpg|max:5120',
             'dti_cert' => 'nullable|file|mimes:jpeg,png,jpg,pdf|max:5120',
             'sanitary_permit' => 'nullable|file|mimes:jpeg,png,jpg,pdf|max:5120',
             'barangay_clearance' => 'nullable|file|mimes:jpeg,png,jpg,pdf|max:5120',
@@ -61,6 +65,12 @@ class SellerResubmitDocuments extends Component
 
         if ($this->id_document) {
             $userUpdates['id_document_path'] = $this->id_document->store('id-documents', config('filesystems.private_disk'));
+        }
+        if ($this->id_document_back) {
+            $userUpdates['id_document_back_path'] = $this->id_document_back->store('id-documents', config('filesystems.private_disk'));
+        }
+        if ($this->selfie) {
+            $userUpdates['selfie_path'] = $this->selfie->store('selfies', config('filesystems.private_disk'));
         }
 
         $user->update($userUpdates);

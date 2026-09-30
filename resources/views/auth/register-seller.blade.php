@@ -468,28 +468,77 @@
                     </div>
                 </div>
 
+                <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                    <div>
+                        <label class="block text-xs font-bold text-stone-700 mb-1.5 uppercase tracking-wide">
+                            Photo of your ID (front) <span class="text-orange-500">*</span>
+                        </label>
+                        <label class="flex items-center gap-3 border-2 border-dashed border-stone-300 bg-stone-50 hover:border-orange-400 hover:bg-orange-50 rounded-xl px-4 py-3 cursor-pointer transition-all group">
+                            <div class="w-8 h-8 bg-white rounded-lg border border-stone-200 flex items-center justify-center shrink-0 group-hover:border-orange-300">
+                                <svg class="w-4 h-4 text-stone-400 group-hover:text-orange-500" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M7 16a4 4 0 01-.88-7.903A5 5 0 1115.9 6L16 6a5 5 0 011 9.9M15 13l-3-3m0 0l-3 3m3-3v12"/>
+                                </svg>
+                            </div>
+                            <div class="flex-1 min-w-0">
+                                <p id="doc-name-id_document" class="text-sm text-stone-400 group-hover:text-orange-600 truncate">
+                                    Click to upload file…
+                                </p>
+                            </div>
+                            <input type="file" name="id_document" accept="image/*,application/pdf"
+                                   data-compress data-name-target="doc-name-id_document" required
+                                   class="sr-only"
+                                   onchange="document.getElementById('doc-name-id_document').textContent = this.files[0]?.name || 'Click to upload file…'">
+                        </label>
+                        @error('id_document') <p class="mt-1 text-xs text-red-600">{{ $message }}</p> @enderror
+                    </div>
+                    <div>
+                        <label class="block text-xs font-bold text-stone-700 mb-1.5 uppercase tracking-wide">
+                            Photo of your ID (back) <span class="text-orange-500">*</span>
+                        </label>
+                        <label class="flex items-center gap-3 border-2 border-dashed border-stone-300 bg-stone-50 hover:border-orange-400 hover:bg-orange-50 rounded-xl px-4 py-3 cursor-pointer transition-all group">
+                            <div class="w-8 h-8 bg-white rounded-lg border border-stone-200 flex items-center justify-center shrink-0 group-hover:border-orange-300">
+                                <svg class="w-4 h-4 text-stone-400 group-hover:text-orange-500" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M7 16a4 4 0 01-.88-7.903A5 5 0 1115.9 6L16 6a5 5 0 011 9.9M15 13l-3-3m0 0l-3 3m3-3v12"/>
+                                </svg>
+                            </div>
+                            <div class="flex-1 min-w-0">
+                                <p id="doc-name-id_document_back" class="text-sm text-stone-400 group-hover:text-orange-600 truncate">
+                                    Click to upload file…
+                                </p>
+                            </div>
+                            <input type="file" name="id_document_back" accept="image/*,application/pdf"
+                                   data-compress data-name-target="doc-name-id_document_back" required
+                                   class="sr-only"
+                                   onchange="document.getElementById('doc-name-id_document_back').textContent = this.files[0]?.name || 'Click to upload file…'">
+                        </label>
+                        @error('id_document_back') <p class="mt-1 text-xs text-red-600">{{ $message }}</p> @enderror
+                    </div>
+                </div>
+                <p class="text-[11px] text-stone-400 -mt-2">JPG, PNG, or PDF — max 5MB each. Kept private, visible only to admin.</p>
+
                 <div>
                     <label class="block text-xs font-bold text-stone-700 mb-1.5 uppercase tracking-wide">
-                        Photo of your ID <span class="text-orange-500">*</span>
+                        Selfie (a clear photo of your face) <span class="text-orange-500">*</span>
                     </label>
                     <label class="flex items-center gap-3 border-2 border-dashed border-stone-300 bg-stone-50 hover:border-orange-400 hover:bg-orange-50 rounded-xl px-4 py-3 cursor-pointer transition-all group">
                         <div class="w-8 h-8 bg-white rounded-lg border border-stone-200 flex items-center justify-center shrink-0 group-hover:border-orange-300">
                             <svg class="w-4 h-4 text-stone-400 group-hover:text-orange-500" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M7 16a4 4 0 01-.88-7.903A5 5 0 1115.9 6L16 6a5 5 0 011 9.9M15 13l-3-3m0 0l-3 3m3-3v12"/>
+                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z"/>
+                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M2.458 12C3.732 7.943 7.523 5 12 5c4.478 0 8.268 2.943 9.542 7-1.274 4.057-5.064 7-9.542 7-4.477 0-8.268-2.943-9.542-7z"/>
                             </svg>
                         </div>
                         <div class="flex-1 min-w-0">
-                            <p id="doc-name-id_document" class="text-sm text-stone-400 group-hover:text-orange-600 truncate">
+                            <p id="doc-name-selfie" class="text-sm text-stone-400 group-hover:text-orange-600 truncate">
                                 Click to upload file…
                             </p>
                         </div>
-                        <input type="file" name="id_document" accept="image/*,application/pdf"
-                               data-compress data-name-target="doc-name-id_document" required
+                        <input type="file" name="selfie" accept="image/*"
+                               data-compress data-name-target="doc-name-selfie" required
                                class="sr-only"
-                               onchange="document.getElementById('doc-name-id_document').textContent = this.files[0]?.name || 'Click to upload file…'">
+                               onchange="document.getElementById('doc-name-selfie').textContent = this.files[0]?.name || 'Click to upload file…'">
                     </label>
-                    <p class="text-[11px] text-stone-400 mt-1">JPG, PNG, or PDF — max 5MB. Kept private, visible only to admin.</p>
-                    @error('id_document') <p class="mt-1 text-xs text-red-600">{{ $message }}</p> @enderror
+                    <p class="text-[11px] text-stone-400 mt-1">So admin can confirm the ID really belongs to you — not a borrowed or stolen photo.</p>
+                    @error('selfie') <p class="mt-1 text-xs text-red-600">{{ $message }}</p> @enderror
                 </div>
 
             </div>

@@ -30,6 +30,8 @@
 
         @foreach([
             ['name' => 'id_document', 'label' => __('seller.resubmit_id_document'), 'required' => true],
+            ['name' => 'id_document_back', 'label' => __('seller.resubmit_id_document_back'), 'required' => true],
+            ['name' => 'selfie', 'label' => __('seller.resubmit_selfie'), 'required' => true],
             ['name' => 'dti_cert', 'label' => __('seller.resubmit_dti'), 'required' => false],
             ['name' => 'sanitary_permit', 'label' => __('seller.resubmit_sanitary'), 'required' => false],
             ['name' => 'barangay_clearance', 'label' => __('seller.resubmit_barangay'), 'required' => false],

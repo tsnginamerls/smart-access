@@ -245,9 +245,13 @@
     @if($viewingBuyer)
     @php
         $b = $viewingBuyer;
-        $ext = $b->id_document_path ? strtolower(pathinfo($b->id_document_path, PATHINFO_EXTENSION)) : null;
-        $isImage = in_array($ext, ['jpg','jpeg','png','gif','webp']);
-        $docUrl = $b->id_document_path ? route('admin.users.id-document', $b) : null;
+        $imageExts = ['jpg','jpeg','png','gif','webp'];
+        $docs = [
+            ['path' => $b->id_document_path,      'label' => 'Government ID (Front)', 'icon' => '🪪', 'url' => $b->id_document_path ? route('admin.users.id-document', $b) : null],
+            ['path' => $b->id_document_back_path, 'label' => 'Government ID (Back)',  'icon' => '🪪', 'url' => $b->id_document_back_path ? route('admin.users.id-document-back', $b) : null],
+            ['path' => $b->selfie_path,           'label' => 'Selfie / Live Photo',   'icon' => '🤳', 'url' => $b->selfie_path ? route('admin.users.selfie', $b) : null],
+        ];
+        $hasAnyDoc = collect($docs)->contains(fn ($d) => !empty($d['path']));
     @endphp
 
     {{-- Backdrop --}}
@@ -310,41 +314,54 @@
                 <div class="border-t border-stone-50"></div>
 
                 <div class="px-6 pt-5 pb-4">
-                    <p class="text-[10px] font-bold text-stone-400 uppercase tracking-widest mb-3">Government ID</p>
+                    <p class="text-[10px] font-bold text-stone-400 uppercase tracking-widest mb-3">Identity Documents</p>
 
-                    @if($docUrl)
-                        {{-- Typed ID type/number pinned directly above the photo — not just
-                             listed separately up top — so checking one against the other is
-                             a glance, not a scroll. There's no automated OCR match here (see
-                             CLAUDE.md): a bad-quality phone photo would falsely reject honest
-                             sellers/buyers more often than it'd catch a real fake, so this
-                             stays a human, side-by-side check. --}}
-                        <div class="bg-amber-50 border border-amber-200 border-b-0 rounded-t-xl px-4 py-3 flex items-center justify-between gap-3">
-                            <div>
-                                <p class="text-[10px] font-bold text-amber-700 uppercase tracking-widest">Check against photo</p>
-                                <p class="text-sm font-black text-amber-900 tracking-wide">{{ $b->id_number ?? '—' }}</p>
-                            </div>
-                            <span class="text-xs font-semibold text-amber-700 bg-amber-100 px-2.5 py-1 rounded-full shrink-0">
-                                {{ \App\Models\User::ID_TYPES[$b->id_type] ?? '—' }}
-                            </span>
-                        </div>
-                        <div class="border border-stone-200 rounded-b-xl overflow-hidden">
-                            @if($isImage)
-                                <a href="{{ $docUrl }}" target="_blank" title="Open full size">
-                                    <img src="{{ $docUrl }}" alt="Government ID"
-                                         class="w-full max-h-64 object-contain bg-stone-50 hover:opacity-90 transition-opacity"
-                                         loading="lazy" decoding="async">
-                                </a>
-                            @endif
-                            <a href="{{ $docUrl }}" target="_blank"
-                               class="flex items-center gap-3 px-4 py-3 {{ $isImage ? 'border-t border-stone-100' : '' }} hover:bg-stone-50 transition-colors group">
-                                <span class="text-lg leading-none">🪪</span>
-                                <span class="flex-1 text-sm font-semibold text-stone-700 group-hover:text-orange-700 transition-colors">Uploaded ID document</span>
-                                @if(!$isImage)
-                                    <span class="text-[10px] font-bold uppercase text-stone-400 bg-stone-100 px-2 py-0.5 rounded">{{ strtoupper($ext) }}</span>
+                    @if($hasAnyDoc)
+                        <div class="space-y-3">
+                            @foreach($docs as $doc)
+                                @if(!empty($doc['path']))
+                                    @php
+                                        $url = $doc['url'];
+                                        $ext = strtolower(pathinfo($doc['path'], PATHINFO_EXTENSION));
+                                        $isImage = in_array($ext, $imageExts);
+                                    @endphp
+                                    @if($doc['label'] === 'Government ID (Front)')
+                                        {{-- Typed ID type/number pinned directly above the photo — not just
+                                             listed separately up top — so checking one against the other is
+                                             a glance, not a scroll. There's no automated OCR match here (see
+                                             CLAUDE.md): a bad-quality phone photo would falsely reject honest
+                                             sellers/buyers more often than it'd catch a real fake, so this
+                                             stays a human, side-by-side check. --}}
+                                        <div class="bg-amber-50 border border-amber-200 border-b-0 rounded-t-xl px-4 py-3 flex items-center justify-between gap-3">
+                                            <div>
+                                                <p class="text-[10px] font-bold text-amber-700 uppercase tracking-widest">Check against photo (front, back &amp; selfie below)</p>
+                                                <p class="text-sm font-black text-amber-900 tracking-wide">{{ $b->id_number ?? '—' }}</p>
+                                            </div>
+                                            <span class="text-xs font-semibold text-amber-700 bg-amber-100 px-2.5 py-1 rounded-full shrink-0">
+                                                {{ \App\Models\User::ID_TYPES[$b->id_type] ?? '—' }}
+                                            </span>
+                                        </div>
+                                    @endif
+                                    <div class="border border-stone-200 {{ $doc['label'] === 'Government ID (Front)' ? 'rounded-b-xl' : 'rounded-xl' }} overflow-hidden">
+                                        @if($isImage)
+                                            <a href="{{ $url }}" target="_blank" title="Open full size">
+                                                <img src="{{ $url }}" alt="{{ $doc['label'] }}"
+                                                     class="w-full max-h-64 object-contain bg-stone-50 hover:opacity-90 transition-opacity"
+                                                     loading="lazy" decoding="async">
+                                            </a>
+                                        @endif
+                                        <a href="{{ $url }}" target="_blank"
+                                           class="flex items-center gap-3 px-4 py-3 {{ $isImage ? 'border-t border-stone-100' : '' }} hover:bg-stone-50 transition-colors group">
+                                            <span class="text-lg leading-none">{{ $doc['icon'] }}</span>
+                                            <span class="flex-1 text-sm font-semibold text-stone-700 group-hover:text-orange-700 transition-colors">{{ $doc['label'] }}</span>
+                                            @if(!$isImage)
+                                                <span class="text-[10px] font-bold uppercase text-stone-400 bg-stone-100 px-2 py-0.5 rounded">{{ strtoupper($ext) }}</span>
+                                            @endif
+                                            <svg class="w-3.5 h-3.5 text-stone-400 group-hover:text-orange-500 transition-colors shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M10 6H6a2 2 0 00-2 2v10a2 2 0 002 2h10a2 2 0 002-2v-4M14 4h6m0 0v6m0-6L10 14"/></svg>
+                                        </a>
+                                    </div>
                                 @endif
-                                <svg class="w-3.5 h-3.5 text-stone-400 group-hover:text-orange-500 transition-colors shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M10 6H6a2 2 0 00-2 2v10a2 2 0 002 2h10a2 2 0 002-2v-4M14 4h6m0 0v6m0-6L10 14"/></svg>
-                            </a>
+                            @endforeach
                         </div>
                     @else
                         <div class="bg-stone-50 border border-stone-200 border-dashed rounded-xl py-6 text-center">

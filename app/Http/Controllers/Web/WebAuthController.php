@@ -166,9 +166,11 @@ class WebAuthController extends Controller
                 'password'    => ['required', 'string', 'confirmed', Password::default()],
                 'role'        => 'required|in:buyer,seller',
                 'avatar'      => 'nullable|image|mimes:jpeg,png,jpg,webp|max:2048',
-                'id_type'     => 'required|in:' . implode(',', array_keys(User::ID_TYPES)),
-                'id_number'   => 'required|string|max:50',
-                'id_document' => 'required|file|mimes:jpeg,png,jpg,pdf|max:5120',
+                'id_type'          => 'required|in:' . implode(',', array_keys(User::ID_TYPES)),
+                'id_number'        => 'required|string|max:50',
+                'id_document'      => 'required|file|mimes:jpeg,png,jpg,pdf|max:5120',
+                'id_document_back' => 'required|file|mimes:jpeg,png,jpg,pdf|max:5120',
+                'selfie'           => 'required|image|mimes:jpeg,png,jpg|max:5120',
                 // Delivery address — every account gets a saved default,
                 // reusable (and editable) at checkout. Province isn't
                 // collected: this app only serves Surigao del Sur, so it's
@@ -194,7 +196,9 @@ class WebAuthController extends Controller
                 'id_number'        => $data['id_number'],
                 // Private disk — a government ID scan must never be reachable by
                 // a guessable public URL. Only served back via an admin-only route.
-                'id_document_path' => $request->file('id_document')->store('id-documents', config('filesystems.private_disk')),
+                'id_document_path'      => $request->file('id_document')->store('id-documents', config('filesystems.private_disk')),
+                'id_document_back_path' => $request->file('id_document_back')->store('id-documents', config('filesystems.private_disk')),
+                'selfie_path'           => $request->file('selfie')->store('selfies', config('filesystems.private_disk')),
                 'purok'            => $data['purok'],
                 'street'           => $data['street'] ?? null,
                 'barangay'         => $data['barangay'],
@@ -261,6 +265,8 @@ class WebAuthController extends Controller
                 'id_type'            => 'required|in:' . implode(',', array_keys(User::ID_TYPES)),
                 'id_number'          => 'required|string|max:50',
                 'id_document'        => 'required|file|mimes:jpeg,png,jpg,pdf|max:5120',
+                'id_document_back'   => 'required|file|mimes:jpeg,png,jpg,pdf|max:5120',
+                'selfie'             => 'required|image|mimes:jpeg,png,jpg|max:5120',
             ]);
 
             $user = User::create([
@@ -274,7 +280,9 @@ class WebAuthController extends Controller
                                           : null,
                 'id_type'          => $data['id_type'],
                 'id_number'        => $data['id_number'],
-                'id_document_path' => $request->file('id_document')->store('id-documents', config('filesystems.private_disk')),
+                'id_document_path'      => $request->file('id_document')->store('id-documents', config('filesystems.private_disk')),
+                'id_document_back_path' => $request->file('id_document_back')->store('id-documents', config('filesystems.private_disk')),
+                'selfie_path'           => $request->file('selfie')->store('selfies', config('filesystems.private_disk')),
             ]);
             $user->forceFill(['id_verification_status' => 'pending'])->save();
 

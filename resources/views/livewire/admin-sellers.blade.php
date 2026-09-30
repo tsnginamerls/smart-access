@@ -307,7 +307,9 @@
             ['path' => $s->dti_cert_path,           'label' => 'DTI Certificate',    'icon' => '🏛', 'url' => $s->dti_cert_path ? storage_url($s->dti_cert_path) : null],
             ['path' => $s->sanitary_permit_path,    'label' => 'Sanitary Permit',    'icon' => '🧾', 'url' => $s->sanitary_permit_path ? storage_url($s->sanitary_permit_path) : null],
             ['path' => $s->barangay_clearance_path, 'label' => 'Barangay Clearance', 'icon' => '📋', 'url' => $s->barangay_clearance_path ? storage_url($s->barangay_clearance_path) : null],
-            ['path' => $s->user->id_document_path,  'label' => 'Government ID',      'icon' => '🪪', 'url' => $s->user->id_document_path ? route('admin.users.id-document', $s->user) : null],
+            ['path' => $s->user->id_document_path,      'label' => 'Government ID (Front)', 'icon' => '🪪', 'url' => $s->user->id_document_path ? route('admin.users.id-document', $s->user) : null],
+            ['path' => $s->user->id_document_back_path, 'label' => 'Government ID (Back)',  'icon' => '🪪', 'url' => $s->user->id_document_back_path ? route('admin.users.id-document-back', $s->user) : null],
+            ['path' => $s->user->selfie_path,           'label' => 'Selfie / Live Photo',   'icon' => '🤳', 'url' => $s->user->selfie_path ? route('admin.users.selfie', $s->user) : null],
         ];
         $imageExts = ['jpg','jpeg','png','gif','webp'];
     @endphp
@@ -498,7 +500,7 @@
                                         $ext = strtolower(pathinfo($doc['path'], PATHINFO_EXTENSION));
                                         $isImage = in_array($ext, $imageExts);
                                     @endphp
-                                    @if($doc['label'] === 'Government ID')
+                                    @if($doc['label'] === 'Government ID (Front)')
                                         {{-- Typed ID type/number pinned directly above the photo — not
                                              just listed separately up top — so checking one against the
                                              other is a glance, not a scroll. No automated OCR match here
@@ -507,7 +509,7 @@
                                              so this stays a human, side-by-side check. --}}
                                         <div class="bg-amber-50 border border-amber-200 border-b-0 rounded-t-xl px-4 py-3 flex items-center justify-between gap-3">
                                             <div>
-                                                <p class="text-[10px] font-bold text-amber-700 uppercase tracking-widest">Check against photo</p>
+                                                <p class="text-[10px] font-bold text-amber-700 uppercase tracking-widest">Check against photo (front, back &amp; selfie below)</p>
                                                 <p class="text-sm font-black text-amber-900 tracking-wide">{{ $s->user->id_number ?? '—' }}</p>
                                             </div>
                                             <span class="text-xs font-semibold text-amber-700 bg-amber-100 px-2.5 py-1 rounded-full shrink-0">
@@ -515,7 +517,7 @@
                                             </span>
                                         </div>
                                     @endif
-                                    <div class="border border-stone-200 {{ $doc['label'] === 'Government ID' ? 'rounded-b-xl' : 'rounded-xl' }} overflow-hidden">
+                                    <div class="border border-stone-200 {{ $doc['label'] === 'Government ID (Front)' ? 'rounded-b-xl' : 'rounded-xl' }} overflow-hidden">
                                         {{-- Image preview --}}
                                         @if($isImage)
                                             <a href="{{ $url }}" target="_blank" title="Open full size">

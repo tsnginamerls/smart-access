@@ -24,7 +24,7 @@ class IdVerificationTest extends TestCase
             'role'                  => 'buyer',
         ]);
 
-        $response->assertSessionHasErrors(['id_type', 'id_number', 'id_document']);
+        $response->assertSessionHasErrors(['id_type', 'id_number', 'id_document', 'id_document_back', 'selfie']);
         $this->assertDatabaseMissing('users', ['phone' => '09111110001']);
     }
 
@@ -42,6 +42,8 @@ class IdVerificationTest extends TestCase
             'id_type'               => 'national_id',
             'id_number'             => '1234-5678-9012',
             'id_document'           => UploadedFile::fake()->image('id.jpg'),
+            'id_document_back'      => UploadedFile::fake()->image('id-back.jpg'),
+            'selfie'                => UploadedFile::fake()->image('selfie.jpg'),
             'purok'                 => 'Purok 3',
             'barangay'              => 'Poblacion',
             'municipality'          => 'Cantilan',
@@ -54,6 +56,8 @@ class IdVerificationTest extends TestCase
         $this->assertSame('1234-5678-9012', $user->id_number);
         $this->assertSame('pending', $user->id_verification_status);
         $this->assertNotNull($user->id_document_path);
+        $this->assertNotNull($user->id_document_back_path);
+        $this->assertNotNull($user->selfie_path);
         $this->assertSame('Purok 3', $user->purok);
         $this->assertSame('Poblacion', $user->barangay);
         $this->assertSame('Cantilan', $user->municipality);
@@ -61,6 +65,8 @@ class IdVerificationTest extends TestCase
         // Stored on the private disk, not the public one — never reachable
         // by a guessable /storage/... URL.
         Storage::disk('local')->assertExists($user->id_document_path);
+        Storage::disk('local')->assertExists($user->id_document_back_path);
+        Storage::disk('local')->assertExists($user->selfie_path);
         Storage::disk('public')->assertMissing($user->id_document_path);
     }
 
@@ -77,7 +83,7 @@ class IdVerificationTest extends TestCase
             'longitude'             => 125.97,
         ]);
 
-        $response->assertSessionHasErrors(['id_type', 'id_number', 'id_document']);
+        $response->assertSessionHasErrors(['id_type', 'id_number', 'id_document', 'id_document_back', 'selfie']);
         $this->assertDatabaseMissing('users', ['phone' => '09111110003']);
     }
 
@@ -102,6 +108,32 @@ class IdVerificationTest extends TestCase
         // Admin: can view it.
         $admin = User::factory()->create(['role' => 'admin']);
         $this->actingAs($admin)->get($url)->assertOk();
+    }
+
+    public function test_id_document_back_and_selfie_routes_are_admin_only(): void
+    {
+        Storage::fake('local');
+
+        $buyer = User::factory()->create([
+            'role'                   => 'buyer',
+            'id_document_back_path'  => 'id-documents/fake-back.jpg',
+            'selfie_path'            => 'selfies/fake-selfie.jpg',
+        ]);
+        Storage::disk('local')->put('id-documents/fake-back.jpg', 'fake-image-bytes');
+        Storage::disk('local')->put('selfies/fake-selfie.jpg', 'fake-image-bytes');
+
+        $backUrl = route('admin.users.id-document-back', $buyer);
+        $selfieUrl = route('admin.users.selfie', $buyer);
+
+        $this->get($backUrl)->assertRedirect(route('login'));
+        $this->get($selfieUrl)->assertRedirect(route('login'));
+
+        $this->actingAs($buyer)->get($backUrl)->assertForbidden();
+        $this->actingAs($buyer)->get($selfieUrl)->assertForbidden();
+
+        $admin = User::factory()->create(['role' => 'admin']);
+        $this->actingAs($admin)->get($backUrl)->assertOk();
+        $this->actingAs($admin)->get($selfieUrl)->assertOk();
     }
 
     public function test_admin_can_verify_a_buyers_id(): void

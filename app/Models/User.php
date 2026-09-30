@@ -48,7 +48,7 @@ class User extends Authenticatable
         // rider_status are fine to leave fillable: neither grants any
         // capability by itself (unlike is_rider), they're just informational
         // — self-editable location and self-toggled availability.
-        'id_type', 'id_number', 'id_document_path',
+        'id_type', 'id_number', 'id_document_path', 'id_document_back_path', 'selfie_path',
         'municipality', 'rider_status',
         'purok', 'street', 'barangay', 'landmark',
         'vehicle_type', 'drivers_license_path', 'vehicle_or_cr_path',
