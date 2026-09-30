@@ -127,8 +127,13 @@
                             <livewire:cart-badge />
                         @endif
 
-                        {{-- User dropdown --}}
-                        <div x-data="{ open: false }" class="relative">
+                        {{-- User dropdown — hidden for buyers on mobile/tablet, where the
+                             bottom app nav's "My Profile" tab (buyer.profile) now covers
+                             everything this held (dashboard/orders/messages/logout);
+                             still shown for buyers on desktop and for every other role
+                             (sellers/admins/riders have no bottom nav of their own). --}}
+                        <div x-data="{ open: false }"
+                             class="relative {{ (auth()->user()->isBuyer() && ! auth()->user()->isRider()) ? 'hidden lg:block' : '' }}">
                             <button @click="open = !open"
                                     class="flex items-center gap-2 pl-2 pr-3 py-1.5 rounded-lg text-sm font-medium text-stone-700 hover:bg-stone-100 transition-colors">
                                 @if(auth()->user()->avatar)
@@ -400,8 +405,8 @@
                         </span>
                         <span class="text-[10px] font-semibold">{{ __('buyer.nav_notifications') }}</span>
                     </a>
-                    <a href="{{ route('buyer.orders') }}"
-                       class="flex flex-col items-center justify-center gap-1 transition-colors {{ request()->routeIs('buyer.orders') || request()->routeIs('buyer.order-detail') ? 'text-orange-600' : 'text-stone-400' }}">
+                    <a href="{{ route('buyer.profile') }}"
+                       class="flex flex-col items-center justify-center gap-1 transition-colors {{ request()->routeIs('buyer.profile') ? 'text-orange-600' : 'text-stone-400' }}">
                         <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M16 7a4 4 0 11-8 0 4 4 0 018 0zM12 14a7 7 0 00-7 7h14a7 7 0 00-7-7z"/></svg>
                         <span class="text-[10px] font-semibold">{{ __('buyer.nav_profile') }}</span>
                     </a>
