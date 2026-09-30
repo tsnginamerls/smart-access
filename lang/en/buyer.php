@@ -151,4 +151,5 @@ return [
     'nav_products' => 'Products',
     'nav_notifications' => 'Notifs',
     'nav_profile' => 'My Profile',
+    'profile_logout' => 'Logout',
 ];

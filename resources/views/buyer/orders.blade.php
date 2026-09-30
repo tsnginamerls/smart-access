@@ -12,5 +12,18 @@
             </a>
         </div>
         <livewire:buyer-orders />
+
+        {{-- Logout — mobile/tablet only. The top-nav avatar dropdown (which
+             normally holds this) is hidden for buyers there since the
+             bottom app nav replaces it, and this "My Profile" tab is the
+             one page every buyer reliably lands on, so it's the natural
+             place for the one thing that dropdown took with it. --}}
+        <form method="POST" action="{{ route('logout') }}" class="lg:hidden mt-6">
+            @csrf
+            <button type="submit" class="w-full flex items-center justify-center gap-2.5 px-5 py-4 bg-white border border-stone-200 rounded-2xl text-sm font-semibold text-red-600 hover:bg-red-50 transition-colors shadow-sm">
+                <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M17 16l4-4m0 0l-4-4m4 4H7m6 4v1a3 3 0 01-3 3H6a3 3 0 01-3-3V7a3 3 0 013-3h4a3 3 0 013 3v1"/></svg>
+                {{ __('buyer.profile_logout') }}
+            </button>
+        </form>
     </div>
 </x-layouts.app>

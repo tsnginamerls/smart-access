@@ -151,4 +151,5 @@ return [
     'nav_products' => 'Produkto',
     'nav_notifications' => 'Pahibalo',
     'nav_profile' => 'Akong Profile',
+    'profile_logout' => 'Logout',
 ];

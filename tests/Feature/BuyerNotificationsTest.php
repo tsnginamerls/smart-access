@@ -155,4 +155,21 @@ class BuyerNotificationsTest extends TestCase
 
         $response->assertSee(route('buyer.orders'), false);
     }
+
+    /**
+     * Regression: the top-nav avatar dropdown (which held Logout) is hidden
+     * for buyers on mobile/tablet, and nothing replaced it there until this
+     * — the orders page ("My Profile" in the bottom nav) is the one page
+     * every buyer reliably lands on, so that's where it goes instead.
+     */
+    public function test_the_orders_page_has_a_logout_button_for_when_the_dropdown_is_hidden(): void
+    {
+        $buyer = User::factory()->create(['role' => 'buyer']);
+
+        $response = $this->actingAs($buyer)->get(route('buyer.orders'));
+
+        $response->assertOk();
+        $response->assertSee(__('buyer.profile_logout'));
+        $response->assertSee(route('logout'), false);
+    }
 }
