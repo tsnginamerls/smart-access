@@ -89,6 +89,7 @@ return [
     'step1of3' => 'Step 1 of 3',
     'profile_photo_label' => 'Profile photo',
     'profile_photo_optional' => '(optional · shown on your public store)',
+    'profile_photo_optional_buyer' => '(optional)',
     'full_name_label' => 'Full Name',
     'phone_number_label' => 'Phone Number',
     'sms_alert_hint' => 'SMS order alerts will be sent to this number',

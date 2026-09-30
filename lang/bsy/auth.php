@@ -89,6 +89,7 @@ return [
     'step1of3' => 'Lakang 1 sa 3',
     'profile_photo_label' => 'Litrato sa profile',
     'profile_photo_optional' => '(opsyonal · makita sa imong publiko nga tindahan)',
+    'profile_photo_optional_buyer' => '(opsyonal)',
     'full_name_label' => 'Bug-os nga Ngalan',
     'phone_number_label' => 'Numero sa Telepono',
     'sms_alert_hint' => 'Ang SMS nga pahibalo sa order ipadala niini nga numero',
