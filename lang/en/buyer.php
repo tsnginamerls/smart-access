@@ -151,11 +151,4 @@ return [
     'nav_products' => 'Products',
     'nav_notifications' => 'Notifs',
     'nav_profile' => 'My Profile',
-
-    // ── My Profile page (bottom nav destination) ──
-    'profile_page_title' => 'My Profile',
-    'profile_link_dashboard' => 'My Dashboard',
-    'profile_link_orders' => 'My Orders',
-    'profile_link_messages' => 'Messages',
-    'profile_logout' => 'Logout',
 ];

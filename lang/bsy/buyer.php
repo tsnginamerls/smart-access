@@ -151,11 +151,4 @@ return [
     'nav_products' => 'Produkto',
     'nav_notifications' => 'Pahibalo',
     'nav_profile' => 'Akong Profile',
-
-    // ── My Profile page (bottom nav destination) ──
-    'profile_page_title' => 'Akong Profile',
-    'profile_link_dashboard' => 'Akong Dashboard',
-    'profile_link_orders' => 'Akong mga Order',
-    'profile_link_messages' => 'Mensahe',
-    'profile_logout' => 'Logout',
 ];

@@ -147,35 +147,12 @@ class BuyerNotificationsTest extends TestCase
         $response->assertDontSee(__('buyer.nav_notifications'));
     }
 
-    // ---- My Profile page ----
-
-    public function test_the_profile_page_shows_the_buyers_name_and_quick_links(): void
-    {
-        $buyer = User::factory()->create(['role' => 'buyer', 'name' => 'Juan dela Cruz']);
-
-        $response = $this->actingAs($buyer)->get(route('buyer.profile'));
-
-        $response->assertOk();
-        $response->assertSee('Juan dela Cruz');
-        $response->assertSee(__('buyer.profile_link_dashboard'));
-        $response->assertSee(__('buyer.profile_link_orders'));
-        $response->assertSee(__('buyer.profile_link_messages'));
-        $response->assertSee(__('buyer.profile_logout'));
-    }
-
-    public function test_the_bottom_navs_my_profile_tab_points_to_the_profile_page(): void
+    public function test_the_bottom_navs_my_profile_tab_points_to_the_orders_page(): void
     {
         $buyer = User::factory()->create(['role' => 'buyer']);
 
         $response = $this->actingAs($buyer)->get(route('buyer.dashboard'));
 
-        $response->assertSee(route('buyer.profile'), false);
-    }
-
-    public function test_a_seller_cannot_access_the_buyer_profile_page(): void
-    {
-        $seller = User::factory()->create(['role' => 'seller']);
-
-        $this->actingAs($seller)->get(route('buyer.profile'))->assertForbidden();
+        $response->assertSee(route('buyer.orders'), false);
     }
 }

@@ -72,7 +72,6 @@ Route::middleware('auth')->group(function () {
     // their rider dashboard (see NotRiderMiddleware).
     Route::middleware(['role:buyer', 'not_rider'])->name('buyer.')->group(function () {
         Route::get('/dashboard', fn () => view('buyer.dashboard'))->name('dashboard');
-        Route::get('/profile', fn () => view('buyer.profile'))->name('profile');
         Route::get('/notifications', fn () => view('buyer.notifications'))->name('notifications');
         Route::get('/cart', fn () => view('buyer.cart'))->name('cart');
         Route::get('/orders', fn () => view('buyer.orders'))->name('orders');
