@@ -86,22 +86,6 @@
                     @endif
                 </a>
 
-                {{-- Desktop Nav --}}
-                <div class="hidden md:flex items-center gap-1 text-sm">
-                    <a href="{{ route('catalog') }}"
-                       class="px-4 py-2 rounded-full font-medium transition-all {{ request()->routeIs('catalog') ? 'bg-orange-600 text-white font-semibold shadow-sm' : 'text-stone-600 hover:text-orange-600 hover:bg-orange-50' }}">
-                        {{ __('nav.products') }}
-                    </a>
-                    <a href="{{ route('marketplace.map') }}"
-                       class="px-4 py-2 rounded-full font-medium transition-all {{ request()->routeIs('marketplace.map') ? 'bg-orange-600 text-white font-semibold shadow-sm' : 'text-stone-600 hover:text-orange-600 hover:bg-orange-50' }}">
-                        {{ __('nav.map') }}
-                    </a>
-                    <a href="{{ route('harvest.calendar') }}"
-                       class="px-4 py-2 rounded-full font-medium transition-all {{ request()->routeIs('harvest.calendar') ? 'bg-orange-600 text-white font-semibold shadow-sm' : 'text-stone-600 hover:text-orange-600 hover:bg-orange-50' }}">
-                        {{ __('nav.footer_harvest_calendar') }}
-                    </a>
-                </div>
-
                 {{-- Right Actions --}}
                 <div class="flex items-center gap-2">
                     @auth
