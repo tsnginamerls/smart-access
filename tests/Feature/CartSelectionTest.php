@@ -97,13 +97,11 @@ class CartSelectionTest extends TestCase
         $this->assertEquals($orders[0]->id, $orders[1]->group_order_id, 'child order should point to root');
         $this->assertEquals(100.0, (float) $orders[0]->total);
         $this->assertEquals(250.0, (float) $orders[1]->total);
-        // Both cart items stay put — checking out doesn't clear the cart.
-        $this->assertDatabaseCount('cart_items', 2);
-
-        echo "\nPASS: 2 sub-orders created ({$orders[0]->order_number}, {$orders[1]->order_number}), linked via group_order_id={$orders[0]->group_order_id}, cart items retained\n";
+        // Everything was purchased, so the cart is now empty.
+        $this->assertDatabaseCount('cart_items', 0);
     }
 
-    public function test_checkout_only_orders_selected_items_but_keeps_everything_in_the_cart(): void
+    public function test_checkout_orders_only_the_selected_items_and_removes_just_those_from_the_cart(): void
     {
         $buyer = User::factory()->create(['role' => 'buyer']);
         $p1 = $this->makeSellerProduct('Seller A', price: 100);
@@ -125,17 +123,17 @@ class CartSelectionTest extends TestCase
         $this->assertDatabaseHas('order_items', ['product_id' => $p1->id]);
         $this->assertDatabaseMissing('order_items', ['product_id' => $p2->id]);
 
-        // ...but BOTH cart items remain, including the one that was just ordered.
-        $this->assertDatabaseCount('cart_items', 2);
-        $this->assertDatabaseHas('cart_items', ['id' => $i1->id]);
+        // ...the purchased item left the cart, the unselected one stayed.
+        $this->assertDatabaseCount('cart_items', 1);
+        $this->assertDatabaseMissing('cart_items', ['id' => $i1->id]);
         $this->assertDatabaseHas('cart_items', ['id' => $i2->id]);
     }
 
-    public function test_reordering_the_same_item_creates_a_second_independent_order(): void
+    public function test_a_second_checkout_click_does_not_create_a_duplicate_order(): void
     {
         $buyer = User::factory()->create(['role' => 'buyer']);
         $p1 = $this->makeSellerProduct('Seller A', stock: 10, price: 100);
-        $i1 = CartItem::create(['user_id' => $buyer->id, 'product_id' => $p1->id, 'qty' => 1]);
+        CartItem::create(['user_id' => $buyer->id, 'product_id' => $p1->id, 'qty' => 1]);
         $point = PickupPoint::create(['name' => 'Test Point', 'address' => 'Somewhere', 'active' => true]);
 
         $component = Livewire::actingAs($buyer)->test(BuyerCart::class)
@@ -143,14 +141,44 @@ class CartSelectionTest extends TestCase
             ->set('paymentMethod', 'cod');
 
         $component->call('checkout')->assertSet('message', '');
+        $component->call('checkout'); // e.g. a double tap
+
         $this->assertDatabaseCount('orders', 1);
         $this->assertEquals(9, $p1->fresh()->stock);
+        $this->assertDatabaseCount('cart_items', 0);
+    }
 
-        // The cart item is still there (and still selected) — order it again.
-        $component->call('checkout')->assertSet('message', '');
+    public function test_a_gcash_checkout_also_clears_the_purchased_items(): void
+    {
+        $buyer = User::factory()->create(['role' => 'buyer']);
+        $p1 = $this->makeSellerProduct('Seller A', price: 100);
+        CartItem::create(['user_id' => $buyer->id, 'product_id' => $p1->id, 'qty' => 1]);
+        $point = PickupPoint::create(['name' => 'Test Point', 'address' => 'Somewhere', 'active' => true]);
 
-        $this->assertDatabaseCount('orders', 2);
-        $this->assertDatabaseCount('cart_items', 1);
-        $this->assertEquals(8, $p1->fresh()->stock, 'stock should decrement again for the second order');
+        Livewire::actingAs($buyer)->test(BuyerCart::class)
+            ->set('pickupPointId', $point->id)
+            ->set('paymentMethod', 'gcash')
+            ->call('checkout');
+
+        $this->assertDatabaseCount('orders', 1);
+        $this->assertDatabaseCount('cart_items', 0);
+    }
+
+    public function test_a_failed_checkout_leaves_the_cart_unchanged(): void
+    {
+        $buyer = User::factory()->create(['role' => 'buyer']);
+        $p1 = $this->makeSellerProduct('Seller A', stock: 1, price: 100);
+        $item = CartItem::create(['user_id' => $buyer->id, 'product_id' => $p1->id, 'qty' => 1]);
+        $point = PickupPoint::create(['name' => 'Test Point', 'address' => 'Somewhere', 'active' => true]);
+
+        $component = Livewire::actingAs($buyer)->test(BuyerCart::class)
+            ->set('pickupPointId', $point->id)
+            ->set('paymentMethod', 'cod');
+
+        $p1->update(['stock' => 0]); // sold out before the buyer clicks Place Order
+        $component->call('checkout');
+
+        $this->assertDatabaseCount('orders', 0);
+        $this->assertDatabaseHas('cart_items', ['id' => $item->id]);
     }
 }

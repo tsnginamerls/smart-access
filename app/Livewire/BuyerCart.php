@@ -290,11 +290,17 @@ class BuyerCart extends Component
                         ->update(['is_group_order' => true, 'group_order_id' => $rootId]);
                 }
 
-                // Deliberately NOT deleting checked-out cart items — they stay in the
-                // cart so the buyer can easily reorder later. (Buy Now never wrote to
-                // cart_items in the first place, so there's nothing to keep or remove
-                // there either way.) The order + order_items above are the actual
-                // record of the purchase; the cart is just a shopping list.
+                // Remove exactly the cart rows that were just purchased — items the
+                // buyer left unselected stay in the cart. Inside the transaction, so
+                // a failed checkout (e.g. out of stock) leaves the cart untouched.
+                // GCash orders clear here too: the pending order already holds the
+                // items and can be paid again from Order Details. Buy Now never
+                // wrote to cart_items, so there's nothing to remove for it.
+                if (! $this->buyNowMode) {
+                    CartItem::where('user_id', Auth::id())
+                        ->whereIn('id', $items->pluck('id'))
+                        ->delete();
+                }
 
                 return $createdOrders;
             });
@@ -304,6 +310,9 @@ class BuyerCart extends Component
         }
 
         $rootOrder = $orders->first();
+
+        $this->selectedItemIds = [];
+        $this->dispatch('cart-updated'); // refresh CartBadge right away
 
         // Online payments go straight to the PayMongo checkout page (one payment covers the whole group)
         if ($this->paymentMethod === 'gcash') {
