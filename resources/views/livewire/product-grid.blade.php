@@ -125,14 +125,15 @@
                 @endif
             </div>
         @else
-            <div class="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-4 reveal-grid">
+            <div class="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-4">
                 @foreach($products as $product)
-                    <div class="reveal bg-white rounded-2xl border border-stone-200 shadow-sm overflow-hidden hover:shadow-md hover:-translate-y-0.5 transition-all duration-200 group relative">
+                    <div class="bg-white rounded-2xl border border-stone-200 shadow-sm overflow-hidden hover:shadow-md hover:-translate-y-0.5 transition-all duration-200 group relative">
                         <a href="{{ route('products.show', $product) }}" class="block">
                         <div class="relative overflow-hidden">
                             @if($product->thumbnail)
                                 <img src="{{ storage_url($product->thumbnail) }}"
                                      alt="{{ $product->name_en }}"
+                                     data-fallback="{{ $product->category->icon ?? '🛍️' }}"
                                      style="view-transition-name: product-image-{{ $product->id }}"
                                      class="w-full aspect-square object-cover group-hover:scale-105 transition-transform duration-300"
                                      loading="lazy" decoding="async">

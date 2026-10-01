@@ -1,4 +1,6 @@
-const CACHE_NAME = 'smart-market-v4';
+// v5: drops caches from v4, which could hold failed/404 image responses
+// forever (it cached every response without checking res.ok).
+const CACHE_NAME = 'smart-market-v5';
 const OFFLINE_URL = '/offline';
 
 const PRECACHE = [
@@ -29,14 +31,33 @@ self.addEventListener('fetch', event => {
 
     const url = new URL(event.request.url);
 
-    // Cache-first for static assets
-    if (url.pathname.startsWith('/build/') || url.pathname.startsWith('/images/') || url.pathname.startsWith('/storage/')) {
+    // Only successful, same-origin (or CORS) responses are ever cached — a
+    // failed or 404 image must never be stored and replayed on a device.
+    const cacheIfOk = res => {
+        if (res && res.ok) {
+            const clone = res.clone();
+            caches.open(CACHE_NAME).then(cache => cache.put(event.request, clone));
+        }
+        return res;
+    };
+
+    // Build assets have content-hashed filenames, so cache-first is safe.
+    if (url.pathname.startsWith('/build/')) {
         event.respondWith(
-            caches.match(event.request).then(cached => cached || fetch(event.request).then(res => {
-                const clone = res.clone();
-                caches.open(CACHE_NAME).then(cache => cache.put(event.request, clone));
-                return res;
-            }))
+            caches.match(event.request).then(cached => cached || fetch(event.request).then(cacheIfOk))
+        );
+        return;
+    }
+
+    // Images: stale-while-revalidate — show the cached copy instantly, but
+    // always refresh it in the background so a fixed or changed image shows
+    // up on the next visit instead of being stuck forever.
+    if (url.pathname.startsWith('/images/') || url.pathname.startsWith('/storage/')) {
+        event.respondWith(
+            caches.match(event.request).then(cached => {
+                const network = fetch(event.request).then(cacheIfOk).catch(() => cached);
+                return cached || network;
+            })
         );
         return;
     }

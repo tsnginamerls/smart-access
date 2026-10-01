@@ -67,7 +67,11 @@ input:-webkit-autofill {
    grids all get the same cascading effect with zero per-item JS/Blade
    bookkeeping. Reduced-motion users see everything already in place — no
    dependency on JS behavior. */
-.reveal {
+/* Progressive enhancement: content is only hidden once scroll-reveal.js has
+   set html.js-reveal. If the script fails or loads late (slow rural data,
+   old WebViews, a stale cached bundle), everything simply stays visible —
+   an animation must never be able to hide products. */
+html.js-reveal .reveal:not(.reveal-visible) {
     opacity: 0;
     transform: translateY(24px);
 }
@@ -91,7 +95,7 @@ input:-webkit-autofill {
 .reveal-grid > .reveal:nth-child(8) { animation-delay: 420ms; }
 .reveal-grid > .reveal:nth-child(n+9) { animation-delay: 480ms; }
 @media (prefers-reduced-motion: reduce) {
-    .reveal { opacity: 1; transform: none; }
+    html.js-reveal .reveal:not(.reveal-visible) { opacity: 1; transform: none; }
     .reveal-visible { animation: none; }
 }
 
