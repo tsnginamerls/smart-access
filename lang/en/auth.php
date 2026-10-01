@@ -236,4 +236,6 @@ return [
     'twofa_send_failed' => 'We couldn\'t send a login code right now. Use your recovery code or a backup code below, or try again shortly.',
     'twofa_invalid_code' => 'Invalid or expired code.',
     'twofa_session_expired' => 'Your session expired. Please log in again.',
+    'reset_email_failed' => 'Could not send the reset email right now. Please try again in a moment.',
+    'reset_sms_failed' => 'Could not send the OTP text right now. Please try again in a moment.',
 ];

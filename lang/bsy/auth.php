@@ -236,4 +236,6 @@ return [
     'twofa_send_failed' => 'Dili mapadala ang login code karon. Gamita ang imong recovery code o backup code sa ubos, o sulayi pag-usab sa makadiyot.',
     'twofa_invalid_code' => 'Sayop o expired na ang code.',
     'twofa_session_expired' => 'Na-expire na ang imong session. Palihug pag-login pag-usab.',
+    'reset_email_failed' => 'Dili mapadala ang reset email karon. Palihug sulayi pag-usab sa makadiyot.',
+    'reset_sms_failed' => 'Dili mapadala ang OTP text karon. Palihug sulayi pag-usab sa makadiyot.',
 ];

@@ -48,14 +48,14 @@ class PasswordResetController extends Controller
             // the existing admin-2FA email flow, so we always tell the user
             // honestly rather than pretending it went out.
             if (! $result['delivered']) {
-                return back()->withErrors(['identifier' => 'Could not send the reset email right now. Please try again in a moment.']);
+                return back()->withErrors(['identifier' => __('auth.reset_email_failed')]);
             }
         } else {
             $result = $this->otp->send($identifier);
             $devMode = empty(config('services.semaphore.key'));
 
             if (! $devMode && ! $result['delivered']) {
-                return back()->withErrors(['identifier' => 'Could not send the OTP text right now. Please try again in a moment.']);
+                return back()->withErrors(['identifier' => __('auth.reset_sms_failed')]);
             }
         }
 
