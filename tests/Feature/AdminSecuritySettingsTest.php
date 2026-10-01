@@ -275,6 +275,68 @@ class AdminSecuritySettingsTest extends TestCase
         $this->assertAuthenticatedAs($admin);
     }
 
+    public function test_the_2fa_email_falls_back_to_the_environment_smtp_when_the_saved_one_fails(): void
+    {
+        // Active mailer = SMTP details "saved in Admin → Settings" that can't
+        // connect; smtp_env = the environment's mailer (array transport here).
+        config([
+            'mail.default' => 'smtp',
+            'mail.mailers.smtp' => ['transport' => 'smtp', 'host' => '127.0.0.1', 'port' => 1, 'timeout' => 2],
+            'mail.mailers.smtp_env' => ['transport' => 'array', 'host' => 'env-smtp.test'],
+        ]);
+        SiteSetting::current()->update(['admin_2fa_enabled' => true]);
+        $admin = User::factory()->create(['role' => 'admin', 'password' => bcrypt('password')]);
+
+        $response = $this->post(route('login.post'), ['login' => $admin->email, 'password' => 'password']);
+
+        $response->assertRedirect(route('2fa.verify'));
+        $response->assertSessionHas('status');
+        $sent = app('mail.manager')->mailer('smtp_env')->getSymfonyTransport()->messages();
+        $this->assertCount(1, $sent);
+    }
+
+    public function test_the_admin_recovery_code_completes_2fa_login(): void
+    {
+        Mail::fake();
+        config(['services.admin_2fa.recovery_code' => 'EMERGENCY-CODE-2026']);
+        SiteSetting::current()->update(['admin_2fa_enabled' => true]);
+        $admin = User::factory()->create(['role' => 'admin', 'password' => bcrypt('password')]);
+
+        $this->post(route('login.post'), ['login' => $admin->email, 'password' => 'password']);
+        $response = $this->post(route('2fa.verify.post'), ['code' => 'EMERGENCY-CODE-2026']);
+
+        $response->assertRedirect(route('admin.dashboard'));
+        $this->assertAuthenticatedAs($admin);
+    }
+
+    public function test_a_recovery_code_shorter_than_12_characters_is_ignored(): void
+    {
+        Mail::fake();
+        config(['services.admin_2fa.recovery_code' => 'short']);
+        SiteSetting::current()->update(['admin_2fa_enabled' => true]);
+        $admin = User::factory()->create(['role' => 'admin', 'password' => bcrypt('password')]);
+
+        $this->post(route('login.post'), ['login' => $admin->email, 'password' => 'password']);
+        $response = $this->post(route('2fa.verify.post'), ['code' => 'short']);
+
+        $response->assertSessionHasErrors('code');
+        $this->assertGuest();
+    }
+
+    public function test_a_wrong_recovery_code_is_rejected(): void
+    {
+        Mail::fake();
+        config(['services.admin_2fa.recovery_code' => 'EMERGENCY-CODE-2026']);
+        SiteSetting::current()->update(['admin_2fa_enabled' => true]);
+        $admin = User::factory()->create(['role' => 'admin', 'password' => bcrypt('password')]);
+
+        $this->post(route('login.post'), ['login' => $admin->email, 'password' => 'password']);
+        $response = $this->post(route('2fa.verify.post'), ['code' => 'EMERGENCY-CODE-2025']);
+
+        $response->assertSessionHasErrors('code');
+        $this->assertGuest();
+    }
+
     public function test_a_wrong_2fa_code_is_rejected(): void
     {
         Mail::fake();

@@ -76,7 +76,7 @@ class WebAuthController extends Controller
                     $delivered ? 'status' : 'error',
                     $delivered
                         ? 'A login code was emailed to you.'
-                        : 'Could not email a login code right now — use a backup code, or try again shortly.'
+                        : 'Could not email a login code right now — use a backup code or your recovery code, or try again shortly.'
                 );
             }
 
@@ -120,12 +120,23 @@ class WebAuthController extends Controller
         }
 
         $code = trim($data['code']);
-        $verified = strlen(preg_replace('/[^0-9]/', '', $code)) === 6
-            ? $this->twoFactor->verifyCode($user, preg_replace('/[^0-9]/', '', $code))
-            : $this->twoFactor->verifyBackupCode($user, $code);
+        $digits = preg_replace('/[^0-9]/', '', $code);
+        $usedRecovery = false;
+
+        if (strlen($digits) === 6 && strlen($code) <= 7) {
+            $verified = $this->twoFactor->verifyCode($user, $digits);
+        } elseif ($this->twoFactor->verifyRecoveryCode($code)) {
+            $verified = $usedRecovery = true;
+        } else {
+            $verified = $this->twoFactor->verifyBackupCode($user, $code);
+        }
 
         if (! $verified) {
             return back()->withErrors(['code' => 'Invalid or expired code.']);
+        }
+
+        if ($usedRecovery) {
+            AuditService::log('auth.2fa_recovery_code', "Admin signed in with the ADMIN_RECOVERY_CODE emergency code: {$user->name}", $user);
         }
 
         $remember = $request->session()->pull('pending_2fa_remember', false);
@@ -152,7 +163,7 @@ class WebAuthController extends Controller
 
         return redirect()->route('2fa.verify')->with(
             $delivered ? 'status' : 'error',
-            $delivered ? 'A new code was emailed to you.' : 'Could not email a code right now — try a backup code.'
+            $delivered ? 'A new code was emailed to you.' : 'Could not email a code right now — use a backup code or your recovery code.'
         );
     }
 

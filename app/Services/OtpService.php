@@ -4,8 +4,6 @@ namespace App\Services;
 
 use App\Mail\PasswordResetCodeMail;
 use App\Models\OtpCode;
-use Illuminate\Support\Facades\Log;
-use Illuminate\Support\Facades\Mail;
 
 class OtpService
 {
@@ -73,13 +71,7 @@ class OtpService
             'expires_at' => now()->addMinutes(10),
         ]);
 
-        try {
-            Mail::to($email)->send(new PasswordResetCodeMail($code));
-            $delivered = true;
-        } catch (\Throwable $e) {
-            Log::error("Password reset email failed: {$e->getMessage()}");
-            $delivered = false;
-        }
+        $delivered = CodeMailer::send($email, new PasswordResetCodeMail($code), 'Password reset');
 
         return ['code' => $code, 'delivered' => $delivered];
     }

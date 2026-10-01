@@ -7,8 +7,6 @@ use App\Models\AdminMfaBackupCode;
 use App\Models\AdminTwoFactorCode;
 use App\Models\User;
 use Illuminate\Support\Facades\Hash;
-use Illuminate\Support\Facades\Log;
-use Illuminate\Support\Facades\Mail;
 use Illuminate\Support\Str;
 
 /**
@@ -43,13 +41,7 @@ class AdminTwoFactorService
             return false;
         }
 
-        try {
-            Mail::to($to)->send(new AdminTwoFactorCodeMail($code, self::CODE_TTL_MINUTES));
-            return true;
-        } catch (\Throwable $e) {
-            Log::error("Admin 2FA email failed: {$e->getMessage()}");
-            return false;
-        }
+        return CodeMailer::send($to, new AdminTwoFactorCodeMail($code, self::CODE_TTL_MINUTES), 'Admin 2FA');
     }
 
     /**
@@ -76,6 +68,19 @@ class AdminTwoFactorService
 
         $record->update(['used_at' => now()]);
         return true;
+    }
+
+    /**
+     * ADMIN_RECOVERY_CODE (config services.admin_2fa.recovery_code) — an
+     * emergency code set only in the hosting dashboard, so an email outage
+     * can never permanently lock every admin out. Ignored unless it's at
+     * least 12 characters long; compared in constant time.
+     */
+    public function verifyRecoveryCode(string $code): bool
+    {
+        $recovery = (string) config('services.admin_2fa.recovery_code');
+
+        return strlen($recovery) >= 12 && hash_equals($recovery, trim($code));
     }
 
     public function verifyBackupCode(User $user, string $code): bool

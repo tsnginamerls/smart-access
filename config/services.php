@@ -52,6 +52,10 @@ return [
     // change it. Set only in the hosting dashboard, never in the repo.
     'admin_2fa' => [
         'email' => env('ADMIN_2FA_EMAIL'),
+        // Emergency sign-in code accepted on the 2FA page in place of the
+        // emailed code (min. 12 characters, otherwise ignored). Set only in
+        // the hosting dashboard, never in the repo.
+        'recovery_code' => env('ADMIN_RECOVERY_CODE'),
     ],
 
     // Where r2:check-usage sends its "nearing the free tier" SMS/email.

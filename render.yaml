@@ -133,6 +133,10 @@ services:
       # account's own email (the seeded admin@smartmarket.ph isn't a real inbox).
       - key: ADMIN_2FA_EMAIL
         sync: false
+      # Emergency admin sign-in code (min. 12 characters), typed on the
+      # "Verify it's you" page instead of the emailed code if email fails.
+      - key: ADMIN_RECOVERY_CODE
+        sync: false
 
       # SMS (Semaphore) — set value in Render dashboard
       - key: SEMAPHORE_API_KEY
