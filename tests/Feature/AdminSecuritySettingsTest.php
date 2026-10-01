@@ -178,6 +178,7 @@ class AdminSecuritySettingsTest extends TestCase
     public function test_the_settings_page_shows_the_mail_server_but_never_the_password(): void
     {
         config([
+            'mail.default' => 'smtp',
             'mail.mailers.smtp.host' => 'smtp.gmail.com',
             'mail.mailers.smtp.username' => 'me@gmail.com',
             'mail.mailers.smtp.password' => 'super-secret-app-password',
@@ -189,6 +190,31 @@ class AdminSecuritySettingsTest extends TestCase
             ->assertSee('smtp.gmail.com')
             ->assertSee('Configured')
             ->assertDontSee('super-secret-app-password');
+    }
+
+    public function test_the_settings_page_shows_resend_without_exposing_the_api_key(): void
+    {
+        config(['mail.default' => 'resend', 'services.resend.key' => 're_secret_api_key_123']);
+        $admin = User::factory()->create(['role' => 'admin']);
+
+        Livewire::actingAs($admin)
+            ->test(AdminSettings::class)
+            ->assertSee('Resend API (HTTPS)')
+            ->assertSee('Configured')
+            ->assertDontSee('re_secret_api_key_123');
+    }
+
+    public function test_the_2fa_page_opens_on_the_recovery_tab_and_accepts_long_codes_when_email_fails(): void
+    {
+        $admin = User::factory()->create(['role' => 'admin']);
+
+        $response = $this->withSession(['pending_2fa_user_id' => $admin->id, 'error' => 'Could not email a login code right now.'])
+            ->get(route('2fa.verify'));
+
+        $response->assertOk();
+        $response->assertSee("mode: 'recovery'", false);
+        $response->assertSee('maxlength="255"', false);
+        $response->assertSee('ADMIN_RECOVERY_CODE');
     }
 
     public function test_sending_a_test_email_uses_the_admins_own_address(): void

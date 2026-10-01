@@ -295,8 +295,8 @@
                 <svg class="w-4 h-4 text-orange-600" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M3 8l7.89 5.26a2 2 0 002.22 0L21 8M5 19h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v10a2 2 0 002 2z"/></svg>
             </div>
             <div class="flex-1 min-w-0">
-                <h3 class="text-sm font-semibold text-stone-800">Email (SMTP)</h3>
-                <p class="text-xs text-stone-400">Used for admin 2FA codes and password resets. Set through the MAIL_* settings on the hosting dashboard.</p>
+                <h3 class="text-sm font-semibold text-stone-800">Email</h3>
+                <p class="text-xs text-stone-400">Used for admin 2FA codes and password resets. Set through the mail settings on the hosting dashboard (Render → Environment).</p>
             </div>
             @if($mail['configured'])
                 <span class="shrink-0 text-xs font-semibold bg-green-50 text-green-700 border border-green-200 rounded-full px-3 py-1">Configured</span>
@@ -307,8 +307,8 @@
         <div class="p-6 space-y-4">
             <dl class="grid grid-cols-1 sm:grid-cols-2 gap-3 text-sm">
                 <div class="bg-stone-50 rounded-xl px-4 py-3">
-                    <dt class="text-xs text-stone-400">SMTP server</dt>
-                    <dd class="font-medium text-stone-800 break-all">{{ $mail['host'] ?: '—' }}{{ $mail['port'] ? ':' . $mail['port'] : '' }}</dd>
+                    <dt class="text-xs text-stone-400">Sent through</dt>
+                    <dd class="font-medium text-stone-800 break-all">{{ $mail['method'] }}</dd>
                 </div>
                 <div class="bg-stone-50 rounded-xl px-4 py-3">
                     <dt class="text-xs text-stone-400">Sends from</dt>

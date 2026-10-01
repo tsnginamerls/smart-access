@@ -103,32 +103,24 @@ services:
       - key: CRON_SECRET
         sync: false
 
-      # Mail (Gmail SMTP) — powers admin-2FA and password-reset codes. These
-      # MAIL_* settings are the ONLY mail configuration; there's no in-app SMTP
-      # form to override them. Gmail needs an App Password (Google Account → Security →
-      # 2-Step Verification → App passwords), NOT the normal Gmail password,
-      # and MAIL_FROM_ADDRESS must be the same Gmail address as MAIL_USERNAME.
+      # Mail (Resend HTTP API) — powers admin-2FA and password-reset codes.
+      # Render's free plan blocks outbound SMTP (ports 25/465/587, since
+      # 2025-09-26), so SMTP (Gmail etc.) can never send from here; Resend
+      # sends over HTTPS instead. These are the ONLY mail settings — there's
+      # no in-app mail form to override them.
+      #   RESEND_API_KEY:    resend.com → API Keys
+      #   MAIL_FROM_ADDRESS: onboarding@resend.dev until your domain is
+      #                      verified in Resend (then e.g. no-reply@smartmarketph.online).
+      #                      With onboarding@resend.dev, Resend only delivers to
+      #                      the email you signed up to Resend with.
       - key: MAIL_MAILER
-        value: smtp
-      - key: MAIL_HOST
-        value: smtp.gmail.com
-      - key: MAIL_PORT
-        value: 587
-      # config/mail.php reads MAIL_SCHEME, not MAIL_ENCRYPTION (that key
-      # doesn't exist in Laravel's mail config since the switch to Symfony
-      # Mailer) — "smtp" is correct for port 587's STARTTLS, "smtps" for
-      # port 465's implicit TLS. This was previously the literal word "tls",
-      # which Symfony Mailer rejects outright ("scheme not supported").
-      - key: MAIL_SCHEME
-        value: smtp
+        value: resend
+      - key: RESEND_API_KEY
+        sync: false
       - key: MAIL_FROM_NAME
         value: "Smart Market"
       - key: MAIL_FROM_ADDRESS
-        sync: false   # The same Gmail address as MAIL_USERNAME
-      - key: MAIL_USERNAME
-        sync: false   # Your full Gmail address
-      - key: MAIL_PASSWORD
-        sync: false   # A 16-character Gmail App Password (not your Gmail password)
+        sync: false
       # Real inbox that receives admin login (2FA) codes. Overrides the admin
       # account's own email (the seeded admin@smartmarket.ph isn't a real inbox).
       - key: ADMIN_2FA_EMAIL

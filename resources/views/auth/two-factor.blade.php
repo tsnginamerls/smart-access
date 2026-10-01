@@ -13,7 +13,7 @@
     </div>
 
     <h1 class="text-[1.45rem] font-bold text-stone-900 tracking-tight mb-0.5">Verify it's you</h1>
-    <p class="text-stone-500 text-[0.8125rem] mb-6">Enter the code we emailed you, or one of your backup codes.</p>
+    <p class="text-stone-500 text-[0.8125rem] mb-6">Enter the code we emailed you. No email? Use your recovery or backup code instead.</p>
 
     @if($errors->any())
         <div class="flex items-start gap-2.5 bg-red-50 border border-red-200 text-red-700 rounded-xl px-4 py-3 mb-5 text-sm">
@@ -42,29 +42,64 @@
         </div>
     @endif
 
-    <form method="POST" action="{{ route('2fa.verify.post') }}" class="space-y-4">
-        @csrf
-        <div>
-            <label class="block text-[0.8125rem] font-semibold text-stone-700 mb-1.5">Code</label>
-            <input name="code" type="text" placeholder="000000 or XXXX-XXXX" maxlength="12"
-                   class="w-full border border-stone-200 rounded-xl py-3.5 text-2xl tracking-[0.3em] text-center font-bold font-mono focus:outline-none focus:ring-2 focus:ring-orange-500/20 focus:border-orange-400 transition-all"
-                   autocomplete="one-time-code" autofocus required>
-            <p class="text-xs text-stone-400 mt-1.5 text-center">6-digit email code, or a backup code from System Settings.</p>
+    {{-- Two modes, one field ("code"): the 6-digit emailed code, or a
+         backup/recovery code. Opens on the recovery tab when the email
+         couldn't be sent, since the emailed code won't be coming. --}}
+    <div x-data="{ mode: '{{ session('error') ? 'recovery' : 'email' }}' }">
+        <div class="grid grid-cols-2 gap-1 p-1 bg-stone-100 rounded-xl mb-4 text-[0.8125rem] font-semibold">
+            <button type="button" @click="mode = 'email'; $nextTick(() => $refs.emailInput.focus())"
+                    :class="mode === 'email' ? 'bg-white text-stone-900 shadow-sm' : 'text-stone-500 hover:text-stone-700'"
+                    class="rounded-lg py-2 transition-all">Email code</button>
+            <button type="button" @click="mode = 'recovery'; $nextTick(() => $refs.recoveryInput.focus())"
+                    :class="mode === 'recovery' ? 'bg-white text-stone-900 shadow-sm' : 'text-stone-500 hover:text-stone-700'"
+                    class="rounded-lg py-2 transition-all">Recovery / backup code</button>
         </div>
 
-        <button type="submit"
-                class="w-full text-white font-semibold py-3 rounded-xl text-sm transition-all hover:opacity-90 active:scale-[0.98]"
-                style="background:linear-gradient(135deg,#9a3412 0%,#ea580c 100%)">
-            Verify &amp; Sign In
-        </button>
-    </form>
+        {{-- Email code --}}
+        <form x-show="mode === 'email'" @if(session('error')) x-cloak @endif method="POST" action="{{ route('2fa.verify.post') }}" class="space-y-4">
+            @csrf
+            <div>
+                <label class="block text-[0.8125rem] font-semibold text-stone-700 mb-1.5">6-digit code from your email</label>
+                <input x-ref="emailInput" name="code" type="text" inputmode="numeric" placeholder="000000" maxlength="7"
+                       class="w-full border border-stone-200 rounded-xl py-3.5 text-2xl tracking-[0.3em] text-center font-bold font-mono focus:outline-none focus:ring-2 focus:ring-orange-500/20 focus:border-orange-400 transition-all"
+                       autocomplete="one-time-code" :required="mode === 'email'" :disabled="mode !== 'email'" @if(! session('error')) autofocus @endif>
+                <p class="text-xs text-stone-400 mt-1.5 text-center">The code expires after 10 minutes. Use the newest email.</p>
+            </div>
+            <button type="submit"
+                    class="w-full text-white font-semibold py-3 rounded-xl text-sm transition-all hover:opacity-90 active:scale-[0.98]"
+                    style="background:linear-gradient(135deg,#9a3412 0%,#ea580c 100%)">
+                Verify &amp; Sign In
+            </button>
+        </form>
 
-    <form method="POST" action="{{ route('2fa.resend') }}" class="mt-4 text-center">
-        @csrf
-        <button type="submit" class="text-xs text-orange-600 hover:text-orange-700 font-medium">
-            Resend code
-        </button>
-    </form>
+        {{-- Recovery / backup code --}}
+        <form x-show="mode === 'recovery'" x-cloak method="POST" action="{{ route('2fa.verify.post') }}" class="space-y-4">
+            @csrf
+            <div>
+                <label class="block text-[0.8125rem] font-semibold text-stone-700 mb-1.5">Recovery or backup code</label>
+                <input x-ref="recoveryInput" name="code" type="text" placeholder="Type your code exactly" maxlength="255"
+                       class="w-full border border-stone-200 rounded-xl px-4 py-3 text-base font-mono focus:outline-none focus:ring-2 focus:ring-orange-500/20 focus:border-orange-400 transition-all"
+                       autocomplete="off" autocapitalize="off" spellcheck="false"
+                       :required="mode === 'recovery'" :disabled="mode !== 'recovery'" @if(session('error')) autofocus @endif>
+            </div>
+            <div class="bg-stone-50 border border-stone-200 rounded-xl px-4 py-3 text-xs text-stone-600 space-y-1.5">
+                <p><span class="font-semibold text-stone-700">Recovery code:</span> the exact text you saved as <code class="font-mono bg-white border border-stone-200 rounded px-1">ADMIN_RECOVERY_CODE</code> in Render → your service → Environment. Capital letters matter.</p>
+                <p><span class="font-semibold text-stone-700">Backup code:</span> one of the <span class="font-mono">XXXX-XXXX</span> codes generated in Admin → Settings. Each works once.</p>
+            </div>
+            <button type="submit"
+                    class="w-full text-white font-semibold py-3 rounded-xl text-sm transition-all hover:opacity-90 active:scale-[0.98]"
+                    style="background:linear-gradient(135deg,#9a3412 0%,#ea580c 100%)">
+                Verify &amp; Sign In
+            </button>
+        </form>
+
+        <form x-show="mode === 'email'" method="POST" action="{{ route('2fa.resend') }}" class="mt-4 text-center">
+            @csrf
+            <button type="submit" class="text-xs text-orange-600 hover:text-orange-700 font-medium">
+                Resend code
+            </button>
+        </form>
+    </div>
 
     <div class="mt-5 pt-5 border-t border-stone-100 text-sm text-center">
         <a href="{{ route('login') }}" class="text-stone-500 hover:text-stone-700">← Back to login</a>

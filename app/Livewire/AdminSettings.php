@@ -220,18 +220,38 @@ class AdminSettings extends Component
         $this->freshBackupCodes = null;
     }
 
+    /**
+     * Read-only summary of how email is sent (never includes secrets).
+     * Resend sends over HTTPS — required on Render's free plan, which blocks
+     * outbound SMTP ports.
+     */
+    private function mailStatus(): array
+    {
+        $mailer = config('mail.default');
+
+        [$method, $configured] = match ($mailer) {
+            'resend' => ['Resend API (HTTPS)', filled(config('services.resend.key'))],
+            'smtp'   => [
+                'SMTP — ' . config('mail.mailers.smtp.host') . ':' . config('mail.mailers.smtp.port'),
+                filled(config('mail.mailers.smtp.username')) && filled(config('mail.mailers.smtp.password')),
+            ],
+            default  => [ucfirst((string) $mailer) . ' (emails are not actually sent)', false],
+        };
+
+        return [
+            'method'     => $method,
+            'from'       => config('mail.from.address'),
+            'configured' => $configured,
+            'codes_to'   => AdminTwoFactorService::deliveryAddress(Auth::user()),
+        ];
+    }
+
     public function render()
     {
         return view('livewire.admin-settings', [
             'timezones' => \DateTimeZone::listIdentifiers(),
             // Read-only view of the active mail settings (never the password).
-            'mail' => [
-                'host'       => config('mail.mailers.smtp.host'),
-                'port'       => config('mail.mailers.smtp.port'),
-                'from'       => config('mail.from.address'),
-                'configured' => filled(config('mail.mailers.smtp.username')) && filled(config('mail.mailers.smtp.password')),
-                'codes_to'   => AdminTwoFactorService::deliveryAddress(Auth::user()),
-            ],
+            'mail' => $this->mailStatus(),
         ]);
     }
 }

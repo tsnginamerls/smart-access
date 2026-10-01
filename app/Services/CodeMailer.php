@@ -8,7 +8,8 @@ use Illuminate\Support\Facades\Mail;
 
 /**
  * Sends time-sensitive code emails (admin 2FA, password reset) through the
- * one configured mailer — the environment's SMTP settings (MAIL_*). Returns
+ * one configured mailer (MAIL_MAILER — Resend's HTTPS API in production,
+ * since Render's free plan blocks outbound SMTP ports). Returns
  * whether the send succeeded so callers can tell the user honestly, and logs
  * every failure with the SMTP server and its exact error so the cause shows
  * up in the hosting logs and Admin → Error Logs.
@@ -23,8 +24,8 @@ class CodeMailer
             return true;
         } catch (\Throwable $e) {
             $mailer = config('mail.default');
-            $host   = config("mail.mailers.{$mailer}.host", 'n/a');
-            Log::error("{$context} email via '{$mailer}' ({$host}) failed: {$e->getMessage()}");
+            $via    = $mailer === 'smtp' ? 'smtp (' . config('mail.mailers.smtp.host') . ')' : $mailer;
+            Log::error("{$context} email via {$via} failed: {$e->getMessage()}");
 
             return false;
         }
