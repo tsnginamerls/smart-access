@@ -24,6 +24,7 @@ class SystemHealthService
             self::migrations(),
             self::storage(),
             self::disk(),
+            self::mailService(),
             self::smsService(),
             self::paymentService(),
         ];
@@ -199,6 +200,46 @@ class SystemHealthService
             'label'  => 'Disk Space',
             'status' => $usedPct >= 90 ? 'error' : ($usedPct >= 75 ? 'warning' : 'ok'),
             'detail' => "{$usedPct}% used — {$freeGb} GB free",
+        ];
+    }
+
+    /**
+     * Mail is what delivers admin 2FA and password-reset codes, so problems
+     * here should be visible BEFORE an admin is locked out.
+     */
+    private static function mailService(): array
+    {
+        $mailer = (string) config('mail.default');
+        $from   = (string) config('mail.from.address');
+        $last   = CodeMailer::lastResult();
+
+        $configured = match ($mailer) {
+            'resend' => filled(config('services.resend.key')),
+            'smtp'   => filled(config('mail.mailers.smtp.username')) && filled(config('mail.mailers.smtp.password')),
+            default  => false,
+        };
+
+        $sender = str_ends_with($from, '@resend.dev')
+            ? "{$from} (Resend test sender — only delivers to the Resend account's own email; verify your domain in Resend)"
+            : ($from ?: 'no MAIL_FROM_ADDRESS');
+
+        $lastText = $last
+            ? 'Last send (' . $last['context'] . ', ' . \Illuminate\Support\Carbon::parse($last['at'])->diffForHumans() . '): '
+                . ($last['ok'] ? 'delivered to the mail service.' : 'FAILED — ' . ($last['error'] ?? 'unknown error'))
+            : 'No email sent since the last restart.';
+
+        $status = match (true) {
+            ! $configured                          => 'error',
+            $last && ! $last['ok']                 => 'error',
+            str_ends_with($from, '@resend.dev')    => 'warning',
+            default                                => 'ok',
+        };
+
+        return [
+            'label'  => 'Email (' . $mailer . ')',
+            'status' => $status,
+            'detail' => ($configured ? '' : 'Not configured — admin 2FA and password-reset emails cannot be sent. ')
+                . "Sender: {$sender}. {$lastText}",
         ];
     }
 

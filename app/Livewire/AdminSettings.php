@@ -6,8 +6,9 @@ use App\Mail\SmtpTestMail;
 use App\Models\SiteSetting;
 use App\Services\AdminTwoFactorService;
 use App\Services\AuditService;
+use App\Services\CodeMailer;
 use Illuminate\Support\Facades\Auth;
-use Illuminate\Support\Facades\Mail;
+use Illuminate\Support\Facades\Cache;
 use Illuminate\Support\Facades\Storage;
 use Livewire\Component;
 
@@ -183,19 +184,44 @@ class AdminSettings extends Component
             return;
         }
 
-        try {
-            Mail::to($to)->send(new SmtpTestMail());
-
+        if (CodeMailer::send($to, new SmtpTestMail(), 'Settings test')) {
+            Cache::put(self::TEST_EMAIL_OK_KEY, now()->timestamp, now()->addDay());
             AuditService::log('settings.smtp_test', "Admin sent a test email to {$to}.");
             $this->dispatch('toast', message: "Test email sent to {$to}.", type: 'success');
-        } catch (\Throwable $e) {
-            AuditService::log('settings.smtp_test', 'SMTP test email failed: ' . $e->getMessage());
-            $this->dispatch('toast', message: 'Could not send test email — check the MAIL_* settings on the hosting dashboard.', type: 'error');
+        } else {
+            AuditService::log('settings.smtp_test', 'Test email failed: ' . (CodeMailer::lastResult()['error'] ?? 'unknown error'));
+            $this->dispatch('toast', message: 'Could not send the test email — check the mail settings on the hosting dashboard.', type: 'error');
         }
     }
 
+    /** Set when a Send Test Email succeeds; turning 2FA on requires one within the last 24h. */
+    public const TEST_EMAIL_OK_KEY = 'mail:test_ok_at';
+
+    /**
+     * Turning 2FA ON is refused unless email has just been proven to work AND
+     * there's a way back in if it later fails (backup codes or
+     * ADMIN_RECOVERY_CODE) — otherwise one email outage locks every admin out.
+     * Turning it OFF is always allowed.
+     */
     public function saveTwoFactorToggle(): void
     {
+        if ($this->admin_2fa_enabled) {
+            $problems = [];
+
+            if (! Cache::get(self::TEST_EMAIL_OK_KEY)) {
+                $problems[] = 'press "Send Test Email" (under Email) and make sure it arrives';
+            }
+            if (app(AdminTwoFactorService::class)->remainingBackupCodes(Auth::user()) === 0 && ! AdminTwoFactorService::hasRecoveryCode()) {
+                $problems[] = 'generate backup codes (or set ADMIN_RECOVERY_CODE on the hosting dashboard)';
+            }
+
+            if ($problems) {
+                $this->admin_2fa_enabled = false;
+                $this->dispatch('toast', message: 'Before turning on 2FA, please ' . implode(' and ', $problems) . ' — so you can never be locked out.', type: 'error');
+                return;
+            }
+        }
+
         SiteSetting::current()->update(['admin_2fa_enabled' => $this->admin_2fa_enabled]);
 
         AuditService::log(

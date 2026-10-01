@@ -45,6 +45,7 @@ Route::middleware('guest')->group(function () {
     Route::get('/2fa/verify', [WebAuthController::class, 'twoFactorVerifyForm'])->name('2fa.verify');
     Route::post('/2fa/verify', [WebAuthController::class, 'twoFactorVerifyPost'])->name('2fa.verify.post')->middleware('throttle:admin-2fa-verify');
     Route::post('/2fa/resend', [WebAuthController::class, 'twoFactorResendPost'])->name('2fa.resend')->middleware('throttle:admin-2fa-resend');
+    Route::post('/2fa/resend-sms', [WebAuthController::class, 'twoFactorResendSmsPost'])->name('2fa.resend-sms')->middleware('throttle:admin-2fa-resend');
 
     // Password reset via SMS OTP
     Route::get('/forgot-password', [PasswordResetController::class, 'showForgotForm'])->name('password.forgot');

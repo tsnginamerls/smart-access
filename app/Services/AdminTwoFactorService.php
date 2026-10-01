@@ -10,20 +10,27 @@ use Illuminate\Support\Facades\Hash;
 use Illuminate\Support\Str;
 
 /**
- * Email-delivered 2FA for admin accounts only (SiteSetting::admin_2fa_enabled).
- * Separate from OtpService, which is the buyer/seller SMS login OTP —
- * different channel (email vs SMS), different audience (admin only).
+ * 2FA for admin accounts only (SiteSetting::admin_2fa_enabled). The code goes
+ * by email first and falls back to SMS (Semaphore) when the email can't be
+ * sent and the admin has a phone number. Separate from OtpService, which is
+ * the buyer/seller SMS login OTP.
  */
 class AdminTwoFactorService
 {
     private const CODE_TTL_MINUTES = 10;
 
+    public const CHANNEL_EMAIL = 'email';
+    public const CHANNEL_SMS = 'sms';
+
     /**
-     * @return bool whether the email actually sent (mirrors OtpService::send's
-     *         'delivered' flag — callers should tell the admin if this fails
-     *         rather than pretending the code went out).
+     * Issues a fresh code (invalidating older ones) and delivers it.
+     *
+     * @param  bool  $smsOnly  skip email and go straight to SMS ("Send by SMS instead")
+     * @return string|null the channel that delivered it (CHANNEL_EMAIL /
+     *         CHANNEL_SMS), or null when nothing could be sent — callers
+     *         must tell the admin honestly instead of pretending it went out.
      */
-    public function sendCode(User $user): bool
+    public function sendCode(User $user, bool $smsOnly = false): ?string
     {
         AdminTwoFactorCode::where('user_id', $user->id)->whereNull('used_at')->delete();
 
@@ -35,13 +42,38 @@ class AdminTwoFactorService
             'expires_at' => now()->addMinutes(self::CODE_TTL_MINUTES),
         ]);
 
-        $to = self::deliveryAddress($user);
+        if (! $smsOnly) {
+            $to = self::deliveryAddress($user);
 
-        if (! $to) {
-            return false;
+            if ($to && CodeMailer::send($to, new AdminTwoFactorCodeMail($code, self::CODE_TTL_MINUTES), 'Admin 2FA')) {
+                return self::CHANNEL_EMAIL;
+            }
         }
 
-        return CodeMailer::send($to, new AdminTwoFactorCodeMail($code, self::CODE_TTL_MINUTES), 'Admin 2FA');
+        if ($user->phone && app(SmsService::class)->send(
+            $user->phone,
+            "Your Smart Market admin login code is {$code}. It expires in " . self::CODE_TTL_MINUTES . ' minutes. Never share this code.'
+        )) {
+            AuditService::log(
+                'auth.2fa_sms_fallback',
+                $smsOnly
+                    ? "Admin 2FA code sent by SMS on request: {$user->name}"
+                    : "Admin 2FA email failed; code sent by SMS instead: {$user->name}",
+                $user
+            );
+
+            return self::CHANNEL_SMS;
+        }
+
+        return null;
+    }
+
+    /** "•••• 1234" — enough for the admin to recognise their number, never the whole thing. */
+    public static function maskedPhone(?string $phone): ?string
+    {
+        $digits = preg_replace('/\D/', '', (string) $phone);
+
+        return strlen($digits) >= 4 ? '•••• ' . substr($digits, -4) : null;
     }
 
     /**
@@ -76,6 +108,11 @@ class AdminTwoFactorService
      * can never permanently lock every admin out. Ignored unless it's at
      * least 12 characters long; compared in constant time.
      */
+    public static function hasRecoveryCode(): bool
+    {
+        return strlen((string) config('services.admin_2fa.recovery_code')) >= 12;
+    }
+
     public function verifyRecoveryCode(string $code): bool
     {
         $recovery = (string) config('services.admin_2fa.recovery_code');

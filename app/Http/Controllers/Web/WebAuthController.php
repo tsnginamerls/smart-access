@@ -70,14 +70,7 @@ class WebAuthController extends Controller
                 $request->session()->put('pending_2fa_user_id', $user->id);
                 $request->session()->put('pending_2fa_remember', $request->boolean('remember'));
 
-                $delivered = $this->twoFactor->sendCode($user);
-
-                return redirect()->route('2fa.verify')->with(
-                    $delivered ? 'status' : 'error',
-                    $delivered
-                        ? 'A login code was emailed to you.'
-                        : 'Could not email a login code right now — use a backup code or your recovery code, or try again shortly.'
-                );
+                return $this->redirectWithDeliveryResult($user, $this->twoFactor->sendCode($user));
             }
 
             Auth::login($user, $request->boolean('remember'));
@@ -101,11 +94,15 @@ class WebAuthController extends Controller
 
     public function twoFactorVerifyForm(Request $request)
     {
-        if (! $request->session()->has('pending_2fa_user_id')) {
+        $user = User::find($request->session()->get('pending_2fa_user_id'));
+
+        if (! $user) {
             return redirect()->route('login');
         }
 
-        return view('auth.two-factor');
+        return view('auth.two-factor', [
+            'maskedPhone' => AdminTwoFactorService::maskedPhone($user->phone),
+        ]);
     }
 
     public function twoFactorVerifyPost(Request $request)
@@ -152,6 +149,17 @@ class WebAuthController extends Controller
 
     public function twoFactorResendPost(Request $request)
     {
+        return $this->resendTwoFactorCode($request, smsOnly: false);
+    }
+
+    /** "Send by SMS instead" on the 2FA page. */
+    public function twoFactorResendSmsPost(Request $request)
+    {
+        return $this->resendTwoFactorCode($request, smsOnly: true);
+    }
+
+    private function resendTwoFactorCode(Request $request, bool $smsOnly)
+    {
         $userId = $request->session()->get('pending_2fa_user_id');
         $user = $userId ? User::find($userId) : null;
 
@@ -159,12 +167,19 @@ class WebAuthController extends Controller
             return redirect()->route('login');
         }
 
-        $delivered = $this->twoFactor->sendCode($user);
+        return $this->redirectWithDeliveryResult($user, $this->twoFactor->sendCode($user, $smsOnly));
+    }
 
-        return redirect()->route('2fa.verify')->with(
-            $delivered ? 'status' : 'error',
-            $delivered ? 'A new code was emailed to you.' : 'Could not email a code right now — use a backup code or your recovery code.'
-        );
+    /** Tells the admin honestly where the code went, or that it couldn't be sent. */
+    private function redirectWithDeliveryResult(User $user, ?string $channel)
+    {
+        $redirect = redirect()->route('2fa.verify')->with('code_sent_at', now()->timestamp);
+
+        return match ($channel) {
+            AdminTwoFactorService::CHANNEL_EMAIL => $redirect->with('status', 'A login code was emailed to you.'),
+            AdminTwoFactorService::CHANNEL_SMS   => $redirect->with('status', 'A login code was sent by SMS to ' . (AdminTwoFactorService::maskedPhone($user->phone) ?? 'your phone') . '.'),
+            default => $redirect->with('error', 'We couldn\'t send a login code right now. Use your recovery code or a backup code below, or try again shortly.'),
+        };
     }
 
     public function registerPost(Request $request)

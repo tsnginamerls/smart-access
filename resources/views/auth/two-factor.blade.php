@@ -50,7 +50,7 @@
             <button type="button" @click="mode = 'email'; $nextTick(() => $refs.emailInput.focus())"
                     :class="mode === 'email' ? 'bg-white text-stone-900 shadow-sm' : 'text-stone-500 hover:text-stone-700'"
                     class="rounded-lg py-2 transition-all">Email code</button>
-            <button type="button" @click="mode = 'recovery'; $nextTick(() => $refs.recoveryInput.focus())"
+            <button type="button" @click="mode = 'recovery'; $nextTick(() => document.getElementById('recovery-code').focus())"
                     :class="mode === 'recovery' ? 'bg-white text-stone-900 shadow-sm' : 'text-stone-500 hover:text-stone-700'"
                     class="rounded-lg py-2 transition-all">Recovery / backup code</button>
         </div>
@@ -77,7 +77,7 @@
             @csrf
             <div>
                 <label class="block text-[0.8125rem] font-semibold text-stone-700 mb-1.5">Recovery or backup code</label>
-                <input x-ref="recoveryInput" name="code" type="text" placeholder="Type your code exactly" maxlength="255"
+                <input x-ref="recoveryInput" id="recovery-code" name="code" type="text" placeholder="Type your code exactly" maxlength="255"
                        class="w-full border border-stone-200 rounded-xl px-4 py-3 text-base font-mono focus:outline-none focus:ring-2 focus:ring-orange-500/20 focus:border-orange-400 transition-all"
                        autocomplete="off" autocapitalize="off" spellcheck="false"
                        :required="mode === 'recovery'" :disabled="mode !== 'recovery'" @if(session('error')) autofocus @endif>
@@ -93,12 +93,37 @@
             </button>
         </form>
 
-        <form x-show="mode === 'email'" method="POST" action="{{ route('2fa.resend') }}" class="mt-4 text-center">
-            @csrf
-            <button type="submit" class="text-xs text-orange-600 hover:text-orange-700 font-medium">
-                Resend code
+        {{-- Didn't get a code? — resend (60s cooldown), SMS, or recovery. --}}
+        @php $cooldown = max(0, 60 - (now()->timestamp - (int) session('code_sent_at', 0))); @endphp
+        <div x-show="mode === 'email'" class="mt-5 rounded-xl border border-stone-200 p-4"
+             x-data="{ wait: {{ $cooldown }} }"
+             x-init="if (wait > 0) { const t = setInterval(() => { if (--wait <= 0) clearInterval(t) }, 1000) }">
+            <p class="text-[0.8125rem] font-semibold text-stone-700 mb-3 text-center">Didn't get a code?</p>
+            <div class="grid gap-2 {{ $maskedPhone ? 'grid-cols-2' : 'grid-cols-1' }}">
+                <form method="POST" action="{{ route('2fa.resend') }}">
+                    @csrf
+                    <button type="submit" :disabled="wait > 0"
+                            class="w-full text-xs font-semibold py-2.5 rounded-lg border border-stone-200 text-stone-700 hover:border-orange-300 hover:text-orange-700 disabled:opacity-50 disabled:cursor-not-allowed transition-colors">
+                        <span x-show="wait <= 0">Resend email</span>
+                        <span x-show="wait > 0" x-cloak>Resend in <span x-text="wait"></span>s</span>
+                    </button>
+                </form>
+                @if($maskedPhone)
+                    <form method="POST" action="{{ route('2fa.resend-sms') }}">
+                        @csrf
+                        <button type="submit" :disabled="wait > 0"
+                                class="w-full text-xs font-semibold py-2.5 rounded-lg border border-stone-200 text-stone-700 hover:border-orange-300 hover:text-orange-700 disabled:opacity-50 disabled:cursor-not-allowed transition-colors">
+                            Text me ({{ $maskedPhone }})
+                        </button>
+                    </form>
+                @endif
+            </div>
+            <button type="button" @click="mode = 'recovery'; $nextTick(() => document.getElementById('recovery-code').focus())"
+                    class="w-full mt-3 text-xs font-medium text-orange-600 hover:text-orange-700">
+                Use a recovery or backup code instead →
             </button>
-        </form>
+            <p class="text-[11px] text-stone-400 mt-2 text-center">Also check your Spam folder.</p>
+        </div>
     </div>
 
     <div class="mt-5 pt-5 border-t border-stone-100 text-sm text-center">
