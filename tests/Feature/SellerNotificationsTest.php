@@ -58,6 +58,22 @@ class SellerNotificationsTest extends TestCase
         $component->assertSee($order->order_number)->assertSee('Maria Santos');
     }
 
+    public function test_a_cancelled_order_is_not_shown_and_does_not_break_the_page(): void
+    {
+        [$sellerUser, $seller] = $this->makeSeller();
+        $buyer = User::factory()->create(['role' => 'buyer']);
+        $product = $this->makeProduct($seller);
+        $order = Order::create(['buyer_id' => $buyer->id, 'status' => 'cancelled', 'subtotal' => 100, 'total' => 100]);
+        OrderItem::create([
+            'order_id' => $order->id, 'product_id' => $product->id, 'seller_id' => $seller->id,
+            'qty' => 1, 'unit_price' => 100, 'subtotal' => 100, 'seller_status' => 'pending',
+        ]);
+
+        $this->actingAs($sellerUser)->get(route('seller.notifications'))
+            ->assertOk()
+            ->assertDontSee($order->order_number);
+    }
+
     public function test_does_not_show_an_order_already_confirmed(): void
     {
         [$sellerUser, $seller] = $this->makeSeller();

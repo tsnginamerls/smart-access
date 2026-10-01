@@ -149,7 +149,7 @@
                 <div class="flex items-end gap-2 h-36 min-w-[300px]">
                     @foreach($monthlyRevenue as $row)
                         <div class="flex-1 flex flex-col items-center gap-1.5 group min-w-[24px]">
-                            <span class="text-[10px] text-stone-400 font-medium opacity-0 group-hover:opacity-100 transition-opacity whitespace-nowrap">₱{{ number_format($row->revenue/1000, 1) }}k</span>
+                            <span class="text-[10px] text-stone-400 font-medium opacity-100 [@media(hover:hover)]:opacity-0 [@media(hover:hover)]:group-hover:opacity-100 transition-opacity whitespace-nowrap">₱{{ number_format($row->revenue/1000, 1) }}k</span>
                             <div class="w-full bg-gradient-to-t from-orange-600 to-orange-400 rounded-t-lg transition-all hover:from-orange-700 hover:to-orange-500"
                                  style="height: {{ max(4, ($row->revenue / $maxRevenue) * 100) }}px"></div>
                             <span class="text-[10px] text-stone-400 font-medium">{{ \Carbon\Carbon::parse($row->month . '-01')->format('M') }}</span>

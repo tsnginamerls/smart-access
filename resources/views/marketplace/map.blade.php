@@ -169,7 +169,7 @@
                 </div>
 
                 <div class="flex flex-wrap items-center justify-between gap-2 mt-2 px-0.5">
-                    <div class="flex items-center gap-4 text-xs text-stone-500">
+                    <div class="flex flex-wrap items-center gap-x-4 gap-y-1.5 text-xs text-stone-500">
                         <span class="flex items-center gap-1.5">
                             <span class="inline-block w-4 h-4 bg-orange-500 rounded-full border-2 border-white shadow-sm"></span>
                             {{ __('map.legend_seller') }}
@@ -274,7 +274,7 @@
                                 <span class="text-xs text-green-700 font-medium">{{ __('map.verified_badge') }}</span>
                             </div>
 
-                            <p class="text-xs text-orange-500 font-medium mt-2 opacity-0 group-hover:opacity-100 transition-opacity"
+                            <p class="text-xs text-orange-500 font-medium mt-2 opacity-100 [@media(hover:hover)]:opacity-0 [@media(hover:hover)]:group-hover:opacity-100 transition-opacity"
                                x-show="seller.latitude && seller.longitude">
                                 {{ __('map.click_to_see_on_map') }}
                             </p>

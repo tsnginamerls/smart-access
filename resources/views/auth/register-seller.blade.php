@@ -532,7 +532,7 @@
                                 Click to upload file…
                             </p>
                         </div>
-                        <input type="file" name="selfie" accept="image/*"
+                        <input type="file" name="selfie" accept="image/*" capture="user"
                                data-compress data-name-target="doc-name-selfie" required
                                class="sr-only"
                                onchange="document.getElementById('doc-name-selfie').textContent = this.files[0]?.name || 'Click to upload file…'">

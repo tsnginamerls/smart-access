@@ -29,6 +29,9 @@ class SellerNotifications extends Component
         // order, not one row per item.
         $newOrders = OrderItem::where('seller_id', $seller->id)
             ->where('seller_status', 'pending')
+            // Skip items whose order no longer exists (would crash the page)
+            // or was cancelled (no longer waiting for this seller).
+            ->whereHas('order', fn ($q) => $q->where('status', '!=', 'cancelled'))
             ->with('order.buyer')
             ->latest()
             ->get()

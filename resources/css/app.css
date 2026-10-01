@@ -146,3 +146,21 @@ html.js-reveal .reveal:not(.reveal-visible) {
 @media (prefers-reduced-motion: reduce) {
     .shimmer::after { animation: none; display: none; }
 }
+
+/* Phones: iOS Safari zooms the whole page in when a form field with text
+   smaller than 16px gets focus, and doesn't zoom back out. Small-text inputs
+   (Tailwind text-xs/text-sm) are bumped to 16px below the sm breakpoint;
+   larger ones (e.g. the 2FA code box) are left alone. */
+@media (max-width: 639px) {
+    input.text-xs, input.text-sm,
+    select.text-xs, select.text-sm,
+    textarea.text-xs, textarea.text-sm {
+        font-size: 16px;
+    }
+}
+
+/* Long unbroken words (emails, long Bisaya words, addresses) wrap only when
+   they would otherwise overflow their container — so text never pushes a
+   phone layout past the screen edge. Elements using truncate/whitespace-
+   nowrap are unaffected. */
+body { overflow-wrap: break-word; }

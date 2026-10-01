@@ -192,7 +192,7 @@
             <p class="text-[10px] text-stone-400 mb-3">JPG, PNG, or PDF — max 5MB each. Kept private, visible only to admin.</p>
 
             <label class="block text-[0.75rem] font-medium text-stone-600 mb-1">Selfie (a clear photo of your face)</label>
-            <input name="selfie" type="file" accept="image/*" data-compress required
+            <input name="selfie" type="file" accept="image/*" capture="user" data-compress required
                    class="w-full text-xs text-stone-600 file:mr-3 file:py-1.5 file:px-3 file:rounded-lg file:border-0 file:text-xs file:font-semibold file:bg-orange-100 file:text-orange-700 hover:file:bg-orange-200 border {{ $errors->has('selfie') ? 'border-red-400 bg-red-50' : 'border-stone-200 bg-white' }} rounded-lg py-1.5">
             <p class="text-[10px] text-stone-400 mt-1">So admin can confirm the ID really belongs to you — not a borrowed or stolen photo.</p>
             @error('selfie') <p class="text-[10px] text-red-600 mt-1">{{ $message }}</p> @enderror

@@ -245,7 +245,7 @@
              navigation. --}}
         @if($authUser->isSeller())
             @php
-                $sellerBadge = \App\Models\OrderItem::where('seller_id', $authUser->seller->id)->where('seller_status', 'pending')->count()
+                $sellerBadge = \App\Models\OrderItem::where('seller_id', $authUser->seller->id)->where('seller_status', 'pending')->whereHas('order', fn ($q) => $q->where('status', '!=', 'cancelled'))->count()
                     + $authUser->unreadMessageCount();
             @endphp
             <nav class="lg:hidden fixed bottom-0 inset-x-0 z-40 bg-white border-t border-stone-200 shadow-[0_-4px_16px_rgba(0,0,0,0.06)]"

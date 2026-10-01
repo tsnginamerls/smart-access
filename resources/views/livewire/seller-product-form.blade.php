@@ -317,7 +317,7 @@
                                             wire:click="removeExistingImage({{ $img['id'] }})"
                                             wire:confirm="{{ __('seller.remove_photo_confirm') }}"
                                             class="absolute top-1.5 right-1.5 w-6 h-6 bg-red-500 hover:bg-red-600 text-white rounded-full
-                                                   flex items-center justify-center opacity-0 group-hover:opacity-100 transition-opacity shadow-md"
+                                                   flex items-center justify-center opacity-100 [@media(hover:hover)]:opacity-0 [@media(hover:hover)]:group-hover:opacity-100 transition-opacity shadow-md"
                                             title="{{ __('seller.remove_tooltip') }}">
                                         <svg class="w-3 h-3" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="3" d="M6 18L18 6M6 6l12 12"/></svg>
                                     </button>
@@ -345,7 +345,7 @@
                                     <button type="button"
                                             wire:click="removeImage({{ $i }})"
                                             class="absolute top-1.5 right-1.5 w-6 h-6 bg-red-500 hover:bg-red-600 text-white rounded-full
-                                                   flex items-center justify-center opacity-0 group-hover:opacity-100 transition-opacity shadow-md"
+                                                   flex items-center justify-center opacity-100 [@media(hover:hover)]:opacity-0 [@media(hover:hover)]:group-hover:opacity-100 transition-opacity shadow-md"
                                             title="{{ __('seller.remove_tooltip') }}">
                                         <svg class="w-3 h-3" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="3" d="M6 18L18 6M6 6l12 12"/></svg>
                                     </button>

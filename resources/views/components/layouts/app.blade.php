@@ -56,7 +56,7 @@
             <div class="flex items-center justify-between h-16">
 
                 {{-- Logo --}}
-                <a href="{{ route('home') }}" class="flex items-center gap-2 shrink-0">
+                <a href="{{ route('home') }}" class="flex items-center gap-2 min-w-0">
                     @if($site->logo_path)
                         <img src="{{ $site->logoUrl() }}"
                              alt="{{ $site->site_name }}"
@@ -67,7 +67,7 @@
                             <div class="w-8 h-8 bg-orange-600 rounded-lg flex items-center justify-center shrink-0">
                                 <svg class="w-5 h-5 text-white" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M16 11V7a4 4 0 00-8 0v4M5 9h14l1 12H4L5 9z"/></svg>
                             </div>
-                            <span class="text-lg font-bold text-stone-800">{{ $site->site_name }}</span>
+                            <span class="text-base sm:text-lg font-bold text-stone-800 truncate">{{ $site->site_name }}</span>
                         </div>
                     @else
                         @if(file_exists(public_path('images/logo.png')) || file_exists(public_path('images/logo.svg')))
@@ -78,7 +78,7 @@
                             <div class="w-8 h-8 bg-orange-600 rounded-lg flex items-center justify-center">
                                 <svg class="w-5 h-5 text-white" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M16 11V7a4 4 0 00-8 0v4M5 9h14l1 12H4L5 9z"/></svg>
                             </div>
-                            <span class="text-lg font-bold text-stone-800">{{ $site->site_name }}</span>
+                            <span class="text-base sm:text-lg font-bold text-stone-800 truncate">{{ $site->site_name }}</span>
                         @endif
                     @endif
                     @if($site->tagline)
@@ -87,7 +87,7 @@
                 </a>
 
                 {{-- Right Actions --}}
-                <div class="flex items-center gap-2">
+                <div class="flex items-center gap-1 sm:gap-2 shrink-0 pl-2">
                     @auth
                         {{-- Messages badge (buyers + sellers) --}}
                         @if(auth()->user()->isBuyer() || auth()->user()->isSeller())
@@ -197,10 +197,10 @@
                             </div>
                         </div>
                     @else
-                        <a href="{{ route('login') }}" class="text-sm font-medium text-stone-600 hover:text-orange-600 px-3 py-2.5 rounded-lg hover:bg-stone-100 transition-colors min-h-[44px] inline-flex items-center">
+                        <a href="{{ route('login') }}" class="text-sm font-medium text-stone-600 hover:text-orange-600 px-3 py-2.5 rounded-lg hover:bg-stone-100 transition-colors min-h-[44px] hidden sm:inline-flex items-center">
                             {{ __('nav.login') }}
                         </a>
-                        <a href="{{ route('register') }}" class="bg-orange-600 text-white rounded-xl px-5 py-2.5 font-semibold text-sm hover:bg-orange-700 active:scale-95 transition-all">
+                        <a href="{{ route('register') }}" class="bg-orange-600 text-white rounded-xl px-3.5 sm:px-5 py-2.5 font-semibold text-sm whitespace-nowrap hover:bg-orange-700 active:scale-95 transition-all">
                             {{ __('nav.register') }}
                         </a>
                     @endauth
@@ -238,6 +238,12 @@
              x-transition:leave-start="opacity-100"
              x-transition:leave-end="opacity-0 -translate-y-2"
              class="md:hidden border-t border-stone-100 bg-white px-4 py-3 space-y-1">
+            @guest
+                <a href="{{ route('login') }}" class="sm:hidden flex items-center gap-3 px-3 py-2.5 rounded-xl text-sm font-semibold text-orange-700 bg-orange-50">
+                    <svg class="w-4 h-4 shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M11 16l-4-4m0 0l4-4m-4 4h14m-5 4v1a3 3 0 01-3 3H6a3 3 0 01-3-3V7a3 3 0 013-3h7a3 3 0 013 3v1"/></svg>
+                    {{ __('nav.login') }}
+                </a>
+            @endguest
             <a href="{{ route('catalog') }}" class="flex items-center gap-3 px-3 py-2.5 rounded-xl text-sm font-medium transition-colors {{ request()->routeIs('catalog') ? 'bg-orange-50 text-orange-700 font-semibold' : 'text-stone-700 hover:bg-orange-50 hover:text-orange-700' }}">
                 <svg class="w-4 h-4 shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 6h16M4 10h16M4 14h16M4 18h16"/></svg>
                 {{ __('nav.products') }}
@@ -403,7 +409,9 @@
     {{-- Floating cart button (buyers only) — stacked directly above the FAQ
          Help widget below, same size/shadow/panel style. --}}
     @auth
-        @if(auth()->user()->isBuyer() && ! auth()->user()->isRider())
+        {{-- Not on the cart page itself: the cart is already on screen and the
+             button would cover the sticky checkout bar on phones. --}}
+        @if(auth()->user()->isBuyer() && ! auth()->user()->isRider() && ! request()->routeIs('buyer.cart'))
             <livewire:cart-badge :floating="true" />
         @endif
     @endauth
@@ -419,7 +427,7 @@
          @mouseenter="if (canHover) open = true"
          @mouseleave="if (canHover) open = false"
          @click.outside="open = false" @keydown.escape.window="open = false"
-         class="fixed bottom-24 right-5 z-40">
+         class="fixed bottom-24 right-5 z-40 {{ request()->routeIs('buyer.cart') ? 'hidden lg:block' : '' }}">
         <div x-show="open" x-cloak
              x-transition:enter="transition ease-out duration-200"
              x-transition:enter-start="opacity-0 scale-95 translate-y-4"
