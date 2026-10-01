@@ -100,13 +100,27 @@ class AdminTwoFactorDeliveryTest extends TestCase
     public function test_the_2fa_page_offers_text_me_only_when_the_admin_has_a_phone(): void
     {
         $withPhone = $this->admin(['phone' => '09171234567']);
-        $this->withSession(['pending_2fa_user_id' => $withPhone->id])->get(route('2fa.verify'))
+        $this->withSession(['pending_2fa_user_id' => $withPhone->id, 'locale' => 'en'])->get(route('2fa.verify'))
             ->assertSee('Text me (•••• 4567)')
-            ->assertSee("Didn't get a code?", false);
+            ->assertSee("Didn't get a code?");
 
         $noPhone = User::factory()->create(['role' => 'admin', 'phone' => null]);
-        $this->withSession(['pending_2fa_user_id' => $noPhone->id])->get(route('2fa.verify'))
+        $this->withSession(['pending_2fa_user_id' => $noPhone->id, 'locale' => 'en'])->get(route('2fa.verify'))
             ->assertDontSee('Text me');
+    }
+
+    public function test_the_2fa_page_is_translated_when_bisaya_is_selected(): void
+    {
+        $admin = $this->admin(['phone' => '09171234567']);
+
+        $this->withSession(['pending_2fa_user_id' => $admin->id, 'locale' => 'bsy'])->get(route('2fa.verify'))
+            ->assertSee('Kumpirmaha nga ikaw kini')
+            ->assertSee('I-text ko (•••• 4567)')
+            ->assertDontSee("Verify it's you");
+
+        $this->withSession(['pending_2fa_user_id' => $admin->id, 'locale' => 'en'])->get(route('2fa.verify'))
+            ->assertSee("Verify it's you")
+            ->assertDontSee('Kumpirmaha nga ikaw kini');
     }
 
     public function test_turning_2fa_on_is_refused_until_email_is_tested_and_backup_codes_exist(): void

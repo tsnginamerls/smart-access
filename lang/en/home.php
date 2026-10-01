@@ -3,7 +3,7 @@
 return [
     'hero_headline_1' => 'Authentic Local',
     'hero_headline_2' => 'Marketplace',
-    'hero_subtext' => 'Fresh produce, handcrafted delicacies, and woven goods — directly from the makers of Surigao del Sur.',
+    'hero_subtext' => 'Fresh produce, handcrafted delicacies, and woven goods, directly from the makers of Surigao del Sur.',
     'browse_products' => 'Browse Products',
     'view_seller_map' => 'View Seller Map',
 

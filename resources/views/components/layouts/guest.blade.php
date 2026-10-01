@@ -88,7 +88,7 @@
                 </div>
             </div>
 
-            <a href="{{ route('home') }}" class="guest-back">← Back to Smart Market</a>
+            <a href="{{ route('home') }}" class="guest-back">{{ __('nav.back_to_site') }}</a>
 
         </div>
     </div>

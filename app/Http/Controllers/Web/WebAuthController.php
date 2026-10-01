@@ -113,7 +113,7 @@ class WebAuthController extends Controller
         $user = $userId ? User::find($userId) : null;
 
         if (! $user) {
-            return redirect()->route('login')->withErrors(['code' => 'Your session expired. Please log in again.']);
+            return redirect()->route('login')->withErrors(['code' => __('auth.twofa_session_expired')]);
         }
 
         $code = trim($data['code']);
@@ -129,7 +129,7 @@ class WebAuthController extends Controller
         }
 
         if (! $verified) {
-            return back()->withErrors(['code' => 'Invalid or expired code.']);
+            return back()->withErrors(['code' => __('auth.twofa_invalid_code')]);
         }
 
         if ($usedRecovery) {
@@ -176,9 +176,11 @@ class WebAuthController extends Controller
         $redirect = redirect()->route('2fa.verify')->with('code_sent_at', now()->timestamp);
 
         return match ($channel) {
-            AdminTwoFactorService::CHANNEL_EMAIL => $redirect->with('status', 'A login code was emailed to you.'),
-            AdminTwoFactorService::CHANNEL_SMS   => $redirect->with('status', 'A login code was sent by SMS to ' . (AdminTwoFactorService::maskedPhone($user->phone) ?? 'your phone') . '.'),
-            default => $redirect->with('error', 'We couldn\'t send a login code right now. Use your recovery code or a backup code below, or try again shortly.'),
+            AdminTwoFactorService::CHANNEL_EMAIL => $redirect->with('status', __('auth.twofa_sent_email')),
+            AdminTwoFactorService::CHANNEL_SMS   => $redirect->with('status', __('auth.twofa_sent_sms', [
+                'phone' => AdminTwoFactorService::maskedPhone($user->phone) ?? __('auth.twofa_your_phone'),
+            ])),
+            default => $redirect->with('error', __('auth.twofa_send_failed')),
         };
     }
 

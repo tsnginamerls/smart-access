@@ -3,7 +3,7 @@
 return [
     'hero_headline_1' => 'Tinuod nga Lokal',
     'hero_headline_2' => 'Merkado',
-    'hero_subtext' => 'Presko, lami, ug hinimo sa kasingkasing — diretso gikan sa mga Surigaonon. Suportaha ang lokal, tilawi ang kalidad — matag palit nimo, direktang nakaayo sa among mga tighimo.',
+    'hero_subtext' => 'Presko, lami, ug hinimo sa kasingkasing, diretso gikan sa mga Surigaonon. Suportaha ang lokal ug tilawi ang kalidad. Matag palit nimo, direktang nakaayo sa among mga tighimo.',
     'browse_products' => 'I-browse ang mga Produkto',
     'view_seller_map' => 'Tan-awa ang Mapa sa mga Tigbaligya',
 
