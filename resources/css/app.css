@@ -164,3 +164,9 @@ html.js-reveal .reveal:not(.reveal-visible) {
    phone layout past the screen edge. Elements using truncate/whitespace-
    nowrap are unaffected. */
 body { overflow-wrap: break-word; }
+
+/* Scrollable areas that shouldn't show a scrollbar track (e.g. the dark
+   dashboard sidebar, where Windows' default gray bar with arrows looked out
+   of place). Content still scrolls with the wheel, trackpad, or touch. */
+.scrollbar-hidden { scrollbar-width: none; -ms-overflow-style: none; }
+.scrollbar-hidden::-webkit-scrollbar { display: none; }

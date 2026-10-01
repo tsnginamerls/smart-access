@@ -149,7 +149,7 @@
         </div>
 
         {{-- Nav links --}}
-        <nav class="flex-1 px-3 pb-4 space-y-0.5 overflow-y-auto">
+        <nav class="flex-1 px-3 pb-4 space-y-0.5 overflow-y-auto scrollbar-hidden">
             {{ $sidebar ?? '' }}
         </nav>
 
