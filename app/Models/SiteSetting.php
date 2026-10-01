@@ -12,8 +12,6 @@ class SiteSetting extends Model
         'footer_text', 'show_version', 'timezone',
         'maintenance_mode', 'maintenance_message',
         'login_max_attempts', 'login_lockout_minutes',
-        'smtp_host', 'smtp_port', 'smtp_username', 'smtp_password',
-        'smtp_from_address', 'smtp_from_name',
         'admin_2fa_enabled',
     ];
 
@@ -21,7 +19,6 @@ class SiteSetting extends Model
         'show_version'      => 'boolean',
         'maintenance_mode'  => 'boolean',
         'admin_2fa_enabled' => 'boolean',
-        'smtp_password'     => 'encrypted',
     ];
 
     private const CACHE_KEY = 'site_settings';

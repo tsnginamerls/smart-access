@@ -202,7 +202,7 @@
         <div class="p-6 space-y-5">
             <p class="text-sm text-stone-500 leading-relaxed">
                 When enabled, an Administrator must enter a one-time code emailed to their address before gaining
-                access. Requires working SMTP settings (below) to actually deliver the code.
+                access. Requires working email settings (see Email below) to actually deliver the code.
             </p>
 
             <div class="border-t border-stone-100 pt-5">
@@ -284,72 +284,48 @@
         <div class="flex-1 h-px bg-stone-200"></div>
     </div>
 
-    {{-- ====== Email / SMTP Configuration ====== --}}
+    {{-- ====== Email (read-only) ======
+         Mail settings live only in the hosting environment (MAIL_* on the
+         Render dashboard / .env). There's deliberately no in-app SMTP form:
+         a second source of SMTP settings used to override the environment
+         and silently break admin 2FA emails. --}}
     <div class="bg-white rounded-2xl border border-stone-200 shadow-sm overflow-hidden">
         <div class="flex items-center gap-3 px-6 py-4 bg-stone-50 border-b border-stone-100">
             <div class="w-8 h-8 bg-orange-100 rounded-lg flex items-center justify-center shrink-0">
                 <svg class="w-4 h-4 text-orange-600" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M3 8l7.89 5.26a2 2 0 002.22 0L21 8M5 19h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v10a2 2 0 002 2z"/></svg>
             </div>
-            <div>
-                <h3 class="text-sm font-semibold text-stone-800">Email / SMTP Configuration</h3>
-                <p class="text-xs text-stone-400">Used for admin 2FA codes and password resets. Leave blank to use the values in the .env file.</p>
+            <div class="flex-1 min-w-0">
+                <h3 class="text-sm font-semibold text-stone-800">Email (SMTP)</h3>
+                <p class="text-xs text-stone-400">Used for admin 2FA codes and password resets. Set through the MAIL_* settings on the hosting dashboard.</p>
             </div>
+            @if($mail['configured'])
+                <span class="shrink-0 text-xs font-semibold bg-green-50 text-green-700 border border-green-200 rounded-full px-3 py-1">Configured</span>
+            @else
+                <span class="shrink-0 text-xs font-semibold bg-red-50 text-red-600 border border-red-200 rounded-full px-3 py-1">Not configured</span>
+            @endif
         </div>
         <div class="p-6 space-y-4">
-            <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
-                <div>
-                    <label class="block text-sm font-medium text-stone-700 mb-1.5">SMTP Host</label>
-                    <input wire:model="smtp_host" type="text" placeholder="smtp.gmail.com"
-                           class="w-full border border-stone-300 rounded-xl px-4 py-2.5 text-sm focus:outline-none focus:ring-2 focus:ring-orange-400 focus:border-transparent">
-                    @error('smtp_host')<p class="text-red-500 text-xs mt-1">{{ $message }}</p>@enderror
+            <dl class="grid grid-cols-1 sm:grid-cols-2 gap-3 text-sm">
+                <div class="bg-stone-50 rounded-xl px-4 py-3">
+                    <dt class="text-xs text-stone-400">SMTP server</dt>
+                    <dd class="font-medium text-stone-800 break-all">{{ $mail['host'] ?: '—' }}{{ $mail['port'] ? ':' . $mail['port'] : '' }}</dd>
                 </div>
-                <div>
-                    <label class="block text-sm font-medium text-stone-700 mb-1.5">Port</label>
-                    <input wire:model="smtp_port" type="number" placeholder="587"
-                           class="w-full border border-stone-300 rounded-xl px-4 py-2.5 text-sm focus:outline-none focus:ring-2 focus:ring-orange-400 focus:border-transparent">
-                    @error('smtp_port')<p class="text-red-500 text-xs mt-1">{{ $message }}</p>@enderror
+                <div class="bg-stone-50 rounded-xl px-4 py-3">
+                    <dt class="text-xs text-stone-400">Sends from</dt>
+                    <dd class="font-medium text-stone-800 break-all">{{ $mail['from'] ?: '—' }}</dd>
                 </div>
-                <div>
-                    <label class="block text-sm font-medium text-stone-700 mb-1.5">Username (Email)</label>
-                    {{-- autocomplete="off" (+ new-password below) stops the browser from
-                         treating this text-field-then-password-field pair as a login form
-                         and autofilling a saved credential (e.g. a demo account's password)
-                         into these unrelated SMTP config fields. --}}
-                    <input wire:model="smtp_username" type="text" placeholder="you@gmail.com" autocomplete="off"
-                           class="w-full border border-stone-300 rounded-xl px-4 py-2.5 text-sm focus:outline-none focus:ring-2 focus:ring-orange-400 focus:border-transparent">
-                    @error('smtp_username')<p class="text-red-500 text-xs mt-1">{{ $message }}</p>@enderror
+                <div class="bg-stone-50 rounded-xl px-4 py-3 sm:col-span-2">
+                    <dt class="text-xs text-stone-400">Admin login codes go to</dt>
+                    <dd class="font-medium text-stone-800 break-all">{{ $mail['codes_to'] ?: '—' }}</dd>
                 </div>
-                <div>
-                    <label class="block text-sm font-medium text-stone-700 mb-1.5">Password / App Password</label>
-                    <input wire:model="smtp_password" type="password" placeholder="Leave blank to keep current password" autocomplete="new-password"
-                           class="w-full border border-stone-300 rounded-xl px-4 py-2.5 text-sm focus:outline-none focus:ring-2 focus:ring-orange-400 focus:border-transparent">
-                    @error('smtp_password')<p class="text-red-500 text-xs mt-1">{{ $message }}</p>@enderror
-                </div>
-                <div>
-                    <label class="block text-sm font-medium text-stone-700 mb-1.5">From Address</label>
-                    <input wire:model="smtp_from_address" type="email" placeholder="no-reply@smartmarket.ph"
-                           class="w-full border border-stone-300 rounded-xl px-4 py-2.5 text-sm focus:outline-none focus:ring-2 focus:ring-orange-400 focus:border-transparent">
-                    @error('smtp_from_address')<p class="text-red-500 text-xs mt-1">{{ $message }}</p>@enderror
-                </div>
-                <div>
-                    <label class="block text-sm font-medium text-stone-700 mb-1.5">From Name</label>
-                    <input wire:model="smtp_from_name" type="text" placeholder="Smart Market"
-                           class="w-full border border-stone-300 rounded-xl px-4 py-2.5 text-sm focus:outline-none focus:ring-2 focus:ring-orange-400 focus:border-transparent">
-                    @error('smtp_from_name')<p class="text-red-500 text-xs mt-1">{{ $message }}</p>@enderror
-                </div>
-            </div>
+            </dl>
             <div class="flex flex-wrap items-center gap-3">
-                <button wire:click="saveSmtp" wire:loading.attr="disabled" wire:target="saveSmtp"
-                        class="bg-orange-600 text-white rounded-xl px-6 py-2.5 font-semibold text-sm hover:bg-orange-700 active:scale-95 transition-all disabled:opacity-60">
-                    <span wire:loading.remove wire:target="saveSmtp">Save SMTP Settings</span>
-                    <span wire:loading wire:target="saveSmtp">Saving…</span>
-                </button>
                 <button wire:click="sendTestEmail" wire:loading.attr="disabled" wire:target="sendTestEmail"
-                        class="text-sm px-4 py-2.5 border border-stone-300 rounded-xl hover:bg-stone-50 font-medium transition-colors">
+                        class="bg-orange-600 text-white rounded-xl px-6 py-2.5 font-semibold text-sm hover:bg-orange-700 active:scale-95 transition-all disabled:opacity-60">
                     <span wire:loading.remove wire:target="sendTestEmail">Send Test Email</span>
                     <span wire:loading wire:target="sendTestEmail">Sending…</span>
                 </button>
-                <span class="text-xs text-stone-400">Sends a test message to your own admin email address.</span>
+                <span class="text-xs text-stone-400">Sends a test message to the inbox that receives admin login codes.</span>
             </div>
         </div>
     </div>

@@ -55,7 +55,7 @@ class OtpService
     /**
      * Email counterpart to send() — used by the forgot-password flow when a
      * user enters their email instead of a phone number. Delivered via
-     * whatever SMTP mailer is configured (Brevo, etc.), not Semaphore.
+     * the SMTP mailer configured in MAIL_* (Gmail), not Semaphore.
      *
      * @return array{code: string, delivered: bool}
      */

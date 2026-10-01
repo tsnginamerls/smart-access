@@ -37,14 +37,6 @@ class AdminSettings extends Component
     public int $login_max_attempts = 5;
     public int $login_lockout_minutes = 15;
 
-    // Email / SMTP
-    public string $smtp_host = '';
-    public ?int $smtp_port = 587;
-    public string $smtp_username = '';
-    public string $smtp_password = ''; // write-only: blank means "keep current"
-    public string $smtp_from_address = '';
-    public string $smtp_from_name = '';
-
     // Admin 2FA
     public bool $admin_2fa_enabled = false;
     public int $backupCodesRemaining = 0;
@@ -70,12 +62,6 @@ class AdminSettings extends Component
 
         $this->login_max_attempts = $settings->login_max_attempts ?: 5;
         $this->login_lockout_minutes = $settings->login_lockout_minutes ?: 15;
-
-        $this->smtp_host = $settings->smtp_host ?? '';
-        $this->smtp_port = $settings->smtp_port ?: 587;
-        $this->smtp_username = $settings->smtp_username ?? '';
-        $this->smtp_from_address = $settings->smtp_from_address ?? '';
-        $this->smtp_from_name = $settings->smtp_from_name ?? '';
 
         $this->admin_2fa_enabled = $settings->admin_2fa_enabled;
         $this->backupCodesRemaining = app(AdminTwoFactorService::class)->remainingBackupCodes(Auth::user());
@@ -182,59 +168,29 @@ class AdminSettings extends Component
         $this->dispatch('toast', message: 'Login limits saved.', type: 'success');
     }
 
-    public function saveSmtp(): void
-    {
-        $this->validate([
-            'smtp_host'         => 'nullable|string|max:255',
-            'smtp_port'         => 'nullable|integer|min:1|max:65535',
-            'smtp_username'     => 'nullable|string|max:255',
-            'smtp_password'     => 'nullable|string|max:255',
-            'smtp_from_address' => 'nullable|email|max:255',
-            'smtp_from_name'    => 'nullable|string|max:255',
-        ]);
-
-        $settings = SiteSetting::current();
-
-        $payload = [
-            'smtp_host'         => $this->smtp_host ?: null,
-            'smtp_port'         => $this->smtp_port ?: null,
-            'smtp_username'     => $this->smtp_username ?: null,
-            'smtp_from_address' => $this->smtp_from_address ?: null,
-            'smtp_from_name'    => $this->smtp_from_name ?: null,
-        ];
-
-        // Blank password field means "keep the current one" — never overwrite
-        // a saved password with an empty string just because the admin
-        // didn't retype it.
-        if ($this->smtp_password !== '') {
-            $payload['smtp_password'] = $this->smtp_password;
-        }
-
-        $settings->update($payload);
-        $this->smtp_password = '';
-
-        AuditService::log('settings.updated', 'Admin updated SMTP settings.');
-        $this->dispatch('toast', message: 'SMTP settings saved.', type: 'success');
-    }
-
+    /**
+     * Email always goes through the SMTP settings in the hosting environment
+     * (MAIL_* in the Render dashboard / .env) — there's no in-app SMTP form,
+     * so nothing here can override or conflict with them. The test goes to
+     * the same inbox that receives admin 2FA codes.
+     */
     public function sendTestEmail(): void
     {
-        $to = Auth::user()->email;
+        $to = AdminTwoFactorService::deliveryAddress(Auth::user());
 
         if (! $to) {
-            $this->dispatch('toast', message: 'Your admin account has no email address on file.', type: 'error');
+            $this->dispatch('toast', message: 'No email address is set to receive admin codes.', type: 'error');
             return;
         }
 
         try {
-            \App\Services\SystemConfigService::apply();
             Mail::to($to)->send(new SmtpTestMail());
 
             AuditService::log('settings.smtp_test', "Admin sent a test email to {$to}.");
             $this->dispatch('toast', message: "Test email sent to {$to}.", type: 'success');
         } catch (\Throwable $e) {
             AuditService::log('settings.smtp_test', 'SMTP test email failed: ' . $e->getMessage());
-            $this->dispatch('toast', message: 'Could not send test email — check your SMTP settings.', type: 'error');
+            $this->dispatch('toast', message: 'Could not send test email — check the MAIL_* settings on the hosting dashboard.', type: 'error');
         }
     }
 
@@ -268,6 +224,14 @@ class AdminSettings extends Component
     {
         return view('livewire.admin-settings', [
             'timezones' => \DateTimeZone::listIdentifiers(),
+            // Read-only view of the active mail settings (never the password).
+            'mail' => [
+                'host'       => config('mail.mailers.smtp.host'),
+                'port'       => config('mail.mailers.smtp.port'),
+                'from'       => config('mail.from.address'),
+                'configured' => filled(config('mail.mailers.smtp.username')) && filled(config('mail.mailers.smtp.password')),
+                'codes_to'   => AdminTwoFactorService::deliveryAddress(Auth::user()),
+            ],
         ]);
     }
 }

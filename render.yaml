@@ -103,9 +103,9 @@ services:
       - key: CRON_SECRET
         sync: false
 
-      # Mail (Gmail SMTP) — powers admin-2FA and password-reset codes. Switched
-      # from Brevo, whose SMTP key failed live twice with "535 Authentication
-      # failed". Gmail needs an App Password (Google Account → Security →
+      # Mail (Gmail SMTP) — powers admin-2FA and password-reset codes. These
+      # MAIL_* settings are the ONLY mail configuration; there's no in-app SMTP
+      # form to override them. Gmail needs an App Password (Google Account → Security →
       # 2-Step Verification → App passwords), NOT the normal Gmail password,
       # and MAIL_FROM_ADDRESS must be the same Gmail address as MAIL_USERNAME.
       - key: MAIL_MAILER

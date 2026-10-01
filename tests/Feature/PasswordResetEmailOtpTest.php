@@ -13,7 +13,7 @@ use Tests\TestCase;
 /**
  * Forgot-password previously only accepted a phone number and sent the code
  * via Semaphore SMS. It now also accepts an email address and sends the code
- * via SMTP (Brevo in production) — this is the email side of that flow.
+ * via SMTP (Gmail in production) — this is the email side of that flow.
  * OtpCode rows are shared between both channels (nullable phone/email, never
  * both set on the same row — see the 2026_09_26 migration).
  */

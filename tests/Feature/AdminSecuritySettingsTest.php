@@ -84,29 +84,19 @@ class AdminSecuritySettingsTest extends TestCase
     }
 
     /**
-     * Regression: a stray .env value of MAIL_SCHEME=tls made every real SMTP
-     * send fail outright ("the tls scheme is not supported") because Symfony
-     * Mailer only accepts "smtp" or "smtps" as a transport scheme, never the
-     * literal word "tls". Admin-configured SMTP must set a valid scheme
-     * itself and never depend on whatever .env happens to have.
+     * Regression: an in-app SMTP form used to override the environment's
+     * MAIL_* settings (old Brevo details kept replacing the working Gmail
+     * ones). Mail settings must come only from the environment now.
      */
-    public function test_system_config_service_sets_a_valid_scheme_for_port_587(): void
+    public function test_system_config_service_never_touches_the_mail_settings(): void
     {
-        config(['mail.mailers.smtp.scheme' => 'tls']); // simulate the bad .env value
-        SiteSetting::current()->update(['smtp_host' => 'smtp.gmail.com', 'smtp_port' => 587]);
+        config(['mail.mailers.smtp.host' => 'smtp.gmail.com', 'mail.mailers.smtp.username' => 'me@gmail.com']);
 
         SystemConfigService::apply();
 
-        $this->assertSame('smtp', config('mail.mailers.smtp.scheme'));
-    }
-
-    public function test_system_config_service_sets_smtps_for_port_465(): void
-    {
-        SiteSetting::current()->update(['smtp_host' => 'smtp.gmail.com', 'smtp_port' => 465]);
-
-        SystemConfigService::apply();
-
-        $this->assertSame('smtps', config('mail.mailers.smtp.scheme'));
+        $this->assertSame('smtp.gmail.com', config('mail.mailers.smtp.host'));
+        $this->assertSame('me@gmail.com', config('mail.mailers.smtp.username'));
+        $this->assertFalse(\Illuminate\Support\Facades\Schema::hasColumn('site_settings', 'smtp_host'));
     }
 
     // ---- Login lockout ----
@@ -183,46 +173,27 @@ class AdminSecuritySettingsTest extends TestCase
         $response->assertOk();
     }
 
-    // ---- SMTP settings ----
+    // ---- Email (read-only; settings come from the environment) ----
 
-    public function test_admin_can_save_smtp_settings(): void
+    public function test_the_settings_page_shows_the_mail_server_but_never_the_password(): void
     {
+        config([
+            'mail.mailers.smtp.host' => 'smtp.gmail.com',
+            'mail.mailers.smtp.username' => 'me@gmail.com',
+            'mail.mailers.smtp.password' => 'super-secret-app-password',
+        ]);
         $admin = User::factory()->create(['role' => 'admin']);
 
         Livewire::actingAs($admin)
             ->test(AdminSettings::class)
-            ->set('smtp_host', 'smtp.gmail.com')
-            ->set('smtp_port', 587)
-            ->set('smtp_username', 'me@gmail.com')
-            ->set('smtp_password', 'app-password-123')
-            ->set('smtp_from_address', 'no-reply@smartmarket.ph')
-            ->set('smtp_from_name', 'Smart Market')
-            ->call('saveSmtp');
-
-        $settings = SiteSetting::current();
-        $this->assertSame('smtp.gmail.com', $settings->smtp_host);
-        $this->assertSame(587, $settings->smtp_port);
-        $this->assertSame('app-password-123', $settings->smtp_password);
-    }
-
-    public function test_leaving_the_smtp_password_blank_keeps_the_existing_one(): void
-    {
-        SiteSetting::current()->update(['smtp_host' => 'smtp.gmail.com', 'smtp_password' => 'original-password']);
-        $admin = User::factory()->create(['role' => 'admin']);
-
-        Livewire::actingAs($admin)
-            ->test(AdminSettings::class)
-            ->set('smtp_host', 'smtp.gmail.com')
-            ->set('smtp_password', '') // untouched
-            ->call('saveSmtp');
-
-        $this->assertSame('original-password', SiteSetting::current()->smtp_password);
+            ->assertSee('smtp.gmail.com')
+            ->assertSee('Configured')
+            ->assertDontSee('super-secret-app-password');
     }
 
     public function test_sending_a_test_email_uses_the_admins_own_address(): void
     {
         Mail::fake();
-        SiteSetting::current()->update(['smtp_host' => 'smtp.gmail.com']);
         $admin = User::factory()->create(['role' => 'admin', 'email' => 'admin@example.com']);
 
         Livewire::actingAs($admin)
@@ -230,6 +201,19 @@ class AdminSecuritySettingsTest extends TestCase
             ->call('sendTestEmail');
 
         Mail::assertSent(SmtpTestMail::class, fn ($mail) => $mail->hasTo('admin@example.com'));
+    }
+
+    public function test_the_test_email_goes_to_admin_2fa_email_when_it_is_set(): void
+    {
+        Mail::fake();
+        config(['services.admin_2fa.email' => 'real-inbox@example.com']);
+        $admin = User::factory()->create(['role' => 'admin', 'email' => 'admin@smartmarket.ph']);
+
+        Livewire::actingAs($admin)
+            ->test(AdminSettings::class)
+            ->call('sendTestEmail');
+
+        Mail::assertSent(SmtpTestMail::class, fn ($mail) => $mail->hasTo('real-inbox@example.com'));
     }
 
     // ---- Admin 2FA ----
@@ -275,24 +259,23 @@ class AdminSecuritySettingsTest extends TestCase
         $this->assertAuthenticatedAs($admin);
     }
 
-    public function test_the_2fa_email_falls_back_to_the_environment_smtp_when_the_saved_one_fails(): void
+    public function test_a_failed_2fa_email_shows_an_honest_error_and_logs_the_smtp_server(): void
     {
-        // Active mailer = SMTP details "saved in Admin → Settings" that can't
-        // connect; smtp_env = the environment's mailer (array transport here).
+        // An SMTP server that can't be reached.
         config([
             'mail.default' => 'smtp',
             'mail.mailers.smtp' => ['transport' => 'smtp', 'host' => '127.0.0.1', 'port' => 1, 'timeout' => 2],
-            'mail.mailers.smtp_env' => ['transport' => 'array', 'host' => 'env-smtp.test'],
         ]);
+        \Illuminate\Support\Facades\Log::spy();
         SiteSetting::current()->update(['admin_2fa_enabled' => true]);
         $admin = User::factory()->create(['role' => 'admin', 'password' => bcrypt('password')]);
 
         $response = $this->post(route('login.post'), ['login' => $admin->email, 'password' => 'password']);
 
         $response->assertRedirect(route('2fa.verify'));
-        $response->assertSessionHas('status');
-        $sent = app('mail.manager')->mailer('smtp_env')->getSymfonyTransport()->messages();
-        $this->assertCount(1, $sent);
+        $response->assertSessionHas('error');
+        \Illuminate\Support\Facades\Log::shouldHaveReceived('error')
+            ->withArgs(fn ($message) => str_contains($message, 'Admin 2FA email') && str_contains($message, '127.0.0.1'));
     }
 
     public function test_the_admin_recovery_code_completes_2fa_login(): void
