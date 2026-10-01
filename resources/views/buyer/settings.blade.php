@@ -29,6 +29,7 @@
     ];
 
     $idStatus = $user->id_verification_status;
+    $followingCount = $user->followedSellers()->count();
 @endphp
 
 <x-layouts.app :title="__('buyer.nav_profile')">
@@ -50,6 +51,12 @@
                 <div class="min-w-0 flex-1">
                     <h1 class="text-lg sm:text-xl font-bold leading-tight truncate">{{ $user->name }}</h1>
                     <p class="text-sm text-orange-100 truncate">{{ $user->email ?: $user->phone }}</p>
+                    {{-- Following count (buyers follow sellers; only sellers can be followed,
+                         so there's no buyer "Followers" count). Jumps to the Following card. --}}
+                    <a href="#following" class="mt-1 inline-flex items-baseline gap-1 text-sm hover:underline underline-offset-2">
+                        <span class="font-bold">{{ $followingCount }}</span>
+                        <span class="text-orange-100">{{ __('buyer.profile_following') }}</span>
+                    </a>
                     <div class="mt-2 flex flex-wrap items-center gap-2">
                         @if($idStatus === 'verified')
                             <span class="inline-flex items-center gap-1 text-[11px] font-semibold bg-white text-green-700 rounded-full px-2.5 py-0.5">{{ __('buyer.settings_id_verified') }}</span>
@@ -121,7 +128,9 @@
             <livewire:buyer-profile-form />
         </div>
 
-        <livewire:buyer-followed-sellers />
+        <div id="following" class="scroll-mt-24">
+            <livewire:buyer-followed-sellers />
+        </div>
 
         {{-- Logout --}}
         <form method="POST" action="{{ route('logout') }}">

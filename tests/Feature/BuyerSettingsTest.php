@@ -168,6 +168,25 @@ class BuyerSettingsTest extends TestCase
         $response->assertSee(__('buyer.profile_logout'));
     }
 
+    public function test_the_profile_header_shows_the_following_count_linked_to_the_list(): void
+    {
+        $buyer = User::factory()->create(['role' => 'buyer']);
+        foreach (['Shop A', 'Shop B'] as $name) {
+            $seller = \App\Models\Seller::create([
+                'user_id' => User::factory()->create(['role' => 'seller'])->id,
+                'business_name' => $name,
+            ]);
+            $buyer->followedSellers()->attach($seller->id);
+        }
+
+        $response = $this->withSession(['locale' => 'en'])->actingAs($buyer)->get(route('buyer.settings'));
+
+        $response->assertOk();
+        $response->assertSeeInOrder(['>2<', 'Following'], false);
+        $response->assertSee('href="#following"', false);
+        $response->assertSee('id="following"', false);
+    }
+
     public function test_the_orders_list_opens_pre_filtered_from_the_url(): void
     {
         $buyer = User::factory()->create(['role' => 'buyer']);

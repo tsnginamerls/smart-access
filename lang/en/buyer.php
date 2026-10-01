@@ -159,6 +159,7 @@ return [
     'profile_harvest' => 'Harvest Calendar',
     'profile_map' => 'Seller Map',
     'profile_member_since' => 'Member since :date',
+    'profile_following' => 'Following',
 
     // ── Settings (My Profile → gear icon) ──
     'settings_page_title' => 'Settings',

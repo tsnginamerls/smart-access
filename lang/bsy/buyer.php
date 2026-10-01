@@ -159,6 +159,7 @@ return [
     'profile_harvest' => 'Kalendaryo sa Ani',
     'profile_map' => 'Mapa sa Tigbaligya',
     'profile_member_since' => 'Miyembro sukad :date',
+    'profile_following' => 'Gi-follow',
 
     // ── Settings (My Profile → gear icon) ──
     'settings_page_title' => 'Mga Setting',
