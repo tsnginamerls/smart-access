@@ -165,7 +165,7 @@ class RiderDashboard extends Component
 
         $buyer = $order->buyer;
         if ($buyer?->phone) {
-            app(SmsService::class)->send(
+            app(SmsService::class)->sendLater(
                 $buyer->phone,
                 "Your Smart Market order #{$order->order_number} could not be delivered ({$this->failReason}). The seller will contact you to reschedule."
             );
@@ -218,7 +218,7 @@ class RiderDashboard extends Component
             'delivered'        => "Your Smart Market order #{$order->order_number} has been delivered. Thank you for shopping with us!",
         ];
         if (isset($messages[$stage])) {
-            app(SmsService::class)->send($buyer->phone, $messages[$stage]);
+            app(SmsService::class)->sendLater($buyer->phone, $messages[$stage]);
         }
     }
 

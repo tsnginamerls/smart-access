@@ -87,7 +87,7 @@ class SellerOrderFulfillmentService
                 $msg = "Smart Market: Your order {$order->order_number} is READY for pickup. "
                      . "Your pickup OTP is: {$otp}. Show this to the seller to confirm delivery. "
                      . "Valid for 24 hours.";
-                app(SmsService::class)->send($buyer->phone, $msg);
+                app(SmsService::class)->sendLater($buyer->phone, $msg);
             }
 
             AuditService::log(

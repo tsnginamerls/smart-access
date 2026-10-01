@@ -64,7 +64,7 @@ class SellerOrderController extends Controller
 
                 $buyer = $order->buyer;
                 if ($buyer?->phone) {
-                    $this->sms->send(
+                    $this->sms->sendLater(
                         $buyer->phone,
                         "Smart Market: Your order {$order->order_number} is READY for pickup. "
                         . "Your pickup OTP is: {$otp}. Show this to the seller to confirm delivery. "
@@ -88,7 +88,7 @@ class SellerOrderController extends Controller
                 'confirmed' => "Magandang balita! Ang iyong order #{$order->order_number} ay kinumpirma na ng seller. Ihahanda namin ito para sa inyong.",
             ];
             if (isset($statusMessages[$data['seller_status']])) {
-                $this->sms->send($buyer->phone, $statusMessages[$data['seller_status']]);
+                $this->sms->sendLater($buyer->phone, $statusMessages[$data['seller_status']]);
             }
         }
 

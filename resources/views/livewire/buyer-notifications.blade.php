@@ -1,4 +1,4 @@
-<div wire:poll.10000ms class="divide-y divide-stone-100">
+<div wire:poll.15s.visible class="divide-y divide-stone-100">
     @forelse($items as $row)
         @if($row['type'] === 'message')
             @php

@@ -1,4 +1,4 @@
-<div @if(!in_array($order->status, ['completed','cancelled'])) wire:poll.10s="refresh" @endif
+<div @if(!in_array($order->status, ['completed','cancelled'])) wire:poll.15s.visible="refresh" @endif
      x-data="{
     cancelling: false,
     confirmCancel: false,

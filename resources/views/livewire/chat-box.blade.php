@@ -1,5 +1,5 @@
 <div class="flex flex-col h-full"
-     wire:poll.3000ms="loadMessages"
+     wire:poll.5s.visible="loadMessages"
      x-on:message-sent.window="scrollToBottom()"
      x-init="scrollToBottom()">
 

@@ -1,4 +1,4 @@
-<div wire:poll.5000ms class="divide-y divide-stone-100">
+<div wire:poll.15s.visible class="divide-y divide-stone-100">
     @forelse($conversations as $conv)
         @php
             $other    = $conv->otherParty(auth()->user());

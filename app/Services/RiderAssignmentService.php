@@ -89,7 +89,7 @@ class RiderAssignmentService
 
         $buyer = $order->buyer;
         if ($buyer?->phone) {
-            app(SmsService::class)->send(
+            app(SmsService::class)->sendLater(
                 $buyer->phone,
                 "Your Smart Market order #{$order->order_number} is ready and has been assigned to a rider for delivery."
             );

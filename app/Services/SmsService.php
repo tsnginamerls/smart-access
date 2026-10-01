@@ -37,6 +37,17 @@ class SmsService
         }
     }
 
+    /**
+     * Sends after the HTTP response has gone out (Laravel's defer()), so the
+     * user's page doesn't wait on the SMS gateway — use for notifications
+     * (order and delivery updates, approvals). Login codes must keep using
+     * send(), so the user gets an honest delivered/failed answer.
+     */
+    public function sendLater(string $phone, string $message): void
+    {
+        \Illuminate\Support\defer(fn () => $this->send($phone, $message));
+    }
+
     private function normalizePhone(string $phone): string
     {
         $phone = preg_replace('/\D/', '', $phone);

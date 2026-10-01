@@ -60,7 +60,7 @@ class OrderController extends Controller
 
         // Notify buyer
         if ($request->user()->phone) {
-            $this->sms->send(
+            $this->sms->sendLater(
                 $request->user()->phone,
                 "Ang iyong order #{$order->order_number} ay nakansela na. Ang stock ay na-restore. — SmartMarket"
             );
@@ -129,7 +129,7 @@ class OrderController extends Controller
                 if ($product->stock <= 5 && $product->stock > 0) {
                     $sellerPhone = $product->seller->user->phone;
                     if ($sellerPhone) {
-                        app(\App\Services\SmsService::class)->send(
+                        app(\App\Services\SmsService::class)->sendLater(
                             $sellerPhone,
                             "⚠️ Low stock: {$product->name_en} only has {$product->stock} unit(s) left. Restock soon! — SmartMarket"
                         );
@@ -149,13 +149,13 @@ class OrderController extends Controller
 
         // Notify each seller
         foreach ($order['sellerPhones'] as $phone) {
-            $this->sms->send($phone, "Bagong order #{$order['order']->order_number}. Bisita ang Smart Market para makita ang detalye.");
+            $this->sms->sendLater($phone, "Bagong order #{$order['order']->order_number}. Bisita ang Smart Market para makita ang detalye.");
         }
 
         // Confirm to buyer
         $buyer = $request->user();
         if ($buyer->phone) {
-            $this->sms->send(
+            $this->sms->sendLater(
                 $buyer->phone,
                 "Salamat sa iyong order! Order #{$order['order']->order_number} natanggap na. " .
                 "Halaga: ₱" . number_format($order['order']->total, 2) . ". Abisuhan ka namin kapag handa na. — SmartMarket"

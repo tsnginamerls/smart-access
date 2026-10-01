@@ -60,7 +60,7 @@ class AdminSellersEnhancementsTest extends TestCase
         $seller = $this->makeSeller();
 
         $this->mock(SmsService::class, function ($mock) use ($seller) {
-            $mock->shouldReceive('send')
+            $mock->shouldReceive('sendLater')
                 ->once()
                 ->with($seller->user->phone, \Mockery::pattern('/approved/i'))
                 ->andReturn(true);
@@ -75,7 +75,7 @@ class AdminSellersEnhancementsTest extends TestCase
         $seller = $this->makeSeller();
 
         $this->mock(SmsService::class, function ($mock) use ($seller) {
-            $mock->shouldReceive('send')
+            $mock->shouldReceive('sendLater')
                 ->once()
                 ->with($seller->user->phone, \Mockery::pattern('/Blurry ID photo/'))
                 ->andReturn(true);
@@ -94,7 +94,7 @@ class AdminSellersEnhancementsTest extends TestCase
         $seller = $this->makeSeller(['lgu_verified' => true, 'verified_at' => now(), 'verified_by' => $admin->id]);
 
         $this->mock(SmsService::class, function ($mock) use ($seller) {
-            $mock->shouldReceive('send')
+            $mock->shouldReceive('sendLater')
                 ->once()
                 ->with($seller->user->phone, \Mockery::pattern('/revoked/i'))
                 ->andReturn(true);
@@ -109,7 +109,7 @@ class AdminSellersEnhancementsTest extends TestCase
         $seller = $this->makeSeller([], ['phone' => null]);
 
         $this->mock(SmsService::class, function ($mock) {
-            $mock->shouldNotReceive('send');
+            $mock->shouldNotReceive('sendLater');
         });
 
         Livewire::actingAs($admin)->test(AdminSellers::class)->call('verify', $seller->id);
@@ -128,7 +128,7 @@ class AdminSellersEnhancementsTest extends TestCase
         $incomplete = $this->makeSeller();
 
         $this->mock(SmsService::class, function ($mock) {
-            $mock->shouldReceive('send')->once()->andReturn(true);
+            $mock->shouldReceive('sendLater')->once()->andReturn(true);
         });
 
         Livewire::actingAs($admin)

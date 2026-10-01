@@ -94,7 +94,7 @@ class SellerOrdersGroupingTest extends TestCase
 
     public function test_marking_a_group_ready_marks_every_line_ready_and_sends_one_otp(): void
     {
-        $this->mock(SmsService::class)->shouldReceive('send')->once()->andReturn(true);
+        $this->mock(SmsService::class)->shouldReceive('sendLater')->once()->andReturn(true);
 
         [$sellerUser, $seller, $productA, $productB] = $this->makeSellerAndProducts();
         $buyer = User::factory()->create(['role' => 'buyer', 'phone' => '09171234567']);
