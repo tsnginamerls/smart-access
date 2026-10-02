@@ -238,4 +238,9 @@ return [
     'twofa_session_expired' => 'Your session expired. Please log in again.',
     'reset_email_failed' => 'Could not send the reset email right now. Please try again in a moment.',
     'reset_sms_failed' => 'Could not send the OTP text right now. Please try again in a moment.',
+    'reset_no_account' => 'No account found with that phone number or email.',
+    'reset_session_expired' => 'Your reset session expired. Please request a new code.',
+    'reset_invalid_code' => 'Invalid or expired code. Check the newest message and try again.',
+    'reset_success' => 'Password reset successfully. You can now log in with your new password.',
+    'reset_code_sent_sms_fallback' => 'We couldn\'t email the code, so we sent it by SMS to :phone.',
 ];

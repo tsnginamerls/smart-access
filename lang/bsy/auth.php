@@ -238,4 +238,9 @@ return [
     'twofa_session_expired' => 'Na-expire na ang imong session. Palihug pag-login pag-usab.',
     'reset_email_failed' => 'Dili mapadala ang reset email karon. Palihug sulayi pag-usab sa makadiyot.',
     'reset_sms_failed' => 'Dili mapadala ang OTP text karon. Palihug sulayi pag-usab sa makadiyot.',
+    'reset_no_account' => 'Walay account nga nakit-an gamit kana nga numero o email.',
+    'reset_session_expired' => 'Na-expire na ang imong reset session. Palihug pangayo og bag-ong code.',
+    'reset_invalid_code' => 'Sayop o expired na ang code. Susiha ang pinakabag-o nga mensahe ug sulayi pag-usab.',
+    'reset_success' => 'Malampuson nga na-reset ang password. Pwede na ka mag-login gamit ang bag-ong password.',
+    'reset_code_sent_sms_fallback' => 'Dili ma-email ang code, busa gipadala namo kini pinaagi sa SMS sa :phone.',
 ];
