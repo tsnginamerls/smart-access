@@ -228,10 +228,13 @@
 
                     </div>
 
-                    @if(auth()->user()?->isRider())
-                        {{-- Rider accounts are delivery-only (NotRiderMiddleware) --}}
-                        <div class="bg-stone-50 border border-stone-200 rounded-xl px-4 py-3 text-sm text-stone-600">
-                            {{ __('delivery.rider_cannot_order') }}
+                    @if(auth()->check() && ! auth()->user()->canShop())
+                        {{-- Only buyer accounts shop; admins, sellers and riders see why
+                             instead of buttons (User::canShop()). Guests still see the
+                             buttons, which send them to log in. --}}
+                        <div class="flex items-start gap-2.5 bg-stone-50 border border-stone-200 rounded-xl px-4 py-3 text-sm text-stone-600">
+                            <svg class="w-4 h-4 mt-0.5 shrink-0 text-stone-400" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13 16h-1v-4h-1m1-4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z"/></svg>
+                            <span>{{ auth()->user()->cannotShopMessage() }}</span>
                         </div>
                     @else
                     <div class="flex flex-col sm:flex-row gap-3">

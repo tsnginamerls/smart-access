@@ -94,9 +94,10 @@ class ProductDetail extends Component
             return;
         }
 
-        // Rider accounts are delivery-only — see NotRiderMiddleware.
-        if (Auth::user()->isRider()) {
-            $this->dispatch('toast', message: __('delivery.rider_cannot_order'), type: 'error');
+        // Only buyer accounts shop — admins, sellers and riders use a
+        // separate buyer account (User::canShop()).
+        if (! Auth::user()->canShop()) {
+            $this->dispatch('toast', message: Auth::user()->cannotShopMessage(), type: 'error');
             return;
         }
 
@@ -161,13 +162,10 @@ class ProductDetail extends Component
             return;
         }
 
-        if (! Auth::user()->isBuyer()) {
-            $this->dispatch('toast', message: 'Only buyer accounts can check out.', type: 'error');
-            return;
-        }
-
-        if (Auth::user()->isRider()) {
-            $this->dispatch('toast', message: __('delivery.rider_cannot_order'), type: 'error');
+        // Only buyer accounts shop — admins, sellers and riders use a
+        // separate buyer account (User::canShop()).
+        if (! Auth::user()->canShop()) {
+            $this->dispatch('toast', message: Auth::user()->cannotShopMessage(), type: 'error');
             return;
         }
 

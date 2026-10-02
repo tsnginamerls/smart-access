@@ -162,7 +162,7 @@
                                     @elseif($product->stock === 0)
                                         <span class="text-[10px] bg-stone-100 text-stone-500 px-1.5 py-0.5 rounded-full">{{ __('product_grid.badge_sold_out') }}</span>
                                     @endif
-                                    @if($product->variants_count === 0 && $product->stock > 0 && ! auth()->user()?->isRider())
+                                    @if($product->variants_count === 0 && $product->stock > 0 && (auth()->guest() || auth()->user()->canShop()))
                                         <button type="button"
                                                 wire:click.prevent.stop="quickAdd({{ $product->id }})"
                                                 onclick="window.flyToCart && window.flyToCart(this)"

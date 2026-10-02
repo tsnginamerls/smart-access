@@ -191,4 +191,5 @@ return [
     'settings_following_empty' => "You're not following any sellers yet. Visit a seller's profile to follow them.",
     'settings_unfollow_button' => 'Unfollow',
     'settings_unfollow_confirm' => 'Unfollow :seller?',
+    'buyer_account_required' => 'Only buyer accounts can add to cart or buy. To shop, please log in with a buyer account.',
 ];

@@ -38,8 +38,8 @@ Route::middleware('auth:sanctum')->group(function () {
     Route::post('auth/logout', [AuthController::class, 'logout']);
     Route::get('auth/me', [AuthController::class, 'me']);
 
-    // Cart (buyers)
-    Route::middleware(['role:buyer,seller', 'not_rider'])->group(function () {
+    // Cart (buyers only — admins/sellers shop with a separate buyer account)
+    Route::middleware(['role:buyer', 'not_rider'])->group(function () {
         Route::get('cart', [CartController::class, 'index']);
         Route::post('cart', [CartController::class, 'store']);
         Route::put('cart/{cartItem}', [CartController::class, 'update']);

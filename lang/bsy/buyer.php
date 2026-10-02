@@ -191,4 +191,5 @@ return [
     'settings_following_empty' => 'Wala ka pay gisundan nga seller. Adtoa ang profile sa seller aron sundan sila.',
     'settings_unfollow_button' => 'Unfollow',
     'settings_unfollow_confirm' => 'Unfollow si :seller?',
+    'buyer_account_required' => 'Ang buyer account lang ang maka-add sa cart o makapalit. Aron makapalit, palihug pag-login gamit ang buyer account.',
 ];

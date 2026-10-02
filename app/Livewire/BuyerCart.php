@@ -172,10 +172,10 @@ class BuyerCart extends Component
 
     public function checkout(): void
     {
-        // The /cart route already bounces riders (NotRiderMiddleware), but
-        // Livewire actions post to /livewire/update, not the page route.
-        if (Auth::user()->isRider()) {
-            $this->message = __('delivery.rider_cannot_order');
+        // The /cart route already bounces non-buyers (role:buyer + not_rider),
+        // but Livewire actions post to /livewire/update, not the page route.
+        if (! Auth::user()->canShop()) {
+            $this->message = Auth::user()->cannotShopMessage();
             return;
         }
 

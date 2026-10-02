@@ -74,6 +74,19 @@ class User extends Authenticatable
     public function isRider(): bool { return (bool) $this->is_rider; }
 
     /**
+     * Only buyer accounts shop (add to cart, Buy Now, checkout). Admins and
+     * sellers who want to buy use a separate buyer account, the same way a
+     * rider does — one account per role.
+     */
+    public function canShop(): bool { return $this->isBuyer() && ! $this->isRider(); }
+
+    /** Why this account can't shop, for the toast / notice shown instead. */
+    public function cannotShopMessage(): string
+    {
+        return $this->isRider() ? __('delivery.rider_cannot_order') : __('buyer.buyer_account_required');
+    }
+
+    /**
      * What to call this account in the UI. A rider is stored as role=buyer
      * (is_rider is a flag, not a role) but is a delivery-only account, so it
      * should never be labelled "buyer" anywhere a person can see it.
