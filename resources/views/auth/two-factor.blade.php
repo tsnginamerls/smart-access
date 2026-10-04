@@ -83,10 +83,7 @@
                        :required="mode === 'recovery'" :disabled="mode !== 'recovery'" @if(session('error')) autofocus @endif>
             </div>
             <div class="bg-stone-50 border border-stone-200 rounded-xl px-4 py-3 text-xs text-stone-600 space-y-1.5">
-                <p>
-                    <span class="font-semibold text-stone-700">{{ __('auth.twofa_recovery_help_title') }}</span>
-                    {!! str_replace(':key', '<code class="font-mono bg-white border border-stone-200 rounded px-1">ADMIN_RECOVERY_CODE</code>', e(__('auth.twofa_recovery_help'))) !!}
-                </p>
+                <p>{{ __('auth.twofa_recovery_help') }}</p>
                 <p>
                     <span class="font-semibold text-stone-700">{{ __('auth.twofa_backup_help_title') }}</span>
                     {{ __('auth.twofa_backup_help') }}

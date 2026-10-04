@@ -124,6 +124,7 @@ return [
     'legend_current_month' => 'Current month',
     'product_photos_heading' => 'Product Photos',
     'product_photos_sub' => 'Add as many photos as you want — PNG or JPG, max 5 MB each',
+    'photo_too_large' => 'Each photo must be :max or smaller. Please choose a smaller photo.',
     'photos_count' => ':count photo(s)',
     'saved_photos_label' => 'Saved Photos',
     'cover_badge' => 'Cover',

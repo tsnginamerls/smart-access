@@ -214,7 +214,26 @@ class AdminSecuritySettingsTest extends TestCase
         $response->assertOk();
         $response->assertSee("mode: 'recovery'", false);
         $response->assertSee('maxlength="255"', false);
-        $response->assertSee('ADMIN_RECOVERY_CODE');
+        $response->assertDontSee('ADMIN_RECOVERY_CODE');
+    }
+
+    #[\PHPUnit\Framework\Attributes\DataProvider('locales')]
+    public function test_the_2fa_page_never_mentions_hosting_or_env_variable_names(string $locale): void
+    {
+        $admin = User::factory()->create(['role' => 'admin']);
+
+        $response = $this->withSession(['pending_2fa_user_id' => $admin->id, 'locale' => $locale])
+            ->get(route('2fa.verify'));
+
+        $response->assertOk();
+        $response->assertSee(__('auth.twofa_recovery_help', [], $locale));
+        $response->assertDontSee('Render');
+        $response->assertDontSee('ADMIN_RECOVERY_CODE');
+    }
+
+    public static function locales(): array
+    {
+        return ['english' => ['en'], 'bisaya' => ['bsy']];
     }
 
     public function test_sending_a_test_email_uses_the_admins_own_address(): void

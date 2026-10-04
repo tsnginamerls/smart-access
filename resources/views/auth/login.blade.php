@@ -178,8 +178,10 @@
                                    : 'absolute left-9 top-1/2 -translate-y-1/2 text-sm text-stone-400 pointer-events-none'">
                             {{ __('auth.phone_number') }}
                         </label>
-                        <p class="text-xs text-stone-400 mt-1">{{ __('auth.otp_send_hint') }}</p>
                     </div>
+                    {{-- Outside the relative wrapper above: inside it, the wrapper's extra
+                         height pushed the centered floating label down onto this hint. --}}
+                    <p class="text-xs text-stone-400 -mt-2">{{ __('auth.otp_send_hint') }}</p>
                     <button type="submit"
                             class="w-full text-white font-semibold py-3 rounded-xl text-sm transition-all hover:opacity-90 active:scale-[0.98]"
                             style="background:linear-gradient(135deg,#9a3412 0%,#ea580c 100%)">

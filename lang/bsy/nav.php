@@ -31,4 +31,5 @@ return [
 
     'toggle_menu' => 'I-abli ang menu',
     'back_to_site' => '← Balik sa Smart Market',
+    'storefront' => 'Tindahan',
 ];

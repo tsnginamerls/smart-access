@@ -31,4 +31,5 @@ return [
 
     'toggle_menu' => 'Toggle menu',
     'back_to_site' => '← Back to Smart Market',
+    'storefront' => 'Storefront',
 ];

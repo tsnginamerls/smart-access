@@ -125,7 +125,10 @@
                     <a href="{{ route('products.show', $p) }}"
                        class="reveal bg-white rounded-xl border border-stone-200 overflow-hidden hover:shadow-md hover:-translate-y-0.5 transition-all group">
                         @if($p->thumbnail)
-                            <img src="{{ storage_url($p->thumbnail) }}" style="view-transition-name: product-image-{{ $p->id }}" class="w-full aspect-square object-cover group-hover:scale-105 transition-transform duration-300" loading="lazy" decoding="async">
+                            {{-- Own box so image-fallback.js covers only the photo, never the name/price --}}
+                            <div class="relative overflow-hidden">
+                                <img src="{{ storage_url($p->thumbnail) }}" style="view-transition-name: product-image-{{ $p->id }}" class="w-full aspect-square object-cover group-hover:scale-105 transition-transform duration-300" loading="lazy" decoding="async">
+                            </div>
                         @else
                             <div style="view-transition-name: product-image-{{ $p->id }}" class="w-full aspect-square bg-orange-50 flex items-center justify-center text-2xl">🛍️</div>
                         @endif
@@ -165,7 +168,10 @@
                         <a :href="'/products/' + p.id"
                            class="reveal bg-white rounded-xl border border-stone-200 overflow-hidden hover:shadow-md hover:-translate-y-0.5 transition-all group">
                             <template x-if="p.thumbnail">
-                                <img :src="p.thumbnail_url" :style="'view-transition-name: product-image-' + p.id" class="w-full aspect-square object-cover group-hover:scale-105 transition-transform duration-300" loading="lazy" decoding="async">
+                                {{-- Own box so image-fallback.js covers only the photo, never the name/price --}}
+                                <div class="relative overflow-hidden">
+                                    <img :src="p.thumbnail_url" :style="'view-transition-name: product-image-' + p.id" class="w-full aspect-square object-cover group-hover:scale-105 transition-transform duration-300" loading="lazy" decoding="async">
+                                </div>
                             </template>
                             <template x-if="!p.thumbnail">
                                 <div :style="'view-transition-name: product-image-' + p.id" class="w-full aspect-square bg-orange-50 flex items-center justify-center text-2xl">🛍️</div>

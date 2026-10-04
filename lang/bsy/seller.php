@@ -124,6 +124,7 @@ return [
     'legend_current_month' => 'Kasamtangang bulan',
     'product_photos_heading' => 'Litrato sa Produkto',
     'product_photos_sub' => 'Pagdugang og daghan nga litrato — PNG o JPG, hangtod 5 MB matag usa',
+    'photo_too_large' => 'Ang matag litrato kinahanglan :max o mas gamay. Palihug pili og mas gamay nga litrato.',
     'photos_count' => ':count ka litrato',
     'saved_photos_label' => 'Na-save nga mga Litrato',
     'cover_badge' => 'Cover',

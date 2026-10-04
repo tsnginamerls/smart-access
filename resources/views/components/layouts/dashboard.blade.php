@@ -198,10 +198,14 @@
                     <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 6h16M4 12h16M4 18h16"/>
                 </svg>
             </button>
+            {{-- Heading takes the remaining width and stays on one line ("…"
+                 when too long) — headings come from many views, so the inner
+                 h1/p are truncated here rather than in each view. --}}
             @if(isset($heading))
-                <div class="min-w-0">{{ $heading }}</div>
+                <div class="min-w-0 flex-1 truncate [&_h1]:truncate [&_p]:truncate">{{ $heading }}</div>
+            @else
+                <div class="flex-1"></div>
             @endif
-            <div class="flex-1"></div>
             <div class="flex items-center gap-3 shrink-0">
                 {{-- Language toggle (Bisaya / English), remembered in session --}}
                 <div class="flex items-center bg-stone-100 rounded-full p-0.5 text-xs font-semibold shrink-0">
@@ -217,11 +221,12 @@
                 <div class="hidden sm:block h-3.5 w-px bg-stone-200"></div>
                 <span class="hidden sm:inline text-xs text-stone-400">{{ now()->format('M d, Y') }}</span>
                 <div class="hidden sm:block h-3.5 w-px bg-stone-200"></div>
-                <a href="{{ route('home') }}" class="inline-flex items-center gap-1.5 text-xs font-medium text-stone-500 hover:text-stone-800 transition-colors">
-                    <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                <a href="{{ route('home') }}" aria-label="{{ __('nav.storefront') }}" title="{{ __('nav.storefront') }}"
+                   class="inline-flex items-center gap-1.5 text-xs font-medium text-stone-500 hover:text-stone-800 transition-colors">
+                    <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true">
                         <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M10 19l-7-7m0 0l7-7m-7 7h18"/>
                     </svg>
-                    Storefront
+                    <span class="hidden sm:inline">{{ __('nav.storefront') }}</span>
                 </a>
             </div>
         </header>
@@ -335,8 +340,14 @@ document.addEventListener('DOMContentLoaded', () => {
         show();
     });
 
+    // Only plain (page-navigating) forms show the overlay. Livewire forms
+    // (any wire: attribute) don't navigate when validation fails, so the
+    // overlay would never be hidden; they have their own wire:loading states.
     document.addEventListener('submit', function (e) {
-        if (e.target instanceof HTMLFormElement) show();
+        const form = e.target;
+        if (!(form instanceof HTMLFormElement)) return;
+        if ([...form.attributes].some(a => a.name.startsWith('wire:'))) return;
+        show();
     });
 
     // wire:navigate lifecycle — fired for the sidebar links above.

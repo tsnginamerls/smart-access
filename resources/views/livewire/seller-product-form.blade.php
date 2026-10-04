@@ -224,13 +224,22 @@
                 {{-- How-to tip --}}
                 <div class="flex items-start gap-2.5 bg-green-50 border border-green-100 rounded-xl px-4 py-3">
                     <svg class="w-4 h-4 text-green-600 shrink-0 mt-0.5" fill="currentColor" viewBox="0 0 20 20"><path fill-rule="evenodd" d="M18 10a8 8 0 11-16 0 8 8 0 0116 0zm-7-4a1 1 0 11-2 0 1 1 0 012 0zM9 9a1 1 0 000 2v3a1 1 0 001 1h1a1 1 0 100-2v-3a1 1 0 00-1-1H9z" clip-rule="evenodd"/></svg>
-                    <p class="text-xs text-green-800 leading-relaxed">
-                        <strong>{{ __('seller.harvest_tip_tap_each_month') }}</strong>
-                        <span class="inline-flex items-center gap-1 mx-1 px-1.5 py-0.5 bg-green-200 text-green-800 rounded font-semibold">{{ __('seller.harvest_in_season') }}</span> →
-                        <span class="inline-flex items-center gap-1 mx-1 px-1.5 py-0.5 bg-amber-200 text-amber-800 rounded font-semibold">{{ __('seller.harvest_limited') }}</span> →
-                        <span class="inline-flex items-center gap-1 mx-1 px-1.5 py-0.5 bg-stone-200 text-stone-600 rounded font-semibold">{{ __('seller.harvest_not_set') }}</span>.
-                        {{ __('seller.harvest_tip_sms_alert') }}
-                    </p>
+                    {{-- Cycle shown from the default state (matches cycleHarvestMonth():
+                         Not Set → In Season → Limited → Not Set), wrapping only between
+                         whole steps; the SMS note sits on its own line. --}}
+                    <div class="text-xs text-green-800 leading-relaxed space-y-1.5 min-w-0">
+                        <p><strong>{{ __('seller.harvest_tip_tap_each_month') }}</strong></p>
+                        <div class="flex flex-wrap items-center gap-1">
+                            <span class="px-1.5 py-0.5 bg-stone-200 text-stone-600 rounded font-semibold whitespace-nowrap">{{ __('seller.harvest_not_set') }}</span>
+                            <span aria-hidden="true">→</span>
+                            <span class="px-1.5 py-0.5 bg-green-200 text-green-800 rounded font-semibold whitespace-nowrap">{{ __('seller.harvest_in_season') }}</span>
+                            <span aria-hidden="true">→</span>
+                            <span class="px-1.5 py-0.5 bg-amber-200 text-amber-800 rounded font-semibold whitespace-nowrap">{{ __('seller.harvest_limited') }}</span>
+                            <span aria-hidden="true">→</span>
+                            <span class="px-1.5 py-0.5 bg-stone-200 text-stone-600 rounded font-semibold whitespace-nowrap">{{ __('seller.harvest_not_set') }}</span>
+                        </div>
+                        <p>{{ __('seller.harvest_tip_sms_alert') }}</p>
+                    </div>
                 </div>
 
                 {{-- 12-month grid --}}

@@ -11,6 +11,8 @@ use App\Models\ProductVariant;
 use App\Models\Seller;
 use App\Models\User;
 use Illuminate\Foundation\Testing\RefreshDatabase;
+use Illuminate\Http\UploadedFile;
+use Illuminate\Support\Facades\Storage;
 use Livewire\Livewire;
 use Tests\TestCase;
 
@@ -102,6 +104,52 @@ class ProductVariantAndMinOrderTest extends TestCase
 
         $this->assertSame('Natural', $product->color);
         $this->assertSame('Medium', $product->size);
+    }
+
+    public function test_a_5_mb_product_photo_is_accepted(): void
+    {
+        Storage::fake(config('filesystems.public_disk'));
+        [$sellerUser] = $this->makeSeller();
+        $category = $this->makeCategory();
+
+        Livewire::actingAs($sellerUser)
+            ->test(SellerProductForm::class)
+            ->set('name_en', 'Big Photo Rice')
+            ->set('category_id', $category->id)
+            ->set('price', '100')
+            ->set('stock', '5')
+            ->set('images', [UploadedFile::fake()->image('rice.jpg')->size(5120)])
+            ->call('save')
+            ->assertHasNoErrors('images.0');
+
+        $this->assertDatabaseHas('products', ['name_en' => 'Big Photo Rice']);
+    }
+
+    #[\PHPUnit\Framework\Attributes\DataProvider('locales')]
+    public function test_a_photo_over_5_mb_is_rejected_with_a_clear_message(string $locale): void
+    {
+        Storage::fake(config('filesystems.public_disk'));
+        app()->setLocale($locale);
+        [$sellerUser] = $this->makeSeller();
+        $category = $this->makeCategory();
+
+        Livewire::actingAs($sellerUser)
+            ->test(SellerProductForm::class)
+            ->set('name_en', 'Too Big Photo')
+            ->set('category_id', $category->id)
+            ->set('price', '100')
+            ->set('stock', '5')
+            ->set('images', [UploadedFile::fake()->image('rice.jpg')->size(5121)])
+            ->call('save')
+            ->assertHasErrors(['images.0' => 'max'])
+            ->assertSee(__('seller.photo_too_large', ['max' => '5 MB'], $locale));
+
+        $this->assertDatabaseMissing('products', ['name_en' => 'Too Big Photo']);
+    }
+
+    public static function locales(): array
+    {
+        return ['english' => ['en'], 'bisaya' => ['bsy']];
     }
 
     public function test_color_and_size_are_optional_and_default_to_null(): void

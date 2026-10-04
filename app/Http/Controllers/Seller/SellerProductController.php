@@ -44,8 +44,10 @@ class SellerProductController extends Controller
             'season_start'       => 'nullable|date',
             'season_end'         => 'nullable|date|after:season_start',
             'images'             => 'nullable|array|max:5',
-            'images.*'           => 'image|max:2048',
+            'images.*'           => 'image|max:5120', // 5 MB, matches the web form
             'harvest_calendar'   => 'nullable|array',
+        ], [
+            'images.*.max' => __('seller.photo_too_large', ['max' => '5 MB']),
         ]);
 
         $product = Product::create([

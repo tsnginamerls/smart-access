@@ -63,11 +63,11 @@
                              class="h-9 w-9 rounded-full object-cover shrink-0"
                              onerror="this.hidden=true; this.nextElementSibling.hidden=false;">
                         {{-- Falls back here if the uploaded logo file is missing (e.g. lost storage) rather than showing a broken image --}}
-                        <div hidden class="flex items-center gap-2">
+                        <div hidden class="flex items-center gap-2 min-w-0">
                             <div class="w-8 h-8 bg-orange-600 rounded-lg flex items-center justify-center shrink-0">
                                 <svg class="w-5 h-5 text-white" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M16 11V7a4 4 0 00-8 0v4M5 9h14l1 12H4L5 9z"/></svg>
                             </div>
-                            <span class="text-base sm:text-lg font-bold text-stone-800 truncate">{{ $site->site_name }}</span>
+                            <span class="min-w-0 text-base sm:text-lg font-bold text-stone-800 truncate">{{ $site->site_name }}</span>
                         </div>
                     @else
                         @if(file_exists(public_path('images/logo.png')) || file_exists(public_path('images/logo.svg')))
@@ -75,10 +75,10 @@
                                  alt="{{ $site->site_name }}"
                                  class="h-9 w-auto max-w-[180px] object-contain">
                         @else
-                            <div class="w-8 h-8 bg-orange-600 rounded-lg flex items-center justify-center">
+                            <div class="w-8 h-8 bg-orange-600 rounded-lg flex items-center justify-center shrink-0">
                                 <svg class="w-5 h-5 text-white" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M16 11V7a4 4 0 00-8 0v4M5 9h14l1 12H4L5 9z"/></svg>
                             </div>
-                            <span class="text-base sm:text-lg font-bold text-stone-800 truncate">{{ $site->site_name }}</span>
+                            <span class="min-w-0 text-base sm:text-lg font-bold text-stone-800 truncate">{{ $site->site_name }}</span>
                         @endif
                     @endif
                     @if($site->tagline)
@@ -197,10 +197,11 @@
                             </div>
                         </div>
                     @else
-                        <a href="{{ route('login') }}" class="text-sm font-medium text-stone-600 hover:text-orange-600 px-3 py-2.5 rounded-lg hover:bg-stone-100 transition-colors min-h-[44px] hidden sm:inline-flex items-center">
+                        {{-- Both visible on phones too; compact padding keeps the header within 360px. --}}
+                        <a href="{{ route('login') }}" class="text-sm font-medium text-stone-600 hover:text-orange-600 px-2 sm:px-3 py-2.5 rounded-lg hover:bg-stone-100 transition-colors min-h-[44px] inline-flex items-center whitespace-nowrap">
                             {{ __('nav.login') }}
                         </a>
-                        <a href="{{ route('register') }}" class="bg-orange-600 text-white rounded-xl px-3.5 sm:px-5 py-2.5 font-semibold text-sm whitespace-nowrap hover:bg-orange-700 active:scale-95 transition-all">
+                        <a href="{{ route('register') }}" class="bg-orange-600 text-white rounded-xl px-3 sm:px-5 py-2.5 font-semibold text-sm whitespace-nowrap hover:bg-orange-700 active:scale-95 transition-all">
                             {{ __('nav.register') }}
                         </a>
                     @endauth
@@ -238,12 +239,6 @@
              x-transition:leave-start="opacity-100"
              x-transition:leave-end="opacity-0 -translate-y-2"
              class="md:hidden border-t border-stone-100 bg-white px-4 py-3 space-y-1">
-            @guest
-                <a href="{{ route('login') }}" class="sm:hidden flex items-center gap-3 px-3 py-2.5 rounded-xl text-sm font-semibold text-orange-700 bg-orange-50">
-                    <svg class="w-4 h-4 shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M11 16l-4-4m0 0l4-4m-4 4h14m-5 4v1a3 3 0 01-3 3H6a3 3 0 01-3-3V7a3 3 0 013-3h7a3 3 0 013 3v1"/></svg>
-                    {{ __('nav.login') }}
-                </a>
-            @endguest
             <a href="{{ route('catalog') }}" class="flex items-center gap-3 px-3 py-2.5 rounded-xl text-sm font-medium transition-colors {{ request()->routeIs('catalog') ? 'bg-orange-50 text-orange-700 font-semibold' : 'text-stone-700 hover:bg-orange-50 hover:text-orange-700' }}">
                 <svg class="w-4 h-4 shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 6h16M4 10h16M4 14h16M4 18h16"/></svg>
                 {{ __('nav.products') }}

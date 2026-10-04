@@ -168,7 +168,7 @@ class SellerProductForm extends Component
             'category_id' => 'required|exists:categories,id',
             'color'       => 'nullable|string|max:100',
             'size'        => 'nullable|string|max:100',
-            'images.*'    => 'nullable|image|max:2048',
+            'images.*'    => 'nullable|image|max:5120', // 5 MB, matches the upload hint
         ];
 
         if (! $this->hasVariants) {
@@ -181,7 +181,9 @@ class SellerProductForm extends Component
             $rules['variants.*.stock']     = 'required|integer|min:0';
         }
 
-        $this->validate($rules);
+        $this->validate($rules, [
+            'images.*.max' => __('seller.photo_too_large', ['max' => '5 MB']),
+        ]);
 
         $data = [
             'name_en'        => $this->name_en,
