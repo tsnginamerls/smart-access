@@ -126,8 +126,9 @@
                     @error('footer_text')<p class="text-red-500 text-xs mt-1">{{ $message }}</p>@enderror
                 </div>
                 <label class="flex items-center gap-3 cursor-pointer w-fit">
-                    <input type="checkbox" wire:model="show_version" class="sr-only peer">
-                    <span class="w-10 h-6 bg-stone-200 peer-checked:bg-orange-600 rounded-full relative transition-colors shrink-0">
+                    <span class="relative shrink-0 w-10 h-6">
+                        <input type="checkbox" wire:model="show_version" class="sr-only peer">
+                        <span class="block w-10 h-6 bg-stone-200 peer-checked:bg-orange-600 rounded-full transition-colors"></span>
                         <span class="absolute top-0.5 left-0.5 w-5 h-5 bg-white rounded-full shadow-sm transition-transform peer-checked:translate-x-4"></span>
                     </span>
                     <span class="text-sm text-stone-600">Show application version in footer</span>
@@ -196,8 +197,9 @@
             </div>
             <label class="flex items-center gap-2 cursor-pointer shrink-0">
                 <span class="text-xs font-medium text-stone-500">{{ $admin_2fa_enabled ? 'Enabled' : 'Disabled' }}</span>
-                <input type="checkbox" wire:model="admin_2fa_enabled" wire:change="saveTwoFactorToggle" class="sr-only peer">
-                <span class="w-10 h-6 bg-stone-200 peer-checked:bg-orange-600 rounded-full relative transition-colors shrink-0">
+                <span class="relative shrink-0 w-10 h-6">
+                    <input type="checkbox" wire:model="admin_2fa_enabled" wire:change="saveTwoFactorToggle" class="sr-only peer">
+                    <span class="block w-10 h-6 bg-stone-200 peer-checked:bg-orange-600 rounded-full transition-colors"></span>
                     <span class="absolute top-0.5 left-0.5 w-5 h-5 bg-white rounded-full shadow-sm transition-transform peer-checked:translate-x-4"></span>
                 </span>
             </label>
@@ -341,8 +343,8 @@
 
     {{-- ====== Maintenance Mode ====== --}}
     <div class="bg-white rounded-2xl border shadow-sm overflow-hidden transition-colors {{ $maintenance_mode ? 'border-red-300 ring-1 ring-red-100' : 'border-stone-200' }}">
-        <div class="flex items-center justify-between gap-3 px-6 py-4 border-b {{ $maintenance_mode ? 'bg-red-50/60 border-red-100' : 'bg-stone-50 border-stone-100' }}">
-            <div class="flex items-center gap-3">
+        <div class="flex items-center justify-between gap-3 px-4 sm:px-6 py-4 border-b {{ $maintenance_mode ? 'bg-red-50/60 border-red-100' : 'bg-stone-50 border-stone-100' }}">
+            <div class="flex items-center gap-3 min-w-0 flex-1">
                 <div class="w-8 h-8 bg-orange-100 rounded-lg flex items-center justify-center shrink-0">
                     <svg class="w-4 h-4 text-orange-600" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 15v2m-6 4h12a2 2 0 002-2v-6a2 2 0 00-2-2H6a2 2 0 00-2 2v6a2 2 0 002 2zm10-10V7a4 4 0 00-8 0v4h8z"/></svg>
                 </div>
@@ -355,10 +357,11 @@
                 {{ $maintenance_mode ? 'Active' : 'Inactive' }}
             </span>
         </div>
-        <div class="p-6 space-y-4">
+        <div class="p-4 sm:p-6 space-y-4">
             <label class="flex items-center gap-3 cursor-pointer w-fit">
-                <input type="checkbox" wire:model="maintenance_mode" class="sr-only peer">
-                <span class="w-10 h-6 bg-stone-200 peer-checked:bg-red-600 rounded-full relative transition-colors shrink-0">
+                <span class="relative shrink-0 w-10 h-6">
+                    <input type="checkbox" wire:model="maintenance_mode" class="sr-only peer">
+                    <span class="block w-10 h-6 bg-stone-200 peer-checked:bg-red-600 rounded-full transition-colors"></span>
                     <span class="absolute top-0.5 left-0.5 w-5 h-5 bg-white rounded-full shadow-sm transition-transform peer-checked:translate-x-4"></span>
                 </span>
                 <span class="text-sm text-stone-600">Put the system in maintenance mode</span>
