@@ -72,36 +72,34 @@ class SellerTrendsTest extends TestCase
         Livewire::actingAs($sellerUser)
             ->test(\App\Livewire\SellerTrends::class)
             ->assertOk()
-            ->assertSee('No completed orders yet');
+            ->assertSee(__('seller.an_no_sales_period'));
     }
 
-    public function test_monthly_revenue_groups_correctly_and_keeps_only_the_most_recent_six_months(): void
+    public function test_the_12_month_chart_groups_by_month_in_order_and_drops_older_months(): void
     {
         [$sellerUser, $seller] = $this->makeSeller();
         $product = $this->makeProduct($seller);
         $buyer = User::factory()->create(['role' => 'buyer']);
 
-        // 8 distinct months of revenue — only the most recent 6 should survive.
-        for ($i = 7; $i >= 0; $i--) {
-            $this->completedOrder($buyer, $seller, $product, 100 + $i, now()->subMonths($i));
+        // 14 months of revenue — only the most recent 12 belong on the chart.
+        for ($i = 13; $i >= 0; $i--) {
+            $this->completedOrder($buyer, $seller, $product, 100 + $i, now()->startOfMonth()->addDays(2)->subMonths($i));
         }
-        // Two orders in the same (most recent) month — should sum together.
+        // A second order in the current month — must sum with the first.
         $this->completedOrder($buyer, $seller, $product, 50, now());
 
-        $component = Livewire::actingAs($sellerUser)->test(\App\Livewire\SellerTrends::class);
+        $component = Livewire::actingAs($sellerUser)->test(\App\Livewire\SellerTrends::class)->call('setRange', '12m');
         $component->assertOk();
 
-        $monthlyRevenue = $component->viewData('monthlyRevenue');
-        $this->assertCount(6, $monthlyRevenue, 'should keep only the most recent 6 months');
+        $chart = collect($component->viewData('r')['chart']);
+        $this->assertCount(12, $chart, 'one bar per month for the last 12 months');
 
-        $months = $monthlyRevenue->pluck('month')->values()->all();
-        $sorted = $months;
+        $keys = $chart->pluck('key')->all();
+        $sorted = $keys;
         sort($sorted);
-        $this->assertSame($sorted, $months, 'months should be in ascending order for the chart');
+        $this->assertSame($sorted, $keys, 'months should be in ascending order for the chart');
+        $this->assertSame(now()->subMonths(11)->format('Y-m'), $keys[0]);
 
-        $currentMonthKey = now()->format('Y-m');
-        $currentMonthRow = $monthlyRevenue->firstWhere('month', $currentMonthKey);
-        $this->assertNotNull($currentMonthRow);
-        $this->assertEquals(150.0, (float) $currentMonthRow->revenue); // 100 + 50 from the two orders this month
+        $this->assertEquals(150.0, $chart->firstWhere('key', now()->format('Y-m'))['revenue']); // 100 + 50
     }
 }

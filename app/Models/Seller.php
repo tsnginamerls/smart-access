@@ -123,19 +123,48 @@ class Seller extends Model
 
     public function growthScore(): int
     {
-        $totalOrders    = $this->orderItems()->count();
-        $completedItems = $this->orderItems()->whereHas('order', fn ($q) => $q->where('status', 'completed'))->count();
-        $completionRate = $totalOrders > 0 ? ($completedItems / $totalOrders) * 100 : 0;
+        return $this->growthBreakdown()['total'];
+    }
 
-        $avgRating = Review::whereHas('product', fn ($q) => $q->where('seller_id', $this->id))->avg('rating') ?? 0;
+    /**
+     * Seller-facing growth score (0-100), shown with its parts on the
+     * Analytics page so a seller can see exactly what to improve:
+     *   - Completion (up to 40): completed orders out of all *finished*
+     *     orders (completed + cancelled), counted per checkout. Orders still
+     *     open don't count against the seller — a burst of new orders used to
+     *     lower this score, because it compared against every line item.
+     *   - Ratings (up to 30): average of approved reviews, out of 5.
+     *   - Revenue (up to 30): 3 points per ₱1,000 of completed sales, capped
+     *     at ₱10,000.
+     *
+     * @return array{total: int, completion: array{points: int, max: int, rate: ?int, completed: int, finished: int}, ratings: array{points: int, max: int, average: ?float, count: int}, revenue: array{points: int, max: int, amount: float, target: int}}
+     */
+    public function growthBreakdown(): array
+    {
+        $completed = $this->completedOrderCount();
+        $cancelled = $this->orderItems()
+            ->whereHas('order', fn ($q) => $q->where('status', 'cancelled'))
+            ->distinct('order_id')
+            ->count('order_id');
+        $finished = $completed + $cancelled;
+        $rate = $finished > 0 ? $completed / $finished : null;
 
-        $revenue = $this->orderItems()->whereHas('order', fn ($q) => $q->where('status', 'completed'))->sum('subtotal');
-        $revenueScore = min(30, ($revenue / 1000) * 3); // up to 30 pts per ₱10k
+        $reviews = Review::where('approved', true)->whereHas('product', fn ($q) => $q->where('seller_id', $this->id));
+        $reviewCount = (clone $reviews)->count();
+        $average = $reviewCount > 0 ? (float) $reviews->avg('rating') : null;
 
-        $completionScore = ($completionRate / 100) * 40; // up to 40 pts
-        $ratingScore     = ($avgRating / 5) * 30;        // up to 30 pts
+        $revenue = (float) $this->orderItems()->whereHas('order', fn ($q) => $q->where('status', 'completed'))->sum('subtotal');
 
-        return (int) round($completionScore + $ratingScore + $revenueScore);
+        $completionPts = $rate !== null ? $rate * 40 : 0;
+        $ratingPts     = $average !== null ? ($average / 5) * 30 : 0;
+        $revenuePts    = min(30, ($revenue / 1000) * 3);
+
+        return [
+            'total'      => (int) round($completionPts + $ratingPts + $revenuePts),
+            'completion' => ['points' => (int) round($completionPts), 'max' => 40, 'rate' => $rate !== null ? (int) round($rate * 100) : null, 'completed' => $completed, 'finished' => $finished],
+            'ratings'    => ['points' => (int) round($ratingPts), 'max' => 30, 'average' => $average !== null ? round($average, 1) : null, 'count' => $reviewCount],
+            'revenue'    => ['points' => (int) round($revenuePts), 'max' => 30, 'amount' => $revenue, 'target' => 10000],
+        ];
     }
 
     /**
@@ -153,7 +182,8 @@ class Seller extends Model
 
     public function averageRating(): float
     {
-        return round(Review::whereHas('product', fn ($q) => $q->where('seller_id', $this->id))->avg('rating') ?? 0, 1);
+        // Approved reviews only — the same ones buyers can see.
+        return round(Review::where('approved', true)->whereHas('product', fn ($q) => $q->where('seller_id', $this->id))->avg('rating') ?? 0, 1);
     }
 
     /**
