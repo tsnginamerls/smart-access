@@ -32,6 +32,10 @@ class SellerOrderFulfillmentService
 
         if ($updated > 0) {
             $this->propagateOrderStatus($orderId);
+
+            if ($order = Order::find($orderId)) {
+                app(OrderNotifier::class)->orderConfirmed($order);
+            }
         }
 
         return $updated > 0;
@@ -82,13 +86,7 @@ class SellerOrderFulfillmentService
                 'delivery_otp_expires_at' => now()->addHours(24),
             ]);
 
-            $buyer = $order->buyer;
-            if ($buyer?->phone) {
-                $msg = "Smart Market: Your order {$order->order_number} is READY for pickup. "
-                     . "Your pickup OTP is: {$otp}. Show this to the seller to confirm delivery. "
-                     . "Valid for 24 hours.";
-                app(SmsService::class)->sendLater($buyer->phone, $msg);
-            }
+            app(OrderNotifier::class)->readyForPickup($order, $otp);
 
             AuditService::log(
                 'order.ready',

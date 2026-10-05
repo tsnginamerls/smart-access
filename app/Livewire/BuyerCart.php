@@ -314,11 +314,14 @@ class BuyerCart extends Component
         $this->selectedItemIds = [];
         $this->dispatch('cart-updated'); // refresh CartBadge right away
 
-        // Online payments go straight to the PayMongo checkout page (one payment covers the whole group)
+        // Online payments go straight to the PayMongo checkout page (one payment covers the whole group).
+        // Their "new order" texts go out once the payment succeeds (PaymentController), not now.
         if ($this->paymentMethod === 'gcash') {
             $this->redirect(route('buyer.pay', $rootOrder));
             return;
         }
+
+        app(\App\Services\OrderNotifier::class)->orderPlaced($orders);
 
         $message = $orders->count() > 1
             ? __('buyer.orders_placed_multi', ['count' => $orders->count()])

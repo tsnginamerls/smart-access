@@ -3,17 +3,17 @@
 namespace App\Console\Commands;
 
 use App\Models\HarvestAlert;
-use App\Services\SmsService;
+use App\Services\UserNotifier;
 use Illuminate\Console\Command;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Log;
 
 class HarvestNotifyCommand extends Command
 {
-    protected $signature   = 'harvest:notify {--dry-run : Preview without sending SMS}';
-    protected $description = 'Send SMS alerts to subscribers whose watched products are now in season';
+    protected $signature   = 'harvest:notify {--dry-run : Preview without sending anything}';
+    protected $description = 'Email (or text, if no email) subscribers whose watched products are now in season';
 
-    public function handle(SmsService $sms): int
+    public function handle(UserNotifier $notifier): int
     {
         $month = now()->month;
         $dry   = $this->option('dry-run');
@@ -47,35 +47,40 @@ class HarvestNotifyCommand extends Command
             $product = $alert->product;
             $user    = $alert->user;
 
-            if (! $user?->phone) {
-                $this->warn("  Skip #{$alert->id} — user has no phone.");
+            $to = $user?->email ?: $user?->phone;
+            if (! $to) {
+                $this->warn("  Skip #{$alert->id} — user has no email or phone.");
                 continue;
             }
-
-            $availability   = $product->harvestCalendar->where('month', $month)->first()?->availability ?? 'in_season';
-            $label          = $availability === 'limited' ? 'LIMITED availability' : 'NOW IN SEASON';
-            $sellerName     = $product->seller->business_name ?? 'your local farmer';
-
-            $message = "Smart Market: {$product->name_en} is {$label} this month! "
-                     . "Visit Smart Market to order fresh from {$sellerName}. "
-                     . "Reply STOP to unsubscribe.";
 
             if ($dry) {
-                $this->line("  [DRY] → {$user->phone}: {$message}");
+                $this->line("  [DRY] → {$to}: \"{$product->name_en}\"");
                 $sent++;
                 continue;
             }
 
-            $ok = $sms->send($user->phone, $message);
+            $availability = $product->harvestCalendar->where('month', $month)->first()?->availability ?? 'in_season';
 
-            if ($ok) {
+            // Email first, SMS if they have no email (UserNotifier), in the
+            // buyer's own language — product name included.
+            $channel = $notifier->deliver($user, 'harvest', [
+                'product' => fn ($t, $locale) => $locale === 'bsy' ? ($product->name_bisaya ?: $product->name_en) : $product->name_en,
+                'status'  => fn ($t) => $t($availability === 'limited' ? 'status_limited' : 'status_in_season'),
+                'seller'  => $product->seller->business_name ?? 'Smart Market',
+            ], [
+                'extra' => ['harvest_unsubscribe'],
+                'url'   => route('products.show', $product),
+                'cta'   => 'cta_view_product',
+            ]);
+
+            if ($channel) {
                 $alert->update(['notified_at' => now()]);
                 $sent++;
-                $this->line("  ✓ Sent to {$user->phone} for \"{$product->name_en}\"");
+                $this->line("  ✓ Sent by {$channel} to {$to} for \"{$product->name_en}\"");
             } else {
                 $failed++;
-                Log::warning("harvest:notify — SMS failed for alert #{$alert->id}");
-                $this->warn("  ✕ Failed → {$user->phone}");
+                Log::warning("harvest:notify — could not reach the buyer for alert #{$alert->id}");
+                $this->warn("  ✕ Failed → {$to}");
             }
         }
 

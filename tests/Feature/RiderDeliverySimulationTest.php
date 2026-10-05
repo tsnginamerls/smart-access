@@ -14,7 +14,7 @@ use App\Models\PickupPoint;
 use App\Models\Product;
 use App\Models\Seller;
 use App\Models\User;
-use App\Services\SmsService;
+use App\Services\UserNotifier;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Livewire\Livewire;
 use Tests\TestCase;
@@ -180,7 +180,7 @@ class RiderDeliverySimulationTest extends TestCase
 
     public function test_marking_ready_auto_assigns_the_sole_available_rider_in_the_sellers_municipality(): void
     {
-        $this->mock(SmsService::class)->shouldReceive('sendLater')->once()->andReturn(true);
+        $this->mock(UserNotifier::class)->shouldReceive('notify')->once();
 
         [$product, $seller, $sellerUser] = $this->makeProduct();
         $seller->update(['municipality' => 'Cantilan']);
@@ -208,7 +208,7 @@ class RiderDeliverySimulationTest extends TestCase
 
     public function test_marking_ready_with_multiple_available_riders_assigns_the_least_busy_one(): void
     {
-        $this->mock(SmsService::class)->shouldReceive('sendLater')->once()->andReturn(true);
+        $this->mock(UserNotifier::class)->shouldReceive('notify')->once();
 
         [$product, $seller, $sellerUser] = $this->makeProduct();
         $seller->update(['municipality' => 'Cantilan']);
@@ -237,7 +237,7 @@ class RiderDeliverySimulationTest extends TestCase
 
     public function test_marking_ready_with_an_equally_busy_tie_assigns_the_lower_id_rider(): void
     {
-        $this->mock(SmsService::class)->shouldReceive('sendLater')->once()->andReturn(true);
+        $this->mock(UserNotifier::class)->shouldReceive('notify')->once();
 
         [$product, $seller, $sellerUser] = $this->makeProduct();
         $seller->update(['municipality' => 'Cantilan']);
@@ -282,7 +282,7 @@ class RiderDeliverySimulationTest extends TestCase
 
     public function test_marking_ready_falls_back_to_system_wide_sole_rider_when_seller_has_no_municipality(): void
     {
-        $this->mock(SmsService::class)->shouldReceive('sendLater')->once()->andReturn(true);
+        $this->mock(UserNotifier::class)->shouldReceive('notify')->once();
 
         [$product, $seller, $sellerUser] = $this->makeProduct();
         $rider = User::factory()->create(['role' => 'buyer', 'is_rider' => true, 'rider_status' => 'available']);
@@ -303,7 +303,7 @@ class RiderDeliverySimulationTest extends TestCase
 
     public function test_marking_ready_prefers_seller_municipality_over_a_less_busy_rider_elsewhere(): void
     {
-        $this->mock(SmsService::class)->shouldReceive('sendLater')->once()->andReturn(true);
+        $this->mock(UserNotifier::class)->shouldReceive('notify')->once();
 
         [$product, $seller, $sellerUser] = $this->makeProduct();
         $seller->update(['municipality' => 'Cantilan']);
@@ -333,7 +333,7 @@ class RiderDeliverySimulationTest extends TestCase
 
     public function test_a_rider_can_advance_an_assigned_order_stage_by_stage(): void
     {
-        $this->mock(SmsService::class)->shouldReceive('sendLater')->times(3)->andReturn(true);
+        $this->mock(UserNotifier::class)->shouldReceive('notify')->times(3);
 
         [, $seller] = $this->makeProduct();
         $rider = User::factory()->create(['role' => 'buyer', 'is_rider' => true]);
@@ -456,7 +456,7 @@ class RiderDeliverySimulationTest extends TestCase
 
     public function test_advancing_through_stages_stamps_each_timestamp(): void
     {
-        $this->mock(SmsService::class)->shouldReceive('sendLater')->times(3)->andReturn(true);
+        $this->mock(UserNotifier::class)->shouldReceive('notify')->times(3);
 
         [, $seller] = $this->makeProduct();
         $rider = User::factory()->create(['role' => 'buyer', 'is_rider' => true]);

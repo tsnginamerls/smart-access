@@ -10,6 +10,24 @@
                 <p style="font-size:14px; color:#57534e; line-height:1.6; margin:0 0 16px;">{{ $paragraph }}</p>
             @endforeach
 
+            @isset($code)
+                <div style="background:#fff7ed; border:1px solid #fed7aa; border-radius:12px; padding:16px; margin:0 0 20px; text-align:center;">
+                    <p style="font-size:11px; font-weight:bold; color:#c2410c; text-transform:uppercase; letter-spacing:0.06em; margin:0 0 6px;">{{ $codeLabel ?? 'Code' }}</p>
+                    <p style="font-size:28px; font-weight:bold; color:#9a3412; letter-spacing:0.25em; margin:0; font-family:'Courier New', monospace;">{{ $code }}</p>
+                </div>
+            @endisset
+
+            @isset($details)
+                <table role="presentation" style="width:100%; border-collapse:collapse; margin:0 0 20px; font-size:14px;">
+                    @foreach($details as $label => $value)
+                        <tr>
+                            <td style="padding:8px 0; color:#78716c; border-top:1px solid #f5f5f4; vertical-align:top; width:35%;">{{ $label }}</td>
+                            <td style="padding:8px 0; color:#1c1917; border-top:1px solid #f5f5f4; font-weight:bold; text-align:right;">{{ $value }}</td>
+                        </tr>
+                    @endforeach
+                </table>
+            @endisset
+
             @isset($reason)
                 <div style="background:#fef2f2; border:1px solid #fecaca; border-radius:12px; padding:16px; margin:0 0 20px;">
                     <p style="font-size:11px; font-weight:bold; color:#b91c1c; text-transform:uppercase; letter-spacing:0.06em; margin:0 0 6px;">Reason</p>

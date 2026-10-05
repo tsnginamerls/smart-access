@@ -6,7 +6,6 @@ use App\Models\Order;
 use App\Models\Seller;
 use App\Models\User;
 use App\Services\AuditService;
-use App\Services\SmsService;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\Storage;
 use Livewire\Component;
@@ -163,13 +162,7 @@ class RiderDashboard extends Component
 
         AuditService::log('order.delivery_failed', "Order {$order->order_number} delivery failed: {$this->failReason}", $order);
 
-        $buyer = $order->buyer;
-        if ($buyer?->phone) {
-            app(SmsService::class)->sendLater(
-                $buyer->phone,
-                "Your Smart Market order #{$order->order_number} could not be delivered ({$this->failReason}). The seller will contact you to reschedule."
-            );
-        }
+        app(\App\Services\OrderNotifier::class)->deliveryFailed($order, $this->failReason);
 
         $this->closeFailModal();
         $this->dispatch('toast', message: "Order #{$order->order_number} marked as failed.", type: 'warning');
@@ -209,17 +202,7 @@ class RiderDashboard extends Component
     {
         AuditService::log('order.delivery_status_changed', "Order {$order->order_number} delivery status -> {$stage}.", $order);
 
-        $buyer = $order->buyer;
-        if (! $buyer?->phone) return;
-
-        $messages = [
-            'picked_up'        => "Your Smart Market order #{$order->order_number} has been picked up by the rider and is on its way to being delivered.",
-            'out_for_delivery' => "Your Smart Market order #{$order->order_number} is out for delivery now!",
-            'delivered'        => "Your Smart Market order #{$order->order_number} has been delivered. Thank you for shopping with us!",
-        ];
-        if (isset($messages[$stage])) {
-            app(SmsService::class)->sendLater($buyer->phone, $messages[$stage]);
-        }
+        app(\App\Services\OrderNotifier::class)->deliveryStage($order, $stage);
     }
 
     /**

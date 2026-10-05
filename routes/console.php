@@ -11,8 +11,13 @@ Artisan::command('inspire', function () {
 // Daily 8 AM: alert sellers with low stock (≤5 units)
 Schedule::command('stock:alert --threshold=5')->dailyAt('08:00');
 
-// Daily 7 AM: SMS buyers whose subscribed products are in season this month
-Schedule::command('harvest:notify')->dailyAt('07:00');
+// Harvest alerts: runs on every scheduler tick, not dailyAt()/hourly(). In
+// production the scheduler only runs when an outside pinger calls
+// /api/cron/run-scheduler every 15-30 min, which won't land on one exact
+// minute. Safe to repeat: harvest:notify texts each subscriber at most once
+// per product per month (notified_at). Only 7am-8pm Philippine time, so
+// nobody gets a harvest text in the middle of the night.
+Schedule::command('harvest:notify')->everyMinute()->between('7:00', '20:00')->timezone('Asia/Manila');
 
 // Hourly: check combined Cloudflare R2 usage against the 10GB free tier.
 // Safe to run this often — it only actually sends anything once it crosses

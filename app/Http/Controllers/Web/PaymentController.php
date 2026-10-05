@@ -42,7 +42,7 @@ class PaymentController extends Controller
 
         // Demo/sandbox fallback when no key is configured
         if (empty($this->secretKey)) {
-            Order::whereIn('id', $groupOrders->pluck('id'))->update(['payment_status' => 'paid']);
+            $this->markPaid($groupOrders, ['payment_status' => 'paid']);
             return redirect()->route('buyer.order-detail', $order)
                 ->with('status', 'Payment recorded (demo mode — add PAYMONGO_SECRET_KEY to .env for real GCash checkout).');
         }
@@ -135,7 +135,7 @@ class PaymentController extends Controller
                     $paymentStatus  = $response->json('data.attributes.payment_intent.attributes.status');
 
                     if ($sessionStatus === 'completed' || $paymentStatus === 'succeeded') {
-                        Order::whereIn('id', $groupOrders->pluck('id'))->update([
+                        $this->markPaid($groupOrders, [
                             'payment_status' => 'paid',
                             'status'         => 'confirmed',
                             'confirmed_at'   => now(),
@@ -217,13 +217,36 @@ class PaymentController extends Controller
     private function markPaidBySession(?string $id): void
     {
         if ($id) {
-            Order::where('paymongo_payment_intent_id', $id)
-                ->where('payment_status', '!=', 'paid')
-                ->update([
-                    'payment_status' => 'paid',
-                    'status'         => 'confirmed',
-                    'confirmed_at'   => now(),
-                ]);
+            $this->markPaid(Order::where('paymongo_payment_intent_id', $id)->get(), [
+                'payment_status' => 'paid',
+                'status'         => 'confirmed',
+                'confirmed_at'   => now(),
+            ]);
+        }
+    }
+
+    /**
+     * Marks a checkout's orders paid and sends the "new order / payment
+     * received" texts. The browser callback and PayMongo's webhook can both
+     * arrive for one payment: the `!= paid` guard makes only the first one
+     * update the rows, and only that one sends the texts, so nobody gets
+     * them twice.
+     *
+     * @param  \Illuminate\Support\Collection<int, Order>  $orders
+     */
+    private function markPaid(\Illuminate\Support\Collection $orders, array $attributes): void
+    {
+        $unpaid = $orders->where('payment_status', '!=', 'paid');
+        if ($unpaid->isEmpty()) {
+            return;
+        }
+
+        $updated = Order::whereIn('id', $unpaid->pluck('id'))
+            ->where('payment_status', '!=', 'paid')
+            ->update($attributes);
+
+        if ($updated > 0) {
+            app(\App\Services\OrderNotifier::class)->orderPlaced($unpaid->values(), paidOnline: true);
         }
     }
 }

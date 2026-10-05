@@ -9,7 +9,7 @@ use App\Models\OrderItem;
 use App\Models\Product;
 use App\Models\Seller;
 use App\Models\User;
-use App\Services\SmsService;
+use App\Services\UserNotifier;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Livewire\Livewire;
 use Tests\TestCase;
@@ -94,7 +94,7 @@ class SellerOrdersGroupingTest extends TestCase
 
     public function test_marking_a_group_ready_marks_every_line_ready_and_sends_one_otp(): void
     {
-        $this->mock(SmsService::class)->shouldReceive('sendLater')->once()->andReturn(true);
+        $this->mock(UserNotifier::class)->shouldReceive('notify')->once();
 
         [$sellerUser, $seller, $productA, $productB] = $this->makeSellerAndProducts();
         $buyer = User::factory()->create(['role' => 'buyer', 'phone' => '09171234567']);

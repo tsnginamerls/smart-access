@@ -20,6 +20,11 @@ class SmsService
     public function send(string $phone, string $message): bool
     {
         if (empty($this->apiKey)) {
+            // Expected in local dev; in production it means every text is
+            // silently dropped, so say so in the logs (Admin → Error Logs).
+            if (app()->isProduction()) {
+                Log::warning('SMS not sent: SEMAPHORE_API_KEY is not set.');
+            }
             return false;
         }
 
@@ -30,6 +35,13 @@ class SmsService
                 'message'    => $message,
                 'sendername' => $this->senderName,
             ]);
+
+            // e.g. no credits left, or an unapproved sender name — Semaphore
+            // answers with an error status instead of throwing.
+            if (! $response->successful()) {
+                Log::error("Semaphore SMS rejected ({$response->status()}): " . mb_substr($response->body(), 0, 300));
+            }
+
             return $response->successful();
         } catch (\Throwable $e) {
             Log::error("Semaphore SMS failed: {$e->getMessage()}");
