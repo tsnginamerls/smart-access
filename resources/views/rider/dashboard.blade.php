@@ -6,4 +6,8 @@
         </div>
     </x-slot:heading>
     <livewire:rider-dashboard />
+
+    {{-- Riders have no Settings page, so their Language choice lives here
+         (below the deliveries, which matter more day to day). --}}
+    <x-language-card class="mt-6 lg:max-w-md" />
 </x-layouts.dashboard>

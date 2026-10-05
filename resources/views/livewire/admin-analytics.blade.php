@@ -5,13 +5,17 @@
             ['Verified Sellers', $stats['verified_sellers'], '', 'bg-emerald-50', 'text-emerald-500', '<path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z"/>'],
             ['Total Buyers',     $stats['total_buyers'],     '', 'bg-blue-50',    'text-blue-500',    '<path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M16 7a4 4 0 11-8 0 4 4 0 018 0zM12 14a7 7 0 00-7 7h14a7 7 0 00-7-7z"/>'],
             ['Completed Orders', $stats['completed_orders'], '', 'bg-violet-50',  'text-violet-500',  '<path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5H7a2 2 0 00-2 2v12a2 2 0 002 2h10a2 2 0 002-2V7a2 2 0 00-2-2h-2M9 5a2 2 0 002 2h2a2 2 0 002-2M9 5a2 2 0 012-2h2a2 2 0 012 2m-6 9l2 2 4-4"/>'],
-            ['Total Revenue',    $stats['total_revenue'],    '₱', 'bg-orange-50',  'text-orange-500',  '<path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 8c-1.657 0-3 .895-3 2s1.343 2 3 2 3 .895 3 2-1.343 2-3 2m0-8c1.11 0 2.08.402 2.599 1M12 8V7m0 1v8m0 0v1m0-1c-1.11 0-2.08-.402-2.599-1M21 12a9 9 0 11-18 0 9 9 0 0118 0z"/>'],
+            ['Total Revenue',    $stats['total_revenue'],    '₱', 'bg-orange-50',  'text-orange-500',  'peso'],
         ] as [$label, $value, $prefix, $iconBg, $iconColor, $iconPath])
             <div class="bg-white rounded-2xl border border-stone-200 p-5 shadow-sm">
                 <div class="flex items-start justify-between gap-2 mb-4">
                     <p class="text-xs font-semibold uppercase tracking-wide text-stone-400">{{ $label }}</p>
                     <div class="w-8 h-8 {{ $iconBg }} rounded-lg flex items-center justify-center shrink-0">
-                        <svg class="w-4 h-4 {{ $iconColor }}" fill="none" stroke="currentColor" viewBox="0 0 24 24">{!! $iconPath !!}</svg>
+                        @if($iconPath === 'peso')
+                            <x-icons.peso class="w-4 h-4 {{ $iconColor }}" />
+                        @else
+                            <svg class="w-4 h-4 {{ $iconColor }}" fill="none" stroke="currentColor" viewBox="0 0 24 24">{!! $iconPath !!}</svg>
+                        @endif
                     </div>
                 </div>
                 <p class="text-2xl font-black text-stone-900 leading-none" data-count-target="{{ $value }}" data-count-prefix="{{ $prefix }}">{{ $prefix }}0</p>

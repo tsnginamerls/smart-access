@@ -143,26 +143,6 @@
     </div>
 
     {{-- Language --}}
-    <div class="bg-white rounded-2xl border border-stone-200 shadow-sm overflow-hidden">
-        <div class="flex items-center gap-3 px-6 py-4 bg-stone-50 border-b border-stone-100">
-            <div class="w-8 h-8 bg-orange-100 rounded-lg flex items-center justify-center shrink-0">
-                <svg class="w-4 h-4 text-orange-600" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M3 5h12M9 3v2m1.048 9.5A18.022 18.022 0 016.412 9m6.088 9h7M11 21l5-10 5 10M12.5 7c-1.3 4.5-3.3 8-6.5 10"/></svg>
-            </div>
-            <div>
-                <h3 class="text-sm font-semibold text-stone-800">{{ __('buyer.settings_language_heading') }}</h3>
-                <p class="text-xs text-stone-400">{{ __('buyer.settings_language_sub') }}</p>
-            </div>
-        </div>
-        <div class="p-6 flex items-center gap-2">
-            <a href="{{ route('locale.switch', 'bsy') }}"
-               class="flex-1 text-center py-2.5 rounded-xl text-sm font-semibold transition-colors {{ app()->getLocale() === 'bsy' ? 'bg-orange-600 text-white' : 'bg-stone-100 text-stone-600 hover:bg-stone-200' }}">
-                {{ __('nav.locale_bsy') }}
-            </a>
-            <a href="{{ route('locale.switch', 'en') }}"
-               class="flex-1 text-center py-2.5 rounded-xl text-sm font-semibold transition-colors {{ app()->getLocale() === 'en' ? 'bg-orange-600 text-white' : 'bg-stone-100 text-stone-600 hover:bg-stone-200' }}">
-                {{ __('nav.locale_en') }}
-            </a>
-        </div>
-    </div>
+    <x-language-card />
 
 </div>

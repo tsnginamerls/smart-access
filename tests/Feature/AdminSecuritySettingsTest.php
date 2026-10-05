@@ -218,7 +218,7 @@ class AdminSecuritySettingsTest extends TestCase
     }
 
     #[\PHPUnit\Framework\Attributes\DataProvider('locales')]
-    public function test_the_2fa_page_never_mentions_hosting_or_env_variable_names(string $locale): void
+    public function test_the_2fa_page_never_reveals_how_recovery_or_backup_codes_work(string $locale): void
     {
         $admin = User::factory()->create(['role' => 'admin']);
 
@@ -226,9 +226,11 @@ class AdminSecuritySettingsTest extends TestCase
             ->get(route('2fa.verify'));
 
         $response->assertOk();
-        $response->assertSee(__('auth.twofa_recovery_help', [], $locale));
+        $response->assertSee(__('auth.twofa_recovery_label', [], $locale));
         $response->assertDontSee('Render');
         $response->assertDontSee('ADMIN_RECOVERY_CODE');
+        $response->assertDontSee('XXXX-XXXX');
+        $response->assertDontSee('Admin → Settings');
     }
 
     public static function locales(): array

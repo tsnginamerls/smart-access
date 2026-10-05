@@ -209,9 +209,9 @@
             $hSetCount = collect($harvestSchedule)->filter(fn($v) => ($v['availability'] ?? 'none') !== 'none')->count();
         @endphp
         <div class="bg-white rounded-2xl border border-stone-200 shadow-sm overflow-hidden">
-            <div class="flex items-center gap-3 px-6 py-4 bg-stone-50 border-b border-stone-100">
+            <div class="flex items-center gap-3 px-4 sm:px-6 py-4 bg-stone-50 border-b border-stone-100">
                 <div class="w-8 h-8 bg-green-100 rounded-lg flex items-center justify-center shrink-0 text-base leading-none">🌾</div>
-                <div class="flex-1">
+                <div class="flex-1 min-w-0">
                     <h3 class="text-sm font-semibold text-stone-800">{{ __('seller.harvest_calendar_heading') }}</h3>
                     <p class="text-xs text-stone-400">{{ __('seller.harvest_calendar_sub') }}</p>
                 </div>
@@ -219,27 +219,22 @@
                     <span class="text-xs font-semibold bg-green-100 text-green-700 px-2.5 py-1 rounded-full">{{ __('seller.months_set', ['count' => $hSetCount]) }}</span>
                 @endif
             </div>
-            <div class="p-6 space-y-4">
+            <div class="p-4 sm:p-6 space-y-4">
 
-                {{-- How-to tip --}}
-                <div class="flex items-start gap-2.5 bg-green-50 border border-green-100 rounded-xl px-4 py-3">
-                    <svg class="w-4 h-4 text-green-600 shrink-0 mt-0.5" fill="currentColor" viewBox="0 0 20 20"><path fill-rule="evenodd" d="M18 10a8 8 0 11-16 0 8 8 0 0116 0zm-7-4a1 1 0 11-2 0 1 1 0 012 0zM9 9a1 1 0 000 2v3a1 1 0 001 1h1a1 1 0 100-2v-3a1 1 0 00-1-1H9z" clip-rule="evenodd"/></svg>
-                    {{-- Cycle shown from the default state (matches cycleHarvestMonth():
-                         Not Set → In Season → Limited → Not Set), wrapping only between
-                         whole steps; the SMS note sits on its own line. --}}
-                    <div class="text-xs text-green-800 leading-relaxed space-y-1.5 min-w-0">
-                        <p><strong>{{ __('seller.harvest_tip_tap_each_month') }}</strong></p>
-                        <div class="flex flex-wrap items-center gap-1">
-                            <span class="px-1.5 py-0.5 bg-stone-200 text-stone-600 rounded font-semibold whitespace-nowrap">{{ __('seller.harvest_not_set') }}</span>
-                            <span aria-hidden="true">→</span>
-                            <span class="px-1.5 py-0.5 bg-green-200 text-green-800 rounded font-semibold whitespace-nowrap">{{ __('seller.harvest_in_season') }}</span>
-                            <span aria-hidden="true">→</span>
-                            <span class="px-1.5 py-0.5 bg-amber-200 text-amber-800 rounded font-semibold whitespace-nowrap">{{ __('seller.harvest_limited') }}</span>
-                            <span aria-hidden="true">→</span>
-                            <span class="px-1.5 py-0.5 bg-stone-200 text-stone-600 rounded font-semibold whitespace-nowrap">{{ __('seller.harvest_not_set') }}</span>
-                        </div>
-                        <p>{{ __('seller.harvest_tip_sms_alert') }}</p>
-                    </div>
+                {{-- Reads top to bottom: what to do, what the colours mean, then
+                     the months. Tapping cycles Not set → In season → Limited
+                     (cycleHarvestMonth()). --}}
+                <div class="bg-green-50 border border-green-100 rounded-xl px-4 py-3 space-y-2.5">
+                    <p class="flex items-center gap-2 text-sm font-semibold text-green-800">
+                        <svg class="w-4 h-4 text-green-600 shrink-0" fill="currentColor" viewBox="0 0 20 20" aria-hidden="true"><path fill-rule="evenodd" d="M18 10a8 8 0 11-16 0 8 8 0 0116 0zm-7-4a1 1 0 11-2 0 1 1 0 012 0zM9 9a1 1 0 000 2v3a1 1 0 001 1h1a1 1 0 100-2v-3a1 1 0 00-1-1H9z" clip-rule="evenodd"/></svg>
+                        {{ __('seller.harvest_tip_tap_month') }}
+                    </p>
+                    <ul class="space-y-1.5 text-xs text-stone-600 leading-snug">
+                        <li class="flex items-start gap-2"><span class="w-3 h-3 mt-0.5 rounded-full border-2 border-stone-300 bg-white shrink-0"></span>{{ __('seller.legend_not_set') }}</li>
+                        <li class="flex items-start gap-2"><span class="w-3 h-3 mt-0.5 rounded-full bg-green-400 shrink-0"></span>{{ __('seller.legend_in_season') }}</li>
+                        <li class="flex items-start gap-2"><span class="w-3 h-3 mt-0.5 rounded-full bg-amber-400 shrink-0"></span>{{ __('seller.legend_limited') }}</li>
+                        <li class="flex items-start gap-2"><span class="w-3 h-3 mt-0.5 flex items-center justify-center shrink-0"><span class="w-1.5 h-1.5 rounded-full bg-blue-500"></span></span>{{ __('seller.legend_current_month') }}</li>
+                    </ul>
                 </div>
 
                 {{-- 12-month grid --}}
@@ -253,35 +248,25 @@
                         @endphp
                         <button type="button"
                                 wire:click="cycleHarvestMonth({{ $m }})"
-                                class="relative rounded-xl px-3 py-3 text-center transition-all active:scale-95 border-2 select-none
+                                class="relative min-h-[64px] rounded-xl px-1.5 py-2.5 flex flex-col items-center justify-center text-center transition-all active:scale-95 border-2 select-none
                                     {{ $isInSeason ? 'bg-green-50 border-green-400 text-green-800' :
                                        ($isLimited  ? 'bg-amber-50 border-amber-400 text-amber-800' :
                                                       'bg-stone-50 border-stone-200 text-stone-400 hover:border-stone-300') }}">
                             @if($isNow)
                                 <span class="absolute top-1 right-1.5 w-1.5 h-1.5 rounded-full bg-blue-500"></span>
                             @endif
-                            <span class="block text-xs font-bold">{{ $abbr }}</span>
-                            <span class="block text-[10px] mt-0.5 font-semibold leading-tight">
-                                @if($isInSeason) {{ __('seller.harvest_in_season') }}
-                                @elseif($isLimited) {{ __('seller.harvest_limited') }}
-                                @else — @endif
-                            </span>
+                            <span class="block text-sm font-bold">{{ $abbr }}</span>
+                            @if($isInSeason || $isLimited)
+                                <span class="block text-xs mt-0.5 font-semibold leading-tight">{{ $isInSeason ? __('seller.harvest_in_season') : __('seller.harvest_limited') }}</span>
+                            @else
+                                {{-- Same hollow dot as "Not set" in the key above --}}
+                                <span class="block w-2.5 h-2.5 mt-1.5 rounded-full border-2 border-stone-300" aria-label="{{ __('seller.harvest_not_set') }}"></span>
+                            @endif
                         </button>
                     @endforeach
                 </div>
 
-                {{-- Legend --}}
-                <div class="flex flex-wrap gap-3 text-xs text-stone-500 pt-1">
-                    <span class="flex items-center gap-1.5">
-                        <span class="w-3 h-3 rounded-sm bg-green-400 inline-block"></span> {{ __('seller.legend_in_season') }}
-                    </span>
-                    <span class="flex items-center gap-1.5">
-                        <span class="w-3 h-3 rounded-sm bg-amber-400 inline-block"></span> {{ __('seller.legend_limited') }}
-                    </span>
-                    <span class="flex items-center gap-1.5">
-                        <span class="w-1.5 h-1.5 rounded-full bg-blue-500 inline-block"></span> {{ __('seller.legend_current_month') }}
-                    </span>
-                </div>
+                <p class="text-xs text-stone-500">{{ __('seller.harvest_tip_sms_alert') }}</p>
             </div>
         </div>
 

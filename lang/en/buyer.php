@@ -184,8 +184,6 @@ return [
     'settings_id_verified' => '✓ Verified',
     'settings_id_pending' => 'Pending review',
     'settings_id_rejected' => 'Rejected',
-    'settings_language_heading' => 'Language',
-    'settings_language_sub' => 'Choose your preferred language for the app.',
     'settings_following_heading' => 'Following',
     'settings_following_sub' => 'Sellers you follow.',
     'settings_following_empty' => "You're not following any sellers yet. Visit a seller's profile to follow them.",

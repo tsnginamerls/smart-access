@@ -10,6 +10,7 @@ use App\Services\RiderAssignmentService;
 use App\Services\SellerOrderFulfillmentService;
 use Illuminate\Pagination\LengthAwarePaginator;
 use Illuminate\Support\Facades\Auth;
+use Livewire\Attributes\Url;
 use Livewire\Component;
 use Livewire\WithPagination;
 
@@ -17,6 +18,8 @@ class SellerOrders extends Component
 {
     use WithPagination;
 
+    // URL-bound so the profile hub's order shortcuts can deep-link (?filter=ready).
+    #[Url(except: 'pending')]
     public string $filter = 'pending';
 
     public ?int   $confirmingOrderId = null;

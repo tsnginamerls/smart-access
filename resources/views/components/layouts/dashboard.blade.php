@@ -182,7 +182,7 @@
             </div>
             <a href="{{ route('home') }}" class="flex items-center gap-2 px-2 py-1.5 mt-1 text-[11px] text-stone-600 hover:text-stone-300 transition-colors rounded-lg hover:bg-stone-800">
                 <svg class="w-3 h-3" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M10 19l-7-7m0 0l7-7m-7 7h18"/></svg>
-                Back to Storefront
+                {{ __('nav.back_to_storefront') }}
             </a>
         </div>
     </aside>
@@ -191,34 +191,58 @@
     <div class="flex-1 flex flex-col min-w-0 overflow-hidden">
 
         {{-- Topbar --}}
+        {{-- Language is chosen in each role's Settings (x-language-card), not
+             here, so the bar stays uncluttered and the title has room. --}}
         <header class="h-14 bg-white border-b border-stone-200 px-5 flex items-center gap-4 shrink-0">
-            <button @click="sidebarOpen = true"
-                    class="lg:hidden p-1.5 text-stone-400 hover:text-stone-600 rounded-lg hover:bg-stone-100 transition-colors">
-                <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 6h16M4 12h16M4 18h16"/>
-                </svg>
-            </button>
+            @if($authUser->isSeller())
+                {{-- Phones/tablets: same shape as the buyer's top bar — logo on
+                     the left, Messages + ☰ on the right (☰ opens the sidebar
+                     drawer). Desktop keeps the title bar below. --}}
+                <a href="{{ route('seller.dashboard') }}" class="lg:hidden flex items-center gap-2 min-w-0 flex-1">
+                    @if($site->logo_path)
+                        <img src="{{ $site->logoUrl() }}" alt="" class="h-8 w-8 rounded-full object-cover shrink-0"
+                             onerror="this.hidden=true; this.nextElementSibling.hidden=false;">
+                        <div hidden class="w-8 h-8 bg-orange-600 rounded-lg flex items-center justify-center shrink-0">
+                            <svg class="w-5 h-5 text-white" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M16 11V7a4 4 0 00-8 0v4M5 9h14l1 12H4L5 9z"/></svg>
+                        </div>
+                    @else
+                        <div class="w-8 h-8 bg-orange-600 rounded-lg flex items-center justify-center shrink-0">
+                            <svg class="w-5 h-5 text-white" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M16 11V7a4 4 0 00-8 0v4M5 9h14l1 12H4L5 9z"/></svg>
+                        </div>
+                    @endif
+                    <span class="min-w-0 truncate text-base font-bold text-stone-800">{{ $site->site_name }}</span>
+                </a>
+                @php $topbarUnread = $authUser->unreadMessageCount(); @endphp
+                <a href="{{ route('messages.index') }}" aria-label="{{ __('seller.hub_messages') }}" title="{{ __('seller.hub_messages') }}"
+                   class="lg:hidden relative p-2 rounded-lg text-stone-500 hover:text-orange-600 hover:bg-orange-50 transition-colors shrink-0">
+                    <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M8 10h.01M12 10h.01M16 10h.01M9 16H5a2 2 0 01-2-2V6a2 2 0 012-2h14a2 2 0 012 2v8a2 2 0 01-2 2h-5l-5 5v-5z"/></svg>
+                    @if($topbarUnread > 0)
+                        <span class="absolute -top-0.5 -right-0.5 min-w-[18px] h-[18px] bg-red-500 text-white text-[10px] font-bold rounded-full flex items-center justify-center px-1">{{ $topbarUnread > 9 ? '9+' : $topbarUnread }}</span>
+                    @endif
+                </a>
+                <button @click="sidebarOpen = true" aria-label="{{ __('nav.toggle_menu') }}"
+                        class="lg:hidden -mr-1 p-2 text-stone-500 hover:text-stone-700 rounded-lg hover:bg-stone-100 transition-colors shrink-0">
+                    <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 6h16M4 12h16M4 18h16"/>
+                    </svg>
+                </button>
+            @else
+                <button @click="sidebarOpen = true" aria-label="{{ __('nav.toggle_menu') }}"
+                        class="lg:hidden p-1.5 text-stone-400 hover:text-stone-600 rounded-lg hover:bg-stone-100 transition-colors">
+                    <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 6h16M4 12h16M4 18h16"/>
+                    </svg>
+                </button>
+            @endif
             {{-- Heading takes the remaining width and stays on one line ("…"
                  when too long) — headings come from many views, so the inner
                  h1/p are truncated here rather than in each view. --}}
             @if(isset($heading))
-                <div class="min-w-0 flex-1 truncate [&_h1]:truncate [&_p]:truncate">{{ $heading }}</div>
+                <div class="min-w-0 flex-1 truncate [&_h1]:truncate [&_p]:truncate {{ $authUser->isSeller() ? 'hidden lg:block' : '' }}">{{ $heading }}</div>
             @else
-                <div class="flex-1"></div>
+                <div class="flex-1 {{ $authUser->isSeller() ? 'hidden lg:block' : '' }}"></div>
             @endif
-            <div class="flex items-center gap-3 shrink-0">
-                {{-- Language toggle (Bisaya / English), remembered in session --}}
-                <div class="flex items-center bg-stone-100 rounded-full p-0.5 text-xs font-semibold shrink-0">
-                    <a href="{{ route('locale.switch', 'bsy') }}"
-                       class="px-2.5 py-1 rounded-full transition-colors {{ app()->getLocale() === 'bsy' ? 'bg-white text-orange-600 shadow-sm' : 'text-stone-500 hover:text-stone-700' }}">
-                        {{ __('nav.locale_bsy') }}
-                    </a>
-                    <a href="{{ route('locale.switch', 'en') }}"
-                       class="px-2.5 py-1 rounded-full transition-colors {{ app()->getLocale() === 'en' ? 'bg-white text-orange-600 shadow-sm' : 'text-stone-500 hover:text-stone-700' }}">
-                        {{ __('nav.locale_en') }}
-                    </a>
-                </div>
-                <div class="hidden sm:block h-3.5 w-px bg-stone-200"></div>
+            <div class="{{ $authUser->isSeller() ? 'hidden lg:flex' : 'flex' }} items-center gap-3 shrink-0">
                 <span class="hidden sm:inline text-xs text-stone-400">{{ now()->format('M d, Y') }}</span>
                 <div class="hidden sm:block h-3.5 w-px bg-stone-200"></div>
                 <a href="{{ route('home') }}" aria-label="{{ __('nav.storefront') }}" title="{{ __('nav.storefront') }}"
@@ -244,8 +268,8 @@
              buyer bottom nav in layouts.app: Home (dashboard), Products
              (inventory), Notifications (new orders + unread buyer messages
              + low-stock alerts, see SellerNotifications), My Profile (the
-             full Orders page — order fulfillment is the most time-sensitive
-             seller task, same reasoning as the buyer nav's Profile tab).
+             seller profile hub — seller/profile.blade.php — whose order-status
+             shortcuts keep Orders one tap away, same as the buyer's hub).
              Hidden at lg: and up, where the sidebar already covers
              navigation. --}}
         @if($authUser->isSeller())
@@ -278,8 +302,8 @@
                         </span>
                         <span class="text-[10px] font-semibold">{{ __('seller.nav_notifications') }}</span>
                     </a>
-                    <a href="{{ route('seller.orders') }}"
-                       class="flex flex-col items-center justify-center gap-1 transition-colors {{ request()->routeIs('seller.orders') ? 'text-orange-600' : 'text-stone-400' }}">
+                    <a href="{{ route('seller.profile') }}"
+                       class="flex flex-col items-center justify-center gap-1 transition-colors {{ request()->routeIs('seller.profile') ? 'text-orange-600' : 'text-stone-400' }}">
                         <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M16 7a4 4 0 11-8 0 4 4 0 018 0zM12 14a7 7 0 00-7 7h14a7 7 0 00-7-7z"/></svg>
                         <span class="text-[10px] font-semibold">{{ __('seller.nav_profile') }}</span>
                     </a>

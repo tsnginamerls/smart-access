@@ -358,9 +358,9 @@
          see BuyerNotifications), My Profile (buyer.settings — profile hub
          with order shortcuts, settings, and Logout). Hidden at
          lg: and up, where the top nav + footer already cover navigation.
-         The floating cart/chat buttons below sit at bottom-40/bottom-24
-         (160px/96px) — both comfortably above this bar's own 64px height,
-         so they don't need repositioning. buyer-cart.blade.php's sticky
+         The floating cart/chat buttons below are 44px on phones (56px from
+         sm:) and sit at bottom-36/bottom-20 (bottom-40/bottom-24 from sm:),
+         both clear of this bar's own 64px height. buyer-cart.blade.php's sticky
          checkout bar is the one thing that DOES need to shift up to clear
          it (its own bottom-16 lg:bottom-0). --}}
     @auth
@@ -422,7 +422,7 @@
          @mouseenter="if (canHover) open = true"
          @mouseleave="if (canHover) open = false"
          @click.outside="open = false" @keydown.escape.window="open = false"
-         class="fixed bottom-24 right-5 z-40 {{ request()->routeIs('buyer.cart') ? 'hidden lg:block' : '' }}">
+         class="fixed bottom-20 sm:bottom-24 right-5 z-40 {{ request()->routeIs('buyer.cart') ? 'hidden lg:block' : '' }}">
         <div x-show="open" x-cloak
              x-transition:enter="transition ease-out duration-200"
              x-transition:enter-start="opacity-0 scale-95 translate-y-4"
@@ -472,12 +472,12 @@
         </div>
 
         <button @click="open = !open"
-                class="w-14 h-14 rounded-full bg-orange-600 text-white shadow-lg shadow-orange-600/30 flex items-center justify-center hover:bg-orange-700 active:scale-95 transition-all"
+                class="w-11 h-11 sm:w-14 sm:h-14 rounded-full bg-orange-600 text-white shadow-lg shadow-orange-600/30 flex items-center justify-center hover:bg-orange-700 active:scale-95 transition-all"
                 title="{{ __('chatbot.button_label') }}"
                 aria-label="{{ __('chatbot.button_label') }}"
                 :aria-expanded="open.toString()">
-            <svg x-show="!open" class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M8 10h.01M12 10h.01M16 10h.01M9 16H5a2 2 0 01-2-2V6a2 2 0 012-2h14a2 2 0 012 2v8a2 2 0 01-2 2h-5l-5 5v-5z"/></svg>
-            <svg x-show="open" x-cloak class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"/></svg>
+            <svg x-show="!open" class="w-5 h-5 sm:w-6 sm:h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M8 10h.01M12 10h.01M16 10h.01M9 16H5a2 2 0 01-2-2V6a2 2 0 012-2h14a2 2 0 012 2v8a2 2 0 01-2 2h-5l-5 5v-5z"/></svg>
+            <svg x-show="open" x-cloak class="w-5 h-5 sm:w-6 sm:h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"/></svg>
         </button>
     </div>
 

@@ -44,17 +44,6 @@
             @endif
         </a>
         <div class="flex items-center gap-3">
-            {{-- Language toggle (Bisaya / English), remembered in session --}}
-            <div class="flex items-center bg-stone-100 rounded-full p-0.5 text-xs font-semibold">
-                <a href="{{ route('locale.switch', 'bsy') }}"
-                   class="px-2.5 py-1 rounded-full transition-colors {{ app()->getLocale() === 'bsy' ? 'bg-white text-orange-600 shadow-sm' : 'text-stone-500 hover:text-stone-700' }}">
-                    {{ __('nav.locale_bsy') }}
-                </a>
-                <a href="{{ route('locale.switch', 'en') }}"
-                   class="px-2.5 py-1 rounded-full transition-colors {{ app()->getLocale() === 'en' ? 'bg-white text-orange-600 shadow-sm' : 'text-stone-500 hover:text-stone-700' }}">
-                    {{ __('nav.locale_en') }}
-                </a>
-            </div>
             <a href="{{ route('login') }}"
                class="inline-flex items-center gap-1.5 text-sm font-medium text-stone-500 hover:text-orange-600 transition-colors">
                 {{ __('auth.already_registered') }}

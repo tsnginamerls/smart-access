@@ -184,8 +184,6 @@ return [
     'settings_id_verified' => '✓ Verified',
     'settings_id_pending' => 'Gina-review pa',
     'settings_id_rejected' => 'Gikanselar',
-    'settings_language_heading' => 'Pinulongan',
-    'settings_language_sub' => 'Pilia ang gusto nimong pinulongan sa app.',
     'settings_following_heading' => 'Gisundan',
     'settings_following_sub' => 'Mga seller nga imong gisundan.',
     'settings_following_empty' => 'Wala ka pay gisundan nga seller. Adtoa ang profile sa seller aron sundan sila.',

@@ -32,4 +32,7 @@ return [
     'toggle_menu' => 'Toggle menu',
     'back_to_site' => '← Back to Smart Market',
     'storefront' => 'Storefront',
+    'back_to_storefront' => 'Back to Storefront',
+    'settings_language_heading' => 'Language',
+    'settings_language_sub' => 'Choose your preferred language for the app.',
 ];

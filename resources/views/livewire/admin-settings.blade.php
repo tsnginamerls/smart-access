@@ -102,6 +102,9 @@
         <div class="flex-1 h-px bg-stone-200"></div>
     </div>
 
+    {{-- Language lives here, not in the dashboard top bar --}}
+    <x-language-card class="mb-5 lg:max-w-md" />
+
     <div class="grid grid-cols-1 lg:grid-cols-2 gap-5 lg:gap-6 items-start">
         {{-- Footer & Version --}}
         <div class="bg-white rounded-2xl border border-stone-200 shadow-sm overflow-hidden h-full flex flex-col">
