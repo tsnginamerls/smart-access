@@ -4,7 +4,9 @@ set -e
 cd /var/www/html
 
 echo "[start] Ensuring writable directories exist..."
-mkdir -p storage/framework/sessions storage/framework/views storage/framework/cache/data
+# storage/app/{public,private} too: on Railway a volume is mounted over
+# storage/app and starts out empty.
+mkdir -p storage/framework/sessions storage/framework/views storage/framework/cache/data storage/app/public storage/app/private
 chown -R www-data:www-data storage
 chmod -R 775 storage
 
@@ -20,8 +22,8 @@ php artisan seed:sync-images || true
 # Seeding is a one-time setup step, not a boot step — it ran dozens of
 # "does this record already exist?" queries against Postgres on EVERY
 # cold start, which was adding real, avoidable latency to every wake-up
-# for zero benefit once the data exists. Seed manually once via Render's
-# shell (`php artisan db:seed --force`) instead of on every boot.
+# for zero benefit once the data exists. Seed manually once from the
+# host's shell (`php artisan db:seed --force`) instead of on every boot.
 
 echo "[start] Clearing stale caches..."
 php artisan view:clear 2>/dev/null || true
@@ -39,5 +41,9 @@ php artisan config:cache
 php artisan route:cache
 php artisan view:cache
 
-echo "[start] Starting PHP-FPM and Nginx..."
+# The host tells us which port to serve on (Railway sets $PORT); 10000 is
+# the old default from docker/nginx.conf.
+sed -i -E "s/listen [0-9]+;/listen ${PORT:-10000};/" /etc/nginx/nginx.conf
+
+echo "[start] Starting PHP-FPM, Nginx and the scheduler..."
 exec /usr/bin/supervisord -c /etc/supervisor/conf.d/supervisord.conf
