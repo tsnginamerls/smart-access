@@ -4,7 +4,7 @@ namespace App\Livewire;
 
 use App\Models\CartItem;
 use App\Models\Order;
-use App\Models\Product;
+use App\Services\ProductRecommender;
 use Illuminate\Support\Facades\Auth;
 use Livewire\Component;
 
@@ -30,11 +30,9 @@ class BuyerDashboard extends Component
             ->whereIn('status', ['pending', 'confirmed', 'ready'])
             ->count();
 
-        $recommended = Product::with(['seller.user', 'images', 'category'])
-            ->where('active', true)
-            ->inRandomOrder()
-            ->take(4)
-            ->get();
+        // Based on what this buyer views and buys (panel feedback item 7),
+        // topped up with trending/new products — see ProductRecommender.
+        $recommended = app(ProductRecommender::class)->forBuyer($user);
 
         return view('livewire.buyer-dashboard', compact(
             'recentOrders', 'cartCount', 'totalSpent', 'pendingOrders', 'recommended'

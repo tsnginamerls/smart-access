@@ -51,6 +51,12 @@ return [
     'purchase_history_hint' => 'Makita dinhi ang imong history sa pagpamalit',
     'recommended_for_you' => 'Girekomenda Para Nimo',
     'recommended_badge' => 'Para Nimo',
+    'recommended_subtitle' => 'Base sa imong gitan-aw ug gipalit',
+    'recommended_subtitle_new' => 'Mga sikat karon. Pag-browse og pipila ka produkto ug makat-onan niini ang imong gusto.',
+    'reason_viewed' => 'Imong gitan-aw kini',
+    'reason_category' => 'Ganahan ka og :category',
+    'reason_popular' => 'Sikat karong semanaha',
+    'reason_new' => 'Bag-ong abot',
 
     // ── Orders list ──
     'my_orders_heading' => 'Akong mga Order',

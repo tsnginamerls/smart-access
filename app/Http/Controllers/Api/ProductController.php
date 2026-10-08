@@ -48,15 +48,24 @@ class ProductController extends Controller
         return response()->json($products);
     }
 
-    public function recommendations(Product $product): JsonResponse
+    public function recommendations(Request $request, Product $product): JsonResponse
     {
+        // Product ids the page already shows elsewhere (its "Frequently
+        // Bought Together" row), e.g. ?exclude=4,9 — never repeated here.
+        $exclude = collect(explode(',', (string) $request->query('exclude')))
+            ->map(fn ($id) => (int) $id)
+            ->filter()
+            ->push($product->id)
+            ->unique()
+            ->values();
+
         // Find products bought by people who also bought this product
         $cobuyers = Order::whereHas('items', fn ($q) => $q->where('product_id', $product->id))
             ->pluck('buyer_id');
 
         $recommendations = Product::with(['seller.user', 'images'])
             ->where('active', true)
-            ->where('id', '!=', $product->id)
+            ->whereNotIn('id', $exclude)
             ->whereHas('orderItems.order', fn ($q) => $q->whereIn('buyer_id', $cobuyers))
             ->limit(6)
             ->get();
@@ -65,7 +74,7 @@ class ProductController extends Controller
         if ($recommendations->isEmpty()) {
             $recommendations = Product::with(['seller.user', 'images'])
                 ->where('active', true)
-                ->where('id', '!=', $product->id)
+                ->whereNotIn('id', $exclude)
                 ->where('category_id', $product->category_id)
                 ->inRandomOrder()
                 ->limit(6)

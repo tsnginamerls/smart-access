@@ -51,6 +51,12 @@ return [
     'purchase_history_hint' => 'Your purchase history will appear here',
     'recommended_for_you' => 'Recommended for You',
     'recommended_badge' => 'For You',
+    'recommended_subtitle' => 'Based on what you view and buy',
+    'recommended_subtitle_new' => 'Popular picks for now. Browse a few products and this will learn what you like.',
+    'reason_viewed' => 'You viewed this',
+    'reason_category' => 'You like :category',
+    'reason_popular' => 'Popular this week',
+    'reason_new' => 'New arrival',
 
     // ── Orders list ──
     'my_orders_heading' => 'My Orders',

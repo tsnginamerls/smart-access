@@ -318,11 +318,44 @@
         </div>
     </div>
 
-    {{-- Recommendations --}}
-    <div class="mt-14" x-data="recommendations({{ $product->id }})">
+    {{-- Frequently Bought Together — ProductRecommender::boughtTogether() --}}
+    @if($this->boughtTogether->isNotEmpty())
+        <div class="mt-14">
+            <h2 class="text-xl font-bold text-stone-800">{{ __('product.bought_together') }}</h2>
+            <p class="text-sm text-stone-500 mt-1 mb-5">{{ __('product.bought_together_sub') }}</p>
+            <div class="grid grid-cols-2 sm:grid-cols-4 gap-3">
+                @foreach($this->boughtTogether as $item)
+                    <a href="{{ route('products.show', $item) }}" wire:key="bought-together-{{ $item->id }}"
+                       class="bg-white rounded-xl border border-stone-200 overflow-hidden hover:shadow-md hover:-translate-y-0.5 transition-all group">
+                        <div class="overflow-hidden">
+                            @if($item->thumbnail)
+                                <img src="{{ storage_url($item->thumbnail) }}"
+                                     alt="{{ $item->name_bisaya ?: $item->name_en }}"
+                                     data-fallback="{{ $item->category->icon ?? '🛍️' }}"
+                                     class="w-full aspect-square object-cover group-hover:scale-105 transition-transform duration-300"
+                                     loading="lazy" decoding="async">
+                            @else
+                                <div class="w-full aspect-square bg-gradient-to-br from-orange-50 to-amber-50 flex items-center justify-center text-3xl">
+                                    {{ $item->category->icon ?? '🛍️' }}
+                                </div>
+                            @endif
+                        </div>
+                        <div class="p-2.5">
+                            <p class="text-sm font-semibold text-stone-800 truncate">{{ $item->name_bisaya ?: $item->name_en }}</p>
+                            <p class="text-xs text-stone-400 truncate mt-0.5">{{ $item->seller->business_name ?? $item->seller->user->name }}</p>
+                            <p class="text-orange-600 font-bold text-sm mt-1">₱{{ number_format($item->price, 2) }}</p>
+                        </div>
+                    </a>
+                @endforeach
+            </div>
+        </div>
+    @endif
+
+    {{-- Recommendations — skips anything already shown in Frequently Bought Together --}}
+    <div class="mt-14" x-data="recommendations({{ $product->id }}, @js($this->boughtTogether->pluck('id')))">
         <template x-if="loading">
             <div>
-                <h2 class="text-xl font-bold text-stone-800 mb-5">You Might Also Like</h2>
+                <h2 class="text-xl font-bold text-stone-800 mb-5">{{ __('product.might_also_like') }}</h2>
                 <div class="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-6 gap-3">
                     <template x-for="i in 6" :key="i">
                         <div class="bg-white rounded-xl border border-stone-200 overflow-hidden">
@@ -338,7 +371,7 @@
         </template>
         <template x-if="!loading && items.length > 0">
             <div>
-                <h2 class="text-xl font-bold text-stone-800 mb-5">You Might Also Like</h2>
+                <h2 class="text-xl font-bold text-stone-800 mb-5">{{ __('product.might_also_like') }}</h2>
                 <div class="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-6 gap-3">
                     <template x-for="p in items" :key="p.id">
                         <a :href="'/products/' + p.id"
