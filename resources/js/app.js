@@ -9,11 +9,14 @@ import { Livewire, Alpine } from '../../vendor/livewire/livewire/dist/livewire.e
 
 window.Alpine = Alpine;
 
-window.recommendations = function (productId) {
+// "You Might Also Like" on the product page. `exclude` = product ids the
+// page already shows in "Frequently Bought Together", so none repeat.
+window.recommendations = function (productId, exclude = []) {
     return {
         items: [], loading: true,
         async init() {
-            const res = await fetch(`/api/products/${productId}/recommendations`);
+            const query = exclude.length ? `?exclude=${exclude.join(',')}` : '';
+            const res = await fetch(`/api/products/${productId}/recommendations${query}`);
             this.items = await res.json();
             this.loading = false;
         }

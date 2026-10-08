@@ -7,7 +7,10 @@ use App\Models\HarvestAlert;
 use App\Models\Product;
 use App\Models\ProductVariant;
 use App\Models\ProductView;
+use App\Services\ProductRecommender;
+use Illuminate\Support\Collection;
 use Illuminate\Support\Facades\Auth;
+use Livewire\Attributes\Computed;
 use Livewire\Component;
 
 class ProductDetail extends Component
@@ -213,6 +216,17 @@ class ProductDetail extends Component
             HarvestAlert::firstOrCreate(['product_id' => $this->product->id, 'user_id' => Auth::id()]);
             $this->alertSet = true;
         }
+    }
+
+    /**
+     * "Frequently Bought Together" — products other buyers got in the same
+     * checkout as this one (ProductRecommender::boughtTogether()). Empty
+     * until someone has, in which case the section isn't shown at all.
+     */
+    #[Computed]
+    public function boughtTogether(): Collection
+    {
+        return app(ProductRecommender::class)->boughtTogether($this->product);
     }
 
     public function render()

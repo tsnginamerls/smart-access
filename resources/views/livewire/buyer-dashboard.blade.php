@@ -101,20 +101,38 @@
         @endif
     </div>
 
-    {{-- Recommended Products --}}
+    {{-- Recommended Products — ProductRecommender::forBuyer() --}}
     @if($recommended->isNotEmpty())
+        @php
+            $personalized = $recommended->contains(fn ($pick) => in_array($pick['reason'], ['viewed', 'category'], true));
+        @endphp
         <div>
-            <div class="flex items-center justify-between mb-4">
-                <h2 class="font-bold text-stone-800">{{ __('buyer.recommended_for_you') }}</h2>
-                <a href="{{ route('catalog') }}" class="text-sm text-orange-600 hover:underline font-medium">{{ __('buyer.browse_all') }}</a>
+            <div class="flex items-end justify-between gap-3 mb-4">
+                <div class="min-w-0">
+                    <h2 class="font-bold text-stone-800">{{ __('buyer.recommended_for_you') }}</h2>
+                    <p class="text-xs text-stone-500 mt-0.5">
+                        {{ $personalized ? __('buyer.recommended_subtitle') : __('buyer.recommended_subtitle_new') }}
+                    </p>
+                </div>
+                <a href="{{ route('catalog') }}" class="text-sm text-orange-600 hover:underline font-medium shrink-0">{{ __('buyer.browse_all') }}</a>
             </div>
             <div class="grid grid-cols-2 lg:grid-cols-4 gap-4">
-                @foreach($recommended as $product)
+                @foreach($recommended as $pick)
+                    @php
+                        $product = $pick['product'];
+                        $reason = match ($pick['reason']) {
+                            'viewed'   => ['👀', __('buyer.reason_viewed')],
+                            'category' => ['🧺', __('buyer.reason_category', ['category' => $product->category?->localized_name])],
+                            'popular'  => ['🔥', __('buyer.reason_popular')],
+                            default    => ['✨', __('buyer.reason_new')],
+                        };
+                    @endphp
                     <a href="{{ route('products.show', $product) }}"
                        class="relative bg-white rounded-2xl border border-stone-200 overflow-hidden shadow-sm hover:shadow-xl hover:-translate-y-1 transition-all group">
                         <div class="relative overflow-hidden">
                             @if($product->thumbnail)
                                 <img src="{{ storage_url($product->thumbnail) }}"
+                                     alt="{{ $product->name_bisaya ?: $product->name_en }}"
                                      class="w-full aspect-square object-cover group-hover:scale-110 transition-transform duration-500"
                                      loading="lazy" decoding="async">
                             @else
@@ -122,14 +140,19 @@
                                     {{ $product->category->icon ?? '🛒' }}
                                 </div>
                             @endif
-                            <span class="absolute top-2 left-2 bg-white/90 backdrop-blur-sm text-orange-600 text-[9px] font-bold uppercase tracking-wide px-2 py-0.5 rounded-full shadow-sm">
-                                {{ __('buyer.recommended_badge') }}
-                            </span>
+                            @if(in_array($pick['reason'], ['viewed', 'category'], true))
+                                <span class="absolute top-2 left-2 bg-white/90 backdrop-blur-sm text-orange-600 text-[9px] font-bold uppercase tracking-wide px-2 py-0.5 rounded-full shadow-sm">
+                                    {{ __('buyer.recommended_badge') }}
+                                </span>
+                            @endif
                         </div>
                         <div class="p-3">
                             <p class="text-sm font-semibold text-stone-800 truncate">{{ $product->name_bisaya ?: $product->name_en }}</p>
                             <p class="text-xs text-stone-400 truncate mt-0.5">{{ $product->seller->business_name ?? $product->seller->user->name }}</p>
                             <p class="text-orange-600 font-bold text-sm mt-1.5">₱{{ number_format($product->price, 2) }}</p>
+                            <p class="text-[11px] text-stone-500 truncate mt-1.5 pt-1.5 border-t border-stone-100">
+                                <span aria-hidden="true">{{ $reason[0] }}</span> {{ $reason[1] }}
+                            </p>
                         </div>
                     </a>
                 @endforeach
