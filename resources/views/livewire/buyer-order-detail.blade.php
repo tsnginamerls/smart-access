@@ -232,11 +232,11 @@
                             </a>
                         </p>
                         <p class="text-xs text-stone-500 mt-1">{{ $item->qty }} × ₱{{ number_format($item->unit_price, 2) }}</p>
-                        @if($unreviewedProductIds->contains($item->product_id))
-                            <a href="{{ route('products.show', $item->product_id) }}#reviews"
-                               class="inline-flex items-center gap-1 mt-2 text-xs font-semibold text-amber-700 bg-amber-50 hover:bg-amber-100 border border-amber-200 px-3 py-1 rounded-full transition-colors">
-                                ⭐ {{ __('buyer.rate_now') }}
-                            </a>
+                        @if($order->status === 'completed')
+                            <div class="mt-2.5">
+                                <livewire:order-item-review :order-id="$order->id" :product-id="$item->product_id"
+                                                            :key="'review-'.$order->id.'-'.$item->product_id" />
+                            </div>
                         @endif
                     </div>
                     <p class="font-semibold text-stone-800">₱{{ number_format($item->subtotal, 2) }}</p>

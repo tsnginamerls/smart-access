@@ -238,8 +238,7 @@ class OrderTrackingTest extends TestCase
         $done = $this->order(['status' => 'completed', 'completed_at' => now()]);
 
         Livewire::actingAs($this->buyer)->test(BuyerOrderDetail::class, ['order' => $done])
-            ->assertSee(__('buyer.rate_now'))
-            ->assertSee('#reviews', false);
+            ->assertSee(__('reviews.write'));
 
         Review::create([
             'product_id' => $done->items->first()->product_id, 'user_id' => $this->buyer->id,
@@ -247,6 +246,7 @@ class OrderTrackingTest extends TestCase
         ]);
 
         Livewire::actingAs($this->buyer)->test(BuyerOrderDetail::class, ['order' => $done->fresh()])
-            ->assertDontSee(__('buyer.rate_now'));
+            ->assertSee(__('reviews.edit'))
+            ->assertDontSee(__('reviews.write'));
     }
 }
