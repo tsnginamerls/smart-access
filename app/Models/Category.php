@@ -16,6 +16,12 @@ class Category extends Model
         return ['active' => 'boolean'];
     }
 
+    /** Alphabetical, with the catch-all "Others" always last. */
+    public function scopeOrdered($query)
+    {
+        return $query->orderByRaw("CASE WHEN slug = 'others' THEN 1 ELSE 0 END")->orderBy('name_en');
+    }
+
     public function products(): HasMany
     {
         return $this->hasMany(Product::class);

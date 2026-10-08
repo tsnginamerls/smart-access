@@ -226,7 +226,7 @@ class BuyerCart extends Component
                 }
 
                 $scheduledAt = null;
-                if ($this->scheduledDate && $this->scheduledSlot) {
+                if ($this->fulfillmentMethod === 'pickup' && $this->scheduledDate && $this->scheduledSlot) {
                     $scheduledAt = Carbon::parse("{$this->scheduledDate} {$this->scheduledSlot}");
                 }
 

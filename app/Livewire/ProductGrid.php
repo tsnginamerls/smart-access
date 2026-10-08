@@ -123,7 +123,7 @@ class ProductGrid extends Component
         };
 
         $products = $query->paginate(12);
-        $categories = Category::where('active', true)->orderBy('name_en')->get();
+        $categories = Category::where('active', true)->ordered()->get();
 
         $activeFilters = array_filter([
             $this->search, $this->categoryId, $this->seasonal,
