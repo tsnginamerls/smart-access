@@ -4,6 +4,8 @@ namespace Database\Seeders;
 
 use App\Models\Category;
 use App\Models\AuthenticitySeal;
+use App\Models\Order;
+use App\Models\OrderItem;
 use App\Models\Product;
 use App\Models\ProductImage;
 use App\Models\Review;
@@ -203,18 +205,45 @@ class ProductSeeder extends Seeder
                 QrCode::format('svg')->size(300)->generate(url("/verify/{$seal->qr_code}"))
             );
 
-            // Seed a couple of reviews per featured product
+            // Seed a couple of reviews per featured product. reviews.order_id is
+            // required (one review per completed purchase), so each seeded review
+            // gets a matching completed order for the demo buyer.
             if ($data['featured'] && $buyer) {
-                Review::firstOrCreate(
-                    ['product_id' => $product->id, 'user_id' => $buyer->id],
-                    [
+                $hasReview = Review::where('product_id', $product->id)
+                    ->where('user_id', $buyer->id)
+                    ->exists();
+
+                if (! $hasReview) {
+                    $order = Order::create([
+                        'buyer_id'       => $buyer->id,
+                        'status'         => 'completed',
+                        'payment_method' => 'cod',
+                        'payment_status' => 'paid',
+                        'subtotal'       => $product->price,
+                        'total'          => $product->price,
+                        'confirmed_at'   => now(),
+                        'completed_at'   => now(),
+                    ]);
+
+                    OrderItem::create([
+                        'order_id'      => $order->id,
+                        'product_id'    => $product->id,
+                        'seller_id'     => $seller->id,
+                        'qty'           => 1,
+                        'unit_price'    => $product->price,
+                        'subtotal'      => $product->price,
+                        'seller_status' => 'ready',
+                    ]);
+
+                    Review::create([
                         'product_id' => $product->id,
                         'user_id'    => $buyer->id,
+                        'order_id'   => $order->id,
                         'rating'     => rand(4, 5),
                         'body'       => 'Great quality product! Fast delivery and well-packaged.',
                         'approved'   => true,
-                    ]
-                );
+                    ]);
+                }
             }
         }
     }
