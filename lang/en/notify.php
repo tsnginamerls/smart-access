@@ -69,4 +69,39 @@ return [
     'cta_view_order' => 'View order',
     'cta_open_orders' => 'Open Orders',
     'cta_view_product' => 'View product',
+
+    // Account approvals (admin review) — App\Mail\{SellerAccountApproved,...}, AdminSellers, AdminBuyers
+    'label_reason' => 'Reason',
+    'account_seller_approved' => [
+        'subject' => 'You\'re approved to sell on Smart Market',
+        'title' => 'You\'re approved, :name!',
+        'line' => 'Great news: the LGU has verified :business. Your seller account is now active.',
+        'line2' => 'You can log in and start listing products right away. Buyers across Surigao del Sur will see them as soon as you publish them.',
+        'cta' => 'Log in now',
+        'sms' => 'Congratulations! Your Smart Market seller application has been approved. You can now log in and start listing products.',
+    ],
+    'account_seller_rejected' => [
+        'subject' => 'Update on your Smart Market seller application',
+        'title' => 'Your seller application was not approved',
+        'line' => 'Hi :name, after reviewing your submitted documents, the LGU was not able to approve your seller account this time.',
+        'line2' => 'Log in to see what needs fixing and resubmit your documents on your existing account.',
+        'cta' => 'Review my application',
+        'sms' => 'Your Smart Market seller application was not approved. Reason: :reason You may log in to review and resubmit your documents.',
+    ],
+    'account_seller_revoked' => [
+        'sms' => 'Your Smart Market seller verification has been revoked. Please contact the admin for details.',
+    ],
+    'account_buyer_verified' => [
+        'subject' => 'Your ID has been verified',
+        'title' => 'You\'re ID-verified, :name!',
+        'line' => 'An admin has confirmed the government ID on your Smart Market account. Your profile now shows a verified badge, which helps sellers trust orders coming from you.',
+        'sms' => 'Smart Market: Your ID has been verified. Your account now shows a verified badge.',
+    ],
+    'account_buyer_rejected' => [
+        'subject' => 'Your ID verification needs another look',
+        'title' => 'We couldn\'t verify your ID',
+        'line' => 'Hi :name, your Smart Market account is still fully active. This only affects the ID-verified badge on your profile, not your ability to shop.',
+        'line2' => 'You can resubmit a clearer copy of your ID from your account settings whenever you\'re ready.',
+        'sms' => 'Smart Market: We could not verify your ID. Reason: :reason You can still shop; resubmit a clearer ID from your account settings.',
+    ],
 ];

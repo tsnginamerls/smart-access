@@ -57,7 +57,7 @@ class AdminSellersEnhancementsTest extends TestCase
     public function test_approving_a_seller_sends_an_sms(): void
     {
         $admin = User::factory()->create(['role' => 'admin']);
-        $seller = $this->makeSeller();
+        $seller = $this->makeSeller([], ['locale' => 'en']);
 
         $this->mock(SmsService::class, function ($mock) use ($seller) {
             $mock->shouldReceive('sendLater')
@@ -91,7 +91,7 @@ class AdminSellersEnhancementsTest extends TestCase
     public function test_revoking_a_seller_sends_an_sms(): void
     {
         $admin = User::factory()->create(['role' => 'admin']);
-        $seller = $this->makeSeller(['lgu_verified' => true, 'verified_at' => now(), 'verified_by' => $admin->id]);
+        $seller = $this->makeSeller(['lgu_verified' => true, 'verified_at' => now(), 'verified_by' => $admin->id], ['locale' => 'en']);
 
         $this->mock(SmsService::class, function ($mock) use ($seller) {
             $mock->shouldReceive('sendLater')

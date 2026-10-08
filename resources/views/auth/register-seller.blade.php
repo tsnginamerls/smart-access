@@ -61,7 +61,7 @@
             <svg class="w-3.5 h-3.5" fill="currentColor" viewBox="0 0 20 20"><path fill-rule="evenodd" d="M10 18a8 8 0 100-16 8 8 0 000 16zm3.707-9.293a1 1 0 00-1.414-1.414L9 10.586 7.707 9.293a1 1 0 00-1.414 1.414l2 2a1 1 0 001.414 0l4-4z" clip-rule="evenodd"/></svg>
             {{ __('auth.lgu_badge') }}
         </span>
-        <h1 class="text-2xl sm:text-3xl font-extrabold text-stone-900 tracking-tight mb-2">{{ __('auth.become_a_seller') }}</h1>
+        <h1 class="text-xl sm:text-2xl font-bold text-stone-900 tracking-tight mb-2">{{ __('auth.become_a_seller') }}</h1>
         <p class="text-stone-500 text-sm max-w-sm mx-auto">
             {{ __('auth.seller_subtitle') }}
         </p>
@@ -82,9 +82,9 @@
         </div>
         {{-- Labels row: aligned under each circle --}}
         <div class="flex items-center justify-between">
-            <span class="w-11 text-center text-xs font-bold text-orange-600 uppercase tracking-wide">{{ __('auth.step_account') }}</span>
-            <span class="w-11 text-center text-xs font-bold text-orange-600 uppercase tracking-wide">{{ __('auth.step_business') }}</span>
-            <span class="w-11 text-center text-xs font-bold text-orange-600 uppercase tracking-wide">{{ __('auth.step_location') }}</span>
+            <span class="w-11 text-center text-[11px] font-semibold text-orange-600">{{ __('auth.step_account') }}</span>
+            <span class="w-11 text-center text-[11px] font-semibold text-orange-600">{{ __('auth.step_business') }}</span>
+            <span class="w-11 text-center text-[11px] font-semibold text-orange-600">{{ __('auth.step_location') }}</span>
         </div>
     </div>
 
@@ -146,7 +146,7 @@
                                         <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M3 9a2 2 0 012-2h.93a2 2 0 001.664-.89l.812-1.22A2 2 0 0110.07 4h3.86a2 2 0 011.664.89l.812 1.22A2 2 0 0018.07 7H19a2 2 0 012 2v9a2 2 0 01-2 2H5a2 2 0 01-2-2V9z"/>
                                         <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 13a3 3 0 11-6 0 3 3 0 016 0z"/>
                                     </svg>
-                                    <span style="color:white;font-size:10px;font-weight:700;letter-spacing:0.06em;">CHANGE</span>
+                                    <span style="color:white;font-size:10px;font-weight:700;letter-spacing:0.06em;">{{ __('auth.photo_change') }}</span>
                                 </div>
                             </div>
                             <input type="file" name="avatar" accept="image/*" class="sr-only"
@@ -168,7 +168,7 @@
 
                 {{-- Full Name --}}
                 <div class="sm:col-span-2">
-                    <label class="block text-xs font-bold text-stone-700 mb-1.5 uppercase tracking-wide">
+                    <label class="block text-[0.8125rem] font-semibold text-stone-700 mb-1">
                         {{ __('auth.full_name_label') }} <span class="text-orange-500">*</span>
                     </label>
                     <div class="relative">
@@ -176,7 +176,7 @@
                             <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M16 7a4 4 0 11-8 0 4 4 0 018 0zM12 14a7 7 0 00-7 7h14a7 7 0 00-7-7z"/></svg>
                         </div>
                         <input name="name" type="text" value="{{ old('name') }}" required autofocus
-                               placeholder="e.g. Maria Reyes Santos"
+                               placeholder="{{ __('auth.seller_name_placeholder') }}"
                                class="w-full border {{ $errors->has('name') ? 'border-red-400 bg-red-50' : 'border-stone-300 bg-white' }} rounded-xl pl-10 pr-4 py-3 text-base focus:outline-none focus:ring-2 focus:ring-orange-400 focus:border-transparent transition-all placeholder:text-stone-300">
                     </div>
                     @error('name') <p class="mt-1 text-xs text-red-600">{{ $message }}</p> @enderror
@@ -184,7 +184,7 @@
 
                 {{-- Phone --}}
                 <div>
-                    <label class="block text-xs font-bold text-stone-700 mb-1.5 uppercase tracking-wide">
+                    <label class="block text-[0.8125rem] font-semibold text-stone-700 mb-1">
                         {{ __('auth.phone_number_label') }} <span class="text-orange-500">*</span>
                     </label>
                     <div class="relative">
@@ -200,7 +200,7 @@
 
                 {{-- Email (optional) --}}
                 <div>
-                    <label class="block text-xs font-bold text-stone-700 mb-1.5 uppercase tracking-wide">
+                    <label class="block text-[0.8125rem] font-semibold text-stone-700 mb-1">
                         {{ __('auth.email_optional') }} <span class="text-stone-400 font-normal normal-case">{{ __('auth.optional') }}</span>
                     </label>
                     <div class="relative">
@@ -216,7 +216,7 @@
 
                 {{-- Password --}}
                 <div>
-                    <label class="block text-xs font-bold text-stone-700 mb-1.5 uppercase tracking-wide">
+                    <label class="block text-[0.8125rem] font-semibold text-stone-700 mb-1">
                         {{ __('auth.password_label') }} <span class="text-orange-500">*</span>
                     </label>
                     {{-- Flex wrapper owns the border — eye button always stays inside --}}
@@ -227,7 +227,7 @@
                             <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 15v2m-6 4h12a2 2 0 002-2v-6a2 2 0 00-2-2H6a2 2 0 00-2 2v6a2 2 0 002 2zm10-10V7a4 4 0 00-8 0v4h8z"/></svg>
                         </span>
                         <input id="seller-pass" name="password" type="password"
-                               x-model="password" required placeholder="Minimum 8 characters, with a number and a symbol"
+                               x-model="password" required placeholder="{{ __('auth.password_placeholder') }}"
                                class="flex-1 min-w-0 px-3 py-3 text-base bg-transparent focus:outline-none placeholder:text-stone-300">
                         <button type="button" onclick="sellerTogglePass('seller-pass','sp-eye-open','sp-eye-slash')"
                                 class="pr-3.5 pl-2 shrink-0 text-stone-400 hover:text-orange-500 transition-colors">
@@ -260,7 +260,7 @@
 
                 {{-- Confirm Password --}}
                 <div>
-                    <label class="block text-xs font-bold text-stone-700 mb-1.5 uppercase tracking-wide">
+                    <label class="block text-[0.8125rem] font-semibold text-stone-700 mb-1">
                         {{ __('auth.confirm_password_label') }} <span class="text-orange-500">*</span>
                     </label>
                     <div class="flex items-center rounded-xl border transition-all bg-white focus-within:ring-2 focus-within:ring-orange-400 focus-within:border-transparent"
@@ -269,7 +269,7 @@
                             <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12l2 2 4-4m5.618-4.016A11.955 11.955 0 0112 2.944a11.955 11.955 0 01-8.618 3.04A12.02 12.02 0 003 9c0 5.591 3.824 10.29 9 11.622 5.176-1.332 9-6.03 9-11.622 0-1.042-.133-2.052-.382-3.016z"/></svg>
                         </span>
                         <input id="seller-confirm" name="password_confirmation" type="password"
-                               x-model="confirm" required placeholder="Repeat your password"
+                               x-model="confirm" required placeholder="{{ __('auth.confirm_password_placeholder') }}"
                                class="flex-1 min-w-0 px-3 py-3 text-base bg-transparent focus:outline-none placeholder:text-stone-300">
                         <button type="button" onclick="sellerTogglePass('seller-confirm','sc-eye-open','sc-eye-slash')"
                                 class="pr-3.5 pl-2 shrink-0 text-stone-400 hover:text-orange-500 transition-colors">
@@ -317,7 +317,7 @@
 
                 {{-- Business name --}}
                 <div>
-                    <label class="block text-xs font-bold text-stone-700 mb-1.5 uppercase tracking-wide">
+                    <label class="block text-[0.8125rem] font-semibold text-stone-700 mb-1">
                         {{ __('auth.business_name_label') }} <span class="text-orange-500">*</span>
                     </label>
                     <div class="relative">
@@ -325,7 +325,7 @@
                             <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M16 11V7a4 4 0 00-8 0v4M5 9h14l1 12H4L5 9z"/></svg>
                         </div>
                         <input name="business_name" type="text" value="{{ old('business_name') }}" required
-                               placeholder="e.g. Maria's Native Delicacies"
+                               placeholder="{{ __('auth.business_name_placeholder') }}"
                                class="w-full border {{ $errors->has('business_name') ? 'border-red-400 bg-red-50' : 'border-stone-300 bg-white' }} rounded-xl pl-10 pr-4 py-3 text-base focus:outline-none focus:ring-2 focus:ring-orange-400 focus:border-transparent transition-all placeholder:text-stone-300">
                     </div>
                     <p class="mt-1.5 text-xs text-stone-400">{{ __('auth.business_name_hint') }}</p>
@@ -334,11 +334,11 @@
 
                 {{-- Bio --}}
                 <div>
-                    <label class="block text-xs font-bold text-stone-700 mb-1.5 uppercase tracking-wide">
+                    <label class="block text-[0.8125rem] font-semibold text-stone-700 mb-1">
                         {{ __('auth.about_products_label') }} <span class="text-orange-500">*</span>
                     </label>
                     <textarea name="bio" rows="3" required
-                              placeholder="Describe what you sell, how it's produced, and what makes your products special…"
+                              placeholder="{{ __('auth.bio_placeholder') }}"
                               class="w-full border {{ $errors->has('bio') ? 'border-red-400 bg-red-50' : 'border-stone-300 bg-white' }} rounded-xl px-4 py-3 text-base focus:outline-none focus:ring-2 focus:ring-orange-400 focus:border-transparent transition-all resize-none placeholder:text-stone-300">{{ old('bio') }}</textarea>
                     <p class="mt-1.5 text-xs text-stone-400">{{ __('auth.about_products_hint') }}</p>
                     @error('bio') <p class="mt-1 text-xs text-red-600">{{ $message }}</p> @enderror
@@ -388,7 +388,7 @@
                     ['name' => 'barangay_clearance', 'label' => __('auth.doc_barangay'), 'key' => 'barangay_clearance'],
                 ] as $doc)
                     <div>
-                        <label class="block text-xs font-bold text-stone-700 mb-1.5 uppercase tracking-wide">
+                        <label class="block text-[0.8125rem] font-semibold text-stone-700 mb-1">
                             {{ $doc['label'] }}
                         </label>
                         <label class="flex items-center gap-3 border-2 border-dashed border-stone-300 bg-stone-50 hover:border-emerald-400 hover:bg-emerald-50 rounded-xl px-4 py-3 cursor-pointer transition-all group">
@@ -424,34 +424,34 @@
                     <svg class="w-4.5 h-4.5 text-white" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M16 7a4 4 0 11-8 0 4 4 0 018 0zM12 14a7 7 0 00-7 7h14a7 7 0 00-7-7z"/></svg>
                 </div>
                 <div class="flex-1 min-w-0">
-                    <h2 class="font-bold text-white text-sm">Identity Verification</h2>
-                    <p class="text-orange-100 text-xs">Confirms you're a real person before admin approves your shop</p>
+                    <h2 class="font-bold text-white text-sm">{{ __('auth.id_section_title') }}</h2>
+                    <p class="text-orange-100 text-xs">{{ __('auth.id_section_hint_seller') }}</p>
                 </div>
-                <span class="bg-white text-orange-700 text-xs font-bold px-2.5 py-1 rounded-full shadow-sm">Required</span>
+                <span class="bg-white text-orange-700 text-xs font-bold px-2.5 py-1 rounded-full shadow-sm">{{ __('auth.required_badge') }}</span>
             </div>
 
             <div class="p-5 space-y-4">
 
                 <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
                     <div>
-                        <label class="block text-xs font-bold text-stone-700 mb-1.5 uppercase tracking-wide">
-                            ID Type <span class="text-orange-500">*</span>
+                        <label class="block text-[0.8125rem] font-semibold text-stone-700 mb-1">
+                            {{ __('auth.id_type_label') }} <span class="text-orange-500">*</span>
                         </label>
                         <select name="id_type" required
                                 class="w-full border {{ $errors->has('id_type') ? 'border-red-400 bg-red-50' : 'border-stone-300 bg-white' }} rounded-xl px-4 py-2.5 text-sm focus:outline-none focus:ring-2 focus:ring-orange-400 focus:border-transparent transition-all">
-                            <option value="">Select ID…</option>
-                            @foreach(\App\Models\User::ID_TYPES as $value => $label)
-                                <option value="{{ $value }}" {{ old('id_type') === $value ? 'selected' : '' }}>{{ $label }}</option>
+                            <option value="">{{ __('auth.id_type_select') }}</option>
+                            @foreach(array_keys(\App\Models\User::ID_TYPES) as $value)
+                                <option value="{{ $value }}" {{ old('id_type') === $value ? 'selected' : '' }}>{{ __('auth.id_type_' . $value) }}</option>
                             @endforeach
                         </select>
                         @error('id_type') <p class="mt-1 text-xs text-red-600">{{ $message }}</p> @enderror
                     </div>
                     <div>
-                        <label class="block text-xs font-bold text-stone-700 mb-1.5 uppercase tracking-wide">
-                            ID Number <span class="text-orange-500">*</span>
+                        <label class="block text-[0.8125rem] font-semibold text-stone-700 mb-1">
+                            {{ __('auth.id_number_label') }} <span class="text-orange-500">*</span>
                         </label>
                         <input name="id_number" type="text" value="{{ old('id_number') }}" required
-                               placeholder="e.g. 1234-5678-9012"
+                               placeholder="{{ __('auth.id_number_placeholder') }}"
                                class="w-full border {{ $errors->has('id_number') ? 'border-red-400 bg-red-50' : 'border-stone-300 bg-white' }} rounded-xl px-4 py-2.5 text-sm focus:outline-none focus:ring-2 focus:ring-orange-400 focus:border-transparent transition-all">
                         @error('id_number') <p class="mt-1 text-xs text-red-600">{{ $message }}</p> @enderror
                     </div>
@@ -459,8 +459,8 @@
 
                 <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
                     <div>
-                        <label class="block text-xs font-bold text-stone-700 mb-1.5 uppercase tracking-wide">
-                            Photo of your ID (front) <span class="text-orange-500">*</span>
+                        <label class="block text-[0.8125rem] font-semibold text-stone-700 mb-1">
+                            {{ __('auth.id_front_label') }} <span class="text-orange-500">*</span>
                         </label>
                         <label class="flex items-center gap-3 border-2 border-dashed border-stone-300 bg-stone-50 hover:border-orange-400 hover:bg-orange-50 rounded-xl px-4 py-3 cursor-pointer transition-all group">
                             <div class="w-8 h-8 bg-white rounded-lg border border-stone-200 flex items-center justify-center shrink-0 group-hover:border-orange-300">
@@ -470,19 +470,19 @@
                             </div>
                             <div class="flex-1 min-w-0">
                                 <p id="doc-name-id_document" class="text-sm text-stone-400 group-hover:text-orange-600 truncate">
-                                    Click to upload file…
+                                    {{ __('auth.click_to_upload') }}
                                 </p>
                             </div>
                             <input type="file" name="id_document" accept="image/*,application/pdf"
                                    data-compress data-name-target="doc-name-id_document" required
                                    class="sr-only"
-                                   onchange="document.getElementById('doc-name-id_document').textContent = this.files[0]?.name || 'Click to upload file…'">
+                                   onchange="document.getElementById('doc-name-id_document').textContent = this.files[0]?.name || {{ Js::from(__('auth.click_to_upload')) }}">
                         </label>
                         @error('id_document') <p class="mt-1 text-xs text-red-600">{{ $message }}</p> @enderror
                     </div>
                     <div>
-                        <label class="block text-xs font-bold text-stone-700 mb-1.5 uppercase tracking-wide">
-                            Photo of your ID (back) <span class="text-orange-500">*</span>
+                        <label class="block text-[0.8125rem] font-semibold text-stone-700 mb-1">
+                            {{ __('auth.id_back_label') }} <span class="text-orange-500">*</span>
                         </label>
                         <label class="flex items-center gap-3 border-2 border-dashed border-stone-300 bg-stone-50 hover:border-orange-400 hover:bg-orange-50 rounded-xl px-4 py-3 cursor-pointer transition-all group">
                             <div class="w-8 h-8 bg-white rounded-lg border border-stone-200 flex items-center justify-center shrink-0 group-hover:border-orange-300">
@@ -492,22 +492,22 @@
                             </div>
                             <div class="flex-1 min-w-0">
                                 <p id="doc-name-id_document_back" class="text-sm text-stone-400 group-hover:text-orange-600 truncate">
-                                    Click to upload file…
+                                    {{ __('auth.click_to_upload') }}
                                 </p>
                             </div>
                             <input type="file" name="id_document_back" accept="image/*,application/pdf"
                                    data-compress data-name-target="doc-name-id_document_back" required
                                    class="sr-only"
-                                   onchange="document.getElementById('doc-name-id_document_back').textContent = this.files[0]?.name || 'Click to upload file…'">
+                                   onchange="document.getElementById('doc-name-id_document_back').textContent = this.files[0]?.name || {{ Js::from(__('auth.click_to_upload')) }}">
                         </label>
                         @error('id_document_back') <p class="mt-1 text-xs text-red-600">{{ $message }}</p> @enderror
                     </div>
                 </div>
-                <p class="text-[11px] text-stone-400 -mt-2">JPG, PNG, or PDF — max 5MB each. Kept private, visible only to admin.</p>
+                <p class="text-[11px] text-stone-400 -mt-2">{{ __('auth.id_files_hint') }}</p>
 
                 <div>
-                    <label class="block text-xs font-bold text-stone-700 mb-1.5 uppercase tracking-wide">
-                        Selfie (a clear photo of your face) <span class="text-orange-500">*</span>
+                    <label class="block text-[0.8125rem] font-semibold text-stone-700 mb-1">
+                        {{ __('auth.selfie_label') }} <span class="text-orange-500">*</span>
                     </label>
                     <label class="flex items-center gap-3 border-2 border-dashed border-stone-300 bg-stone-50 hover:border-orange-400 hover:bg-orange-50 rounded-xl px-4 py-3 cursor-pointer transition-all group">
                         <div class="w-8 h-8 bg-white rounded-lg border border-stone-200 flex items-center justify-center shrink-0 group-hover:border-orange-300">
@@ -518,15 +518,15 @@
                         </div>
                         <div class="flex-1 min-w-0">
                             <p id="doc-name-selfie" class="text-sm text-stone-400 group-hover:text-orange-600 truncate">
-                                Click to upload file…
+                                {{ __('auth.click_to_upload') }}
                             </p>
                         </div>
                         <input type="file" name="selfie" accept="image/*" capture="user"
                                data-compress data-name-target="doc-name-selfie" required
                                class="sr-only"
-                               onchange="document.getElementById('doc-name-selfie').textContent = this.files[0]?.name || 'Click to upload file…'">
+                               onchange="document.getElementById('doc-name-selfie').textContent = this.files[0]?.name || {{ Js::from(__('auth.click_to_upload')) }}">
                     </label>
-                    <p class="text-[11px] text-stone-400 mt-1">So admin can confirm the ID really belongs to you — not a borrowed or stolen photo.</p>
+                    <p class="text-[11px] text-stone-400 mt-1">{{ __('auth.selfie_hint') }}</p>
                     @error('selfie') <p class="mt-1 text-xs text-red-600">{{ $message }}</p> @enderror
                 </div>
 
@@ -572,14 +572,14 @@
                 {{-- Coord readouts --}}
                 <div class="mt-3 grid grid-cols-2 gap-3">
                     <div>
-                        <label class="block text-xs font-bold text-stone-600 mb-1 uppercase tracking-wide">{{ __('auth.latitude') }} <span class="text-orange-500">*</span></label>
+                        <label class="block text-[0.8125rem] font-semibold text-stone-600 mb-1">{{ __('auth.latitude') }} <span class="text-orange-500">*</span></label>
                         <input name="latitude" x-model="lat" type="text" readonly required
                                placeholder="{{ __('auth.tap_map_short') }}"
                                class="w-full border border-stone-200 bg-stone-50 rounded-xl px-3 py-2.5 text-sm text-stone-700 font-mono cursor-not-allowed focus:outline-none"
                                :class="lat ? 'border-green-300 text-green-700' : 'border-stone-200'">
                     </div>
                     <div>
-                        <label class="block text-xs font-bold text-stone-600 mb-1 uppercase tracking-wide">{{ __('auth.longitude') }} <span class="text-orange-500">*</span></label>
+                        <label class="block text-[0.8125rem] font-semibold text-stone-600 mb-1">{{ __('auth.longitude') }} <span class="text-orange-500">*</span></label>
                         <input name="longitude" x-model="lng" type="text" readonly required
                                placeholder="{{ __('auth.tap_map_short') }}"
                                class="w-full border border-stone-200 bg-stone-50 rounded-xl px-3 py-2.5 text-sm text-stone-700 font-mono cursor-not-allowed focus:outline-none"
@@ -598,7 +598,7 @@
                 {{-- Structured address --}}
                 <div class="mt-4 grid grid-cols-1 sm:grid-cols-2 gap-3">
                     <div>
-                        <label class="block text-xs font-bold text-stone-700 mb-1.5 uppercase tracking-wide">
+                        <label class="block text-[0.8125rem] font-semibold text-stone-700 mb-1">
                             {{ __('auth.purok_label') }} <span class="text-orange-500">*</span>
                         </label>
                         <input name="purok" type="text" value="{{ old('purok') }}" required
@@ -607,7 +607,7 @@
                         @error('purok') <p class="mt-1 text-xs text-red-600">{{ $message }}</p> @enderror
                     </div>
                     <div>
-                        <label class="block text-xs font-bold text-stone-700 mb-1.5 uppercase tracking-wide">
+                        <label class="block text-[0.8125rem] font-semibold text-stone-700 mb-1">
                             {{ __('auth.street_label') }} <span class="text-stone-400 normal-case font-normal">{{ __('auth.optional') }}</span>
                         </label>
                         <input name="street" type="text" value="{{ old('street') }}"
@@ -616,7 +616,7 @@
                         @error('street') <p class="mt-1 text-xs text-red-600">{{ $message }}</p> @enderror
                     </div>
                     <div>
-                        <label class="block text-xs font-bold text-stone-700 mb-1.5 uppercase tracking-wide">
+                        <label class="block text-[0.8125rem] font-semibold text-stone-700 mb-1">
                             {{ __('auth.barangay_label') }} <span class="text-orange-500">*</span>
                         </label>
                         <input name="barangay" type="text" value="{{ old('barangay') }}" required
@@ -625,7 +625,7 @@
                         @error('barangay') <p class="mt-1 text-xs text-red-600">{{ $message }}</p> @enderror
                     </div>
                     <div>
-                        <label class="block text-xs font-bold text-stone-700 mb-1.5 uppercase tracking-wide">
+                        <label class="block text-[0.8125rem] font-semibold text-stone-700 mb-1">
                             {{ __('auth.municipality_label') }} <span class="text-orange-500">*</span>
                         </label>
                         <select name="municipality" required
@@ -638,14 +638,14 @@
                         @error('municipality') <p class="mt-1 text-xs text-red-600">{{ $message }}</p> @enderror
                     </div>
                     <div>
-                        <label class="block text-xs font-bold text-stone-700 mb-1.5 uppercase tracking-wide">
+                        <label class="block text-[0.8125rem] font-semibold text-stone-700 mb-1">
                             {{ __('auth.province_label') }}
                         </label>
                         <input type="text" value="{{ \App\Support\AddressFormatter::PROVINCE }}" disabled
                                class="w-full border border-stone-200 bg-stone-100 text-stone-500 rounded-xl px-3.5 py-3 text-base">
                     </div>
                     <div>
-                        <label class="block text-xs font-bold text-stone-700 mb-1.5 uppercase tracking-wide">
+                        <label class="block text-[0.8125rem] font-semibold text-stone-700 mb-1">
                             {{ __('auth.landmark_label') }} <span class="text-stone-400 normal-case font-normal">{{ __('auth.optional') }}</span>
                         </label>
                         <input name="landmark" type="text" value="{{ old('landmark') }}"

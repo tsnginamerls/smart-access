@@ -70,7 +70,7 @@ class AdminSellers extends Component
         if ($seller->user->phone) {
             app(SmsService::class)->sendLater(
                 $seller->user->phone,
-                'Your Smart Market seller verification has been revoked. Please contact the admin for details.'
+                __('notify.account_seller_revoked.sms', [], $seller->user->notificationLocale())
             );
         }
 
@@ -109,7 +109,7 @@ class AdminSellers extends Component
         if ($seller->user->phone) {
             app(SmsService::class)->sendLater(
                 $seller->user->phone,
-                "Your Smart Market seller application was not approved. Reason: {$this->rejectionReason} You may review and resubmit your documents."
+                __('notify.account_seller_rejected.sms', ['reason' => $this->rejectionReason], $seller->user->notificationLocale())
             );
         }
 
@@ -156,7 +156,7 @@ class AdminSellers extends Component
         if ($seller->user->phone) {
             app(SmsService::class)->sendLater(
                 $seller->user->phone,
-                'Congratulations! Your Smart Market seller application has been approved. You can now start listing products.'
+                __('notify.account_seller_approved.sms', [], $seller->user->notificationLocale())
             );
         }
 

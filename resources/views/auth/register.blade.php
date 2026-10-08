@@ -1,4 +1,4 @@
-<x-layouts.guest title="Create Account">
+<x-layouts.guest :title="__('auth.page_title_create_account')">
 
     {{-- SM badge + branding --}}
     <div class="flex items-center gap-3 mb-6">
@@ -73,7 +73,7 @@
                                 <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M3 9a2 2 0 012-2h.93a2 2 0 001.664-.89l.812-1.22A2 2 0 0110.07 4h3.86a2 2 0 011.664.89l.812 1.22A2 2 0 0018.07 7H19a2 2 0 012 2v9a2 2 0 01-2 2H5a2 2 0 01-2-2V9z"/>
                                 <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 13a3 3 0 11-6 0 3 3 0 016 0z"/>
                             </svg>
-                            <span style="color:white;font-size:9px;font-weight:700;letter-spacing:0.06em;">CHANGE</span>
+                            <span style="color:white;font-size:9px;font-weight:700;letter-spacing:0.06em;">{{ __('auth.photo_change') }}</span>
                         </div>
                     </div>
                     <input type="file" name="avatar" accept="image/*" class="sr-only" onchange="bavPreview(this)">
@@ -104,7 +104,7 @@
                     </svg>
                 </span>
                 <input name="name" type="text" value="{{ old('name') }}" required autofocus
-                       placeholder="e.g. Juan dela Cruz"
+                       placeholder="{{ __('auth.buyer_name_placeholder') }}"
                        class="w-full border {{ $errors->has('name') ? 'border-red-400 bg-red-50' : 'border-stone-200' }} rounded-xl pl-9 pr-3 py-2.5 text-sm focus:outline-none focus:ring-2 focus:ring-orange-500/20 focus:border-orange-400 transition-all">
             </div>
             @error('name') <p class="text-xs text-red-600 mt-1">{{ $message }}</p> @enderror
@@ -148,28 +148,28 @@
         {{-- ID Verification --}}
         <div class="bg-stone-50 border border-stone-200 rounded-xl p-3.5">
             <p class="text-[0.8125rem] font-semibold text-stone-700 mb-0.5">
-                Identity verification <span class="text-orange-500">*</span>
+                {{ __('auth.id_section_title') }} <span class="text-orange-500">*</span>
             </p>
             <p class="text-[11px] text-stone-400 mb-3 leading-relaxed">
-                Required so admin can confirm you're a real person, not a scam account. Reviewed after you sign up — you can browse right away.
+                {{ __('auth.id_section_hint_buyer') }}
             </p>
 
             <div class="grid grid-cols-1 sm:grid-cols-2 gap-3 mb-3">
                 <div>
-                    <label class="block text-[0.75rem] font-medium text-stone-600 mb-1">ID type</label>
+                    <label class="block text-[0.75rem] font-medium text-stone-600 mb-1">{{ __('auth.id_type_label') }}</label>
                     <select name="id_type" required
                             class="w-full border {{ $errors->has('id_type') ? 'border-red-400 bg-red-50' : 'border-stone-200 bg-white' }} rounded-lg px-2.5 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-orange-500/20 focus:border-orange-400 transition-all">
-                        <option value="">Select ID…</option>
-                        @foreach(\App\Models\User::ID_TYPES as $value => $label)
-                            <option value="{{ $value }}" {{ old('id_type') === $value ? 'selected' : '' }}>{{ $label }}</option>
+                        <option value="">{{ __('auth.id_type_select') }}</option>
+                        @foreach(array_keys(\App\Models\User::ID_TYPES) as $value)
+                            <option value="{{ $value }}" {{ old('id_type') === $value ? 'selected' : '' }}>{{ __('auth.id_type_' . $value) }}</option>
                         @endforeach
                     </select>
                     @error('id_type') <p class="text-[10px] text-red-600 mt-1">{{ $message }}</p> @enderror
                 </div>
                 <div>
-                    <label class="block text-[0.75rem] font-medium text-stone-600 mb-1">ID number</label>
+                    <label class="block text-[0.75rem] font-medium text-stone-600 mb-1">{{ __('auth.id_number_label') }}</label>
                     <input name="id_number" type="text" value="{{ old('id_number') }}" required
-                           placeholder="e.g. 1234-5678-9012"
+                           placeholder="{{ __('auth.id_number_placeholder') }}"
                            class="w-full border {{ $errors->has('id_number') ? 'border-red-400 bg-red-50' : 'border-stone-200 bg-white' }} rounded-lg px-2.5 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-orange-500/20 focus:border-orange-400 transition-all">
                     @error('id_number') <p class="text-[10px] text-red-600 mt-1">{{ $message }}</p> @enderror
                 </div>
@@ -177,63 +177,63 @@
 
             <div class="grid grid-cols-1 sm:grid-cols-2 gap-3 mb-3">
                 <div>
-                    <label class="block text-[0.75rem] font-medium text-stone-600 mb-1">Photo of your ID (front)</label>
+                    <label class="block text-[0.75rem] font-medium text-stone-600 mb-1">{{ __('auth.id_front_label') }}</label>
                     <input name="id_document" type="file" accept="image/*,application/pdf" data-compress required
                            class="w-full text-xs text-stone-600 file:mr-3 file:py-1.5 file:px-3 file:rounded-lg file:border-0 file:text-xs file:font-semibold file:bg-orange-100 file:text-orange-700 hover:file:bg-orange-200 border {{ $errors->has('id_document') ? 'border-red-400 bg-red-50' : 'border-stone-200 bg-white' }} rounded-lg py-1.5">
                     @error('id_document') <p class="text-[10px] text-red-600 mt-1">{{ $message }}</p> @enderror
                 </div>
                 <div>
-                    <label class="block text-[0.75rem] font-medium text-stone-600 mb-1">Photo of your ID (back)</label>
+                    <label class="block text-[0.75rem] font-medium text-stone-600 mb-1">{{ __('auth.id_back_label') }}</label>
                     <input name="id_document_back" type="file" accept="image/*,application/pdf" data-compress required
                            class="w-full text-xs text-stone-600 file:mr-3 file:py-1.5 file:px-3 file:rounded-lg file:border-0 file:text-xs file:font-semibold file:bg-orange-100 file:text-orange-700 hover:file:bg-orange-200 border {{ $errors->has('id_document_back') ? 'border-red-400 bg-red-50' : 'border-stone-200 bg-white' }} rounded-lg py-1.5">
                     @error('id_document_back') <p class="text-[10px] text-red-600 mt-1">{{ $message }}</p> @enderror
                 </div>
             </div>
-            <p class="text-[10px] text-stone-400 mb-3">JPG, PNG, or PDF — max 5MB each. Kept private, visible only to admin.</p>
+            <p class="text-[10px] text-stone-400 mb-3">{{ __('auth.id_files_hint') }}</p>
 
-            <label class="block text-[0.75rem] font-medium text-stone-600 mb-1">Selfie (a clear photo of your face)</label>
+            <label class="block text-[0.75rem] font-medium text-stone-600 mb-1">{{ __('auth.selfie_label') }}</label>
             <input name="selfie" type="file" accept="image/*" capture="user" data-compress required
                    class="w-full text-xs text-stone-600 file:mr-3 file:py-1.5 file:px-3 file:rounded-lg file:border-0 file:text-xs file:font-semibold file:bg-orange-100 file:text-orange-700 hover:file:bg-orange-200 border {{ $errors->has('selfie') ? 'border-red-400 bg-red-50' : 'border-stone-200 bg-white' }} rounded-lg py-1.5">
-            <p class="text-[10px] text-stone-400 mt-1">So admin can confirm the ID really belongs to you — not a borrowed or stolen photo.</p>
+            <p class="text-[10px] text-stone-400 mt-1">{{ __('auth.selfie_hint') }}</p>
             @error('selfie') <p class="text-[10px] text-red-600 mt-1">{{ $message }}</p> @enderror
         </div>
 
         {{-- Delivery Address --}}
         <div class="bg-stone-50 border border-stone-200 rounded-xl p-3.5">
             <p class="text-[0.8125rem] font-semibold text-stone-700 mb-0.5">
-                Delivery address <span class="text-orange-500">*</span>
+                {{ __('auth.delivery_address_title') }} <span class="text-orange-500">*</span>
             </p>
             <p class="text-[11px] text-stone-400 mb-3 leading-relaxed">
-                Saved to your account so checkout can pre-fill it — you can still edit it per order.
+                {{ __('auth.delivery_address_hint') }}
             </p>
 
             <div class="grid grid-cols-1 sm:grid-cols-2 gap-3 mb-3">
                 <div>
-                    <label class="block text-[0.75rem] font-medium text-stone-600 mb-1">Purok/Sitio</label>
+                    <label class="block text-[0.75rem] font-medium text-stone-600 mb-1">{{ __('auth.purok_label') }}</label>
                     <input name="purok" type="text" value="{{ old('purok') }}" required
-                           placeholder="e.g. Purok 3"
+                           placeholder="{{ __('auth.purok_placeholder') }}"
                            class="w-full border {{ $errors->has('purok') ? 'border-red-400 bg-red-50' : 'border-stone-200 bg-white' }} rounded-lg px-2.5 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-orange-500/20 focus:border-orange-400 transition-all">
                     @error('purok') <p class="text-[10px] text-red-600 mt-1">{{ $message }}</p> @enderror
                 </div>
                 <div>
                     <label class="block text-[0.75rem] font-medium text-stone-600 mb-1">{{ __('auth.street_label') }} <span class="text-stone-400">{{ __('auth.optional') }}</span></label>
                     <input name="street" type="text" value="{{ old('street') }}"
-                           placeholder="e.g. Rizal St."
+                           placeholder="{{ __('auth.street_placeholder') }}"
                            class="w-full border {{ $errors->has('street') ? 'border-red-400 bg-red-50' : 'border-stone-200 bg-white' }} rounded-lg px-2.5 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-orange-500/20 focus:border-orange-400 transition-all">
                     @error('street') <p class="text-[10px] text-red-600 mt-1">{{ $message }}</p> @enderror
                 </div>
                 <div>
-                    <label class="block text-[0.75rem] font-medium text-stone-600 mb-1">Barangay</label>
+                    <label class="block text-[0.75rem] font-medium text-stone-600 mb-1">{{ __('auth.barangay_label') }}</label>
                     <input name="barangay" type="text" value="{{ old('barangay') }}" required
-                           placeholder="e.g. Poblacion"
+                           placeholder="{{ __('auth.barangay_placeholder') }}"
                            class="w-full border {{ $errors->has('barangay') ? 'border-red-400 bg-red-50' : 'border-stone-200 bg-white' }} rounded-lg px-2.5 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-orange-500/20 focus:border-orange-400 transition-all">
                     @error('barangay') <p class="text-[10px] text-red-600 mt-1">{{ $message }}</p> @enderror
                 </div>
                 <div>
-                    <label class="block text-[0.75rem] font-medium text-stone-600 mb-1">Municipality</label>
+                    <label class="block text-[0.75rem] font-medium text-stone-600 mb-1">{{ __('auth.municipality_label') }}</label>
                     <select name="municipality" required
                             class="w-full border {{ $errors->has('municipality') ? 'border-red-400 bg-red-50' : 'border-stone-200 bg-white' }} rounded-lg px-2.5 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-orange-500/20 focus:border-orange-400 transition-all">
-                        <option value="">Select…</option>
+                        <option value="">{{ __('auth.select_municipality') }}</option>
                         @foreach(\App\Models\Seller::MUNICIPALITIES as $m)
                             <option value="{{ $m }}" {{ old('municipality') === $m ? 'selected' : '' }}>{{ $m }}</option>
                         @endforeach
@@ -247,7 +247,7 @@
                    placeholder="{{ __('auth.landmark_placeholder') }}"
                    class="w-full border {{ $errors->has('landmark') ? 'border-red-400 bg-red-50' : 'border-stone-200 bg-white' }} rounded-lg px-2.5 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-orange-500/20 focus:border-orange-400 transition-all">
             @error('landmark') <p class="text-[10px] text-red-600 mt-1">{{ $message }}</p> @enderror
-            <p class="text-[10px] text-stone-400 mt-1.5">Province: Surigao del Sur</p>
+            <p class="text-[10px] text-stone-400 mt-1.5">{{ __('auth.province_label') }}: Surigao del Sur</p>
         </div>
 
         {{-- Password --}}

@@ -7,6 +7,7 @@ use App\Mail\BuyerIdVerified;
 use App\Models\User;
 use App\Services\AuditService;
 use App\Services\MailNotifier;
+use App\Services\SmsService;
 use Illuminate\Support\Facades\Auth;
 use Livewire\Component;
 use Livewire\WithPagination;
@@ -60,7 +61,7 @@ class AdminBuyers extends Component
             ['user_id' => $buyer->id]
         );
 
-        MailNotifier::send($buyer->email, new BuyerIdVerified($buyer));
+        $this->notifyBuyer($buyer, new BuyerIdVerified($buyer), __('notify.account_buyer_verified.sms', [], $buyer->notificationLocale()));
 
         $this->dispatch('toast', message: "✓ {$buyer->name}'s ID has been verified.", type: 'success');
     }
@@ -108,7 +109,8 @@ class AdminBuyers extends Component
             ['user_id' => $buyer->id, 'reason' => $this->rejectionReason]
         );
 
-        MailNotifier::send($buyer->email, new BuyerIdRejected($buyer, $this->rejectionReason));
+        $this->notifyBuyer($buyer, new BuyerIdRejected($buyer, $this->rejectionReason),
+            __('notify.account_buyer_rejected.sms', ['reason' => $this->rejectionReason], $buyer->notificationLocale()));
 
         $this->showRejectForm  = false;
         $this->rejectionReason = '';
@@ -138,5 +140,19 @@ class AdminBuyers extends Component
             : null;
 
         return view('livewire.admin-buyers', compact('buyers', 'viewingBuyer'));
+    }
+
+    /**
+     * The buyer hears about the ID decision by email (their Gmail, when they
+     * gave one at sign-up) or, with no email on file, by SMS — in their own
+     * language either way.
+     */
+    private function notifyBuyer(User $buyer, \Illuminate\Mail\Mailable $mail, string $sms): void
+    {
+        if ($buyer->email) {
+            MailNotifier::send($buyer->email, $mail);
+        } elseif ($buyer->phone) {
+            app(SmsService::class)->sendLater($buyer->phone, $sms);
+        }
     }
 }

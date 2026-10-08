@@ -39,7 +39,7 @@ class WebAuthController extends Controller
 
         if ($this->lockout->isLockedOut($data['login'], $ip)) {
             throw ValidationException::withMessages([
-                'login' => "Too many failed attempts. Try again in {$this->lockout->minutesRemaining($data['login'], $ip)} minute(s).",
+                'login' => __('auth.login_locked', ['minutes' => $this->lockout->minutesRemaining($data['login'], $ip)]),
             ]);
         }
 
@@ -50,7 +50,7 @@ class WebAuthController extends Controller
 
             if (! $user || ! Hash::check($data['password'], $user->password)) {
                 $this->lockout->recordFailure($data['login'], $ip);
-                throw ValidationException::withMessages(['login' => 'Invalid credentials.']);
+                throw ValidationException::withMessages(['login' => __('auth.login_invalid')]);
             }
 
             $this->lockout->clear($data['login'], $ip);
@@ -62,7 +62,7 @@ class WebAuthController extends Controller
             // else for a non-admin who's already logged in).
             if ($settings->maintenance_mode && ! $user->isAdmin()) {
                 throw ValidationException::withMessages([
-                    'login' => 'Smart Market is temporarily under maintenance. Please try again later.',
+                    'login' => __('auth.login_maintenance'),
                 ]);
             }
 
@@ -88,7 +88,7 @@ class WebAuthController extends Controller
                 'login' => $data['login'] ?? null,
             ]);
             return redirect()->route('login')
-                ->withErrors(['login' => 'Login failed (' . class_basename($e) . '). Please try again.']);
+                ->withErrors(['login' => __('auth.login_failed_generic', ['reason' => class_basename($e)])]);
         }
     }
 
@@ -360,12 +360,27 @@ class WebAuthController extends Controller
         }
     }
 
+    /**
+     * OTP sign-in, step 1: text a 6-digit code to the account's phone.
+     *
+     * The number is matched however it's typed (User::findByPhone()), and no
+     * code is sent to a number with no account. The pending sign-in is kept
+     * in the session (`otp_login`, 10 minutes — the code's own lifetime), not
+     * flashed, so a mistyped code shows an error on the code screen instead
+     * of throwing the buyer back to the start.
+     */
     public function otpSendPost(Request $request)
     {
         $request->validate(['phone' => 'required|string']);
 
+        $user = User::findByPhone($request->phone);
+        if (! $user) {
+            return redirect()->route('login')->withInput()->with('otp_tab', true)
+                ->withErrors(['phone' => __('auth.otp_no_account')]);
+        }
+
         try {
-            $result = $this->otp->send($request->phone);
+            $result = $this->otp->send($user->phone);
             $devMode = empty(config('services.semaphore.key'));
 
             // A configured gateway that failed to deliver leaves the buyer
@@ -373,64 +388,97 @@ class WebAuthController extends Controller
             // of flashing a false "OTP sent". Dev mode is exempt: there's
             // no real gateway to fail, and the code is shown on screen.
             if (! $devMode && ! $result['delivered']) {
-                return redirect()->route('login')
-                    ->withErrors(['phone' => 'Could not send the OTP text right now. Please try again in a moment.']);
+                return redirect()->route('login')->withInput()->with('otp_tab', true)
+                    ->withErrors(['phone' => __('auth.otp_gateway_failed')]);
             }
 
-            $flash = [
-                'otp_sent'  => true,
-                'otp_phone' => $request->phone,
-            ];
+            $request->session()->put('otp_login', [
+                'phone'      => $user->phone,
+                'expires_at' => now()->addMinutes(10)->timestamp,
+            ]);
 
-            if ($devMode) {
-                $flash['otp_dev_code'] = $result['code'];
-            }
-
-            return redirect()->route('login')->with($flash);
+            return redirect()->route('login')->with($devMode ? ['otp_dev_code' => $result['code']] : []);
         } catch (\Throwable $e) {
             Log::error('OTP send failed: ' . $e->getMessage(), [
                 'file'  => $e->getFile(),
                 'line'  => $e->getLine(),
                 'phone' => $request->phone,
             ]);
-            return redirect()->route('login')->withErrors(['phone' => 'Could not send OTP. Please try again.']);
+
+            return redirect()->route('login')->withInput()->with('otp_tab', true)
+                ->withErrors(['phone' => __('auth.otp_send_failed')]);
         }
     }
 
+    /**
+     * OTP sign-in, step 2: the correct code signs the account straight in
+     * (the code box submits itself on the 6th digit). Same rules as a
+     * password sign-in: maintenance mode only lets admins in, and an admin
+     * with 2FA enabled still has to pass 2FA.
+     */
     public function otpVerifyPost(Request $request)
     {
-        $data = $request->validate([
-            'phone' => 'required|string',
-            'code'  => 'required|string|size:6',
-        ]);
+        $pending = $request->session()->get('otp_login');
+
+        if (! $pending || $pending['expires_at'] < now()->timestamp) {
+            $request->session()->forget('otp_login');
+
+            return redirect()->route('login')->with('otp_tab', true)
+                ->withErrors(['code' => __('auth.otp_restart')]);
+        }
+
+        $code = preg_replace('/\D/', '', (string) $request->input('code'));
 
         try {
-            if (! $this->otp->verify($data['phone'], $data['code'])) {
-                throw ValidationException::withMessages(['code' => 'Invalid or expired OTP.']);
+            if (strlen($code) !== 6 || ! $this->otp->verify($pending['phone'], $code)) {
+                return redirect()->route('login')->withErrors(['code' => __('auth.otp_invalid')]);
             }
 
-            $user = User::where('phone', $data['phone'])->first();
+            $request->session()->forget('otp_login');
+            $user = User::findByPhone($pending['phone']);
 
             if (! $user) {
-                return redirect()->route('register')->withErrors(['phone' => 'No account found. Please register first.']);
+                return redirect()->route('login')->with('otp_tab', true)
+                    ->withErrors(['phone' => __('auth.otp_no_account')]);
             }
 
             $user->update(['phone_verified_at' => now()]);
+            $settings = SiteSetting::current();
+
+            if ($settings->maintenance_mode && ! $user->isAdmin()) {
+                return redirect()->route('login')->withErrors(['login' => __('auth.login_maintenance')]);
+            }
+
+            if ($settings->admin_2fa_enabled && $user->isAdmin()) {
+                $request->session()->put('pending_2fa_user_id', $user->id);
+                $request->session()->put('pending_2fa_remember', false);
+
+                return $this->redirectWithDeliveryResult($user, $this->twoFactor->sendCode($user));
+            }
+
             Auth::login($user);
             $request->session()->regenerate();
+            AuditService::log('auth.login_otp', "User logged in with an SMS code: {$user->name} ({$user->role})", $user);
 
             return $this->redirectByRole($user);
-        } catch (ValidationException $e) {
-            throw $e;
         } catch (\Throwable $e) {
             Log::error('OTP verify failed: ' . $e->getMessage(), [
                 'file'  => $e->getFile(),
                 'line'  => $e->getLine(),
-                'phone' => $data['phone'] ?? null,
+                'phone' => $pending['phone'] ?? null,
             ]);
+
             return redirect()->route('login')
-                ->withErrors(['code' => 'Verification failed (' . class_basename($e) . '). Please try again.']);
+                ->withErrors(['code' => __('auth.otp_verify_failed', ['reason' => class_basename($e)])]);
         }
+    }
+
+    /** "Use a different number" on the code screen. */
+    public function otpCancel(Request $request)
+    {
+        $request->session()->forget('otp_login');
+
+        return redirect()->route('login')->with('otp_tab', true);
     }
 
     public function logout(Request $request)

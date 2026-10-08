@@ -117,7 +117,9 @@ class PerformanceAndReliabilityFixesTest extends TestCase
 
         $response = $this->post(route('otp.send'), ['phone' => $buyer->phone]);
 
-        $response->assertSessionHas('otp_sent', true);
+        // The pending SMS sign-in now lives in the session until it succeeds
+        // (it used to be a one-request flash) — see WebAuthController::otpSendPost().
+        $response->assertSessionHas('otp_login.phone', $buyer->phone);
         $response->assertSessionHas('otp_dev_code');
     }
 

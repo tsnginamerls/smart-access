@@ -139,11 +139,7 @@ class PasswordResetController extends Controller
             return User::whereRaw('LOWER(email) = ?', [mb_strtolower($identifier)])->first();
         }
 
-        $digits = preg_replace('/\D/', '', $identifier);
-        $local = preg_replace('/^63/', '0', $digits);           // 0917…
-        $variants = array_unique([$identifier, $digits, $local, '+63' . substr($local, 1), '63' . substr($local, 1)]);
-
-        return User::whereIn('phone', $variants)->first();
+        return User::findByPhone($identifier);
     }
 
     private function channelName(bool $isEmail): string

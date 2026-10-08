@@ -39,6 +39,7 @@ Route::middleware('guest')->group(function () {
 
     Route::post('/otp/send', [WebAuthController::class, 'otpSendPost'])->name('otp.send')->middleware('throttle:otp-send');
     Route::post('/otp/verify', [WebAuthController::class, 'otpVerifyPost'])->name('otp.verify')->middleware('throttle:otp-verify');
+    Route::post('/otp/cancel', [WebAuthController::class, 'otpCancel'])->name('otp.cancel');
 
     // Admin 2FA — the second step of login when SiteSetting::admin_2fa_enabled
     // is on and the account signing in has role=admin.
