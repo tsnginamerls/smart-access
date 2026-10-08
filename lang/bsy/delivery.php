@@ -117,4 +117,7 @@ return [
     'all_stages' => 'Tanang yugto',
     'route_local' => 'Lokal',
     'route_cross_town' => 'Lahi nga lungsod',
+
+    // Order tracking (TikTok-style tabs, estimated arrival)
+    'finding_rider' => 'Nangita og rider (awtomatikong i-assign)',
 ];

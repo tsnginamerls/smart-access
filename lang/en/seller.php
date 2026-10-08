@@ -75,7 +75,7 @@ return [
     'order_not_found_toast' => 'That order no longer exists.',
     'order_marked_ready_otp_toast' => "Order ready — OTP sent to buyer's phone.",
     'order_marked_ready_toast' => 'Order marked ready.',
-    'order_marked_ready_no_rider_toast' => 'Order marked ready — no riders are available right now; assign one manually.',
+    'order_marked_ready_no_rider_toast' => 'Order marked ready. No rider is free right now; the system will assign one automatically as soon as a rider is available.',
     'order_marked_ready_auto_rider_toast' => 'Order marked ready — :rider was assigned automatically.',
     'rider_assigned_toast' => 'Rider assigned to order #:order.',
     'not_delivery_order_toast' => 'This order is not a delivery order.',

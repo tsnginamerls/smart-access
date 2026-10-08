@@ -1,24 +1,17 @@
 <div>
-    {{-- Filter tabs --}}
-    <div class="flex flex-nowrap gap-2 mb-5 overflow-x-auto pb-1 -mx-1 px-1">
-        @foreach([
-            'all'       => ['label' => __('buyer.filter_all'),       'color' => 'stone'],
-            'pending'   => ['label' => __('buyer.filter_pending'),   'color' => 'amber'],
-            'confirmed' => ['label' => __('buyer.filter_confirmed'), 'color' => 'purple'],
-            'ready'     => ['label' => __('buyer.filter_ready'),     'color' => 'blue'],
-            'completed' => ['label' => __('buyer.filter_completed'), 'color' => 'green'],
-            'cancelled' => ['label' => __('buyer.filter_cancelled'), 'color' => 'red'],
-        ] as $val => $meta)
-            <button wire:click="$set('filter', '{{ $val }}')"
+    {{-- TikTok-style tabs (Order::scopeInBuyerTab) --}}
+    <div class="flex flex-nowrap gap-2 mb-5 overflow-x-auto pb-1 -mx-1 px-1" role="tablist">
+        @foreach(\App\Models\Order::BUYER_TABS as $tab)
+            <button wire:click="$set('filter', '{{ $tab }}')" role="tab" aria-selected="{{ $filter === $tab ? 'true' : 'false' }}"
                     class="whitespace-nowrap inline-flex items-center gap-1.5 px-4 py-2 rounded-full text-sm font-medium border transition-all active:scale-95
-                           {{ $filter === $val
+                           {{ $filter === $tab
                                ? 'bg-orange-600 text-white border-orange-600 shadow-sm'
                                : 'border-stone-200 text-stone-600 hover:border-orange-300 hover:text-orange-700 bg-white' }}">
-                {{ $meta['label'] }}
-                @if($counts[$val] > 0)
+                {{ __('buyer.tab_' . $tab) }}
+                @if($counts[$tab] > 0)
                     <span class="text-[11px] font-bold px-1.5 py-0.5 rounded-full
-                        {{ $filter === $val ? 'bg-white/20 text-white' : 'bg-stone-100 text-stone-500' }}">
-                        {{ $counts[$val] }}
+                        {{ $filter === $tab ? 'bg-white/20 text-white' : 'bg-stone-100 text-stone-500' }}">
+                        {{ $counts[$tab] }}
                     </span>
                 @endif
             </button>
@@ -32,7 +25,7 @@
                     <path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5" d="M16 11V7a4 4 0 00-8 0v4M5 9h14l1 12H4L5 9z"/>
                 </svg>
             </div>
-            <p class="text-stone-700 font-semibold text-lg mb-1">{{ __('buyer.no_orders_yet') }}</p>
+            <p class="text-stone-700 font-semibold text-lg mb-1">{{ $filter === 'all' ? __('buyer.no_orders_yet') : __('buyer.tab_empty') }}</p>
             <p class="text-stone-400 text-sm mb-6 max-w-xs mx-auto">{{ __('buyer.orders_empty_hint') }}</p>
             <a href="{{ route('catalog') }}"
                class="inline-flex items-center gap-2 bg-orange-600 text-white font-semibold px-6 py-3 rounded-xl hover:bg-orange-700 active:scale-95 transition-all text-sm shadow-sm shadow-orange-200">
@@ -82,6 +75,15 @@
                                 <div class="min-w-0">
                                     <p class="font-bold text-stone-800 text-sm font-mono tracking-tight truncate">{{ $order->order_number }}</p>
                                     <p class="text-xs text-stone-400 mt-0.5">{{ $order->created_at->format('M d, Y · g:i A') }}</p>
+                                    @php $eta = in_array($order->status, ['pending', 'confirmed', 'ready'], true) ? $order->estimatedArrival() : null; @endphp
+                                    @if($eta)
+                                        <p class="text-xs font-medium text-orange-700 mt-1">
+                                            {{ $eta['kind'] === 'delivery' ? '🚚' : '📦' }} {{ __($eta['kind'] === 'delivery' ? 'buyer.eta_short_delivery' : 'buyer.eta_short_pickup', ['range' => \App\Support\OrderEta::formatRange($eta['from'], $eta['to'])]) }}
+                                        </p>
+                                    @endif
+                                    @if($filter === 'to_review')
+                                        <span class="inline-flex items-center gap-1 mt-1 text-[11px] font-semibold text-amber-700 bg-amber-50 border border-amber-200 px-2 py-0.5 rounded-full">⭐ {{ __('buyer.rate_now') }}</span>
+                                    @endif
                                 </div>
                             </div>
                             <span class="shrink-0 px-3 py-1 rounded-full text-xs font-semibold

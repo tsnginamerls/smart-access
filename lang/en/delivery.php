@@ -117,4 +117,7 @@ return [
     'all_stages' => 'All stages',
     'route_local' => 'Local',
     'route_cross_town' => 'Cross-town',
+
+    // Order tracking (TikTok-style tabs, estimated arrival)
+    'finding_rider' => 'Finding a rider (assigned automatically)',
 ];

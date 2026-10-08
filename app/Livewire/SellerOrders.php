@@ -4,9 +4,7 @@ namespace App\Livewire;
 
 use App\Models\Order;
 use App\Models\OrderItem;
-use App\Models\User;
 use App\Services\AuditService;
-use App\Services\RiderAssignmentService;
 use App\Services\SellerOrderFulfillmentService;
 use Illuminate\Pagination\LengthAwarePaginator;
 use Illuminate\Support\Facades\Auth;
@@ -43,45 +41,6 @@ class SellerOrders extends Component
     {
         $result = app(SellerOrderFulfillmentService::class)->markOrderReady($orderId, Auth::user()->seller);
         $this->dispatch('toast', message: $result['message'], type: $result['type']);
-    }
-
-    /**
-     * Assign a rider to a delivery-simulation order (panel feedback items
-     * 10-11). Only relevant when fulfillment_method === 'delivery' — the
-     * pickup+OTP flow above is completely separate and untouched.
-     */
-    public function assignRider(int $orderId, int $riderId): void
-    {
-        $order = OrderItem::where('order_id', $orderId)
-            ->where('seller_id', Auth::user()->seller->id)
-            ->firstOrFail()
-            ->order;
-
-        if (! $order || ! $order->isDelivery()) {
-            $this->dispatch('toast', message: __('seller.not_delivery_order_toast'), type: 'error');
-            return;
-        }
-
-        $rider = User::find($riderId);
-        if (! $rider || ! $rider->isRider()) {
-            $this->dispatch('toast', message: __('seller.not_active_rider_toast'), type: 'error');
-            return;
-        }
-
-        $this->doAssignRider($order, $rider);
-    }
-
-    private function doAssignRider(Order $order, User $rider, bool $auto = false): void
-    {
-        app(RiderAssignmentService::class)->assignRider($order, $rider, $auto);
-
-        $this->dispatch(
-            'toast',
-            message: $auto
-                ? __('seller.order_marked_ready_auto_rider_toast', ['rider' => $rider->name])
-                : __('seller.rider_assigned_toast', ['order' => $order->order_number]),
-            type: 'success'
-        );
     }
 
     public function openOtpConfirm(int $orderId): void
@@ -199,16 +158,6 @@ class SellerOrders extends Component
             ['path' => request()->url(), 'pageName' => 'page']
         );
 
-        // For the "assign a rider" dropdown on ready delivery orders.
-        // Auto-suggest: riders whose municipality matches the seller's own
-        // and who are marked available surface first — but every rider
-        // stays in the list, since a seller can always override manually.
-        $sellerMunicipality = Auth::user()->seller->municipality;
-        $riders = User::where('is_rider', true)
-            ->orderByRaw('CASE WHEN municipality = ? AND rider_status = ? THEN 0 ELSE 1 END', [$sellerMunicipality, 'available'])
-            ->orderBy('name')
-            ->get();
-
-        return view('livewire.seller-orders', compact('groups', 'riders'));
+        return view('livewire.seller-orders', compact('groups'));
     }
 }

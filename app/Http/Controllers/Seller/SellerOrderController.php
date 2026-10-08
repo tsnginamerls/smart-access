@@ -38,6 +38,7 @@ class SellerOrderController extends Controller
         $orderItem->update($data);
 
         $order = $orderItem->order;
+        $order->recordSellerConfirmation();
         $allReady = $order->items()
             ->where('seller_status', '!=', 'ready')
             ->doesntExist();

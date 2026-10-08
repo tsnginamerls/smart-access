@@ -85,6 +85,13 @@ return [
     'delivery_fee_local' => env('DELIVERY_FEE_LOCAL', 30),
     'delivery_fee_cross_town' => env('DELIVERY_FEE_CROSS_TOWN', 60),
 
+    // Estimated arrival shown to the buyer once the seller confirms the
+    // order (App\Support\OrderEta): "min-max" days after confirmation.
+    // Same local/cross-town split as the delivery fee above.
+    'eta_pickup_days' => env('ETA_PICKUP_DAYS', '1-2'),
+    'eta_local_delivery_days' => env('ETA_LOCAL_DELIVERY_DAYS', '1-2'),
+    'eta_cross_town_delivery_days' => env('ETA_CROSS_TOWN_DELIVERY_DAYS', '2-3'),
+
     // Shared secret for the POST /api/cron/run-scheduler endpoint — see
     // routes/api.php and app/Http/Controllers/Api/CronController.php.
     // Render's free plan has no built-in cron primitive, so an external
