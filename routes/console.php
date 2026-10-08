@@ -19,6 +19,11 @@ Schedule::command('stock:alert --threshold=5')->dailyAt('08:00');
 // nobody gets a harvest text in the middle of the night.
 Schedule::command('harvest:notify')->everyMinute()->between('7:00', '20:00')->timezone('Asia/Manila');
 
+// Every minute: delivery orders that became ready while no rider was
+// available get one automatically (the system picks the rider — see
+// RiderAssignmentService::assignWaitingOrders()). Cheap when nothing waits.
+Schedule::command('deliveries:assign-riders')->everyMinute()->withoutOverlapping();
+
 // Hourly: check combined Cloudflare R2 usage against the 10GB free tier.
 // Safe to run this often — it only actually sends anything once it crosses
 // a threshold, and won't repeat the same threshold for 30 days (see

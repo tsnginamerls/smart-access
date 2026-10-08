@@ -185,6 +185,11 @@ class RiderDashboard extends Component
 
         Auth::user()->update(['rider_status' => $status]);
         $this->dispatch('toast', message: 'Availability set to ' . str_replace('_', ' ', $status) . '.', type: 'success');
+
+        // Coming online picks up any delivery that was waiting for a rider.
+        if ($status === 'available') {
+            app(\App\Services\RiderAssignmentService::class)->assignWaitingOrders();
+        }
     }
 
     private function findAssignedOrder(?int $orderId): ?Order

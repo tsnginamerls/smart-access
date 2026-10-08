@@ -156,24 +156,10 @@
                                     @endif
                                     @if($group->seller_status === 'ready' && $group->order->status === 'ready' && $group->order->isDelivery())
                                         @if(! $group->order->rider_id)
-                                            @if($riders->isEmpty())
-                                                <span class="text-xs text-stone-400 italic">{{ __('delivery.no_riders_available') }}</span>
-                                            @else
-                                                <div x-data="{ riderId: '{{ $riders->first()?->id }}' }" class="flex items-center gap-1.5">
-                                                    <select x-model="riderId" class="text-xs border border-stone-200 rounded-lg px-2 py-1.5">
-                                                        @foreach($riders as $rider)
-                                                            @php
-                                                                $isSuggested = $rider->municipality && $rider->municipality === auth()->user()->seller->municipality && $rider->rider_status === 'available';
-                                                            @endphp
-                                                            <option value="{{ $rider->id }}">{{ $rider->name }}{{ $isSuggested ? ' ★ ' . __('delivery.suggested') : '' }}</option>
-                                                        @endforeach
-                                                    </select>
-                                                    <button type="button" @click="$wire.assignRider({{ $group->order_id }}, riderId)"
-                                                            class="text-xs px-3 py-1.5 bg-emerald-700 text-white rounded-lg hover:bg-emerald-800 active:scale-95 transition-all font-medium">
-                                                        {{ __('delivery.assign_rider_button') }}
-                                                    </button>
-                                                </div>
-                                            @endif
+                                            {{-- The system picks the rider (RiderAssignmentService::assignWaitingOrders()) --}}
+                                            <span class="text-xs px-2.5 py-1 rounded-full bg-amber-50 text-amber-700 border border-amber-200 font-medium">
+                                                {{ __('delivery.finding_rider') }}
+                                            </span>
                                         @else
                                             <span class="text-xs px-2.5 py-1 rounded-full bg-blue-50 text-blue-700 border border-blue-200 font-medium">
                                                 {{ __('delivery.stage_' . $group->order->delivery_status) }}
@@ -262,21 +248,10 @@
                             @endif
                             @if($group->seller_status === 'ready' && $group->order->status === 'ready' && $group->order->isDelivery())
                                 @if(! $group->order->rider_id)
-                                    @if($riders->isEmpty())
-                                        <span class="text-xs text-stone-400 italic">{{ __('delivery.no_riders_available') }}</span>
-                                    @else
-                                        <div x-data="{ riderId: '{{ $riders->first()?->id }}' }" class="flex items-center gap-1.5">
-                                            <select x-model="riderId" class="text-xs border border-stone-200 rounded-lg px-2 py-2.5 min-h-[40px]">
-                                                @foreach($riders as $rider)
-                                                    <option value="{{ $rider->id }}">{{ $rider->name }}</option>
-                                                @endforeach
-                                            </select>
-                                            <button type="button" @click="$wire.assignRider({{ $group->order_id }}, riderId)"
-                                                    class="text-xs px-3.5 py-2.5 min-h-[40px] bg-emerald-700 text-white rounded-lg hover:bg-emerald-800 active:scale-95 transition-all font-medium">
-                                                {{ __('delivery.assign_rider_button') }}
-                                            </button>
-                                        </div>
-                                    @endif
+                                    {{-- The system picks the rider (RiderAssignmentService::assignWaitingOrders()) --}}
+                                    <span class="text-xs px-2.5 py-1 rounded-full bg-amber-50 text-amber-700 border border-amber-200 font-medium">
+                                        {{ __('delivery.finding_rider') }}
+                                    </span>
                                 @else
                                     <span class="text-xs px-2.5 py-1 rounded-full bg-blue-50 text-blue-700 border border-blue-200 font-medium">
                                         {{ __('delivery.stage_' . $group->order->delivery_status) }}

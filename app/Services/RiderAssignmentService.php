@@ -54,6 +54,50 @@ class RiderAssignmentService
             ->first();
     }
 
+    /**
+     * The system always picks the rider: delivery orders that became ready
+     * while no rider was available wait here and get one automatically as
+     * soon as a rider is available — called when a rider switches to
+     * "available" (RiderDashboard) and every minute by the scheduler
+     * (`deliveries:assign-riders`). Oldest waiting order first; each one
+     * goes to findBestAvailableRider() for its seller's town.
+     *
+     * Each order is claimed with a conditional update (rider_id still
+     * null), so two overlapping runs can never give one order two riders.
+     *
+     * @return int how many orders got a rider
+     */
+    public function assignWaitingOrders(): int
+    {
+        $waiting = Order::with('items.seller')
+            ->where('fulfillment_method', 'delivery')
+            ->where('status', 'ready')
+            ->whereNull('rider_id')
+            ->oldest('updated_at')
+            ->get();
+
+        $assigned = 0;
+
+        foreach ($waiting as $order) {
+            $rider = $this->findBestAvailableRider($order->items->first()?->seller?->municipality);
+
+            if (! $rider) {
+                break; // nobody available anywhere — the rest keep waiting
+            }
+
+            $claimed = Order::whereKey($order->id)->whereNull('rider_id')->update(['rider_id' => $rider->id]);
+
+            if ($claimed === 0) {
+                continue; // another run assigned it first
+            }
+
+            $this->assignRider($order->refresh(), $rider, true);
+            $assigned++;
+        }
+
+        return $assigned;
+    }
+
     public function activeDeliveryCount(int $riderId): int
     {
         return Order::where('rider_id', $riderId)

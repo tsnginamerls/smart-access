@@ -114,5 +114,8 @@ class SellerOrderFulfillmentService
         } elseif ($statuses->every(fn ($s) => in_array($s, ['confirmed', 'ready']))) {
             $order->update(['status' => 'confirmed']);
         }
+
+        // Starts the buyer's "estimated arrival" clock (App\Support\OrderEta).
+        $order->recordSellerConfirmation();
     }
 }

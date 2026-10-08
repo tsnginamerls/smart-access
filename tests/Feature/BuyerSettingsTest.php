@@ -162,8 +162,10 @@ class BuyerSettingsTest extends TestCase
         $response = $this->actingAs($buyer)->get(route('buyer.settings'));
 
         $response->assertOk();
-        $response->assertSee(route('buyer.orders', ['filter' => 'ready']), false);
-        $response->assertSee(route('buyer.orders', ['filter' => 'pending']), false);
+        // TikTok-style shortcuts: ready orders are "To Receive", pending "To Ship".
+        $response->assertSee(route('buyer.orders', ['filter' => 'to_receive']), false);
+        $response->assertSee(route('buyer.orders', ['filter' => 'to_ship']), false);
+        $response->assertSee(route('buyer.orders', ['filter' => 'to_review']), false);
         $response->assertSee(route('buyer.orders'), false);
         $response->assertSee(__('buyer.profile_logout'));
     }
@@ -193,10 +195,11 @@ class BuyerSettingsTest extends TestCase
         $ready = Order::create(['buyer_id' => $buyer->id, 'status' => 'ready', 'subtotal' => 100, 'total' => 100]);
         $pending = Order::create(['buyer_id' => $buyer->id, 'status' => 'pending', 'subtotal' => 100, 'total' => 100]);
 
+        // An older link with a raw status still lands on the matching tab.
         Livewire::withQueryParams(['filter' => 'ready'])
             ->actingAs($buyer)
             ->test(BuyerOrders::class)
-            ->assertSet('filter', 'ready')
+            ->assertSet('filter', 'to_receive')
             ->assertSee($ready->order_number)
             ->assertDontSee($pending->order_number);
     }

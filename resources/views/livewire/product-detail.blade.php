@@ -361,7 +361,7 @@
     </div>
 
     {{-- Reviews --}}
-    <div class="mt-14" x-data="reviewsSection({{ $product->id }}, {{ auth()->check() ? 'true' : 'false' }})">
+    <div id="reviews" class="mt-14" x-data="reviewsSection({{ $product->id }}, {{ auth()->check() ? 'true' : 'false' }})">
         <div class="flex items-center justify-between mb-5">
             <h2 class="text-xl font-bold text-stone-800">Customer Reviews</h2>
             <div class="flex items-center gap-2 bg-amber-50 border border-amber-200 px-3 py-1.5 rounded-full">

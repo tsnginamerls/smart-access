@@ -12,42 +12,55 @@ class BuyerOrders extends Component
 {
     use WithPagination;
 
-    // URL-bound so the My Profile page's status shortcuts can deep-link
-    // straight to a filtered list (e.g. /orders?filter=ready).
+    // URL-bound so the My Profile page's order shortcuts can deep-link
+    // straight to a tab (e.g. /orders?filter=to_receive). One of
+    // Order::BUYER_TABS; older raw-status links are mapped in mount().
     #[Url(except: 'all')]
     public string $filter = 'all';
 
-    public function updatingFilter(): void
+    public function mount(): void
     {
+        $this->filter = $this->normalize($this->filter);
+    }
+
+    public function updatedFilter(): void
+    {
+        $this->filter = $this->normalize($this->filter);
         $this->resetPage();
+    }
+
+    private function normalize(string $filter): string
+    {
+        $filter = Order::LEGACY_BUYER_FILTERS[$filter] ?? $filter;
+
+        return in_array($filter, Order::BUYER_TABS, true) ? $filter : 'all';
     }
 
     public function render()
     {
-        $query = Order::with(['items.product', 'pickupPoint'])
-            ->where('buyer_id', Auth::id());
+        $orders = Order::with(['items.product', 'items.seller', 'buyer'])
+            ->where('buyer_id', Auth::id())
+            ->inBuyerTab($this->filter)
+            ->latest()
+            ->paginate(10);
 
-        if ($this->filter !== 'all') {
-            $query->where('status', $this->filter);
-        }
-
-        $orders = $query->latest()->paginate(10);
-
-        // One grouped query instead of six separate counts.
-        $statusCounts = Order::where('buyer_id', Auth::id())
-            ->selectRaw('status, COUNT(*) as c')
-            ->groupBy('status')
-            ->pluck('c', 'status');
-
-        $counts = [
-            'all'       => $statusCounts->sum(),
-            'pending'   => $statusCounts['pending'] ?? 0,
-            'confirmed' => $statusCounts['confirmed'] ?? 0,
-            'ready'     => $statusCounts['ready'] ?? 0,
-            'completed' => $statusCounts['completed'] ?? 0,
-            'cancelled' => $statusCounts['cancelled'] ?? 0,
-        ];
+        $counts = self::tabCounts(Auth::id());
 
         return view('livewire.buyer-orders', compact('orders', 'counts'));
+    }
+
+    /**
+     * Order count per tab for one buyer — also used for the profile hub's
+     * shortcut badges, so both always agree.
+     *
+     * @return array<string, int>
+     */
+    public static function tabCounts(int $buyerId): array
+    {
+        return collect(Order::BUYER_TABS)
+            ->mapWithKeys(fn (string $tab) => [
+                $tab => Order::where('buyer_id', $buyerId)->inBuyerTab($tab)->count(),
+            ])
+            ->all();
     }
 }

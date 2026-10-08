@@ -130,35 +130,69 @@ class RiderDeliverySimulationTest extends TestCase
         $this->assertSame($point->id, $order->pickup_point_id);
     }
 
-    // ---- Seller assigns a rider ----
+    // ---- The system picks the rider (no manual assignment) ----
 
-    public function test_a_seller_can_assign_a_rider_to_a_ready_delivery_order(): void
+    public function test_a_waiting_delivery_order_gets_a_rider_when_one_comes_online(): void
     {
-        [$product, $seller, $sellerUser] = $this->makeProduct();
-        $rider = User::factory()->create(['role' => 'buyer', 'is_rider' => true]);
+        [$product, $seller] = $this->makeProduct();
+        $rider = User::factory()->create(['role' => 'buyer', 'is_rider' => true, 'rider_status' => 'offline']);
         $order = Order::create([
             'buyer_id' => User::factory()->create(['role' => 'buyer'])->id,
             'status' => 'ready', 'subtotal' => 100, 'total' => 100,
             'fulfillment_method' => 'delivery', 'delivery_address' => 'Test Address',
         ]);
-        $item = OrderItem::create([
+        OrderItem::create([
             'order_id' => $order->id, 'product_id' => $product->id, 'seller_id' => $seller->id,
             'qty' => 1, 'unit_price' => 100, 'subtotal' => 100, 'seller_status' => 'ready',
         ]);
 
-        Livewire::actingAs($sellerUser)
-            ->test(SellerOrders::class)
-            ->call('assignRider', $order->id, $rider->id);
+        // Nobody available yet: the order waits.
+        $this->artisan('deliveries:assign-riders')->assertSuccessful();
+        $this->assertNull($order->fresh()->rider_id);
+
+        // The rider switches to "available" from their dashboard.
+        Livewire::actingAs($rider)->test(RiderDashboard::class)->call('setAvailability', 'available');
 
         $order->refresh();
         $this->assertSame($rider->id, $order->rider_id);
         $this->assertSame('assigned', $order->delivery_status);
     }
 
-    public function test_a_non_rider_account_cannot_be_assigned(): void
+    public function test_the_scheduled_sweep_never_assigns_non_riders_offline_riders_or_pickup_orders(): void
+    {
+        [$product, $seller] = $this->makeProduct();
+        User::factory()->create(['role' => 'buyer', 'is_rider' => false, 'rider_status' => 'available']);
+        User::factory()->create(['role' => 'buyer', 'is_rider' => true, 'rider_status' => 'offline']);
+        $delivery = Order::create([
+            'buyer_id' => User::factory()->create(['role' => 'buyer'])->id,
+            'status' => 'ready', 'subtotal' => 100, 'total' => 100,
+            'fulfillment_method' => 'delivery', 'delivery_address' => 'Test Address',
+        ]);
+        $pickup = Order::create([
+            'buyer_id' => User::factory()->create(['role' => 'buyer'])->id,
+            'status' => 'ready', 'subtotal' => 100, 'total' => 100, 'fulfillment_method' => 'pickup',
+        ]);
+        foreach ([$delivery, $pickup] as $o) {
+            OrderItem::create([
+                'order_id' => $o->id, 'product_id' => $product->id, 'seller_id' => $seller->id,
+                'qty' => 1, 'unit_price' => 100, 'subtotal' => 100, 'seller_status' => 'ready',
+            ]);
+        }
+
+        $this->artisan('deliveries:assign-riders')->assertSuccessful();
+        $this->assertNull($delivery->fresh()->rider_id);
+
+        $available = User::factory()->create(['role' => 'buyer', 'is_rider' => true, 'rider_status' => 'available']);
+        $this->artisan('deliveries:assign-riders')->assertSuccessful();
+
+        $this->assertSame($available->id, $delivery->fresh()->rider_id);
+        $this->assertNull($pickup->fresh()->rider_id);
+    }
+
+    public function test_the_seller_sees_an_automatic_finding_a_rider_status_not_a_manual_picker(): void
     {
         [$product, $seller, $sellerUser] = $this->makeProduct();
-        $notARider = User::factory()->create(['role' => 'buyer', 'is_rider' => false]);
+        User::factory()->create(['role' => 'buyer', 'is_rider' => true, 'rider_status' => 'offline']);
         $order = Order::create([
             'buyer_id' => User::factory()->create(['role' => 'buyer'])->id,
             'status' => 'ready', 'subtotal' => 100, 'total' => 100,
@@ -171,9 +205,9 @@ class RiderDeliverySimulationTest extends TestCase
 
         Livewire::actingAs($sellerUser)
             ->test(SellerOrders::class)
-            ->call('assignRider', $order->id, $notARider->id);
-
-        $this->assertNull($order->fresh()->rider_id);
+            ->set('filter', 'ready')
+            ->assertSee(__('delivery.finding_rider'))
+            ->assertDontSee(__('delivery.assign_rider_button'));
     }
 
     // ---- Auto-assign the best available rider (municipality match, then least-busy) ----
@@ -490,7 +524,7 @@ class RiderDeliverySimulationTest extends TestCase
             'qty' => 1, 'unit_price' => 100, 'subtotal' => 100, 'seller_status' => 'ready',
         ]);
 
-        Livewire::actingAs($sellerUser)->test(SellerOrders::class)->call('assignRider', $order->id, $rider->id);
+        app(\App\Services\RiderAssignmentService::class)->assignRider($order, $rider);
         $firstAssignedAt = $order->fresh()->assigned_at;
         $this->assertNotNull($firstAssignedAt);
 

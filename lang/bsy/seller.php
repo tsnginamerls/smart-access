@@ -75,7 +75,7 @@ return [
     'order_not_found_toast' => 'Wala na kini nga order.',
     'order_marked_ready_otp_toast' => 'Andam na ang order — gipadala ang OTP sa telepono sa mamalitay.',
     'order_marked_ready_toast' => 'Na-mark nga andam na ang order.',
-    'order_marked_ready_no_rider_toast' => 'Na-mark nga andam na ang order — walay available nga rider karon; pag-assign og usa manually.',
+    'order_marked_ready_no_rider_toast' => 'Na-mark nga andam na ang order. Walay libre nga rider karon; awtomatikong mag-assign ang sistema dayon inig-available sa usa ka rider.',
     'order_marked_ready_auto_rider_toast' => 'Na-mark nga andam na ang order — awtomatik nga na-assign si :rider.',
     'rider_assigned_toast' => 'Na-assign na ang rider sa order #:order.',
     'not_delivery_order_toast' => 'Dili delivery order kini.',

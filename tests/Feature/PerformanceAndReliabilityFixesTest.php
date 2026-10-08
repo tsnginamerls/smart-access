@@ -90,7 +90,7 @@ class PerformanceAndReliabilityFixesTest extends TestCase
         $counts = Livewire::actingAs($buyer)->test(BuyerOrders::class)->viewData('counts');
 
         $this->assertSame(3, $counts['all']);
-        $this->assertSame(1, $counts['pending']);
+        $this->assertSame(1, $counts['to_ship']);
         $this->assertSame(2, $counts['completed']);
         $this->assertSame(0, $counts['cancelled']);
     }
