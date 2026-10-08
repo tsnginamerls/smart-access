@@ -1,4 +1,4 @@
-<div x-data="{ showPickupModal: false, showPaymentModal: false, showVoucherModal: false }">
+<div x-data="{ showPaymentModal: false, showVoucherModal: false }">
     @if($items->isEmpty())
         <div class="bg-white rounded-2xl border border-stone-200 py-20 text-center">
             <div class="w-20 h-20 rounded-full bg-orange-50 flex items-center justify-center mx-auto mb-5">
@@ -147,30 +147,17 @@
             </div>
 
             @if($fulfillmentMethod === 'pickup')
-                {{-- ============ PICK-UP POINT (shipping-address equivalent) ============ --}}
-                <div class="bg-white rounded-2xl shadow-sm overflow-hidden">
-                    <button type="button" @click="showPickupModal = true" class="w-full flex items-center gap-3 px-4 py-4 text-left hover:bg-stone-50 transition-colors">
-                        <span class="w-9 h-9 rounded-full bg-orange-50 flex items-center justify-center shrink-0">
-                            <svg class="w-[18px] h-[18px] text-orange-500" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M17.657 16.657L13.414 20.9a1.998 1.998 0 01-2.827 0l-4.244-4.243a8 8 0 1111.314 0z"/>
-                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 11a3 3 0 11-6 0 3 3 0 016 0z"/>
-                            </svg>
-                        </span>
-                        <div class="flex-1 min-w-0">
-                            @if($selectedPickupPoint)
-                                <p class="text-sm font-semibold text-stone-800">{{ $selectedPickupPoint->name }}</p>
-                                <p class="text-xs text-stone-400 mt-0.5 truncate">{{ $selectedPickupPoint->address }}</p>
-                                @if($selectedPickupPoint->contact_phone)
-                                    <p class="text-xs text-stone-400">{{ $selectedPickupPoint->contact_person }} · {{ $selectedPickupPoint->contact_phone }}</p>
-                                @endif
-                            @else
-                                <p class="text-sm font-semibold text-orange-600">{{ __('buyer.select_pickup_point') }}</p>
-                                <p class="text-xs text-stone-400 mt-0.5">{{ __('buyer.select_pickup_point_sub') }}</p>
-                            @endif
-                        </div>
-                        <span class="text-xs font-semibold text-orange-600 shrink-0">{{ $selectedPickupPoint ? __('buyer.change') : __('buyer.select') }}</span>
-                        <svg class="w-4 h-4 text-stone-300 shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5l7 7-7 7"/></svg>
-                    </button>
+                {{-- ============ PICK-UP AT THE SELLER'S LOCATION ============ --}}
+                {{-- Pickup happens at each seller's own location (one order per
+                     seller), not a shared pickup point. --}}
+                <div class="bg-white rounded-2xl shadow-sm p-4">
+                    <p class="text-sm font-semibold text-stone-700">{{ __('buyer.pickup_location_heading') }}</p>
+                    <p class="text-xs text-stone-400 mt-0.5 mb-3">{{ __('buyer.pickup_location_sub') }}</p>
+                    <div class="space-y-4">
+                        @foreach($checkoutItemsBySeller as $group)
+                            <x-pickup-location :seller="$group['seller']" />
+                        @endforeach
+                    </div>
                 </div>
             @else
                 {{-- ============ DELIVERY ADDRESS (TikTok-Shop-style block) ============ --}}
@@ -278,7 +265,7 @@
                 <button type="button" @click="showPaymentModal = true" class="w-full flex items-center gap-3 px-4 py-3.5 text-left hover:bg-stone-50 transition-colors rounded-2xl">
                     @php
                         $methodMeta = [
-                            'cod'           => ['label' => __('buyer.payment_method_cod'), 'icon' => 'M17 9V7a2 2 0 00-2-2H5a2 2 0 00-2 2v6a2 2 0 002 2h2m2 4h10a2 2 0 002-2v-6a2 2 0 00-2-2H9a2 2 0 00-2 2v6a2 2 0 002 2zm7-5a2 2 0 11-4 0 2 2 0 014 0z', 'color' => 'text-amber-600'],
+                            'cod'           => ['label' => $fulfillmentMethod === 'delivery' ? __('buyer.payment_method_cod') : __('buyer.payment_method_cash'), 'icon' => 'M17 9V7a2 2 0 00-2-2H5a2 2 0 00-2 2v6a2 2 0 002 2h2m2 4h10a2 2 0 002-2v-6a2 2 0 00-2-2H9a2 2 0 00-2 2v6a2 2 0 002 2zm7-5a2 2 0 11-4 0 2 2 0 014 0z', 'color' => 'text-amber-600'],
                             'gcash'         => ['label' => __('buyer.payment_method_gcash'), 'icon' => 'M3 10h18M7 15h1m4 0h1m-7 4h12a3 3 0 003-3V8a3 3 0 00-3-3H6a3 3 0 00-3 3v8a3 3 0 003 3z', 'color' => 'text-blue-600'],
                             'bank_transfer' => ['label' => __('buyer.payment_method_bank_transfer'), 'icon' => 'M8 14v3m4-3v3m4-3v3M3 21h18M3 10h18M3 7l9-4 9 4M4 10h16v11H4V10z', 'color' => 'text-green-600'],
                         ];
@@ -402,44 +389,6 @@
             </p>
         </div>
 
-        {{-- ============ MODAL: Pick-up point picker ============ --}}
-        <div x-show="showPickupModal" x-cloak
-             class="fixed inset-0 z-50 flex items-end sm:items-center justify-center"
-             x-transition:enter="transition ease-out duration-200" x-transition:enter-start="opacity-0" x-transition:enter-end="opacity-100"
-             x-transition:leave="transition ease-in duration-150" x-transition:leave-start="opacity-100" x-transition:leave-end="opacity-0">
-            <div class="absolute inset-0 bg-black/40" @click="showPickupModal = false"></div>
-            <div class="relative bg-white w-full sm:max-w-md sm:rounded-2xl rounded-t-2xl max-h-[80vh] overflow-y-auto"
-                 x-transition:enter="transition ease-out duration-200" x-transition:enter-start="translate-y-4 opacity-0" x-transition:enter-end="translate-y-0 opacity-100">
-                <div class="sticky top-0 bg-white flex items-center justify-between px-5 py-4 border-b border-stone-100">
-                    <p class="font-bold text-stone-800">{{ __('buyer.select_pickup_point_modal_title') }}</p>
-                    <button @click="showPickupModal = false" class="text-stone-400 hover:text-stone-600 p-1">
-                        <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"/></svg>
-                    </button>
-                </div>
-                <div class="divide-y divide-stone-100">
-                    @forelse($pickupPoints as $point)
-                        <button type="button" wire:click="$set('pickupPointId', {{ $point->id }})" @click="showPickupModal = false"
-                                class="w-full flex items-start gap-3 px-5 py-4 text-left hover:bg-stone-50 transition-colors">
-                            <div class="w-5 h-5 rounded-full border-2 shrink-0 mt-0.5 flex items-center justify-center {{ $pickupPointId === $point->id ? 'border-orange-500' : 'border-stone-300' }}">
-                                @if($pickupPointId === $point->id)
-                                    <div class="w-2.5 h-2.5 rounded-full bg-orange-500"></div>
-                                @endif
-                            </div>
-                            <div class="min-w-0">
-                                <p class="text-sm font-semibold text-stone-800">{{ $point->name }}</p>
-                                <p class="text-xs text-stone-400 mt-0.5">{{ $point->address }}</p>
-                                @if($point->contact_person)
-                                    <p class="text-xs text-stone-400">{{ $point->contact_person }} · {{ $point->contact_phone }}</p>
-                                @endif
-                            </div>
-                        </button>
-                    @empty
-                        <p class="px-5 py-8 text-center text-sm text-stone-400">{{ __('buyer.no_pickup_points') }}</p>
-                    @endforelse
-                </div>
-            </div>
-        </div>
-
         {{-- ============ MODAL: Payment method bottom sheet ============ --}}
         <div x-show="showPaymentModal" x-cloak
              class="fixed inset-0 z-50 flex items-end sm:items-center justify-center"
@@ -461,8 +410,8 @@
                             <svg class="w-[18px] h-[18px] text-amber-600" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M17 9V7a2 2 0 00-2-2H5a2 2 0 00-2 2v6a2 2 0 002 2h2m2 4h10a2 2 0 002-2v-6a2 2 0 00-2-2H9a2 2 0 00-2 2v6a2 2 0 002 2zm7-5a2 2 0 11-4 0 2 2 0 014 0z"/></svg>
                         </span>
                         <div class="flex-1 min-w-0">
-                            <p class="text-sm font-semibold text-stone-800">{{ __('buyer.payment_method_cod') }}</p>
-                            <p class="text-xs text-stone-400">{{ __('buyer.pay_on_pickup') }}</p>
+                            <p class="text-sm font-semibold text-stone-800">{{ $fulfillmentMethod === 'delivery' ? __('buyer.payment_method_cod') : __('buyer.payment_method_cash') }}</p>
+                            <p class="text-xs text-stone-400">{{ $fulfillmentMethod === 'delivery' ? __('buyer.pay_on_delivery') : __('buyer.pay_on_pickup') }}</p>
                         </div>
                         <div class="w-4 h-4 rounded-full border-2 shrink-0 {{ $paymentMethod === 'cod' ? 'border-orange-500 bg-orange-500' : 'border-stone-300' }}"></div>
                     </button>

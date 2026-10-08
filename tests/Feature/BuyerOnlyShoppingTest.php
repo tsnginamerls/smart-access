@@ -7,7 +7,6 @@ use App\Livewire\ProductDetail;
 use App\Livewire\ProductGrid;
 use App\Models\CartItem;
 use App\Models\Category;
-use App\Models\PickupPoint;
 use App\Models\Product;
 use App\Models\Seller;
 use App\Models\User;
@@ -90,10 +89,8 @@ class BuyerOnlyShoppingTest extends TestCase
         $product = $this->product();
         $user = User::factory()->create(['role' => $role]);
         CartItem::create(['user_id' => $user->id, 'product_id' => $product->id, 'qty' => 1]);
-        $point = PickupPoint::create(['name' => 'Point', 'address' => 'Somewhere', 'active' => true]);
 
         Livewire::actingAs($user)->test(BuyerCart::class)
-            ->set('pickupPointId', $point->id)
             ->set('paymentMethod', 'cod')
             ->call('checkout');
 

@@ -24,6 +24,14 @@ return [
 
     // Payment method / status labels
     'payment_method_cod' => 'Cash on Delivery',
+    'payment_method_cash' => 'Cash',
+    'pay_on_delivery' => 'Pay the rider when your order arrives',
+    'pickup_location_heading' => "Pick up at the seller's location",
+    'pickup_location_sub' => "Collect your order directly from the seller. You'll get a pickup code when it's ready.",
+    'pickup_location_label' => 'Pick-up location',
+    'open_in_maps' => 'Open in Maps',
+    'call_seller' => 'Call seller',
+    'pickup_no_address' => "This seller hasn't added an address yet. Message them to ask where to pick up.",
     'payment_method_gcash' => 'GCash / Card',
     'payment_method_bank_transfer' => 'Bank Transfer',
     'payment_status_paid' => 'Paid',

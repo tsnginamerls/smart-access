@@ -4,7 +4,6 @@ namespace App\Livewire;
 
 use App\Models\CartItem;
 use App\Models\Order;
-use App\Models\PickupPoint;
 use App\Models\Product;
 use App\Models\ProductVariant;
 use App\Support\DeliveryFeeCalculator;
@@ -36,7 +35,6 @@ class BuyerCart extends Component
     // Delivery simulation (panel feedback items 10-11) — 'pickup' keeps the
     // existing, unmodified pick-up + OTP flow. 'delivery' is additive.
     public string $fulfillmentMethod = 'pickup';
-    public ?int $pickupPointId = null;
     // Structured delivery address (TikTok-Shop-style checkout block) —
     // defaults to the buyer's own saved address in mount() below, but is
     // freely editable per order, not forced to match their profile.
@@ -203,13 +201,9 @@ class BuyerCart extends Component
                 $this->deliveryPurok, $this->deliveryStreet, $this->deliveryBarangay,
                 $this->deliveryMunicipality, $this->deliveryLandmark
             );
-        } else {
-            $hasPickupPoints = PickupPoint::where('active', true)->exists();
-            if ($hasPickupPoints && ! $this->pickupPointId) {
-                $this->message = __('buyer.select_pickup_point_required');
-                return;
-            }
         }
+        // Pickup needs no location choice: each order is collected at its
+        // seller's own location (Seller::pickupAddress()), shown at checkout.
 
         if (! in_array($this->paymentMethod, ['cod', 'gcash', 'bank_transfer'], true)) {
             $this->message = __('buyer.select_payment_method_required');
@@ -250,7 +244,7 @@ class BuyerCart extends Component
 
                     $order = Order::create([
                         'buyer_id'            => Auth::id(),
-                        'pickup_point_id'     => $this->fulfillmentMethod === 'delivery' ? null : ($this->pickupPointId ?: null),
+                        'pickup_point_id'     => null,
                         'payment_method'      => $this->paymentMethod,
                         'notes'               => $this->notes,
                         'scheduled_pickup_at' => $scheduledAt,
@@ -338,11 +332,6 @@ class BuyerCart extends Component
         $selectedItems = $this->buyNowMode ? $items : $items->whereIn('id', $this->selectedItemIds);
         $total = $selectedItems->sum(fn ($i) => $i->effectivePrice() * $i->qty);
 
-        $pickupPoints = PickupPoint::where('active', true)->get();
-        $selectedPickupPoint = $this->pickupPointId
-            ? $pickupPoints->firstWhere('id', $this->pickupPointId)
-            : null;
-
         // Group ALL cart items by seller for the selectable cart view
         $itemsBySeller = $items->groupBy(fn ($i) => $i->product->seller_id)
             ->map(function ($group) {
@@ -379,7 +368,7 @@ class BuyerCart extends Component
         $grandTotal = $total + $estimatedDeliveryFee;
 
         return view('livewire.buyer-cart', compact(
-            'items', 'total', 'pickupPoints', 'selectedPickupPoint',
+            'items', 'total',
             'itemsBySeller', 'allSelected', 'someSelected', 'checkoutItemsBySeller',
             'estimatedDeliveryFee', 'grandTotal'
         ));

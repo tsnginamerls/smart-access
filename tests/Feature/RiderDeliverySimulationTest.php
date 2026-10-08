@@ -10,7 +10,6 @@ use App\Models\CartItem;
 use App\Models\Category;
 use App\Models\Order;
 use App\Models\OrderItem;
-use App\Models\PickupPoint;
 use App\Models\Product;
 use App\Models\Seller;
 use App\Models\User;
@@ -115,19 +114,15 @@ class RiderDeliverySimulationTest extends TestCase
         $buyer = User::factory()->create(['role' => 'buyer']);
         [$product] = $this->makeProduct();
         CartItem::create(['user_id' => $buyer->id, 'product_id' => $product->id, 'qty' => 1]);
-        PickupPoint::create(['name' => 'Test Point', 'address' => 'Somewhere', 'active' => true]);
-        $point = PickupPoint::first();
-
         Livewire::actingAs($buyer)
             ->test(BuyerCart::class)
             ->set('selectedItemIds', [CartItem::first()->id])
-            ->set('pickupPointId', $point->id)
             ->call('checkout');
 
         $order = Order::where('buyer_id', $buyer->id)->firstOrFail();
         $this->assertSame('pickup', $order->fulfillment_method);
         $this->assertNull($order->delivery_address);
-        $this->assertSame($point->id, $order->pickup_point_id);
+        $this->assertNull($order->pickup_point_id);
     }
 
     // ---- Seller assigns a rider ----

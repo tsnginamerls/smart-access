@@ -6,7 +6,6 @@ use App\Livewire\BuyerCart;
 use App\Models\CartItem;
 use App\Models\Category;
 use App\Models\Order;
-use App\Models\PickupPoint;
 use App\Models\Product;
 use App\Models\Seller;
 use App\Models\User;
@@ -80,10 +79,8 @@ class CartSelectionTest extends TestCase
         $p2 = $this->makeSellerProduct('Seller B', price: 250);
         $i1 = CartItem::create(['user_id' => $buyer->id, 'product_id' => $p1->id, 'qty' => 1]);
         $i2 = CartItem::create(['user_id' => $buyer->id, 'product_id' => $p2->id, 'qty' => 1]);
-        $point = PickupPoint::create(['name' => 'Test Point', 'address' => 'Somewhere', 'active' => true]);
 
         Livewire::actingAs($buyer)->test(BuyerCart::class)
-            ->set('pickupPointId', $point->id)
             ->set('paymentMethod', 'cod')
             ->call('checkout')
             ->assertSet('message', '');
@@ -108,11 +105,9 @@ class CartSelectionTest extends TestCase
         $p2 = $this->makeSellerProduct('Seller B', price: 250);
         $i1 = CartItem::create(['user_id' => $buyer->id, 'product_id' => $p1->id, 'qty' => 1]);
         $i2 = CartItem::create(['user_id' => $buyer->id, 'product_id' => $p2->id, 'qty' => 1]);
-        $point = PickupPoint::create(['name' => 'Test Point', 'address' => 'Somewhere', 'active' => true]);
 
         Livewire::actingAs($buyer)->test(BuyerCart::class)
             ->set('selectedItemIds', [$i1->id]) // only check out item 1
-            ->set('pickupPointId', $point->id)
             ->set('paymentMethod', 'cod')
             ->call('checkout')
             ->assertSet('message', '');
@@ -134,10 +129,8 @@ class CartSelectionTest extends TestCase
         $buyer = User::factory()->create(['role' => 'buyer']);
         $p1 = $this->makeSellerProduct('Seller A', stock: 10, price: 100);
         CartItem::create(['user_id' => $buyer->id, 'product_id' => $p1->id, 'qty' => 1]);
-        $point = PickupPoint::create(['name' => 'Test Point', 'address' => 'Somewhere', 'active' => true]);
 
         $component = Livewire::actingAs($buyer)->test(BuyerCart::class)
-            ->set('pickupPointId', $point->id)
             ->set('paymentMethod', 'cod');
 
         $component->call('checkout')->assertSet('message', '');
@@ -153,10 +146,8 @@ class CartSelectionTest extends TestCase
         $buyer = User::factory()->create(['role' => 'buyer']);
         $p1 = $this->makeSellerProduct('Seller A', price: 100);
         CartItem::create(['user_id' => $buyer->id, 'product_id' => $p1->id, 'qty' => 1]);
-        $point = PickupPoint::create(['name' => 'Test Point', 'address' => 'Somewhere', 'active' => true]);
 
         Livewire::actingAs($buyer)->test(BuyerCart::class)
-            ->set('pickupPointId', $point->id)
             ->set('paymentMethod', 'gcash')
             ->call('checkout');
 
@@ -169,10 +160,8 @@ class CartSelectionTest extends TestCase
         $buyer = User::factory()->create(['role' => 'buyer']);
         $p1 = $this->makeSellerProduct('Seller A', stock: 1, price: 100);
         $item = CartItem::create(['user_id' => $buyer->id, 'product_id' => $p1->id, 'qty' => 1]);
-        $point = PickupPoint::create(['name' => 'Test Point', 'address' => 'Somewhere', 'active' => true]);
 
         $component = Livewire::actingAs($buyer)->test(BuyerCart::class)
-            ->set('pickupPointId', $point->id)
             ->set('paymentMethod', 'cod');
 
         $p1->update(['stock' => 0]); // sold out before the buyer clicks Place Order
