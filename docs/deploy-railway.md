@@ -30,7 +30,9 @@ The repo belongs to **tsnginamerls**. Only the owner (or an admin) can let Railw
 2. App service → **Settings**:
    - **Region:** Southeast Asia (Singapore), the same as the database.
    - **Source → Branch:** `main`. (While testing a deploy branch, pick that branch instead, then switch back to `main` after it's merged.)
-   - **Networking → Generate Domain.** This gives you e.g. `smart-market-production.up.railway.app`. A custom domain can be added here later.
+   - **Networking → Generate Domain**, port **8080**. This gives you e.g. `smart-access-production-xxxx.up.railway.app`. A custom domain can be added here later.
+     **Do this before the app first starts.** `APP_URL` (step 5) is built from this domain. Without one, `APP_URL` is just `https://`, and every start crashes with `In Request.php line 343: Invalid URI.` If Networking won't load for a service that has never deployed ("Could not load public networking"), deploy once, generate the domain, then **Redeploy**.
+   - **Build → Builder:** **Dockerfile** (not Railpack). `railway.json` asks for it too.
 3. **Volume** (where uploaded files are kept): right-click the app service → **Attach Volume**, mount path **`/var/www/html/storage/app`**, 1–2 GB is plenty.
    Without a volume, uploaded product photos and ID documents are **lost on every redeploy**. The alternative is Cloudflare R2 (see *Optional: R2* below).
 
@@ -38,9 +40,11 @@ Railway reads `railway.json`: it builds the `Dockerfile` and checks `/health`. I
 
 ## 5. Variables
 
-App service → **Variables → Raw Editor**, paste and fill in the blanks:
+App service → **Variables → Raw Editor**, paste and fill in the blanks.
+**Ignore Railway's "Suggested Variables"** (don't click *Add*): they're copied from `.env.example` and are local-development values (`APP_ENV=local`, `APP_DEBUG=true`, `DB_HOST=127.0.0.1`…).
 
 ```env
+PORT=8080
 APP_NAME="Smart Market"
 APP_ENV=production
 APP_DEBUG=false
@@ -71,6 +75,7 @@ PAYMONGO_WEBHOOK_SECRET=
 
 | Variable | Where to get it |
 |---|---|
+| `PORT` | Must match the port given to *Generate Domain* (8080); `docker/start.sh` makes nginx listen on it. |
 | `APP_KEY` | On your laptop, in the project folder: `php artisan key:generate --show`, then paste the whole `base64:…` value. **Never change it afterwards.** If you are restoring data from an old server, reuse that server's key instead. |
 | `DB_URL` | Leave as written. `${{Postgres.DATABASE_URL}}` is filled in by Railway (use your database service's name if it isn't "Postgres"). |
 | `RESEND_API_KEY` / `MAIL_FROM_ADDRESS` | resend.com → API Keys. Railway's Hobby plan **blocks SMTP**, so email must go through Resend's HTTPS API. Until a domain is verified in Resend, use `onboarding@resend.dev` (it can then only deliver to your own Resend account email). |
@@ -135,6 +140,7 @@ Use Cloudflare R2 (two buckets: public and private) if you want uploads stored o
 
 | Symptom | Likely cause |
 |---|---|
+| Deploy logs show `In Request.php line 343: Invalid URI.` | `APP_URL` is empty/invalid, usually because no domain was generated yet (`${{RAILWAY_PUBLIC_DOMAIN}}` is blank). Generate the domain, then Redeploy. |
 | Deploy fails at the health check | Open the deploy logs. Usually a missing `APP_KEY` or a database URL that doesn't resolve (`DB_URL` reference typo). |
 | Pages load without styling / mixed-content warnings | `APP_URL` isn't `https://…`. |
 | Uploaded images disappear after a deploy | No volume attached at `/var/www/html/storage/app` (and R2 not configured). |
