@@ -77,7 +77,7 @@ class RiderDeliverySimulationTest extends TestCase
             ->set('fulfillmentMethod', 'delivery')
             ->set('deliveryPurok', 'Purok 3')
             ->set('deliveryStreet', 'Sample Ave')
-            ->set('deliveryBarangay', 'Test Barangay')
+            ->set('deliveryBarangay', 'Magosilom (Pob.)')
             ->set('deliveryMunicipality', 'Cantilan')
             ->call('checkout');
 
@@ -85,7 +85,7 @@ class RiderDeliverySimulationTest extends TestCase
         $this->assertSame('delivery', $order->fulfillment_method);
         $this->assertStringContainsString('Purok 3', $order->delivery_address);
         $this->assertStringContainsString('Sample Ave', $order->delivery_address);
-        $this->assertStringContainsString('Test Barangay', $order->delivery_address);
+        $this->assertStringContainsString('Brgy. Magosilom (Pob.)', $order->delivery_address);
         $this->assertStringContainsString('Cantilan', $order->delivery_address);
         $this->assertNull($order->pickup_point_id);
     }

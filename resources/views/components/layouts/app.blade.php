@@ -481,6 +481,7 @@
         </button>
     </div>
 
+    @include('partials.pin-map-script')
     @stack('scripts')
     <script>
         function toastManager() {

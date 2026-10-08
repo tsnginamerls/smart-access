@@ -45,7 +45,7 @@ class IdVerificationTest extends TestCase
             'id_document_back'      => UploadedFile::fake()->image('id-back.jpg'),
             'selfie'                => UploadedFile::fake()->image('selfie.jpg'),
             'purok'                 => 'Purok 3',
-            'barangay'              => 'Poblacion',
+            'barangay'              => 'Magosilom (Pob.)',
             'municipality'          => 'Cantilan',
         ]);
 
@@ -59,7 +59,7 @@ class IdVerificationTest extends TestCase
         $this->assertNotNull($user->id_document_back_path);
         $this->assertNotNull($user->selfie_path);
         $this->assertSame('Purok 3', $user->purok);
-        $this->assertSame('Poblacion', $user->barangay);
+        $this->assertSame('Magosilom (Pob.)', $user->barangay);
         $this->assertSame('Cantilan', $user->municipality);
 
         // Stored on the private disk, not the public one — never reachable

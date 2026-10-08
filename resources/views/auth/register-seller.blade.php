@@ -595,8 +595,14 @@
                     {{ __('auth.please_tap_map') }}
                 </p>
 
+                {{-- Province → Municipality → Barangay (barangays follow the chosen town) --}}
+                <x-address-select class="mt-4 grid grid-cols-1 sm:grid-cols-3 gap-3"
+                                  :municipality="old('municipality')" :barangay="old('barangay')"
+                                  label-class="block text-[0.8125rem] font-semibold text-stone-700 mb-1"
+                                  input-class="w-full border border-stone-300 bg-white rounded-xl px-3.5 py-3 text-base focus:outline-none focus:ring-2 focus:ring-orange-400 focus:border-transparent transition-all" />
+
                 {{-- Structured address --}}
-                <div class="mt-4 grid grid-cols-1 sm:grid-cols-2 gap-3">
+                <div class="mt-3 grid grid-cols-1 sm:grid-cols-2 gap-3">
                     <div>
                         <label class="block text-[0.8125rem] font-semibold text-stone-700 mb-1">
                             {{ __('auth.purok_label') }} <span class="text-orange-500">*</span>
@@ -614,35 +620,6 @@
                                placeholder="{{ __('auth.street_placeholder') }}"
                                class="w-full border {{ $errors->has('street') ? 'border-red-400 bg-red-50' : 'border-stone-300 bg-white' }} rounded-xl px-3.5 py-3 text-base focus:outline-none focus:ring-2 focus:ring-orange-400 focus:border-transparent transition-all placeholder:text-stone-300">
                         @error('street') <p class="mt-1 text-xs text-red-600">{{ $message }}</p> @enderror
-                    </div>
-                    <div>
-                        <label class="block text-[0.8125rem] font-semibold text-stone-700 mb-1">
-                            {{ __('auth.barangay_label') }} <span class="text-orange-500">*</span>
-                        </label>
-                        <input name="barangay" type="text" value="{{ old('barangay') }}" required
-                               placeholder="{{ __('auth.barangay_placeholder') }}"
-                               class="w-full border {{ $errors->has('barangay') ? 'border-red-400 bg-red-50' : 'border-stone-300 bg-white' }} rounded-xl px-3.5 py-3 text-base focus:outline-none focus:ring-2 focus:ring-orange-400 focus:border-transparent transition-all placeholder:text-stone-300">
-                        @error('barangay') <p class="mt-1 text-xs text-red-600">{{ $message }}</p> @enderror
-                    </div>
-                    <div>
-                        <label class="block text-[0.8125rem] font-semibold text-stone-700 mb-1">
-                            {{ __('auth.municipality_label') }} <span class="text-orange-500">*</span>
-                        </label>
-                        <select name="municipality" required
-                                class="w-full border {{ $errors->has('municipality') ? 'border-red-400 bg-red-50' : 'border-stone-300 bg-white' }} rounded-xl px-3.5 py-3 text-base focus:outline-none focus:ring-2 focus:ring-orange-400 focus:border-transparent transition-all">
-                            <option value="">{{ __('auth.select_municipality') }}</option>
-                            @foreach(\App\Models\Seller::MUNICIPALITIES as $m)
-                                <option value="{{ $m }}" @selected(old('municipality') === $m)>{{ $m }}</option>
-                            @endforeach
-                        </select>
-                        @error('municipality') <p class="mt-1 text-xs text-red-600">{{ $message }}</p> @enderror
-                    </div>
-                    <div>
-                        <label class="block text-[0.8125rem] font-semibold text-stone-700 mb-1">
-                            {{ __('auth.province_label') }}
-                        </label>
-                        <input type="text" value="{{ \App\Support\AddressFormatter::PROVINCE }}" disabled
-                               class="w-full border border-stone-200 bg-stone-100 text-stone-500 rounded-xl px-3.5 py-3 text-base">
                     </div>
                     <div>
                         <label class="block text-[0.8125rem] font-semibold text-stone-700 mb-1">

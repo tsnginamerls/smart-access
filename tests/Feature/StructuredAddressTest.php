@@ -110,7 +110,7 @@ class StructuredAddressTest extends TestCase
             'longitude'             => 125.97,
             'purok'                 => 'Purok 5',
             'street'                => 'Mabini St.',
-            'barangay'              => 'Poblacion',
+            'barangay'              => 'Quirino (Pob.)',
             'municipality'          => 'Madrid',
             'landmark'              => 'near the covered court',
             'id_type'               => 'national_id',
@@ -126,10 +126,10 @@ class StructuredAddressTest extends TestCase
         $seller = $user->seller;
 
         $this->assertSame('Purok 5', $seller->purok);
-        $this->assertSame('Poblacion', $seller->barangay);
+        $this->assertSame('Quirino (Pob.)', $seller->barangay);
         $this->assertSame('Madrid', $seller->municipality);
         $this->assertSame(
-            'Purok 5, Mabini St., Brgy. Poblacion, Madrid, Surigao del Sur (near the covered court)',
+            'Purok 5, Mabini St., Brgy. Quirino (Pob.), Madrid, Surigao del Sur (near the covered court)',
             $seller->address,
             'the legacy address column should auto-compose from the structured fields'
         );
@@ -160,14 +160,14 @@ class StructuredAddressTest extends TestCase
     {
         $buyer = User::factory()->create([
             'role' => 'buyer', 'purok' => 'Purok 7', 'street' => 'Luna St.',
-            'barangay' => 'San Isidro', 'municipality' => 'Lanuza', 'landmark' => 'beside the chapel',
+            'barangay' => 'Sibahay', 'municipality' => 'Lanuza', 'landmark' => 'beside the chapel',
         ]);
 
         Livewire::actingAs($buyer)
             ->test(BuyerCart::class)
             ->assertSet('deliveryPurok', 'Purok 7')
             ->assertSet('deliveryStreet', 'Luna St.')
-            ->assertSet('deliveryBarangay', 'San Isidro')
+            ->assertSet('deliveryBarangay', 'Sibahay')
             ->assertSet('deliveryMunicipality', 'Lanuza')
             ->assertSet('deliveryLandmark', 'beside the chapel');
     }

@@ -92,7 +92,7 @@ class DeliveryFeeTest extends TestCase
             ->set('selectedItemIds', [CartItem::first()->id])
             ->set('fulfillmentMethod', 'delivery')
             ->set('deliveryPurok', 'Purok 3')
-            ->set('deliveryBarangay', 'Test Barangay')
+            ->set('deliveryBarangay', 'Magosilom (Pob.)')
             ->set('deliveryMunicipality', 'Cantilan')
             ->call('checkout');
 
@@ -115,7 +115,7 @@ class DeliveryFeeTest extends TestCase
             ->set('selectedItemIds', [CartItem::first()->id])
             ->set('fulfillmentMethod', 'delivery')
             ->set('deliveryPurok', 'Purok 3')
-            ->set('deliveryBarangay', 'Test Barangay')
+            ->set('deliveryBarangay', 'Sibahay')
             ->set('deliveryMunicipality', 'Lanuza')
             ->call('checkout');
 
@@ -142,7 +142,7 @@ class DeliveryFeeTest extends TestCase
             ->set('selectedItemIds', [CartItem::first()->id])
             ->set('fulfillmentMethod', 'delivery')
             ->set('deliveryPurok', 'Purok 3')
-            ->set('deliveryBarangay', 'Test Barangay')
+            ->set('deliveryBarangay', 'Magosilom (Pob.)')
             ->set('deliveryMunicipality', 'Cantilan')
             ->call('checkout');
 

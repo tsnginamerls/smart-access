@@ -180,11 +180,17 @@
                             </p>
                             @if($order->delivery_address)
                                 <div x-data="{ copied: false }" class="flex items-start gap-1.5 mt-1">
-                                    <a href="https://www.google.com/maps/search/?api=1&query={{ urlencode($order->delivery_address) }}"
+                                    {{-- Navigates to the buyer's exact pin when they set one (Order::deliveryMapsUrl()) --}}
+                                    <a href="{{ $order->deliveryMapsUrl() }}"
                                        target="_blank" rel="noopener"
                                        class="text-xs text-stone-500 hover:text-orange-600 hover:underline inline-flex items-start gap-1">
                                         <svg class="w-3.5 h-3.5 mt-0.5 shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M17.657 16.657L13.414 20.9a1.998 1.998 0 01-2.827 0l-4.244-4.243a8 8 0 1111.314 0z"/><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 11a3 3 0 11-6 0 3 3 0 016 0z"/></svg>
-                                        {{ $order->delivery_address }}
+                                        <span>
+                                            {{ $order->delivery_address }}
+                                            @if($order->hasDeliveryPin())
+                                                <span class="ml-1 inline-block text-[10px] font-semibold text-green-700 bg-green-50 border border-green-200 rounded-full px-1.5">📍 {{ __('location.open_pin') }}</span>
+                                            @endif
+                                        </span>
                                     </a>
                                     <button type="button"
                                             @click.prevent="navigator.clipboard.writeText(@js($order->delivery_address)); copied = true; setTimeout(() => copied = false, 1500)"
