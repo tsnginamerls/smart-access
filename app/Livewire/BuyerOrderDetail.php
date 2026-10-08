@@ -18,12 +18,12 @@ class BuyerOrderDetail extends Component
     public function mount(Order $order): void
     {
         abort_if($order->buyer_id !== Auth::id(), 403);
-        $this->order = $order->load(['items.product.seller.user', 'pickupPoint', 'buyer', 'dispute', 'rider']);
+        $this->order = $order->load(['items.product.seller.user', 'items.seller.user', 'buyer', 'dispute', 'rider']);
     }
 
     public function refresh(): void
     {
-        $this->order = $this->order->fresh(['items.product.seller.user', 'pickupPoint', 'buyer', 'dispute', 'rider']);
+        $this->order = $this->order->fresh(['items.product.seller.user', 'items.seller.user', 'buyer', 'dispute', 'rider']);
     }
 
     public function canFileDispute(): bool
@@ -67,7 +67,7 @@ class BuyerOrderDetail extends Component
 
         $this->showDisputeForm = false;
         $this->disputeReason = '';
-        $this->order = $this->order->fresh(['items.product.seller.user', 'pickupPoint', 'buyer', 'dispute', 'rider']);
+        $this->order = $this->order->fresh(['items.product.seller.user', 'items.seller.user', 'buyer', 'dispute', 'rider']);
 
         $this->dispatch('toast', message: __('disputes.filed_toast'), type: 'success');
     }

@@ -61,6 +61,30 @@ class Seller extends Model
         );
     }
 
+    /**
+     * Where a buyer collects a pickup order: the seller's own stall/home
+     * address (pickup happens at the seller's location, not a shared
+     * pickup point). Null when the seller hasn't set one.
+     */
+    public function pickupAddress(): ?string
+    {
+        return $this->fullAddress() ?? (filled($this->address) ? $this->address : null);
+    }
+
+    /**
+     * Google Maps link to the pickup location: exact pin when the seller
+     * set coordinates, otherwise a search for the address. Opens the Maps
+     * app on phones. Null when there's nothing to point at.
+     */
+    public function mapsUrl(): ?string
+    {
+        $query = $this->hasLocation()
+            ? "{$this->latitude},{$this->longitude}"
+            : $this->pickupAddress();
+
+        return $query ? 'https://www.google.com/maps/search/?api=1&query=' . rawurlencode($query) : null;
+    }
+
     public function user(): BelongsTo
     {
         return $this->belongsTo(User::class);

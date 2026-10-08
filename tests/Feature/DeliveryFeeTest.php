@@ -68,13 +68,10 @@ class DeliveryFeeTest extends TestCase
         $buyer = User::factory()->create(['role' => 'buyer']);
         [$product] = $this->makeProduct();
         CartItem::create(['user_id' => $buyer->id, 'product_id' => $product->id, 'qty' => 1]);
-        \App\Models\PickupPoint::create(['name' => 'Test Point', 'address' => 'Somewhere', 'active' => true]);
-        $point = \App\Models\PickupPoint::first();
 
         Livewire::actingAs($buyer)
             ->test(BuyerCart::class)
             ->set('selectedItemIds', [CartItem::first()->id])
-            ->set('pickupPointId', $point->id)
             ->call('checkout');
 
         $order = Order::where('buyer_id', $buyer->id)->firstOrFail();

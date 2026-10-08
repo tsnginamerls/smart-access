@@ -97,6 +97,30 @@ class Order extends Model
     }
 
     /**
+     * The seller this order is collected from. Checkout creates one order
+     * per seller, so every item shares the same seller.
+     */
+    public function seller(): ?Seller
+    {
+        return $this->items->first()?->seller;
+    }
+
+    /**
+     * Human label for payment_method. Cash is stored as 'cod' for both
+     * fulfillment paths, but there's no "delivery" on a pickup order, so
+     * it reads "Cash" there and "Cash on Delivery" only for delivery.
+     */
+    public function paymentMethodLabel(): string
+    {
+        return match ($this->payment_method) {
+            'cod'           => $this->isDelivery() ? __('buyer.payment_method_cod') : __('buyer.payment_method_cash'),
+            'gcash'         => __('buyer.payment_method_gcash'),
+            'bank_transfer' => __('buyer.payment_method_bank_transfer'),
+            default         => strtoupper(str_replace('_', ' ', (string) $this->payment_method)),
+        };
+    }
+
+    /**
      * The next valid delivery_status, or null if there is no rider assigned
      * yet or the order has already reached 'delivered'. Used to both drive
      * the "advance" button and reject out-of-order stage jumps.

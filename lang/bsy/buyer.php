@@ -24,6 +24,14 @@ return [
 
     // Payment method / status labels
     'payment_method_cod' => 'Cash on Delivery',
+    'payment_method_cash' => 'Cash',
+    'pay_on_delivery' => 'Bayari ang rider inig-abot sa imong order',
+    'pickup_location_heading' => 'Kuhaa sa lugar sa tigbaligya',
+    'pickup_location_sub' => 'Kuhaa diretso sa tigbaligya ang imong order. Makadawat ka og pickup code inig-andam na niini.',
+    'pickup_location_label' => 'Lugar sa pagkuha',
+    'open_in_maps' => 'Ablihi sa Maps',
+    'call_seller' => 'Tawagi ang tigbaligya',
+    'pickup_no_address' => 'Wala pay address kining tigbaligya. Mensahi sila aron mangutana kon asa kuhaon.',
     'payment_method_gcash' => 'GCash / Card',
     'payment_method_bank_transfer' => 'Bank Transfer',
     'payment_status_paid' => 'Bayad Na',

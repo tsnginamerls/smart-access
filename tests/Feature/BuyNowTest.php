@@ -7,7 +7,6 @@ use App\Livewire\ProductDetail;
 use App\Models\CartItem;
 use App\Models\Category;
 use App\Models\Order;
-use App\Models\PickupPoint;
 use App\Models\Product;
 use App\Models\Seller;
 use App\Models\User;
@@ -78,11 +77,9 @@ class BuyNowTest extends TestCase
     {
         $buyer = User::factory()->create(['role' => 'buyer']);
         $product = $this->makeProduct(stock: 10, price: 150);
-        $point = PickupPoint::create(['name' => 'Test Point', 'address' => 'Somewhere', 'active' => true]);
         session(['buy_now' => ['product_id' => $product->id, 'variant_id' => null, 'qty' => 2]]);
 
         Livewire::actingAs($buyer)->test(BuyerCart::class)
-            ->set('pickupPointId', $point->id)
             ->set('paymentMethod', 'cod')
             ->call('checkout')
             ->assertSet('message', '');

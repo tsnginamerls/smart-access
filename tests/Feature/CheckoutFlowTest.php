@@ -33,32 +33,32 @@ class CheckoutFlowTest extends TestCase
         ]);
     }
 
-    public function test_checkout_blocks_without_a_pickup_point(): void
+    public function test_pickup_checkout_needs_no_pickup_point_and_is_collected_at_the_seller(): void
     {
         $buyer = User::factory()->create(['role' => 'buyer']);
         $product = $this->makeProduct();
         CartItem::create(['user_id' => $buyer->id, 'product_id' => $product->id, 'qty' => 1]);
-        PickupPoint::create(['name' => 'Test Point', 'address' => 'Somewhere', 'active' => true]);
+        // An old shared pickup point existing must not be required or used.
+        PickupPoint::create(['name' => 'Municipal Hall', 'address' => 'Somewhere', 'active' => true]);
 
         Livewire::actingAs($buyer)
             ->test(BuyerCart::class)
-            ->set('pickupPointId', null)
+            ->set('paymentMethod', 'cod')
             ->call('checkout')
-            ->assertSet('message', 'Please select a pick-up point before placing your order.');
+            ->assertSet('message', '');
 
-        $this->assertDatabaseCount('orders', 0);
+        $order = \App\Models\Order::firstOrFail();
+        $this->assertSame('pickup', $order->fulfillment_method);
+        $this->assertNull($order->pickup_point_id);
     }
 
-    public function test_checkout_succeeds_with_pickup_point_and_reduces_stock(): void
+    public function test_checkout_succeeds_and_reduces_stock(): void
     {
         $buyer = User::factory()->create(['role' => 'buyer']);
         $product = $this->makeProduct(stock: 10, price: 100);
         CartItem::create(['user_id' => $buyer->id, 'product_id' => $product->id, 'qty' => 3]);
-        $point = PickupPoint::create(['name' => 'Test Point', 'address' => 'Somewhere', 'active' => true]);
-
         Livewire::actingAs($buyer)
             ->test(BuyerCart::class)
-            ->set('pickupPointId', $point->id)
             ->set('paymentMethod', 'cod')
             ->call('checkout')
             ->assertSet('message', '');

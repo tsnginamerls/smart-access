@@ -77,16 +77,15 @@
         <div class="grid grid-cols-1 sm:grid-cols-2 gap-4 text-sm">
             <div>
                 <p class="text-stone-400 text-xs uppercase mb-1">{{ __('buyer.payment_label') }}</p>
-                <p class="font-medium text-stone-700">{{ strtoupper(str_replace('_', ' ', $order->payment_method)) }}</p>
+                <p class="font-medium text-stone-700">{{ $order->paymentMethodLabel() }}</p>
                 <span class="text-xs font-medium {{ $order->payment_status === 'paid' ? 'text-green-600' : 'text-yellow-600' }}">
                     {{ __('buyer.payment_status_' . $order->payment_status) }}
                 </span>
             </div>
-            @if($order->pickupPoint)
-                <div>
-                    <p class="text-stone-400 text-xs uppercase mb-1">{{ __('buyer.pickup_point_label') }}</p>
-                    <p class="font-medium text-stone-700">{{ $order->pickupPoint->name }}</p>
-                    <p class="text-xs text-stone-400">{{ $order->pickupPoint->address }}</p>
+            @if(! $order->isDelivery() && $order->seller())
+                <div class="sm:col-span-2">
+                    <p class="text-stone-400 text-xs uppercase mb-2">{{ __('buyer.pickup_location_label') }}</p>
+                    <x-pickup-location :seller="$order->seller()" />
                 </div>
             @endif
             @if($order->isDelivery())
