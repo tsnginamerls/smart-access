@@ -197,8 +197,9 @@
                             </div>
                         </div>
                     @else
-                        {{-- Both visible on phones too; compact padding keeps the header within 360px. --}}
-                        <a href="{{ route('login') }}" class="text-sm font-medium text-stone-600 hover:text-orange-600 px-2 sm:px-3 py-2.5 rounded-lg hover:bg-stone-100 transition-colors min-h-[44px] inline-flex items-center whitespace-nowrap">
+                        {{-- Log In and Register side by side as two buttons, on phones too;
+                             compact padding keeps the header within 360px. --}}
+                        <a href="{{ route('login') }}" class="border border-orange-200 text-orange-700 rounded-xl px-3 sm:px-4 py-2.5 font-semibold text-sm whitespace-nowrap hover:bg-orange-50 active:scale-95 transition-all">
                             {{ __('nav.login') }}
                         </a>
                         <a href="{{ route('register') }}" class="bg-orange-600 text-white rounded-xl px-3 sm:px-5 py-2.5 font-semibold text-sm whitespace-nowrap hover:bg-orange-700 active:scale-95 transition-all">

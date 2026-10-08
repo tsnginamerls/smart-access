@@ -1,6 +1,8 @@
-// v5: drops caches from v4, which could hold failed/404 image responses
-// forever (it cached every response without checking res.ok).
-const CACHE_NAME = 'smart-market-v5';
+// v6: drops v5's cached pages (some were saved while the site still ran on
+// Render) and stops showing the cached homepage in place of a page that
+// failed to load — that made "Log In" look broken on phones.
+// v5: dropped v4, which could hold failed/404 image responses forever.
+const CACHE_NAME = 'smart-market-v6';
 const OFFLINE_URL = '/offline';
 
 const PRECACHE = [
@@ -63,14 +65,12 @@ self.addEventListener('fetch', event => {
     }
 
     // Network-first for pages: try the network, then this exact page from
-    // cache, then fall back to the cached homepage (still useful — real
-    // cached content beats a generic message), and only show the offline
-    // fallback page as the last resort (e.g. first-ever visit with nothing
-    // cached yet).
+    // cache, then the offline page. Never another page in its place: a
+    // failed /login used to come back as the cached homepage, so tapping
+    // "Log In" seemed to do nothing.
     event.respondWith(
         fetch(event.request).catch(() =>
             caches.match(event.request)
-                .then(cached => cached || caches.match('/'))
                 .then(cached => cached || caches.match(OFFLINE_URL))
         )
     );
