@@ -20,11 +20,8 @@ class ProductController extends Controller
             ->when($request->category_id, fn ($q) => $q->where('category_id', $request->category_id))
             ->when($request->seasonal, fn ($q) => $q->where('seasonal', true))
             ->when($request->featured, fn ($q) => $q->where('featured', true))
-            ->when($request->search, fn ($q) => $q->where(function ($q) use ($request) {
-                $q->where('name_en', 'like', "%{$request->search}%")
-                  ->orWhere('name_fil', 'like', "%{$request->search}%")
-                  ->orWhere('name_bisaya', 'like', "%{$request->search}%");
-            }))
+            ->search($request->query('search'))
+            ->inMunicipality($request->query('municipality'))
             ->latest()
             ->paginate(20);
 

@@ -1,7 +1,9 @@
 <?php
 
 return [
-    'search_placeholder' => 'Pangitaa ang produkto, lokal nga ngalan…',
+    'search_placeholder' => 'Pangitaa ang produkto, lokal nga ngalan, o tindahan…',
+    'filter_by_town' => 'Lungsod',
+    'all_towns' => 'Tanang lungsod',
     'all_categories' => 'Tanang Kategoriya',
 
     'sort_newest' => 'Pinakabag-o',
