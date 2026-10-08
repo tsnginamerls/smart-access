@@ -5,6 +5,7 @@ namespace App\Livewire;
 use App\Models\Category;
 use App\Models\CartItem;
 use App\Models\Product;
+use App\Models\Seller;
 use Illuminate\Support\Facades\Auth;
 use Livewire\Component;
 use Livewire\WithPagination;
@@ -21,9 +22,11 @@ class ProductGrid extends Component
     public string $minPrice = '';
     public string $maxPrice = '';
     public string $sortBy = 'latest';
+    // One of Seller::MUNICIPALITIES, or '' for every town.
+    public string $municipality = '';
     public string $title = 'Products';
 
-    protected $queryString = ['search', 'categoryId', 'seasonal', 'inStockOnly', 'minPrice', 'maxPrice', 'sortBy'];
+    protected $queryString = ['search', 'categoryId', 'seasonal', 'inStockOnly', 'minPrice', 'maxPrice', 'sortBy', 'municipality'];
 
     public function updatingSearch(): void { $this->resetPage(); }
     public function updatingCategoryId(): void { $this->resetPage(); }
@@ -31,6 +34,7 @@ class ProductGrid extends Component
     public function updatingMinPrice(): void { $this->resetPage(); }
     public function updatingMaxPrice(): void { $this->resetPage(); }
     public function updatingSortBy(): void { $this->resetPage(); }
+    public function updatingMunicipality(): void { $this->resetPage(); }
 
     /**
      * Quick-add straight from the card grid — only shown/allowed for
@@ -93,6 +97,7 @@ class ProductGrid extends Component
         $this->minPrice = '';
         $this->maxPrice = '';
         $this->sortBy = 'latest';
+        $this->municipality = '';
         $this->resetPage();
     }
 
@@ -101,12 +106,8 @@ class ProductGrid extends Component
         $query = Product::with(['seller.user', 'category', 'images'])
             ->withCount('variants')
             ->where('active', true)
-            ->when($this->search, fn ($q) => $q->where(function ($q) {
-                $q->where('name_en', 'like', "%{$this->search}%")
-                  ->orWhere('name_fil', 'like', "%{$this->search}%")
-                  ->orWhere('name_bisaya', 'like', "%{$this->search}%")
-                  ->orWhere('description_en', 'like', "%{$this->search}%");
-            }))
+            ->search($this->search)
+            ->inMunicipality($this->municipality)
             ->when($this->categoryId, fn ($q) => $q->where('category_id', $this->categoryId))
             ->when($this->seasonal, fn ($q) => $q->where('seasonal', true))
             ->when($this->featured, fn ($q) => $q->where('featured', true))
@@ -126,9 +127,10 @@ class ProductGrid extends Component
 
         $activeFilters = array_filter([
             $this->search, $this->categoryId, $this->seasonal,
-            $this->inStockOnly, $this->minPrice, $this->maxPrice,
+            $this->inStockOnly, $this->minPrice, $this->maxPrice, $this->municipality,
         ]);
+        $municipalities = Seller::MUNICIPALITIES;
 
-        return view('livewire.product-grid', compact('products', 'categories', 'activeFilters'));
+        return view('livewire.product-grid', compact('products', 'categories', 'activeFilters', 'municipalities'));
     }
 }

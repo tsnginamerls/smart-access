@@ -122,6 +122,38 @@ class Product extends Model
         return storage_url($this->thumbnail);
     }
 
+    /**
+     * Storefront search: product names (all three languages), the English
+     * description, and the seller's stall name, case-insensitive on every
+     * database (PostgreSQL's LIKE is case-sensitive). Shared by the catalog
+     * grid (ProductGrid) and the JSON API so both find the same products.
+     */
+    public function scopeSearch($query, ?string $term)
+    {
+        $term = mb_strtolower(trim((string) $term));
+
+        if ($term === '') {
+            return $query;
+        }
+
+        $like = "%{$term}%";
+
+        return $query->where(function ($q) use ($like) {
+            foreach (['name_en', 'name_fil', 'name_bisaya', 'description_en'] as $column) {
+                $q->orWhereRaw("LOWER({$column}) LIKE ?", [$like]);
+            }
+            $q->orWhereHas('seller', fn ($s) => $s->whereRaw('LOWER(business_name) LIKE ?', [$like]));
+        });
+    }
+
+    /** Products whose seller is in one of Seller::MUNICIPALITIES; anything else = no filter. */
+    public function scopeInMunicipality($query, ?string $municipality)
+    {
+        return in_array($municipality, Seller::MUNICIPALITIES, true)
+            ? $query->whereHas('seller', fn ($s) => $s->where('municipality', $municipality))
+            : $query;
+    }
+
     public function isInStock(): bool
     {
         return $this->stock > 0 && $this->active;

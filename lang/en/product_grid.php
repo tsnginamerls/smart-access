@@ -1,7 +1,9 @@
 <?php
 
 return [
-    'search_placeholder' => 'Search products, local names…',
+    'search_placeholder' => 'Search products, local names, or stalls…',
+    'filter_by_town' => 'Town',
+    'all_towns' => 'All towns',
     'all_categories' => 'All Categories',
 
     'sort_newest' => 'Newest First',

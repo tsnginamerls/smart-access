@@ -59,11 +59,31 @@
             </button>
         @endif
     </div>
+
+    {{-- Filters row 3: town (seller's municipality) --}}
+    <div class="flex items-center gap-2 mt-3 overflow-x-auto pb-1 -mx-1 px-1" role="group" aria-label="{{ __('product_grid.filter_by_town') }}">
+        <span class="text-xs font-medium text-stone-500 shrink-0">📍 {{ __('product_grid.filter_by_town') }}</span>
+        @foreach(array_merge([''], $municipalities) as $town)
+            <button type="button" wire:click="$set('municipality', @js($town))"
+                    aria-pressed="{{ $municipality === $town ? 'true' : 'false' }}"
+                    class="shrink-0 text-xs font-medium px-3 py-1.5 rounded-full border transition-colors
+                           {{ $municipality === $town
+                               ? 'bg-orange-600 border-orange-600 text-white'
+                               : 'bg-white border-stone-300 text-stone-600 hover:border-orange-400 hover:text-orange-600' }}">
+                {{ $town === '' ? __('product_grid.all_towns') : $town }}
+            </button>
+        @endforeach
+    </div>
     </div>{{-- /Filter Panel --}}
 
     {{-- Active filter chips --}}
-    @if($search || $categoryId || $seasonal || $inStockOnly || $minPrice || $maxPrice)
+    @if($search || $categoryId || $seasonal || $inStockOnly || $minPrice || $maxPrice || $municipality)
         <div class="flex flex-wrap gap-2 mb-4">
+            @if($municipality)
+                <button wire:click="$set('municipality','')" class="flex items-center gap-1.5 bg-orange-100 text-orange-700 text-xs font-medium px-3 py-1.5 rounded-full hover:bg-orange-200 transition-colors">
+                    📍 {{ $municipality }} ×
+                </button>
+            @endif
             @if($search)
                 <button wire:click="$set('search','')" class="flex items-center gap-1.5 bg-orange-100 text-orange-700 text-xs font-medium px-3 py-1.5 rounded-full hover:bg-orange-200 transition-colors">
                     "{{ $search }}" ×
@@ -93,7 +113,7 @@
     @endif
 
     {{-- Loading skeleton --}}
-    <div wire:loading.block wire:target="search,categoryId,seasonal,inStockOnly,minPrice,maxPrice,sortBy">
+    <div wire:loading.block wire:target="search,categoryId,seasonal,inStockOnly,minPrice,maxPrice,sortBy,municipality">
         <div class="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-4">
             @for($i = 0; $i < 8; $i++)
                 <div class="bg-white rounded-2xl border border-stone-200 overflow-hidden">
@@ -109,7 +129,7 @@
     </div>
 
     {{-- Results --}}
-    <div wire:loading.remove wire:target="search,categoryId,seasonal">
+    <div wire:loading.remove wire:target="search,categoryId,seasonal,inStockOnly,minPrice,maxPrice,sortBy,municipality">
         @if($products->isEmpty())
             <div class="text-center py-20 px-4">
                 <div class="w-20 h-20 rounded-2xl bg-stone-100 flex items-center justify-center mx-auto mb-5">
@@ -117,8 +137,8 @@
                 </div>
                 <p class="text-stone-700 font-semibold text-lg mb-1">{{ __('product_grid.no_products_found') }}</p>
                 <p class="text-stone-400 text-sm mb-6">{{ __('product_grid.try_adjusting_filters') }}</p>
-                @if($search || $categoryId || $seasonal)
-                    <button wire:click="$set('search',''); $set('categoryId', null); $set('seasonal', false)"
+                @if(count($activeFilters) > 0)
+                    <button wire:click="clearFilters"
                             class="bg-orange-600 text-white rounded-xl px-5 py-2.5 font-semibold text-sm hover:bg-orange-700 active:scale-95 transition-all">
                         {{ __('product_grid.clear_all_filters') }}
                     </button>
@@ -181,7 +201,9 @@
                             </div>
                             <div class="flex items-center gap-1 mt-1.5">
                                 <svg class="w-3 h-3 text-stone-300 shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M3 21h18M5 21V7l8-4v18M19 21V11l-6-3"/></svg>
-                                <p class="text-xs text-stone-400 truncate">{{ $product->seller->business_name ?? $product->seller->user->name }}</p>
+                                <p class="text-xs text-stone-400 truncate">
+                                    {{ $product->seller->business_name ?? $product->seller->user->name }}@if($product->seller->municipality)<span class="text-stone-300"> · {{ $product->seller->municipality }}</span>@endif
+                                </p>
                             </div>
                         </div>
                         </a>
