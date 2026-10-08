@@ -119,7 +119,12 @@ The database starts empty. Load categories, products and the demo accounts once,
 ## 8. After it's live
 
 - **PayMongo webhook:** in the PayMongo dashboard, point the webhook to `https://<your-domain>/webhooks/paymongo`.
-- **Custom domain:** app service → Settings → Networking → Custom Domain, then add the CNAME record it shows at your domain registrar. `APP_URL` updates automatically through `RAILWAY_PUBLIC_DOMAIN`. If you prefer, set it to `https://yourdomain` explicitly.
+- **Custom domain** (e.g. a subdomain such as `market.nemsudtr.online`; registered at Hostinger):
+  1. App service → Settings → Networking → **+ Custom Domain**, then enter the domain. Railway shows a **CNAME** target (and sometimes a **TXT** verification record).
+  2. In Hostinger hPanel → Domains → the domain → **DNS records**, add each record exactly as shown. For a subdomain, the CNAME **Name** is just the first part (e.g. `market`). **Don't touch the existing `@` record**, which serves whatever already runs on the bare domain.
+  3. Once Railway shows the domain as active (HTTPS is issued automatically), set **`APP_URL=https://<the custom domain>`**. `${{RAILWAY_PUBLIC_DOMAIN}}` is the `…up.railway.app` address, so don't rely on it for a custom domain.
+  4. Update the PayMongo webhook URL to the new domain.
+  - Prefer a subdomain: a bare root domain needs a DNS provider that supports CNAME flattening/ALIAS records.
 - **Backups:** Postgres service → **Backups** (if available on your plan). Or occasionally run `pg_dump` with `DATABASE_PUBLIC_URL` from a laptop.
 
 ## Optional: R2 instead of a volume
