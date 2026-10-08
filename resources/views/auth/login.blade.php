@@ -1,4 +1,4 @@
-<x-layouts.guest title="Sign In">
+<x-layouts.guest :title="__('auth.page_title_sign_in')">
 
     {{-- SM badge + branding --}}
     <div class="flex items-center gap-3 mb-6">
@@ -35,7 +35,7 @@
         </div>
     @endif
 
-    <div x-data="{ tab: '{{ session('otp_sent') ? 'otp' : 'password' }}', showPass: false }">
+    <div x-data="{ tab: '{{ session()->has('otp_login') || session('otp_tab') || $errors->has('code') ? 'otp' : 'password' }}', showPass: false }">
 
         {{-- Dark-pill tab switcher --}}
         <div class="flex bg-stone-100 rounded-xl p-1 mb-5 gap-1">
@@ -78,7 +78,7 @@
                                x-init="val = $el.value"
                                @focus="focused = true" @blur="focused = false"
                                @animationstart="val = $el.value"
-                               :placeholder="focused ? 'email@example.com or 09xxxxxxxxx' : ''"
+                               :placeholder="focused ? @js(__('auth.login_identifier_placeholder')) : ''"
                                autocomplete="username"
                                class="w-full border {{ $errors->has('login') ? 'border-red-400 bg-red-50' : 'border-stone-200' }} rounded-xl pl-9 pr-3 py-2.5 text-sm focus:outline-none focus:ring-2 focus:ring-orange-500/20 focus:border-orange-400 transition-all"
                                required autofocus>
@@ -150,12 +150,12 @@
              x-transition:enter="transition ease-out duration-150"
              x-transition:enter-start="opacity-0 translate-y-1"
              x-transition:enter-end="opacity-100 translate-y-0"
-             x-data="{ sent: {{ session('otp_sent') ? 'true' : 'false' }} }">
+             x-data="{ sent: {{ session()->has('otp_login') ? 'true' : 'false' }} }">
 
             <div x-show="!sent">
                 <form method="POST" action="{{ route('otp.send') }}" class="space-y-4">
                     @csrf
-                    <div class="relative" x-data="{ focused: false, val: @js(old('phone', session('otp_phone', ''))) }">
+                    <div class="relative" x-data="{ focused: false, val: @js(old('phone', '')) }">
                         <div class="relative">
                             <span class="absolute left-3 top-1/2 -translate-y-1/2 text-stone-400 pointer-events-none transition-opacity duration-200"
                                   :class="focused ? 'opacity-40' : ''">
@@ -191,7 +191,7 @@
             </div>
 
             <div x-show="sent">
-                @if(session('otp_sent'))
+                @if(session()->has('otp_login'))
                     @if(session('otp_dev_code'))
                         <div class="bg-amber-50 border border-amber-200 rounded-xl px-4 py-3 mb-4 text-sm">
                             <p class="text-amber-800 font-semibold mb-2 flex items-center gap-1.5">
@@ -210,25 +210,34 @@
                                 <path d="M2 5a2 2 0 012-2h7a2 2 0 012 2v4a2 2 0 01-2 2H9l-3 3v-3H4a2 2 0 01-2-2V5z"/>
                                 <path d="M15 7v2a4 4 0 01-4 4H9.828l-1.766 1.767c.28.149.599.233.938.233h2l3 3v-3h2a2 2 0 002-2V9a2 2 0 00-2-2h-1z"/>
                             </svg>
-                            {{ __('auth.code_sent_to') }} <strong class="ml-1">{{ session('otp_phone') }}</strong>
+                            {{ __('auth.code_sent_to') }} <strong class="ml-1">{{ session('otp_login.phone') }}</strong>
                         </div>
                     @endif
 
                     <form method="POST" action="{{ route('otp.verify') }}" class="space-y-4">
                         @csrf
-                        <input type="hidden" name="phone" value="{{ session('otp_phone') }}">
                         <div>
                             <label class="block text-[0.8125rem] font-semibold text-stone-700 mb-1.5">{{ __('auth.enter_code') }}</label>
-                            <input name="code" type="text" maxlength="6" placeholder="000000"
-                                   class="w-full border border-stone-200 rounded-xl py-3.5 text-3xl tracking-[0.6em] text-center font-bold font-mono focus:outline-none focus:ring-2 focus:ring-orange-500/20 focus:border-orange-400 transition-all"
-                                   autocomplete="one-time-code" inputmode="numeric"
-                                   x-on:input="if ($event.target.value.length === 6) $event.target.form.submit()">
+                            {{-- Signs in by itself on the 6th digit (also when the phone
+                                 auto-fills the code from the SMS): non-digits are dropped,
+                                 and it submits only once. --}}
+                            <input name="code" type="text" maxlength="7" placeholder="000000" autofocus
+                                   class="w-full border {{ $errors->has('code') ? 'border-red-400 bg-red-50' : 'border-stone-200' }} rounded-xl py-3.5 text-3xl tracking-[0.6em] text-center font-bold font-mono focus:outline-none focus:ring-2 focus:ring-orange-500/20 focus:border-orange-400 transition-all"
+                                   autocomplete="one-time-code" inputmode="numeric" pattern="[0-9]*"
+                                   x-data="{ submitted: false }"
+                                   x-on:input="$el.value = $el.value.replace(/\D/g, '').slice(0, 6); if ($el.value.length === 6 && ! submitted) { submitted = true; $el.form.requestSubmit ? $el.form.requestSubmit() : $el.form.submit(); }">
                             <p class="text-xs text-stone-400 mt-1 text-center">{{ __('auth.auto_submit_hint') }}</p>
                         </div>
                         <button type="submit"
                                 class="w-full text-white font-semibold py-3 rounded-xl text-sm transition-all hover:opacity-90 active:scale-[0.98]"
                                 style="background:linear-gradient(135deg,#9a3412 0%,#ea580c 100%)">
                             {{ __('auth.verify_code_btn') }}
+                        </button>
+                    </form>
+                    <form method="POST" action="{{ route('otp.cancel') }}" class="mt-3 text-center">
+                        @csrf
+                        <button type="submit" class="text-xs font-medium text-stone-500 hover:text-orange-600 underline-offset-2 hover:underline">
+                            {{ __('auth.otp_change_number') }}
                         </button>
                     </form>
                 @endif

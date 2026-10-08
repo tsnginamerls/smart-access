@@ -30,7 +30,7 @@
 
             @isset($reason)
                 <div style="background:#fef2f2; border:1px solid #fecaca; border-radius:12px; padding:16px; margin:0 0 20px;">
-                    <p style="font-size:11px; font-weight:bold; color:#b91c1c; text-transform:uppercase; letter-spacing:0.06em; margin:0 0 6px;">Reason</p>
+                    <p style="font-size:11px; font-weight:bold; color:#b91c1c; text-transform:uppercase; letter-spacing:0.06em; margin:0 0 6px;">{{ $reasonLabel ?? 'Reason' }}</p>
                     <p style="font-size:14px; color:#991b1b; margin:0; line-height:1.5;">{{ $reason }}</p>
                 </div>
             @endisset

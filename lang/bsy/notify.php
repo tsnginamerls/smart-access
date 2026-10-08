@@ -69,4 +69,39 @@ return [
     'cta_view_order' => 'Tan-awa ang order',
     'cta_open_orders' => 'Ablihi ang Orders',
     'cta_view_product' => 'Tan-awa ang produkto',
+
+    // Account approvals (admin review) — App\Mail\{SellerAccountApproved,...}, AdminSellers, AdminBuyers
+    'label_reason' => 'Rason',
+    'account_seller_approved' => [
+        'subject' => 'Aprobado ka na nga mobaligya sa Smart Market',
+        'title' => 'Aprobado ka na, :name!',
+        'line' => 'Maayong balita: gi-verify na sa LGU ang :business. Aktibo na ang imong seller account.',
+        'line2' => 'Mahimo ka nang mo-log in ug magsugod pagbutang og mga produkto. Makita kini sa mga mamalitay sa tibuok Surigao del Sur inig-publish nimo.',
+        'cta' => 'Mo-log in na',
+        'sms' => 'Pahalipay! Gi-aprobahan na ang imong aplikasyon isip tigbaligya sa Smart Market. Mahimo ka nang mo-log in ug magbutang og mga produkto.',
+    ],
+    'account_seller_rejected' => [
+        'subject' => 'Update sa imong aplikasyon isip tigbaligya sa Smart Market',
+        'title' => 'Wala ma-aprobahan ang imong aplikasyon',
+        'line' => 'Hi :name, human susiha ang imong mga dokumento, wala pa ma-aprobahan sa LGU ang imong seller account karon.',
+        'line2' => 'Mag-log in aron makita kon unsay kinahanglan usbon ug ipasa pag-usab ang imong mga dokumento sa imong kasamtangang account.',
+        'cta' => 'Susiha ang akong aplikasyon',
+        'sms' => 'Wala ma-aprobahan ang imong aplikasyon isip tigbaligya sa Smart Market. Rason: :reason Mahimo kang mo-log in aron susihon ug ipasa pag-usab ang imong mga dokumento.',
+    ],
+    'account_seller_revoked' => [
+        'sms' => 'Gibawi ang imong seller verification sa Smart Market. Palihug kontaka ang admin para sa detalye.',
+    ],
+    'account_buyer_verified' => [
+        'subject' => 'Na-verify na ang imong ID',
+        'title' => 'Na-verify na ang imong ID, :name!',
+        'line' => 'Gikumpirma na sa admin ang government ID sa imong Smart Market account. Naa nay verified badge ang imong profile, nga makatabang aron mosalig ang mga tigbaligya sa imong mga order.',
+        'sms' => 'Smart Market: Na-verify na ang imong ID. Naa nay verified badge ang imong account.',
+    ],
+    'account_buyer_rejected' => [
+        'subject' => 'Kinahanglan pa usbon ang imong ID verification',
+        'title' => 'Wala namo ma-verify ang imong ID',
+        'line' => 'Hi :name, aktibo gihapon ang imong Smart Market account. Ang ID-verified badge ra sa imong profile ang apektado, dili ang imong pagpamalit.',
+        'line2' => 'Mahimo kang mopasa og mas klaro nga kopya sa imong ID gikan sa imong account settings bisan kanus-a.',
+        'sms' => 'Smart Market: Wala ma-verify ang imong ID. Rason: :reason Makapamalit ka gihapon; ipasa ang mas klaro nga ID gikan sa imong account settings.',
+    ],
 ];

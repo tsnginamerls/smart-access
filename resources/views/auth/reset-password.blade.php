@@ -1,4 +1,4 @@
-<x-layouts.guest title="Reset Password">
+<x-layouts.guest :title="__('auth.page_title_reset_password')">
 
     <div class="text-center mb-7">
         <div class="w-14 h-14 bg-green-100 rounded-2xl flex items-center justify-center mx-auto mb-4">

@@ -31,6 +31,33 @@ class User extends Authenticatable
         'other'           => 'Other valid government ID',
     ];
 
+    /**
+     * Language for messages sent *to* this user (emails, SMS): their saved
+     * choice, else Bisaya — the same rule as UserNotifier.
+     */
+    public function notificationLocale(): string
+    {
+        return in_array($this->locale, ['en', 'bsy'], true) ? $this->locale : 'bsy';
+    }
+
+    /**
+     * The account for a phone number, whichever way it was typed or stored
+     * at registration (09…, +639…, 639…, with or without spaces/dashes).
+     * Used by OTP sign-in and forgot-password.
+     */
+    public static function findByPhone(string $phone): ?self
+    {
+        $digits = preg_replace('/\D/', '', $phone);
+        if ($digits === '') {
+            return null;
+        }
+
+        $local = preg_replace('/^63/', '0', $digits);           // 0917…
+        $variants = array_unique([trim($phone), $digits, $local, '+63' . substr($local, 1), '63' . substr($local, 1)]);
+
+        return static::whereIn('phone', $variants)->first();
+    }
+
     /** Rider self-reported availability — only meaningful when is_rider is true. */
     public const RIDER_STATUSES = ['available', 'busy', 'offline'];
 

@@ -96,7 +96,11 @@ class AppServiceProvider extends ServiceProvider
      */
     private static function otpRateLimitKey(Request $request): string
     {
-        $value = (string) $request->input('identifier', $request->input('phone', ''));
+        // OTP sign-in's code step no longer posts the phone (it's kept in the
+        // session — WebAuthController::otpSendPost()), so fall back to that,
+        // keeping the verify limit per phone rather than only per IP.
+        $pending = $request->hasSession() ? (string) $request->session()->get('otp_login.phone', '') : '';
+        $value = (string) $request->input('identifier', $request->input('phone', $pending));
 
         return str_contains($value, '@')
             ? Str::lower($value)
