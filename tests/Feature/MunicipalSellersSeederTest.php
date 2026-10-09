@@ -24,15 +24,15 @@ class MunicipalSellersSeederTest extends TestCase
         $this->seed(CategorySeeder::class);
     }
 
-    public function test_two_verified_sellers_per_town_with_five_active_products_each(): void
+    public function test_five_verified_sellers_per_town_with_five_active_products_each(): void
     {
         $this->seed(MunicipalSellersSeeder::class);
 
         $sellers = Seller::with('user')->get();
-        $this->assertCount(10, $sellers);
+        $this->assertCount(25, $sellers);
 
         foreach (Seller::MUNICIPALITIES as $town) {
-            $this->assertCount(2, $sellers->where('municipality', $town), $town);
+            $this->assertCount(5, $sellers->where('municipality', $town), $town);
         }
 
         foreach ($sellers as $seller) {
@@ -43,9 +43,11 @@ class MunicipalSellersSeederTest extends TestCase
             $this->assertSame(5, Product::where('seller_id', $seller->id)->where('active', true)->where('stock', '>', 0)->count());
         }
 
-        // Every product is in a real category and has an authenticity seal.
-        $this->assertSame(0, Product::whereNull('category_id')->count());
-        $this->assertSame(50, Product::has('authenticitySeal')->count());
+        // Only handicrafts (incl. woven and bamboo crafts) and delicacies, each with an authenticity seal.
+        $this->assertSame(125, Product::whereHas('category', fn ($q) => $q->whereIn('slug', ['handicrafts', 'woven', 'bamboo', 'delicacies']))->count());
+        $this->assertSame(125, Product::has('authenticitySeal')->count());
+        $this->assertSame(10, Product::where('featured', true)->count(), 'two featured stalls per town');
+        $this->assertSame(25, Seller::distinct()->count('latitude'), 'no two stalls share a map pin');
     }
 
     public function test_it_can_run_twice_without_duplicates_or_undoing_stock(): void
@@ -56,9 +58,23 @@ class MunicipalSellersSeederTest extends TestCase
 
         $this->seed(MunicipalSellersSeeder::class);
 
-        $this->assertSame(10, Seller::count());
-        $this->assertSame(50, Product::count());
+        $this->assertSame(25, Seller::count());
+        $this->assertSame(125, Product::count());
         $this->assertSame(3, $product->fresh()->stock);
+    }
+
+    public function test_a_deleted_demo_seller_is_not_recreated_and_a_taken_phone_is_skipped(): void
+    {
+        $taken = User::factory()->create(['phone' => '09000001001']);
+        $this->seed(MunicipalSellersSeeder::class);
+        $this->assertSame(25, Seller::count(), 'the seeder moved past the taken number');
+
+        $deleted = User::where('email', 'lola.ising@smartmarket.ph')->firstOrFail();
+        $deleted->delete();
+        $this->seed(MunicipalSellersSeeder::class);
+
+        $this->assertNull(User::where('email', 'lola.ising@smartmarket.ph')->first());
+        $this->assertSame('09000001001', $taken->fresh()->phone);
     }
 
     public function test_the_accounts_never_get_the_public_demo_password(): void
@@ -67,15 +83,15 @@ class MunicipalSellersSeederTest extends TestCase
 
         foreach (User::where('role', 'seller')->get() as $user) {
             $this->assertFalse(Hash::check('password', $user->password), $user->email);
-            $this->assertStringStartsWith('0900', $user->phone);
+            $this->assertStringStartsWith('09000001', $user->phone);
         }
     }
 
-    public function test_the_storefront_town_filter_shows_both_stalls(): void
+    public function test_the_storefront_town_filter_shows_every_stall_in_the_town(): void
     {
         $this->seed(MunicipalSellersSeeder::class);
 
-        $this->assertSame(10, Product::inMunicipality('Lanuza')->count());
+        $this->assertSame(25, Product::inMunicipality('Lanuza')->count());
         $this->get(route('catalog', ['municipality' => 'Lanuza']))->assertOk();
     }
 }
