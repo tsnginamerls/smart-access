@@ -144,20 +144,24 @@ class Product extends Model
      */
     public function scopeSearch($query, ?string $term)
     {
-        $term = mb_strtolower(trim((string) $term));
+        // Each word must appear somewhere (name in any language, description,
+        // stall name or category), so "bamboo tray" finds bamboo trays and
+        // word order doesn't matter. At most 6 words are used.
+        $words = array_slice(preg_split('/\s+/u', mb_strtolower(trim((string) $term)), -1, PREG_SPLIT_NO_EMPTY), 0, 6);
 
-        if ($term === '') {
-            return $query;
+        foreach ($words as $word) {
+            $like = "%{$word}%";
+
+            $query->where(function ($q) use ($like) {
+                foreach (['name_en', 'name_fil', 'name_bisaya', 'description_en', 'description_fil', 'description_bisaya'] as $column) {
+                    $q->orWhereRaw("LOWER({$column}) LIKE ?", [$like]);
+                }
+                $q->orWhereHas('seller', fn ($s) => $s->whereRaw('LOWER(business_name) LIKE ?', [$like]))
+                  ->orWhereHas('category', fn ($c) => $c->whereRaw('LOWER(name_en) LIKE ?', [$like])->orWhereRaw('LOWER(name_bisaya) LIKE ?', [$like]));
+            });
         }
 
-        $like = "%{$term}%";
-
-        return $query->where(function ($q) use ($like) {
-            foreach (['name_en', 'name_fil', 'name_bisaya', 'description_en'] as $column) {
-                $q->orWhereRaw("LOWER({$column}) LIKE ?", [$like]);
-            }
-            $q->orWhereHas('seller', fn ($s) => $s->whereRaw('LOWER(business_name) LIKE ?', [$like]));
-        });
+        return $query;
     }
 
     /** Products whose seller is in one of Seller::MUNICIPALITIES; anything else = no filter. */

@@ -17,6 +17,7 @@ return [
     'any_price' => 'bisan pila',
 
     'no_products_found' => 'Walay nakit-an nga produkto',
+    'no_match_for' => 'Walay produkto nga mohaum sa ":term"',
     'try_adjusting_filters' => 'Sulayi usba ang imong pagpangita o filter',
 
     'badge_featured' => 'Bantog',
