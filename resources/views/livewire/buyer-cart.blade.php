@@ -44,7 +44,7 @@
 
                                 @if($item->product->thumbnail)
                                     <img src="{{ storage_url($item->product->thumbnail) }}"
-                                         alt="{{ $item->product->name_en }}"
+                                         alt="{{ $item->product->localized_name }}"
                                          class="w-16 h-16 rounded-xl object-cover shrink-0"
                                          loading="lazy" decoding="async">
                                 @else
@@ -54,7 +54,7 @@
                                 @endif
 
                                 <div class="flex-1 min-w-0">
-                                    <p class="text-sm font-medium text-stone-800 leading-snug truncate">{{ $item->product->name_en }}</p>
+                                    <p class="text-sm font-medium text-stone-800 leading-snug truncate">{{ $item->product->localized_name }}</p>
                                     @if($item->variant)
                                         <span class="inline-block mt-1 text-[11px] bg-stone-100 text-stone-500 px-1.5 py-0.5 rounded font-medium">{{ $item->variant->label }}</span>
                                     @endif
@@ -243,7 +243,7 @@
                             <div class="flex gap-3 px-4 py-3">
                                 @if($item->product->thumbnail)
                                     <img src="{{ storage_url($item->product->thumbnail) }}"
-                                         alt="{{ $item->product->name_en }}"
+                                         alt="{{ $item->product->localized_name }}"
                                          class="w-12 h-12 rounded-lg object-cover shrink-0" loading="lazy" decoding="async">
                                 @else
                                     <div class="w-12 h-12 rounded-lg bg-gradient-to-br from-orange-50 to-amber-50 flex items-center justify-center text-lg shrink-0">
@@ -251,7 +251,7 @@
                                     </div>
                                 @endif
                                 <div class="flex-1 min-w-0">
-                                    <p class="text-sm text-stone-700 truncate">{{ $item->product->name_en }} <span class="text-stone-400">× {{ $item->qty }}</span></p>
+                                    <p class="text-sm text-stone-700 truncate">{{ $item->product->localized_name }} <span class="text-stone-400">× {{ $item->qty }}</span></p>
                                     @if($item->variant)
                                         <span class="text-[11px] text-stone-400">{{ $item->variant->label }}</span>
                                     @endif

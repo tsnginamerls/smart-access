@@ -17,7 +17,7 @@
                 class="border border-stone-300 rounded-xl px-3 py-2.5 text-sm focus:outline-none focus:ring-2 focus:ring-orange-400 focus:border-transparent bg-white">
             <option value="">{{ __('product_grid.all_categories') }}</option>
             @foreach($categories as $cat)
-                <option value="{{ $cat->id }}">{{ $cat->icon ?? '' }} {{ $cat->name_bisaya ?: $cat->name_en }}</option>
+                <option value="{{ $cat->id }}">{{ $cat->icon ?? '' }} {{ $cat->localized_name }}</option>
             @endforeach
         </select>
 
@@ -91,7 +91,7 @@
             @endif
             @if($categoryId)
                 <button wire:click="$set('categoryId',null)" class="flex items-center gap-1.5 bg-orange-100 text-orange-700 text-xs font-medium px-3 py-1.5 rounded-full hover:bg-orange-200 transition-colors">
-                    {{ $categories->firstWhere('id', $categoryId)?->name_bisaya ?: $categories->firstWhere('id', $categoryId)?->name_en }} ×
+                    {{ $categories->firstWhere('id', $categoryId)?->localized_name }} ×
                 </button>
             @endif
             @if($minPrice || $maxPrice)
@@ -152,7 +152,7 @@
                         <div class="relative overflow-hidden">
                             @if($product->thumbnail)
                                 <img src="{{ storage_url($product->thumbnail) }}"
-                                     alt="{{ $product->name_en }}"
+                                     alt="{{ $product->localized_name }}"
                                      data-fallback="{{ $product->category->icon ?? '🛍️' }}"
                                      style="view-transition-name: product-image-{{ $product->id }}"
                                      class="w-full aspect-square object-cover group-hover:scale-105 transition-transform duration-300"
@@ -170,9 +170,9 @@
                             @endif
                         </div>
                         <div class="p-3.5">
-                            <p class="text-sm font-semibold text-stone-800 truncate leading-snug">{{ $product->name_bisaya ?: $product->name_en }}</p>
-                            @if($product->name_bisaya && $product->name_bisaya !== $product->name_en)
-                                <p class="text-xs text-stone-400 truncate leading-snug italic">"{{ $product->name_en }}"</p>
+                            <p class="text-sm font-semibold text-stone-800 truncate leading-snug">{{ $product->localized_name }}</p>
+                            @if($product->alternate_name)
+                                <p class="text-xs text-stone-400 truncate leading-snug italic">"{{ $product->alternate_name }}"</p>
                             @endif
                             <div class="flex items-center justify-between mt-2 gap-2">
                                 <span class="text-orange-600 font-bold text-base truncate">₱{{ number_format($product->price, 2) }}</span>

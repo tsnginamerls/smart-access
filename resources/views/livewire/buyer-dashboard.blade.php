@@ -197,7 +197,7 @@
                         <div class="relative overflow-hidden">
                             @if($product->thumbnail)
                                 <img src="{{ storage_url($product->thumbnail) }}"
-                                     alt="{{ $product->name_bisaya ?: $product->name_en }}"
+                                     alt="{{ $product->localized_name }}"
                                      class="w-full aspect-square object-cover group-hover:scale-110 transition-transform duration-500"
                                      loading="lazy" decoding="async">
                             @else
@@ -212,7 +212,7 @@
                             @endif
                         </div>
                         <div class="p-3">
-                            <p class="text-sm font-semibold text-stone-800 truncate">{{ $product->name_bisaya ?: $product->name_en }}</p>
+                            <p class="text-sm font-semibold text-stone-800 truncate">{{ $product->localized_name }}</p>
                             <p class="text-xs text-stone-400 truncate mt-0.5">{{ $product->seller->business_name ?? $product->seller->user->name }}</p>
                             <p class="text-orange-600 font-bold text-sm mt-1.5">₱{{ number_format($product->price, 2) }}</p>
                             <p class="text-[11px] text-stone-500 truncate mt-1.5 pt-1.5 border-t border-stone-100">

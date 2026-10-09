@@ -27,7 +27,9 @@ window.smPinMap = window.smPinMap || (function () {
 
     /**
      * opts: { lat, lng, center: [lat, lng], onChange(lat, lng), onError() }
-     * Returns { ready: Promise<api> } where api has recenter(center) and locate().
+     * Returns { ready: Promise<api> } where api has recenter(center), locate()
+     * and pinCenter() — drops the pin where the map's centre crosshair is
+     * (works without the phone's location permission).
      */
     return function (el, opts) {
         var ready = loadLeaflet().then(function (L) {
@@ -59,6 +61,7 @@ window.smPinMap = window.smPinMap || (function () {
 
             return {
                 recenter: function (center) { if (!marker && center) map.setView(center, 14); },
+                pinCenter: function () { place(map.getCenter(), true); },
                 locate: function () {
                     if (!navigator.geolocation) { if (opts.onError) opts.onError(); return; }
                     navigator.geolocation.getCurrentPosition(function (p) {

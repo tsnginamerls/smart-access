@@ -105,7 +105,7 @@
                                 <div class="flex-1 min-w-0">
                                     <a href="{{ route('products.show', $product) }}"
                                        class="font-bold text-stone-800 text-sm hover:text-green-700 transition-colors line-clamp-2 leading-snug">
-                                        {{ $product->name_en }}
+                                        {{ $product->localized_name }}
                                     </a>
                                     <p class="text-xs text-stone-400 mt-0.5">by {{ $product->seller->user->name }}</p>
                                     <span class="inline-block mt-1 px-2 py-0.5 rounded-full text-[11px] font-bold
@@ -158,7 +158,7 @@
                         <div class="min-w-0">
                             <a href="{{ route('products.show', $product) }}"
                                class="font-semibold text-stone-800 text-sm hover:text-green-700 transition-colors line-clamp-1">
-                                {{ $product->name_en }}
+                                {{ $product->localized_name }}
                             </a>
                             <p class="text-[11px] text-stone-400 mt-0.5">{{ $product->seller->user->name }}</p>
                         </div>
@@ -207,7 +207,7 @@
                             <td class="px-4 py-3">
                                 <a href="{{ route('products.show', $product) }}"
                                    class="font-semibold text-stone-800 hover:text-green-700 transition-colors line-clamp-1">
-                                    {{ $product->name_en }}
+                                    {{ $product->localized_name }}
                                 </a>
                                 <p class="text-stone-400 text-[11px] mt-0.5">{{ $product->seller->user->name }}</p>
                             </td>

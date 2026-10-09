@@ -6,7 +6,7 @@
         <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5l7 7-7 7"/></svg>
         <a href="{{ route('catalog') }}" class="hover:text-orange-600 transition-colors">Products</a>
         <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5l7 7-7 7"/></svg>
-        <span class="text-stone-600 truncate">{{ Str::limit($product->name_en, 30) }}</span>
+        <span class="text-stone-600 truncate">{{ Str::limit($product->localized_name, 30) }}</span>
     </nav>
 
     <div class="grid grid-cols-1 lg:grid-cols-2 gap-8 lg:gap-12">
@@ -24,7 +24,7 @@
                 @if($primarySrc)
                     <img src="{{ $primarySrc }}"
                          :src="activeImg || '{{ $primarySrc }}'"
-                         alt="{{ $product->name_en }}"
+                         alt="{{ $product->localized_name }}"
                          style="view-transition-name: product-image-{{ $product->id }}"
                          class="w-full h-full object-cover"
                          id="prod-main-img"
@@ -75,7 +75,7 @@
             {{-- Category + verified badge --}}
             <div class="flex items-center gap-2 mb-2">
                 <span class="text-xs font-medium text-stone-400 bg-stone-100 px-2.5 py-1 rounded-full">
-                    {{ $product->category->icon ?? '' }} {{ $product->category->name_en }}
+                    {{ $product->category->icon ?? '' }} {{ $product->category->localized_name }}
                 </span>
                 @if($product->authenticitySeal?->isVerified())
                     <span class="flex items-center gap-1 bg-green-50 text-green-700 border border-green-200 text-xs font-medium px-2.5 py-1 rounded-full">
@@ -86,10 +86,10 @@
             </div>
 
             <h1 class="text-2xl sm:text-3xl font-bold text-stone-800 leading-snug mb-1">
-                {{ $product->name_bisaya ?: $product->name_en }}
+                {{ $product->localized_name }}
             </h1>
-            @if($product->name_bisaya && $product->name_bisaya !== $product->name_en)
-                <p class="text-stone-400 text-sm italic mb-3">"{{ $product->name_en }}" in English</p>
+            @if($product->alternate_name)
+                <p class="text-stone-400 text-sm italic mb-3">"{{ $product->alternate_name }}"</p>
             @endif
 
             <div class="flex items-baseline gap-2 mb-3">
@@ -330,7 +330,7 @@
                         <div class="overflow-hidden">
                             @if($item->thumbnail)
                                 <img src="{{ storage_url($item->thumbnail) }}"
-                                     alt="{{ $item->name_bisaya ?: $item->name_en }}"
+                                     alt="{{ $item->localized_name }}"
                                      data-fallback="{{ $item->category->icon ?? '🛍️' }}"
                                      class="w-full aspect-square object-cover group-hover:scale-105 transition-transform duration-300"
                                      loading="lazy" decoding="async">
@@ -341,7 +341,7 @@
                             @endif
                         </div>
                         <div class="p-2.5">
-                            <p class="text-sm font-semibold text-stone-800 truncate">{{ $item->name_bisaya ?: $item->name_en }}</p>
+                            <p class="text-sm font-semibold text-stone-800 truncate">{{ $item->localized_name }}</p>
                             <p class="text-xs text-stone-400 truncate mt-0.5">{{ $item->seller->business_name ?? $item->seller->user->name }}</p>
                             <p class="text-orange-600 font-bold text-sm mt-1">₱{{ number_format($item->price, 2) }}</p>
                         </div>

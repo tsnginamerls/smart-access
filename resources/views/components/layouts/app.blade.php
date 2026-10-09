@@ -272,7 +272,10 @@
         {{ $slot }}
     </main>
 
-    <footer class="bg-stone-900 text-stone-400 pt-14 pb-8 mt-16">
+    {{-- Buyers on phones/tablets navigate with the bottom tab bar (below), so
+         the footer is desktop-only for them; guests keep it everywhere. --}}
+    @php $hasBottomNav = auth()->check() && auth()->user()->isBuyer() && ! auth()->user()->isRider(); @endphp
+    <footer class="bg-stone-900 text-stone-400 pt-14 pb-8 mt-16 {{ $hasBottomNav ? 'hidden lg:block' : '' }}">
         <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
             <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-10 mb-12">
 

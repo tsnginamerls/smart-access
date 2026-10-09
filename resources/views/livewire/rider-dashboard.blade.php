@@ -278,7 +278,7 @@
                         @foreach($order->items as $item)
                             <div class="flex items-center justify-between gap-3 text-xs">
                                 <span class="text-stone-600 truncate">
-                                    {{ $item->product?->name_bisaya ?: $item->product?->name_en ?? __('delivery.item_unavailable') }}
+                                    {{ $item->product?->localized_name ?? __('delivery.item_unavailable') }}
                                     @if($item->variant_label)
                                         <span class="text-stone-400">· {{ $item->variant_label }}</span>
                                     @endif

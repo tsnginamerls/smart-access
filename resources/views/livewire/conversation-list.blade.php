@@ -52,7 +52,7 @@
                     <p class="text-xs text-stone-400 italic">No messages yet</p>
                 @endif
                 @if($conv->product)
-                    <p class="text-[10px] text-orange-500 mt-0.5 truncate font-medium">re: {{ $conv->product->name_en }}</p>
+                    <p class="text-[10px] text-orange-500 mt-0.5 truncate font-medium">re: {{ $conv->product->localized_name }}</p>
                 @endif
             </div>
 
