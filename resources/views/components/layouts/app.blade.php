@@ -9,9 +9,7 @@
     <meta name="csrf-token" content="{{ csrf_token() }}">
     <title>{{ $title ?? config('app.name') }} — {{ $site->site_name }}</title>
     <meta name="description" content="Local delicacies and handicrafts from Surigao del Sur">
-    <meta name="theme-color" content="#f4891a">
-    <link rel="manifest" href="/manifest.json">
-    <link rel="apple-touch-icon" href="/images/icons/icon-192x192.png">
+    @include('partials.app-icons')
     <style>[x-cloak]{display:none!important}</style>
     @vite(['resources/css/app.css', 'resources/js/app.js'])
     @livewireStyles
@@ -73,7 +71,7 @@
                         @if(file_exists(public_path('images/logo.png')) || file_exists(public_path('images/logo.svg')))
                             <img src="{{ asset(file_exists(public_path('images/logo.svg')) ? 'images/logo.svg' : 'images/logo.png') }}"
                                  alt="{{ $site->site_name }}"
-                                 class="h-9 w-auto max-w-[180px] object-contain">
+                                 class="h-10 w-10 rounded-full object-cover shrink-0 border border-orange-200 bg-white">
                         @else
                             <div class="w-8 h-8 bg-orange-600 rounded-lg flex items-center justify-center shrink-0">
                                 <svg class="w-5 h-5 text-white" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M16 11V7a4 4 0 00-8 0v4M5 9h14l1 12H4L5 9z"/></svg>

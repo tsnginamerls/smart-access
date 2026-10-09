@@ -29,7 +29,8 @@ class MobileLoginAndSidebarTest extends TestCase
         $sw = file_get_contents(public_path('serviceworker.js'));
 
         $this->assertStringNotContainsString("caches.match('/')", $sw);
-        $this->assertStringContainsString("'smart-market-v6'", $sw);
+        // v6 or later (each later bump keeps this fix).
+        $this->assertMatchesRegularExpression("/'smart-market-v([6-9]|\d{2,})'/", $sw);
     }
 
     public function test_seller_sidebar_lists_orders_before_add_product(): void
