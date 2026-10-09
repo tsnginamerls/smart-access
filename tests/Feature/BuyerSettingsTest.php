@@ -66,16 +66,17 @@ class BuyerSettingsTest extends TestCase
         $this->assertSame('09171112222', $buyer->fresh()->phone);
     }
 
-    public function test_a_buyer_can_change_their_password(): void
+    public function test_settings_never_change_the_password_and_point_to_forgot_password(): void
     {
-        $buyer = User::factory()->create(['role' => 'buyer']);
+        $buyer = User::factory()->create(['role' => 'buyer', 'password' => Hash::make('Original123!')]);
 
         Livewire::actingAs($buyer)->test(BuyerProfileForm::class)
-            ->set('new_password', 'NewSecure123!')
-            ->set('confirm_password', 'NewSecure123!')
+            ->assertSee(__('buyer.settings_password_via_reset'))
+            ->assertDontSeeHtml('type="password"')
+            ->set('name', 'Renamed')
             ->call('save');
 
-        $this->assertTrue(Hash::check('NewSecure123!', $buyer->fresh()->password));
+        $this->assertTrue(Hash::check('Original123!', $buyer->fresh()->password));
     }
 
     public function test_name_is_required(): void
@@ -86,17 +87,6 @@ class BuyerSettingsTest extends TestCase
             ->set('name', '')
             ->call('save')
             ->assertHasErrors(['name' => 'required']);
-    }
-
-    public function test_mismatched_password_confirmation_is_rejected(): void
-    {
-        $buyer = User::factory()->create(['role' => 'buyer']);
-
-        Livewire::actingAs($buyer)->test(BuyerProfileForm::class)
-            ->set('new_password', 'newsecurepass')
-            ->set('confirm_password', 'somethingelse')
-            ->call('save')
-            ->assertHasErrors(['confirm_password' => 'same']);
     }
 
     public function test_email_must_be_unique(): void
