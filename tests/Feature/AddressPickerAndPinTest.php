@@ -31,7 +31,7 @@ class AddressPickerAndPinTest extends TestCase
         Storage::fake('public');
 
         return $this->post(route('register.post'), array_merge([
-            'name' => 'Juan Buyer', 'phone' => '09111119001',
+            'name' => 'Juan Buyer', 'phone' => '09111119001', 'email' => 'juan9001@example.com',
             'password' => 'Password123!', 'password_confirmation' => 'Password123!', 'role' => 'buyer',
             'id_type' => 'national_id', 'id_number' => '1234-5678-9012',
             'id_document' => UploadedFile::fake()->image('id.jpg'),
@@ -98,7 +98,7 @@ class AddressPickerAndPinTest extends TestCase
         $this->assertNull(User::where('phone', '09111119001')->value('latitude'));
         auth()->logout(); // registration logs the new user in
 
-        $this->registerBuyer(['phone' => '09111119002', 'latitude' => 14.5995, 'longitude' => 120.9842]) // Manila
+        $this->registerBuyer(['phone' => '09111119002', 'email' => 'juan9002@example.com', 'latitude' => 14.5995, 'longitude' => 120.9842]) // Manila
             ->assertSessionHasErrors(['latitude', 'longitude']);
     }
 

@@ -102,6 +102,7 @@ class StructuredAddressTest extends TestCase
         $response = $this->post(route('register.seller.post'), [
             'name'                  => 'Maria Seller',
             'phone'                 => '09111110020',
+            'email'                 => 'maria0020@example.com',
             'password'              => 'Password123!',
             'password_confirmation' => 'Password123!',
             'business_name'         => 'Maria Store',

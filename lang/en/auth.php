@@ -42,7 +42,7 @@ return [
     'tab_rider' => 'Rider',
     'email_optional' => 'Email',
     'optional' => '(optional)',
-    'registration_email_hint' => "We'll send registration and approval updates here, if provided.",
+    'registration_email_hint' => "We'll send your codes and order updates here — please double-check it.",
     'create_account_btn' => 'Create account',
 
     // ── Rider register page ──
@@ -290,4 +290,6 @@ return [
     'otp_restart' => 'Your code has expired. Please request a new one.',
     'otp_verify_failed' => 'Verification failed (:reason). Please try again.',
     'otp_change_number' => 'Use a different number',
+    'email_typo' => "Check your email — did you mean :suggestion?",
+    'email_undeliverable' => "This email address can't receive mail. Please check it for typos.",
 ];

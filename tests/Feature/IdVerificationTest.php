@@ -36,6 +36,7 @@ class IdVerificationTest extends TestCase
         $response = $this->post(route('register.post'), [
             'name'                  => 'Juan Buyer',
             'phone'                 => '09111110002',
+            'email'                 => 'juan0002@example.com',
             'password'              => 'Password123!',
             'password_confirmation' => 'Password123!',
             'role'                  => 'buyer',

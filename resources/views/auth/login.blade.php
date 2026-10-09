@@ -200,7 +200,7 @@
                                 </svg>
                                 {{ __('auth.test_mode_otp') }}
                             </p>
-                            <div class="text-3xl font-black tracking-[0.4em] text-amber-700 text-center py-2 font-mono">
+                            <div class="text-2xl sm:text-3xl font-black tracking-widest whitespace-nowrap text-amber-700 text-center py-2 font-mono">
                                 {{ session('otp_dev_code') }}
                             </div>
                         </div>
