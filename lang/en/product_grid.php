@@ -17,6 +17,7 @@ return [
     'any_price' => 'any',
 
     'no_products_found' => 'No products found',
+    'no_match_for' => 'No products match ":term"',
     'try_adjusting_filters' => 'Try adjusting your search or filters',
 
     'badge_featured' => 'Featured',

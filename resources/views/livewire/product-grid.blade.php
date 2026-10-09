@@ -4,14 +4,14 @@
 
     {{-- Filters row 1: Search + Category --}}
     <div class="flex flex-col sm:flex-row gap-3 mb-3">
-        <div class="relative flex-1">
+        <form class="relative flex-1" role="search" wire:submit="$refresh" x-on:submit="$el.querySelector('input').blur()">
             <svg class="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-stone-400 pointer-events-none" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                 <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z"/>
             </svg>
-            <input wire:model.live.debounce.300ms="search" type="search"
+            <input wire:model.live.debounce.400ms="search" type="search" enterkeyhint="search" autocomplete="off"
                    placeholder="{{ __('product_grid.search_placeholder') }}"
                    class="w-full pl-9 pr-4 py-2.5 border border-stone-300 rounded-xl text-sm focus:outline-none focus:ring-2 focus:ring-orange-400 focus:border-transparent bg-white">
-        </div>
+        </form>
 
         <select wire:model.live="categoryId"
                 class="border border-stone-300 rounded-xl px-3 py-2.5 text-sm focus:outline-none focus:ring-2 focus:ring-orange-400 focus:border-transparent bg-white">
@@ -135,7 +135,9 @@
                 <div class="w-20 h-20 rounded-2xl bg-stone-100 flex items-center justify-center mx-auto mb-5">
                     <svg class="w-10 h-10 text-stone-300" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z"/></svg>
                 </div>
-                <p class="text-stone-700 font-semibold text-lg mb-1">{{ __('product_grid.no_products_found') }}</p>
+                <p class="text-stone-700 font-semibold text-lg mb-1">
+                    {{ trim($search) !== '' ? __('product_grid.no_match_for', ['term' => trim($search)]) : __('product_grid.no_products_found') }}
+                </p>
                 <p class="text-stone-400 text-sm mb-6">{{ __('product_grid.try_adjusting_filters') }}</p>
                 @if(count($activeFilters) > 0)
                     <button wire:click="clearFilters"
