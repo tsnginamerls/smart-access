@@ -73,6 +73,7 @@ return [
     'otp_incorrect' => 'Sayop o na-expire na ang OTP. Papahibaloa ang mamalitay nga susihon ang ilang SMS.',
     'order_completed_toast' => 'Nahuman na ang order :order!',
     'order_not_found_toast' => 'Wala na kini nga order.',
+    'confirm_first_toast' => 'I-confirm una ang order, dayon markahi nga andam na.',
     'order_marked_ready_otp_toast' => 'Andam na ang order — gipadala ang OTP sa telepono sa mamalitay.',
     'order_marked_ready_toast' => 'Na-mark nga andam na ang order.',
     'order_marked_ready_no_rider_toast' => 'Na-mark nga andam na ang order. Walay libre nga rider karon; awtomatikong mag-assign ang sistema dayon inig-available sa usa ka rider.',

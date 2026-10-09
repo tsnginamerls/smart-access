@@ -139,7 +139,8 @@
                                             <span wire:loading wire:target="confirmOrder({{ $group->order_id }})">…</span>
                                         </button>
                                     @endif
-                                    @if($group->seller_status !== 'ready')
+                                    {{-- Confirm first; Mark Ready only once confirmed. --}}
+                                    @if($group->seller_status === 'confirmed')
                                         <button wire:click="markOrderReady({{ $group->order_id }})"
                                                 wire:loading.attr="disabled"
                                                 class="text-xs px-3 py-1.5 bg-green-600 text-white rounded-lg hover:bg-green-700 active:scale-95 transition-all font-medium">
@@ -233,7 +234,8 @@
                                     <span wire:loading wire:target="confirmOrder({{ $group->order_id }})">…</span>
                                 </button>
                             @endif
-                            @if($group->seller_status !== 'ready')
+                            {{-- Confirm first; Mark Ready only once confirmed. --}}
+                            @if($group->seller_status === 'confirmed')
                                 <button wire:click="markOrderReady({{ $group->order_id }})" wire:loading.attr="disabled"
                                         class="text-xs px-3.5 py-2.5 min-h-[40px] bg-green-600 text-white rounded-lg hover:bg-green-700 active:scale-95 transition-all font-medium">
                                     <span wire:loading.remove wire:target="markOrderReady({{ $group->order_id }})">{{ __('seller.mark_ready') }}</span>

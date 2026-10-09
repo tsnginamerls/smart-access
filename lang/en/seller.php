@@ -73,6 +73,7 @@ return [
     'otp_incorrect' => 'Incorrect or expired OTP. Ask the buyer to check their SMS.',
     'order_completed_toast' => 'Order :order completed!',
     'order_not_found_toast' => 'That order no longer exists.',
+    'confirm_first_toast' => 'Confirm the order first, then mark it ready.',
     'order_marked_ready_otp_toast' => "Order ready — OTP sent to buyer's phone.",
     'order_marked_ready_toast' => 'Order marked ready.',
     'order_marked_ready_no_rider_toast' => 'Order marked ready. No rider is free right now; the system will assign one automatically as soon as a rider is available.',
