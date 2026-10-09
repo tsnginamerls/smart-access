@@ -7,31 +7,39 @@
             ['Completed Orders', $stats['completed_orders'], '', 'bg-violet-50',  'text-violet-500',  '<path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5H7a2 2 0 00-2 2v12a2 2 0 002 2h10a2 2 0 002-2V7a2 2 0 00-2-2h-2M9 5a2 2 0 002 2h2a2 2 0 002-2M9 5a2 2 0 012-2h2a2 2 0 012 2m-6 9l2 2 4-4"/>'],
             ['Total Revenue',    $stats['total_revenue'],    '₱', 'bg-orange-50',  'text-orange-500',  'peso'],
         ] as [$label, $value, $prefix, $iconBg, $iconColor, $iconPath])
-            <div class="bg-white rounded-2xl border border-stone-200 p-5 shadow-sm">
-                <div class="flex items-start justify-between gap-2 mb-4">
-                    <p class="text-xs font-semibold uppercase tracking-wide text-stone-400">{{ $label }}</p>
-                    <div class="w-8 h-8 {{ $iconBg }} rounded-lg flex items-center justify-center shrink-0">
-                        @if($iconPath === 'peso')
-                            <x-icons.peso class="w-4 h-4 {{ $iconColor }}" />
-                        @else
-                            <svg class="w-4 h-4 {{ $iconColor }}" fill="none" stroke="currentColor" viewBox="0 0 24 24">{!! $iconPath !!}</svg>
-                        @endif
-                    </div>
+            @php
+                $shown = $prefix . number_format((float) $value, 0);
+                // Longer figures (e.g. ₱1,234,567) step down a size so they
+                // never wrap inside a half-width phone card.
+                $valueSize = mb_strlen($shown) > 8 ? 'text-lg sm:text-2xl' : 'text-xl sm:text-2xl';
+            @endphp
+            <div class="bg-white rounded-2xl border border-stone-200 p-4 sm:p-5 shadow-sm flex flex-col min-w-0">
+                {{-- Icon on its own row: a long label can wrap without pushing it out of the card. --}}
+                <div class="w-8 h-8 {{ $iconBg }} rounded-lg flex items-center justify-center shrink-0 mb-3">
+                    @if($iconPath === 'peso')
+                        <x-icons.peso class="w-4 h-4 {{ $iconColor }}" />
+                    @else
+                        <svg class="w-4 h-4 {{ $iconColor }}" fill="none" stroke="currentColor" viewBox="0 0 24 24">{!! $iconPath !!}</svg>
+                    @endif
                 </div>
-                <p class="text-2xl font-black text-stone-900 leading-none" data-count-target="{{ $value }}" data-count-prefix="{{ $prefix }}">{{ $prefix }}0</p>
+                <p class="text-[11px] sm:text-xs font-semibold uppercase tracking-wide text-stone-400 leading-tight">{{ $label }}</p>
+                {{-- mt-auto lines the values up across a row even when one label takes two lines. --}}
+                <p class="mt-auto pt-2 {{ $valueSize }} font-black text-stone-900 leading-none whitespace-nowrap tabular-nums"
+                   title="{{ $shown }}"
+                   data-count-target="{{ $value }}" data-count-prefix="{{ $prefix }}">{{ $shown }}</p>
             </div>
         @endforeach
     </div>
 
     {{-- Revenue Timeline Chart --}}
     <div class="bg-white rounded-2xl border border-stone-200 shadow-sm p-5 mb-4">
-        <div class="flex items-start justify-between gap-2 mb-5">
-            <div>
+        <div class="flex flex-col sm:flex-row sm:justify-between gap-2 sm:gap-4 mb-5">
+            <div class="min-w-0">
                 <h2 class="font-semibold text-stone-800 text-sm">Revenue Timeline</h2>
                 <p class="text-xs text-stone-400 mt-0.5">Monthly revenue from completed orders (last 6 months)</p>
             </div>
-            <div class="text-right shrink-0">
-                <p class="text-lg font-black text-orange-600">₱{{ number_format($stats['total_revenue'], 0) }}</p>
+            <div class="sm:text-right shrink-0">
+                <p class="text-lg font-black text-orange-600 whitespace-nowrap tabular-nums">₱{{ number_format($stats['total_revenue'], 0) }}</p>
                 <p class="text-xs text-stone-400">All-time revenue</p>
             </div>
         </div>
