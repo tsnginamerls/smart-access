@@ -61,13 +61,55 @@
         </div>
     </div>
 
+    {{-- Rider guidelines: accepted once before going online --}}
+    @php $accepted = $rider->hasAcceptedRiderGuidelines(); @endphp
+    <details @if(! $accepted) open @endif
+             class="rounded-2xl border p-4 mb-5 {{ $accepted ? 'bg-white border-stone-200' : 'bg-amber-50 border-amber-200' }}">
+        <summary class="flex flex-wrap items-center justify-between gap-2 cursor-pointer select-none">
+            <span class="text-sm font-semibold text-stone-800">📋 {{ __('delivery.guidelines_title') }}</span>
+            @if($accepted)
+                <span class="text-[11px] font-semibold text-emerald-700 bg-emerald-50 border border-emerald-200 rounded-full px-2.5 py-0.5">
+                    ✓ {{ __('delivery.guidelines_accepted_on', ['date' => $rider->rider_guidelines_accepted_at->timezone(config('app.timezone'))->format('M j, Y')]) }}
+                </span>
+            @else
+                <span class="text-[11px] font-semibold text-amber-800 bg-amber-100 rounded-full px-2.5 py-0.5">{{ __('delivery.guidelines_required_badge') }}</span>
+            @endif
+        </summary>
+
+        @unless($accepted)
+            <p class="text-xs text-amber-800 mt-2">{{ __('delivery.guidelines_intro') }}</p>
+        @endunless
+        <ul class="mt-3 space-y-2">
+            @foreach(\App\Livewire\RiderDashboard::GUIDELINES as $key => $icon)
+                <li class="flex items-start gap-2.5 text-sm text-stone-700">
+                    <span class="shrink-0 w-6 text-center">{{ $icon }}</span>
+                    <span>{{ __('delivery.guideline_' . $key) }}</span>
+                </li>
+            @endforeach
+        </ul>
+
+        @unless($accepted)
+            <div x-data="{ agreed: false }" class="mt-4 pt-3 border-t border-amber-200">
+                <label class="flex items-start gap-2.5 text-sm text-stone-800 cursor-pointer">
+                    <input type="checkbox" x-model="agreed" class="mt-0.5 w-4 h-4 accent-orange-600 shrink-0">
+                    <span>{{ __('delivery.guidelines_checkbox') }}</span>
+                </label>
+                <button type="button" wire:click="acceptGuidelines" :disabled="! agreed"
+                        class="mt-3 w-full sm:w-auto px-5 py-2.5 min-h-[44px] rounded-xl text-sm font-semibold text-white bg-orange-600 hover:bg-orange-700 disabled:opacity-50 disabled:cursor-not-allowed transition-colors">
+                    {{ __('delivery.guidelines_accept') }}
+                </button>
+            </div>
+        @endunless
+    </details>
+
     {{-- Availability toggle --}}
     <div class="bg-white rounded-2xl border border-stone-200 p-4 mb-5 flex flex-wrap items-center justify-between gap-3">
         <span class="text-sm font-semibold text-stone-700">{{ __('delivery.availability_label') }}</span>
         <div class="flex items-center gap-1.5">
             @foreach(\App\Models\User::RIDER_STATUSES as $status)
                 <button wire:click="setAvailability('{{ $status }}')"
-                        class="px-3.5 py-2 min-h-[40px] rounded-full text-xs font-semibold border-2 transition-all
+                        @disabled(! $accepted && $status !== 'offline')
+                        class="disabled:opacity-50 disabled:cursor-not-allowed px-3.5 py-2 min-h-[40px] rounded-full text-xs font-semibold border-2 transition-all
                                {{ auth()->user()->rider_status === $status
                                    ? match($status) { 'available' => 'border-emerald-500 bg-emerald-50 text-emerald-800', 'busy' => 'border-amber-500 bg-amber-50 text-amber-800', default => 'border-stone-400 bg-stone-100 text-stone-700' }
                                    : 'border-stone-200 text-stone-500 hover:border-stone-300 bg-white' }}">

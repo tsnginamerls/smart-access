@@ -115,9 +115,9 @@ return [
 
     // ── Seller register: Section 2b — Accreditation Documents ──
     'section2b_title' => 'Mga Dokumento sa Akreditasyon',
-    'section2b_sub' => 'I-upload ang imong mga dokumento sa negosyo alang sa LGU verification (opsyonal apan modali sa pag-apruba)',
+    'section2b_sub' => 'I-upload ang imong mga dokumento sa negosyo alang sa LGU verification (kinahanglanon aron ma-apruba)',
     'optional_badge' => 'Opsyonal',
-    'doc_upload_hint' => 'Ang pag-upload niini nga mga dokumento makatabang sa admin nga mas paspas i-verify ang imong negosyo. Gidawat nga format: JPG, PNG, o PDF, hangtod 5 MB matag usa.',
+    'doc_upload_hint' => 'Kinahanglanon ang tulo ka dokumento — susihon kini sa admin sa dili pa i-apruba ang imong stall. Gidawat nga format: JPG, PNG, o PDF, hangtod 5 MB matag usa.',
     'doc_dti' => 'DTI Business Registration / Certificate',
     'doc_sanitary' => 'Sanitary Permit',
     'doc_barangay' => 'Barangay Clearance',

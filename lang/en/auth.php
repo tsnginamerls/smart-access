@@ -115,9 +115,9 @@ return [
 
     // ── Seller register: Section 2b — Accreditation Documents ──
     'section2b_title' => 'Accreditation Documents',
-    'section2b_sub' => 'Upload your business documents for LGU verification (optional but speeds up approval)',
+    'section2b_sub' => 'Upload your business documents for LGU verification (required for approval)',
     'optional_badge' => 'Optional',
-    'doc_upload_hint' => 'Uploading these documents helps the admin verify your business faster. Accepted formats: JPG, PNG, or PDF up to 5 MB each.',
+    'doc_upload_hint' => 'All three documents are required — the admin checks them before approving your stall. Accepted formats: JPG, PNG, or PDF up to 5 MB each.',
     'doc_dti' => 'DTI Business Registration / Certificate',
     'doc_sanitary' => 'Sanitary Permit',
     'doc_barangay' => 'Barangay Clearance',

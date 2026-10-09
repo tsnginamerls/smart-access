@@ -300,9 +300,11 @@ class WebAuthController extends Controller
                 'municipality'       => 'required|in:' . implode(',', Seller::MUNICIPALITIES),
                 'landmark'           => 'nullable|string|max:255',
                 'avatar'             => 'nullable|image|mimes:jpeg,png,jpg,webp|max:2048',
-                'dti_cert'           => 'nullable|file|mimes:jpeg,png,jpg,pdf|max:5120',
-                'sanitary_permit'    => 'nullable|file|mimes:jpeg,png,jpg,pdf|max:5120',
-                'barangay_clearance' => 'nullable|file|mimes:jpeg,png,jpg,pdf|max:5120',
+                // Accreditation documents are required (IT-expert feedback):
+                // the admin approves a stall only with all three on file.
+                'dti_cert'           => 'required|file|mimes:jpeg,png,jpg,pdf|max:5120',
+                'sanitary_permit'    => 'required|file|mimes:jpeg,png,jpg,pdf|max:5120',
+                'barangay_clearance' => 'required|file|mimes:jpeg,png,jpg,pdf|max:5120',
                 'id_type'            => 'required|in:' . implode(',', array_keys(User::ID_TYPES)),
                 'id_number'          => 'required|string|max:50',
                 'id_document'        => 'required|file|mimes:jpeg,png,jpg,pdf|max:5120',

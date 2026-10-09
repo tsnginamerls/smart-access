@@ -179,9 +179,36 @@ class RiderDashboard extends Component
         $this->dispatch('toast', message: "Order #{$order->order_number} reset for another attempt.", type: 'success');
     }
 
+    /**
+     * Rider guidelines (`delivery.guideline_<key>` strings), shown on the
+     * dashboard and accepted once before the rider can go online.
+     */
+    public const GUIDELINES = [
+        'helmet' => '🪖', 'attire' => '👕', 'id' => '🪪', 'courtesy' => '🙂',
+        'food' => '🍱', 'traffic' => '🚦', 'no_smoking' => '🚭', 'exact_cash' => '💵',
+    ];
+
+    public function acceptGuidelines(): void
+    {
+        $rider = Auth::user();
+        if ($rider->hasAcceptedRiderGuidelines()) return;
+
+        // Not in $fillable — only the rider themselves, from here.
+        $rider->forceFill(['rider_guidelines_accepted_at' => now()])->save();
+        AuditService::log('rider.guidelines_accepted', "Rider {$rider->name} accepted the rider guidelines.", $rider);
+        $this->dispatch('toast', message: __('delivery.guidelines_accepted_toast'), type: 'success');
+    }
+
     public function setAvailability(string $status): void
     {
         if (! in_array($status, User::RIDER_STATUSES, true)) return;
+
+        // Going online (available or busy) needs the guidelines accepted;
+        // going offline never does.
+        if ($status !== 'offline' && ! Auth::user()->hasAcceptedRiderGuidelines()) {
+            $this->dispatch('toast', message: __('delivery.guidelines_accept_first'), type: 'error');
+            return;
+        }
 
         Auth::user()->update(['rider_status' => $status]);
         $this->dispatch('toast', message: 'Availability set to ' . str_replace('_', ' ', $status) . '.', type: 'success');

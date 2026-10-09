@@ -91,6 +91,7 @@ class User extends Authenticatable
             'password' => 'hashed',
             'id_verified_at' => 'datetime',
             'is_rider' => 'boolean',
+            'rider_guidelines_accepted_at' => 'datetime',
         ];
     }
 
@@ -99,6 +100,9 @@ class User extends Authenticatable
     public function isAdmin(): bool { return $this->role === 'admin'; }
     public function isIdVerified(): bool { return $this->id_verification_status === 'verified'; }
     public function isRider(): bool { return (bool) $this->is_rider; }
+
+    /** Rider has accepted the rider guidelines (required before going online). */
+    public function hasAcceptedRiderGuidelines(): bool { return $this->rider_guidelines_accepted_at !== null; }
 
     /**
      * Only buyer accounts shop (add to cart, Buy Now, checkout). Admins and

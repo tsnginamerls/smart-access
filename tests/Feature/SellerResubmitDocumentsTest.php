@@ -42,6 +42,10 @@ class SellerResubmitDocumentsTest extends TestCase
             'business_name' => 'Test Seller Co',
             'lgu_verified' => false,
             'rejection_reason' => 'Blurry photo of the sanitary permit.',
+            // Registration requires all three accreditation documents.
+            'dti_cert_path' => 'sellers/docs/old-dti.pdf',
+            'sanitary_permit_path' => 'sellers/docs/old-sanitary.pdf',
+            'barangay_clearance_path' => 'sellers/docs/old-clearance.pdf',
         ]);
 
         return [$sellerUser, $seller];

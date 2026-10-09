@@ -370,7 +370,7 @@
                     <h2 class="font-bold text-white text-sm">{{ __('auth.section2b_title') }}</h2>
                     <p class="text-emerald-200 text-xs">{{ __('auth.section2b_sub') }}</p>
                 </div>
-                <span class="bg-white text-emerald-700 text-xs font-bold px-2.5 py-1 rounded-full shadow-sm">{{ __('auth.optional_badge') }}</span>
+                <span class="bg-white text-emerald-700 text-xs font-bold px-2.5 py-1 rounded-full shadow-sm">{{ __('auth.required_badge') }}</span>
             </div>
 
             <div class="p-5 space-y-4">
@@ -389,7 +389,7 @@
                 ] as $doc)
                     <div>
                         <label class="block text-[0.8125rem] font-semibold text-stone-700 mb-1">
-                            {{ $doc['label'] }}
+                            {{ $doc['label'] }} <span class="text-orange-500">*</span>
                         </label>
                         <label class="flex items-center gap-3 border-2 border-dashed border-stone-300 bg-stone-50 hover:border-emerald-400 hover:bg-emerald-50 rounded-xl px-4 py-3 cursor-pointer transition-all group">
                             <div class="w-8 h-8 bg-white rounded-lg border border-stone-200 flex items-center justify-center shrink-0 group-hover:border-emerald-300">
@@ -403,7 +403,7 @@
                                 </p>
                             </div>
                             <input type="file" name="{{ $doc['name'] }}" accept="image/*,application/pdf"
-                                   data-compress data-name-target="doc-name-{{ $doc['name'] }}"
+                                   data-compress data-name-target="doc-name-{{ $doc['name'] }}" required
                                    class="sr-only"
                                    onchange="document.getElementById('doc-name-{{ $doc['name'] }}').textContent = this.files[0]?.name || '{{ __('auth.click_to_upload') }}'">
                         </label>
