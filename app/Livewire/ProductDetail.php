@@ -4,6 +4,7 @@ namespace App\Livewire;
 
 use App\Models\CartItem;
 use App\Models\HarvestAlert;
+use App\Models\Order;
 use App\Models\Product;
 use App\Models\ProductVariant;
 use App\Models\ProductView;
@@ -11,6 +12,7 @@ use App\Services\ProductRecommender;
 use Illuminate\Support\Collection;
 use Illuminate\Support\Facades\Auth;
 use Livewire\Attributes\Computed;
+use Livewire\Attributes\On;
 use Livewire\Component;
 
 class ProductDetail extends Component
@@ -223,6 +225,33 @@ class ProductDetail extends Component
      * checkout as this one (ProductRecommender::boughtTogether()). Empty
      * until someone has, in which case the section isn't shown at all.
      */
+    /**
+     * The buyer's latest completed order containing this product — the only
+     * thing that lets them review it (same rule as OrderItemReview and the
+     * API). Null for guests, non-buyers and buyers who haven't received it.
+     */
+    #[Computed]
+    public function reviewableOrderId(): ?int
+    {
+        $user = Auth::user();
+        if (! $user?->isBuyer()) {
+            return null;
+        }
+
+        return Order::where('buyer_id', $user->id)
+            ->where('status', 'completed')
+            ->whereHas('items', fn ($q) => $q->where('product_id', $this->product->id))
+            ->latest('completed_at')
+            ->value('id');
+    }
+
+    /** A review was saved from this page: show it in the list and the rating. */
+    #[On('review-saved')]
+    public function refreshReviews(): void
+    {
+        $this->product->unsetRelation('reviews');
+    }
+
     #[Computed]
     public function boughtTogether(): Collection
     {
