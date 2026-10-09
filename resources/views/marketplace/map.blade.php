@@ -235,7 +235,8 @@
                              :class="activeSeller?.id === seller.id
                                          ? 'border-orange-500 shadow-md ring-1 ring-orange-300'
                                          : ''"
-                             @click="focusSeller(seller)">
+                             role="button" tabindex="0"
+                             @click="focusSeller(seller)" @keydown.enter.prevent="focusSeller(seller)">
 
                             <div class="flex items-start justify-between gap-2">
                                 <div class="flex-1 min-w-0">
@@ -275,9 +276,10 @@
                             </div>
 
                             <p class="text-xs text-orange-500 font-medium mt-2 opacity-100 [@media(hover:hover)]:opacity-0 [@media(hover:hover)]:group-hover:opacity-100 transition-opacity"
-                               x-show="seller.latitude && seller.longitude">
+                               x-show="hasPin(seller)">
                                 {{ __('map.click_to_see_on_map') }}
                             </p>
+                            <p class="text-xs text-stone-400 mt-2" x-show="! hasPin(seller)" x-cloak>{{ __('map.no_map_pin') }}</p>
                         </div>
                     </template>
 
@@ -321,6 +323,9 @@
         $mapTranslations = [
             'isBisaya'          => app()->getLocale() === 'bsy',
             'youAreHere'        => __('map.you_are_here'),
+            'geoDenied'         => __('location.geo_denied'),
+            'geoUnavailable'    => __('location.geo_unavailable'),
+            'geoTimeout'        => __('location.geo_timeout'),
             'accuracyLabel'     => __('map.accuracy_label'),
             'outsideArea'       => __('map.outside_service_area'),
             'outsideAreaMsg'    => __('map.outside_area_message'),
@@ -385,14 +390,19 @@
                 tryInit(10);
             },
 
+            hasPin(seller) {
+                return Number.isFinite(parseFloat(seller.latitude)) && Number.isFinite(parseFloat(seller.longitude));
+            },
+
+            // Tapping a seller card scrolls up to the map (on phones the list is
+            // below it) and opens that seller's pin. Uses the raw Leaflet map
+            // (window._mapInstance), not Alpine's reactive copy of it.
             focusSeller(seller) {
                 this.activeSeller = seller;
-                if (this.mapInstance && seller.latitude && seller.longitude) {
-                    this.mapInstance.focusSeller(
-                        parseFloat(seller.latitude),
-                        parseFloat(seller.longitude)
-                    );
-                }
+                const map = window._mapInstance;
+                if (! map || ! this.hasPin(seller)) return;
+                document.getElementById('marketplace-map').scrollIntoView({ behavior: 'smooth', block: 'center' });
+                setTimeout(() => map.focusSeller(parseFloat(seller.latitude), parseFloat(seller.longitude), seller.id), 350);
             },
         };
     }

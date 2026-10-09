@@ -28,6 +28,9 @@ const T = window.mapTranslations ?? {
     lguVerified: '✅ LGU Verified', noRatingsYet: 'No ratings yet', viewStore: 'View Store →',
     statusOpen: '🟢 Open', statusLimited: '🟡 Limited', statusUnavailable: '🔴 Unavailable',
     wordProduct: 'product', freshHarvest: 'Fresh harvest',
+    geoDenied: 'Location is blocked for this site. Allow it in your browser settings.',
+    geoUnavailable: "Your phone couldn't find your location. Turn on Location (GPS).",
+    geoTimeout: 'Finding your location took too long. Please try again.',
 };
 
 // English pluralizes by appending "s"; Bisaya nouns are invariant.
@@ -102,6 +105,18 @@ window.initPickerMap = function (containerId, initialLat, initialLng, onPick) {
     map.on('click', e => update(e.latlng));
 
     return map;
+};
+
+// ── Shared location lookup ────────────────────────────────────────────────────
+// A quick, normal-accuracy fix first (cell/Wi-Fi — answers in a second or two,
+// works indoors); only if that fails, a precise GPS fix with a longer timeout.
+// Asking for high-accuracy GPS straight away timed out on many phones indoors.
+window.smLocate = window.smLocate || function (onSuccess, onError) {
+    if (!navigator.geolocation) { onError({ code: 2 }); return; }
+    navigator.geolocation.getCurrentPosition(onSuccess, function (first) {
+        if (first && first.code === 1) { onError(first); return; } // permission: retrying won't help
+        navigator.geolocation.getCurrentPosition(onSuccess, onError, { enableHighAccuracy: true, timeout: 20000, maximumAge: 0 });
+    }, { enableHighAccuracy: false, timeout: 8000, maximumAge: 300000 });
 };
 
 // ── Marketplace Map ───────────────────────────────────────────────────────────
@@ -193,7 +208,7 @@ window.initMarketplaceMap = function (containerId, sellers) {
                 const icon = document.getElementById('find-me-icon');
                 if (icon) { icon.textContent = '⏳'; icon.style.color = '#f97316'; }
 
-                navigator.geolocation.getCurrentPosition(
+                window.smLocate(
                     pos => {
                         locating = false;
                         if (icon) { icon.textContent = '📍'; icon.style.color = '#2563eb'; }
@@ -243,14 +258,9 @@ window.initMarketplaceMap = function (containerId, sellers) {
                     err => {
                         locating = false;
                         if (icon) { icon.textContent = '📍'; icon.style.color = '#2563eb'; }
-                        const msgs = {
-                            1: 'Location permission denied. Please allow location access in your browser settings.',
-                            2: 'Could not detect your location. Try moving to an open area.',
-                            3: 'Location request timed out. Please try again.',
-                        };
-                        alert(msgs[err.code] || 'Could not get your location.');
-                    },
-                    { enableHighAccuracy: true, timeout: 12000, maximumAge: 30000 }
+                        const msgs = { 1: T.geoDenied, 2: T.geoUnavailable, 3: T.geoTimeout };
+                        alert(msgs[err && err.code] || T.geoUnavailable);
+                    }
                 );
             });
             return container;
@@ -293,6 +303,8 @@ window.initMarketplaceMap = function (containerId, sellers) {
             });
         },
     });
+
+    const markersById = {};
 
     sellers.forEach((seller, index) => {
         if (!seller.latitude || !seller.longitude) return;
@@ -358,27 +370,31 @@ window.initMarketplaceMap = function (containerId, sellers) {
         `, { maxWidth: 270 });
 
         marker.on('click', function () {
-            map.flyTo([lat, lng], 18, { animate: true, duration: 1.0 });
+            if (map.getZoom() < 15) map.setView([lat, lng], 15, { animate: true });
         });
 
+        markersById[seller.id] = marker;
         cluster.addLayer(marker);
     });
 
     map.addLayer(cluster);
 
-    // ── focusSeller (called from sidebar) ────────────────────────────────────
-    map.focusSeller = (lat, lng) => {
-        // Zoom in enough to uncluster first, then open popup
-        map.flyTo([lat, lng], 18, { animate: true, duration: 0.9 });
-        setTimeout(() => {
-            cluster.eachLayer(layer => {
-                if (layer.getLatLng &&
-                    Math.abs(layer.getLatLng().lat - lat) < 0.0001 &&
-                    Math.abs(layer.getLatLng().lng - lng) < 0.0001) {
-                    layer.openPopup();
-                }
-            });
-        }, 1000);
+    // Start with every seller in view instead of one fixed spot.
+    if (Object.keys(markersById).length > 0) {
+        map.fitBounds(cluster.getBounds().pad(0.15), { maxZoom: 15 });
+    }
+
+    // ── focusSeller (called from the seller list) ────────────────────────────
+    // zoomToShowLayer zooms just enough to take the pin out of its cluster,
+    // then the popup opens — the old version opened the popup of a marker that
+    // could still be hidden inside a cluster, so nothing seemed to happen.
+    map.focusSeller = (lat, lng, sellerId) => {
+        const marker = markersById[sellerId];
+        if (marker) {
+            cluster.zoomToShowLayer(marker, () => marker.openPopup());
+        } else if (Number.isFinite(lat) && Number.isFinite(lng)) {
+            map.setView([lat, lng], 16, { animate: true });
+        }
     };
 
     return map;

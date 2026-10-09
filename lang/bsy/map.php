@@ -46,4 +46,5 @@ return [
     'no_ratings_yet' => 'Wala pay rating',
     'view_store' => 'Tan-awa ang Tindahan →',
     'fresh_harvest' => 'Presko nga ani',
+    'no_map_pin' => "Wala pay pin sa mapa",
 ];

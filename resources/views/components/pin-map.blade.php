@@ -15,7 +15,7 @@
      (the `sm-town-changed` browser event) until a pin is placed. --}}
 <div wire:ignore
      x-data="{
-        lat: @js($lat), lng: @js($lng), geoError: false, picker: null,
+        lat: @js($lat), lng: @js($lng), geoError: 0, locating: false, picker: null,
         centers: @js(config('locations.centers')), fallback: @js(config('locations.default_center')),
         wireProps: @js($wireLat ? ['lat' => $wireLat, 'lng' => $wireLng] : null),
         init() {
@@ -23,14 +23,18 @@
                 lat: this.lat, lng: this.lng,
                 center: this.centers[@js($town)] || this.fallback,
                 onChange: (la, ln) => {
-                    this.lat = la; this.lng = ln; this.geoError = false;
+                    this.lat = la; this.lng = ln; this.geoError = 0;
                     if (this.wireProps) { this.$wire.$set(this.wireProps.lat, la, false); this.$wire.$set(this.wireProps.lng, ln, false); }
                 },
-                onError: () => { this.geoError = true; },
             });
         },
         townChanged(town) { this.picker && this.picker.ready.then(api => api.recenter(this.centers[town])); },
-        locate() { this.picker && this.picker.ready.then(api => api.locate()); },
+        locate() {
+            if (! this.picker || this.locating) return;
+            this.locating = true; this.geoError = 0;
+            this.picker.ready.then(api => api.locate(code => { this.locating = false; this.geoError = code || 0; }))
+                .catch(() => { this.locating = false; this.geoError = 2; });
+        },
         pinCenter() { this.picker && this.picker.ready.then(api => api.pinCenter()); },
      }"
      @sm-town-changed.window="townChanged($event.detail.town)"
@@ -46,16 +50,19 @@
         <p class="text-xs">
             <span x-show="lat" class="text-green-700 font-medium">✓ {{ __('location.pinned') }}</span>
             <span x-show="!lat" class="text-stone-500">{{ __('location.pin_hint') }}</span>
-            <span x-show="geoError" x-cloak class="block text-amber-700 mt-0.5">{{ __('location.geo_failed') }}</span>
+            <span x-show="geoError === 1" x-cloak class="block text-amber-700 mt-0.5">{{ __('location.geo_denied') }}</span>
+            <span x-show="geoError === 2" x-cloak class="block text-amber-700 mt-0.5">{{ __('location.geo_unavailable') }}</span>
+            <span x-show="geoError === 3" x-cloak class="block text-amber-700 mt-0.5">{{ __('location.geo_timeout') }}</span>
         </p>
         <div class="flex flex-wrap gap-2">
             <button type="button" @click="pinCenter()"
                     class="text-xs font-semibold text-white bg-orange-600 hover:bg-orange-700 px-3 py-1.5 rounded-full transition-colors">
                 📌 {{ __('location.pin_center') }}
             </button>
-            <button type="button" @click="locate()"
-                    class="text-xs font-semibold text-orange-600 bg-orange-50 hover:bg-orange-200 px-3 py-1.5 rounded-full transition-colors">
-                📍 {{ __('location.use_my_location') }}
+            <button type="button" @click="locate()" :disabled="locating"
+                    class="text-xs font-semibold text-orange-600 bg-orange-50 hover:bg-orange-200 px-3 py-1.5 rounded-full transition-colors disabled:opacity-60">
+                <span x-show="! locating">📍 {{ __('location.use_my_location') }}</span>
+                <span x-show="locating" x-cloak>⏳ {{ __('location.locating') }}</span>
             </button>
         </div>
     </div>
