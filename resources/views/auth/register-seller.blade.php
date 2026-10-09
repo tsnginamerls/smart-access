@@ -198,16 +198,16 @@
                     @error('phone') <p class="mt-1 text-xs text-red-600">{{ $message }}</p> @enderror
                 </div>
 
-                {{-- Email (optional) --}}
+                {{-- Email (required — codes and approval updates are emailed) --}}
                 <div>
                     <label class="block text-[0.8125rem] font-semibold text-stone-700 mb-1">
-                        {{ __('auth.email_optional') }} <span class="text-stone-400 font-normal normal-case">{{ __('auth.optional') }}</span>
+                        {{ __('auth.email_optional') }} <span class="text-orange-500">*</span>
                     </label>
                     <div class="relative">
                         <div class="absolute left-3.5 top-1/2 -translate-y-1/2 text-stone-400 pointer-events-none">
                             <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M3 8l7.89 5.26a2 2 0 002.22 0L21 8M5 19h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v10a2 2 0 002 2z"/></svg>
                         </div>
-                        <input name="email" type="email" placeholder="your@email.com" value="{{ old('email') }}"
+                        <input name="email" type="email" placeholder="your@email.com" value="{{ old('email') }}" required autocomplete="email" inputmode="email"
                                class="w-full border {{ $errors->has('email') ? 'border-red-400 bg-red-50' : 'border-stone-300 bg-white' }} rounded-xl pl-10 pr-4 py-3 text-base focus:outline-none focus:ring-2 focus:ring-orange-400 focus:border-transparent transition-all placeholder:text-stone-300">
                     </div>
                     <p class="mt-1.5 text-xs text-stone-400">{{ __('auth.registration_email_hint') }}</p>

@@ -14,6 +14,7 @@ use App\Services\MailNotifier;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Http\UploadedFile;
 use Illuminate\Support\Facades\Mail;
+use Illuminate\Support\Facades\Storage;
 use Livewire\Livewire;
 use Tests\TestCase;
 
@@ -55,27 +56,21 @@ class AccountApprovalEmailsTest extends TestCase
         Mail::assertQueued(BuyerRegistrationReceived::class, fn ($mail) => $mail->hasTo('buyer@example.com'));
     }
 
-    public function test_buyer_registration_sends_no_email_when_no_address_was_given(): void
+    public function test_registration_requires_a_real_looking_email(): void
     {
-        Mail::fake();
+        Storage::fake('local');
+        Storage::fake('public');
+        $base = [
+            'name' => 'Juan Buyer', 'phone' => '09111110777', 'password' => 'Password123!', 'password_confirmation' => 'Password123!',
+            'role' => 'buyer', 'id_type' => 'national_id', 'id_number' => '1234-5678-9012',
+            'id_document' => UploadedFile::fake()->image('id.jpg'), 'id_document_back' => UploadedFile::fake()->image('b.jpg'),
+            'selfie' => UploadedFile::fake()->image('s.jpg'), 'purok' => 'Purok 3', 'barangay' => 'Magosilom (Pob.)', 'municipality' => 'Cantilan',
+        ];
 
-        $this->post(route('register.post'), [
-            'name'                  => 'No Email Buyer',
-            'phone'                 => '09111110011',
-            'password'              => 'Password123!',
-            'password_confirmation' => 'Password123!',
-            'role'                  => 'buyer',
-            'id_type'               => 'national_id',
-            'id_number'             => '1234-5678-9013',
-            'id_document'           => UploadedFile::fake()->image('id.jpg'),
-            'id_document_back'      => UploadedFile::fake()->image('id-back.jpg'),
-            'selfie'                => UploadedFile::fake()->image('selfie.jpg'),
-            'purok'                 => 'Purok 3',
-            'barangay'              => 'Magosilom (Pob.)',
-            'municipality'          => 'Cantilan',
-        ]);
-
-        Mail::assertNothingQueued();
+        $this->post(route('register.post'), $base)->assertSessionHasErrors('email');
+        $this->post(route('register.post'), $base + ['email' => 'juan@gmail.con'])
+            ->assertSessionHasErrors(['email' => __('auth.email_typo', ['suggestion' => 'juan@gmail.com'])]);
+        $this->assertDatabaseMissing('users', ['phone' => '09111110777']);
     }
 
     public function test_seller_registration_via_the_dedicated_form_emails_them_when_an_address_was_given(): void

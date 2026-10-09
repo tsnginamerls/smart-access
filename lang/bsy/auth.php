@@ -42,7 +42,7 @@ return [
     'tab_rider' => 'Rider',
     'email_optional' => 'Email',
     'optional' => '(opsyonal)',
-    'registration_email_hint' => 'Ipadala namo dinhi ang mga update sa rehistro ug pag-apruba, kung gihatag.',
+    'registration_email_hint' => "Dinhi namo ipadala ang imong mga code ug update sa order — palihug susiha pag-ayo.",
     'create_account_btn' => 'Paghimo og account',
 
     // ── Rider register page ──
@@ -290,4 +290,6 @@ return [
     'otp_restart' => 'Na-expire na ang imong code. Palihug pangayo og bag-o.',
     'otp_verify_failed' => 'Napakyas ang pag-verify (:reason). Palihug sulayi pag-usab.',
     'otp_change_number' => 'Gamita ang laing numero',
+    'email_typo' => "Susiha ang imong email — :suggestion ba ang buot nimo?",
+    'email_undeliverable' => "Dili makadawat og email kini nga address. Palihug susiha kung naay sayop.",
 ];

@@ -13,6 +13,7 @@ use App\Services\AuditService;
 use App\Services\LoginLockoutService;
 use App\Services\MailNotifier;
 use App\Services\OtpService;
+use App\Rules\DeliverableEmail;
 use App\Support\Locations;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
@@ -191,7 +192,8 @@ class WebAuthController extends Controller
             $data = $request->validate([
                 'name'        => 'required|string|max:255',
                 'phone'       => 'required|string|unique:users,phone',
-                'email'       => 'nullable|email|unique:users,email',
+                // Required and checked: codes and order updates are emailed.
+                'email'       => ['required', 'string', 'max:255', 'email:rfc', new DeliverableEmail(), 'unique:users,email'],
                 'password'    => ['required', 'string', 'confirmed', Password::default()],
                 'role'        => 'required|in:buyer,seller',
                 'avatar'      => 'nullable|image|mimes:jpeg,png,jpg,webp|max:2048',
@@ -221,7 +223,7 @@ class WebAuthController extends Controller
             $user = User::create([
                 'name'             => $data['name'],
                 'phone'            => $data['phone'],
-                'email'            => $data['email'] ?? null,
+                'email'            => trim($data['email']),
                 'password'         => $data['password'],
                 'role'             => $data['role'],
                 'avatar'           => $request->hasFile('avatar')
@@ -284,7 +286,7 @@ class WebAuthController extends Controller
             $data = $request->validate([
                 'name'               => 'required|string|max:255',
                 'phone'              => 'required|string|unique:users,phone',
-                'email'              => 'nullable|email|unique:users,email',
+                'email'              => ['required', 'string', 'max:255', 'email:rfc', new DeliverableEmail(), 'unique:users,email'],
                 'password'           => ['required', 'string', 'confirmed', Password::default()],
                 'business_name'      => 'required|string|max:255',
                 'bio'                => 'required|string|max:1000',
@@ -317,7 +319,7 @@ class WebAuthController extends Controller
             $user = User::create([
                 'name'             => $data['name'],
                 'phone'            => $data['phone'],
-                'email'            => $data['email'] ?? null,
+                'email'            => trim($data['email']),
                 'password'         => $data['password'],
                 'role'             => 'seller',
                 'avatar'           => $request->hasFile('avatar')

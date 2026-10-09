@@ -8,6 +8,7 @@ use App\Models\Seller;
 use App\Models\User;
 use App\Services\OtpService;
 use Illuminate\Http\JsonResponse;
+use App\Rules\DeliverableEmail;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Hash;
 use Illuminate\Validation\Rules\Password;
@@ -21,7 +22,7 @@ class AuthController extends Controller
     {
         $data = $request->validate([
             'name'        => 'required|string|max:255',
-            'email'       => 'nullable|email|unique:users,email',
+            'email'       => ['required', 'string', 'max:255', 'email:rfc', new DeliverableEmail(), 'unique:users,email'],
             'phone'       => 'required|string|unique:users,phone',
             'password'    => ['required', 'string', 'confirmed', Password::default()],
             'role'        => 'required|in:buyer,seller',
@@ -34,7 +35,7 @@ class AuthController extends Controller
 
         $user = User::create([
             'name'             => $data['name'],
-            'email'            => $data['email'] ?? null,
+            'email'            => trim($data['email']),
             'phone'            => $data['phone'],
             'password'         => $data['password'],
             'role'             => $data['role'],

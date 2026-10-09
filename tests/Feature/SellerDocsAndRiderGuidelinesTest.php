@@ -24,7 +24,7 @@ class SellerDocsAndRiderGuidelinesTest extends TestCase
     private function sellerPayload(array $overrides = []): array
     {
         return array_merge([
-            'name' => 'Maria Seller', 'phone' => '09111118001',
+            'name' => 'Maria Seller', 'phone' => '09111118001', 'email' => 'maria8001@example.com',
             'password' => 'Password123!', 'password_confirmation' => 'Password123!',
             'business_name' => 'Maria Store', 'bio' => 'Selling local goods.',
             'latitude' => 9.26, 'longitude' => 125.96,

@@ -129,7 +129,7 @@
             </div>
             <div>
                 <label class="block text-[0.8125rem] font-semibold text-stone-700 mb-1.5">
-                    {{ __('auth.email_optional') }} <span class="text-stone-400 font-normal text-[10px]">{{ __('auth.optional') }}</span>
+                    {{ __('auth.email_optional') }} <span class="text-orange-500">*</span>
                 </label>
                 <div class="relative">
                     <span class="absolute left-3 top-1/2 -translate-y-1/2 text-stone-400 pointer-events-none">
@@ -137,10 +137,11 @@
                             <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M3 8l7.89 5.26a2 2 0 002.22 0L21 8M5 19h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v10a2 2 0 002 2z"/>
                         </svg>
                     </span>
-                    <input name="email" type="email" value="{{ old('email') }}"
+                    <input name="email" type="email" value="{{ old('email') }}" required autocomplete="email" inputmode="email"
                            placeholder="your@email.com"
                            class="w-full border {{ $errors->has('email') ? 'border-red-400 bg-red-50' : 'border-stone-200' }} rounded-xl pl-8 pr-2 py-2.5 text-sm focus:outline-none focus:ring-2 focus:ring-orange-500/20 focus:border-orange-400 transition-all">
                 </div>
+                <p class="text-[10px] text-stone-400 mt-1">{{ __('auth.registration_email_hint') }}</p>
                 @error('email') <p class="text-[10px] text-red-600 mt-1">{{ $message }}</p> @enderror
             </div>
         </div>
