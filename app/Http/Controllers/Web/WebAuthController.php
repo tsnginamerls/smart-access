@@ -13,6 +13,7 @@ use App\Services\AuditService;
 use App\Services\LoginLockoutService;
 use App\Services\MailNotifier;
 use App\Services\OtpService;
+use App\Support\Locations;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\Hash;
@@ -206,9 +207,15 @@ class WebAuthController extends Controller
                 // field a registrant could get wrong.
                 'purok'       => 'required|string|max:255',
                 'street'      => 'nullable|string|max:255',
-                'barangay'    => 'required|string|max:255',
+                // From the Province → Municipality → Barangay picker: the
+                // barangay must belong to the chosen town (config/locations.php).
+                'barangay'    => ['required', 'string', Locations::barangayRule($request->input('municipality'))],
                 'municipality' => 'required|in:' . implode(',', Seller::MUNICIPALITIES),
                 'landmark'    => 'nullable|string|max:255',
+                // Optional map pin — pre-fills checkout, gives riders an exact spot.
+                ...Locations::coordinateRules(),
+            ], [
+                'barangay.in' => __('location.barangay_invalid', ['municipality' => $request->input('municipality')]),
             ]);
 
             $user = User::create([
@@ -233,8 +240,14 @@ class WebAuthController extends Controller
                 'municipality'     => $data['municipality'],
                 'landmark'         => $data['landmark'] ?? null,
             ]);
-            // Excluded from $fillable so a registrant can't set it themselves.
-            $user->forceFill(['id_verification_status' => 'pending'])->save();
+            // id_verification_status is excluded from $fillable so a registrant
+            // can't set it themselves; latitude/longitude are set explicitly
+            // here (they're also a rider's live position, never mass-assigned).
+            $user->forceFill([
+                'id_verification_status' => 'pending',
+                'latitude'  => $data['latitude'] ?? null,
+                'longitude' => $data['longitude'] ?? null,
+            ])->save();
 
             if ($user->isSeller()) {
                 Seller::create(['user_id' => $user->id]);
@@ -283,7 +296,7 @@ class WebAuthController extends Controller
                 // the map pin-drop.
                 'purok'              => 'required|string|max:255',
                 'street'             => 'nullable|string|max:255',
-                'barangay'           => 'required|string|max:255',
+                'barangay'           => ['required', 'string', Locations::barangayRule($request->input('municipality'))],
                 'municipality'       => 'required|in:' . implode(',', Seller::MUNICIPALITIES),
                 'landmark'           => 'nullable|string|max:255',
                 'avatar'             => 'nullable|image|mimes:jpeg,png,jpg,webp|max:2048',
@@ -295,6 +308,8 @@ class WebAuthController extends Controller
                 'id_document'        => 'required|file|mimes:jpeg,png,jpg,pdf|max:5120',
                 'id_document_back'   => 'required|file|mimes:jpeg,png,jpg,pdf|max:5120',
                 'selfie'             => 'required|image|mimes:jpeg,png,jpg|max:5120',
+            ], [
+                'barangay.in' => __('location.barangay_invalid', ['municipality' => $request->input('municipality')]),
             ]);
 
             $user = User::create([

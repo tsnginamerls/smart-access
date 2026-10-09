@@ -207,6 +207,9 @@
                 {{ __('auth.delivery_address_hint') }}
             </p>
 
+            {{-- Province → Municipality → Barangay (barangays follow the chosen town) --}}
+            <x-address-select :municipality="old('municipality')" :barangay="old('barangay')" class="grid grid-cols-1 sm:grid-cols-3 gap-3 mb-3" />
+
             <div class="grid grid-cols-1 sm:grid-cols-2 gap-3 mb-3">
                 <div>
                     <label class="block text-[0.75rem] font-medium text-stone-600 mb-1">{{ __('auth.purok_label') }}</label>
@@ -222,24 +225,6 @@
                            class="w-full border {{ $errors->has('street') ? 'border-red-400 bg-red-50' : 'border-stone-200 bg-white' }} rounded-lg px-2.5 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-orange-500/20 focus:border-orange-400 transition-all">
                     @error('street') <p class="text-[10px] text-red-600 mt-1">{{ $message }}</p> @enderror
                 </div>
-                <div>
-                    <label class="block text-[0.75rem] font-medium text-stone-600 mb-1">{{ __('auth.barangay_label') }}</label>
-                    <input name="barangay" type="text" value="{{ old('barangay') }}" required
-                           placeholder="{{ __('auth.barangay_placeholder') }}"
-                           class="w-full border {{ $errors->has('barangay') ? 'border-red-400 bg-red-50' : 'border-stone-200 bg-white' }} rounded-lg px-2.5 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-orange-500/20 focus:border-orange-400 transition-all">
-                    @error('barangay') <p class="text-[10px] text-red-600 mt-1">{{ $message }}</p> @enderror
-                </div>
-                <div>
-                    <label class="block text-[0.75rem] font-medium text-stone-600 mb-1">{{ __('auth.municipality_label') }}</label>
-                    <select name="municipality" required
-                            class="w-full border {{ $errors->has('municipality') ? 'border-red-400 bg-red-50' : 'border-stone-200 bg-white' }} rounded-lg px-2.5 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-orange-500/20 focus:border-orange-400 transition-all">
-                        <option value="">{{ __('auth.select_municipality') }}</option>
-                        @foreach(\App\Models\Seller::MUNICIPALITIES as $m)
-                            <option value="{{ $m }}" {{ old('municipality') === $m ? 'selected' : '' }}>{{ $m }}</option>
-                        @endforeach
-                    </select>
-                    @error('municipality') <p class="text-[10px] text-red-600 mt-1">{{ $message }}</p> @enderror
-                </div>
             </div>
 
             <label class="block text-[0.75rem] font-medium text-stone-600 mb-1">{{ __('auth.landmark_label') }} <span class="text-stone-400">{{ __('auth.optional') }}</span></label>
@@ -247,7 +232,16 @@
                    placeholder="{{ __('auth.landmark_placeholder') }}"
                    class="w-full border {{ $errors->has('landmark') ? 'border-red-400 bg-red-50' : 'border-stone-200 bg-white' }} rounded-lg px-2.5 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-orange-500/20 focus:border-orange-400 transition-all">
             @error('landmark') <p class="text-[10px] text-red-600 mt-1">{{ $message }}</p> @enderror
-            <p class="text-[10px] text-stone-400 mt-1.5">{{ __('auth.province_label') }}: Surigao del Sur</p>
+
+            {{-- Optional map pin: saved to the account, pre-fills checkout --}}
+            <div class="mt-4">
+                <p class="text-[0.8125rem] font-semibold text-stone-700">
+                    {{ __('location.pin_title') }} <span class="text-stone-400 font-normal text-[11px]">{{ __('location.pin_optional') }}</span>
+                </p>
+                <x-pin-map class="mt-2" name-lat="latitude" name-lng="longitude"
+                           :lat="old('latitude')" :lng="old('longitude')" :town="old('municipality')" />
+                @error('latitude') <p class="text-[10px] text-red-600 mt-1">{{ $message }}</p> @enderror
+            </div>
         </div>
 
         {{-- Password --}}

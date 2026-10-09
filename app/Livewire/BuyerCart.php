@@ -7,6 +7,7 @@ use App\Models\Order;
 use App\Models\Product;
 use App\Models\ProductVariant;
 use App\Support\DeliveryFeeCalculator;
+use App\Support\Locations;
 use Carbon\Carbon;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\DB;
@@ -43,19 +44,35 @@ class BuyerCart extends Component
     public string $deliveryBarangay = '';
     public string $deliveryMunicipality = '';
     public string $deliveryLandmark = '';
+    // Optional map pin for the drop-off (pre-filled from the account's pin).
+    public ?float $deliveryLat = null;
+    public ?float $deliveryLng = null;
     public string $notes = '';
     public string $message = '';
     public string $scheduledDate = '';
     public string $scheduledSlot = '';
+
+    /** New town → its barangay list; a barangay from another town is cleared. */
+    public function updatedDeliveryMunicipality(string $value): void
+    {
+        if (! Locations::isBarangayOf($this->deliveryBarangay, $value)) {
+            $this->deliveryBarangay = '';
+        }
+        $this->dispatch('sm-town-changed', town: $value);
+    }
 
     public function mount(): void
     {
         $buyer = Auth::user();
         $this->deliveryPurok       = $buyer->purok ?? '';
         $this->deliveryStreet      = $buyer->street ?? '';
-        $this->deliveryBarangay    = $buyer->barangay ?? '';
         $this->deliveryMunicipality = $buyer->municipality ?? '';
+        // Older accounts typed their barangay freely; only pre-fill it when
+        // it's one of the chosen town's barangays (config/locations.php).
+        $this->deliveryBarangay    = Locations::isBarangayOf($buyer->barangay, $this->deliveryMunicipality) ? $buyer->barangay : '';
         $this->deliveryLandmark    = $buyer->landmark ?? '';
+        $this->deliveryLat         = $buyer->latitude !== null ? (float) $buyer->latitude : null;
+        $this->deliveryLng         = $buyer->longitude !== null ? (float) $buyer->longitude : null;
 
         if ($payload = session()->pull('buy_now')) {
             $this->buyNowMode       = true;
@@ -197,6 +214,11 @@ class BuyerCart extends Component
                 return;
             }
 
+            if (! Locations::isBarangayOf($this->deliveryBarangay, $this->deliveryMunicipality)) {
+                $this->message = __('location.barangay_invalid', ['municipality' => $this->deliveryMunicipality]);
+                return;
+            }
+
             $composedDeliveryAddress = \App\Support\AddressFormatter::compose(
                 $this->deliveryPurok, $this->deliveryStreet, $this->deliveryBarangay,
                 $this->deliveryMunicipality, $this->deliveryLandmark
@@ -210,8 +232,14 @@ class BuyerCart extends Component
             return;
         }
 
+        // A pin outside the service area (or half a pin) is dropped, never saved.
+        $pinValid = $this->deliveryLat !== null && $this->deliveryLng !== null
+            && $this->deliveryLat >= 8.5 && $this->deliveryLat <= 10.5
+            && $this->deliveryLng >= 125.5 && $this->deliveryLng <= 126.6;
+        $pin = ['lat' => $pinValid ? $this->deliveryLat : null, 'lng' => $pinValid ? $this->deliveryLng : null];
+
         try {
-            $orders = DB::transaction(function () use ($items, $composedDeliveryAddress) {
+            $orders = DB::transaction(function () use ($items, $composedDeliveryAddress, $pin) {
                 // Guard stock under concurrency — lock rows before checking
                 foreach ($items as $item) {
                     if ($item->variant_id) {
@@ -253,6 +281,8 @@ class BuyerCart extends Component
                         'total'               => $subtotal + $deliveryFee,
                         'fulfillment_method'  => $this->fulfillmentMethod,
                         'delivery_address'    => $this->fulfillmentMethod === 'delivery' ? $composedDeliveryAddress : null,
+                        'delivery_latitude'   => $this->fulfillmentMethod === 'delivery' ? $pin['lat'] : null,
+                        'delivery_longitude'  => $this->fulfillmentMethod === 'delivery' ? $pin['lng'] : null,
                     ]);
 
                     foreach ($sellerItems as $item) {

@@ -83,5 +83,6 @@
     </div>
 
 
+    @include('partials.pin-map-script')
 </body>
 </html>

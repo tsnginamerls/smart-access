@@ -26,6 +26,7 @@ class Order extends Model
         'is_group_order', 'group_order_id',
         'delivery_otp', 'delivery_otp_expires_at',
         'fulfillment_method', 'delivery_status', 'rider_id', 'delivery_address',
+        'delivery_latitude', 'delivery_longitude',
         'delivery_proof_path', 'cod_collected', 'delivery_failed_reason',
         'assigned_at', 'picked_up_at', 'out_for_delivery_at', 'delivered_at',
     ];
@@ -95,6 +96,24 @@ class Order extends Model
     public function isDelivery(): bool
     {
         return $this->fulfillment_method === 'delivery';
+    }
+
+    /**
+     * Google Maps link to the drop-off: the buyer's exact pin when they set
+     * one at checkout, otherwise a search for the delivery address.
+     */
+    public function deliveryMapsUrl(): ?string
+    {
+        $query = $this->delivery_latitude !== null && $this->delivery_longitude !== null
+            ? (float) $this->delivery_latitude . ',' . (float) $this->delivery_longitude
+            : $this->delivery_address;
+
+        return $query ? 'https://www.google.com/maps/search/?api=1&query=' . rawurlencode($query) : null;
+    }
+
+    public function hasDeliveryPin(): bool
+    {
+        return $this->delivery_latitude !== null && $this->delivery_longitude !== null;
     }
 
     /**

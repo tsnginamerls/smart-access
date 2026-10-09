@@ -174,6 +174,32 @@
                         <span>{{ auth()->user()->phone }}</span>
                     </div>
 
+                    {{-- Province → Municipality → Barangay (barangays follow the town; config/locations.php) --}}
+                    <div class="grid grid-cols-1 sm:grid-cols-3 gap-2.5 mb-2.5">
+                        <div>
+                            <label class="block text-xs font-medium text-stone-500 mb-1">{{ __('location.province') }}</label>
+                            <input type="text" value="{{ config('locations.province') }}" disabled class="w-full border border-stone-300 rounded-lg px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-orange-400 focus:border-transparent transition-all bg-stone-100 text-stone-500">
+                        </div>
+                        <div>
+                            <label class="block text-xs font-medium text-stone-500 mb-1">{{ __('location.municipality') }}</label>
+                            <select wire:model.live="deliveryMunicipality" class="w-full border border-stone-300 rounded-lg px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-orange-400 focus:border-transparent transition-all bg-white">
+                                <option value="">{{ __('location.select_municipality') }}</option>
+                                @foreach(array_keys(\App\Support\Locations::all()) as $m)
+                                    <option value="{{ $m }}">{{ $m }}</option>
+                                @endforeach
+                            </select>
+                        </div>
+                        <div>
+                            <label class="block text-xs font-medium text-stone-500 mb-1">{{ __('location.barangay') }}</label>
+                            <select wire:model="deliveryBarangay" @disabled($deliveryMunicipality === '') class="w-full border border-stone-300 rounded-lg px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-orange-400 focus:border-transparent transition-all bg-white disabled:opacity-60 disabled:cursor-not-allowed">
+                                <option value="">{{ $deliveryMunicipality === '' ? __('location.select_municipality_first') : __('location.select_barangay') }}</option>
+                                @foreach(\App\Support\Locations::barangays($deliveryMunicipality) as $b)
+                                    <option value="{{ $b }}">{{ $b }}</option>
+                                @endforeach
+                            </select>
+                        </div>
+                    </div>
+
                     <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
                         <div>
                             <label class="block text-xs font-medium text-stone-500 mb-1">{{ __('delivery.purok_label') }}</label>
@@ -185,21 +211,6 @@
                             <input wire:model="deliveryStreet" type="text" placeholder="{{ __('delivery.street_placeholder') }}"
                                    class="w-full border border-stone-300 rounded-lg px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-orange-400 focus:border-transparent transition-all">
                         </div>
-                        <div>
-                            <label class="block text-xs font-medium text-stone-500 mb-1">{{ __('delivery.barangay_label') }}</label>
-                            <input wire:model="deliveryBarangay" type="text" placeholder="{{ __('delivery.barangay_placeholder') }}"
-                                   class="w-full border border-stone-300 rounded-lg px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-orange-400 focus:border-transparent transition-all">
-                        </div>
-                        <div>
-                            <label class="block text-xs font-medium text-stone-500 mb-1">{{ __('delivery.municipality_label') }}</label>
-                            <select wire:model="deliveryMunicipality"
-                                    class="w-full border border-stone-300 rounded-lg px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-orange-400 focus:border-transparent transition-all bg-white">
-                                <option value="">{{ __('delivery.select_municipality') }}</option>
-                                @foreach(\App\Models\Seller::MUNICIPALITIES as $m)
-                                    <option value="{{ $m }}">{{ $m }}</option>
-                                @endforeach
-                            </select>
-                        </div>
                     </div>
 
                     <div class="mt-2.5">
@@ -207,7 +218,16 @@
                         <input wire:model="deliveryLandmark" type="text" placeholder="{{ __('delivery.landmark_placeholder') }}"
                                class="w-full border border-stone-300 rounded-lg px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-orange-400 focus:border-transparent transition-all">
                     </div>
-                    <p class="text-[11px] text-stone-400 mt-2">{{ __('delivery.province_label') }}: {{ \App\Support\AddressFormatter::PROVINCE }}</p>
+
+                    {{-- Optional exact drop-off pin (saved on the order; the rider navigates to it) --}}
+                    <div class="mt-3">
+                        <p class="text-xs font-medium text-stone-600">
+                            {{ __('location.pin_title') }} <span class="text-stone-400 font-normal">{{ __('location.pin_optional') }}</span>
+                        </p>
+                        <x-pin-map class="mt-1.5" wire-lat="deliveryLat" wire-lng="deliveryLng"
+                                   :lat="$deliveryLat" :lng="$deliveryLng" :town="$deliveryMunicipality"
+                                   wire:key="delivery-pin-map" />
+                    </div>
                 </div>
             @endif
 

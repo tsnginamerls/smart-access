@@ -48,7 +48,7 @@ class AccountApprovalEmailsTest extends TestCase
             'id_document_back'      => UploadedFile::fake()->image('id-back.jpg'),
             'selfie'                => UploadedFile::fake()->image('selfie.jpg'),
             'purok'                 => 'Purok 3',
-            'barangay'              => 'Poblacion',
+            'barangay'              => 'Magosilom (Pob.)',
             'municipality'          => 'Cantilan',
         ]);
 
@@ -71,7 +71,7 @@ class AccountApprovalEmailsTest extends TestCase
             'id_document_back'      => UploadedFile::fake()->image('id-back.jpg'),
             'selfie'                => UploadedFile::fake()->image('selfie.jpg'),
             'purok'                 => 'Purok 3',
-            'barangay'              => 'Poblacion',
+            'barangay'              => 'Magosilom (Pob.)',
             'municipality'          => 'Cantilan',
         ]);
 
@@ -93,7 +93,7 @@ class AccountApprovalEmailsTest extends TestCase
             'latitude'           => 9.23,
             'longitude'          => 125.97,
             'purok'              => 'Purok 1',
-            'barangay'           => 'Poblacion',
+            'barangay'           => 'Magosilom (Pob.)',
             'municipality'       => 'Cantilan',
             'id_type'            => 'national_id',
             'id_number'          => '1234-5678-9014',
