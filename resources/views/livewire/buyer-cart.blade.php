@@ -278,44 +278,47 @@
                 </button>
             </div>
 
-            {{-- ============ SCHEDULE PICK-UP (optional) ============ --}}
-            <div class="bg-white rounded-2xl shadow-sm px-4 py-4 space-y-3">
-                <div class="flex items-center gap-2">
-                    <svg class="w-4 h-4 text-stone-400 shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M8 7V3m8 4V3m-9 8h10M5 21h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v12a2 2 0 002 2z"/>
-                    </svg>
-                    <p class="text-sm font-semibold text-stone-700">{{ __('buyer.schedule_pickup') }} <span class="text-stone-400 font-normal text-xs">({{ __('delivery.optional') }})</span></p>
-                </div>
-                <div class="grid grid-cols-1 sm:grid-cols-2 gap-2">
-                    <input wire:model="scheduledDate" type="date"
-                           min="{{ now()->addDay()->toDateString() }}"
-                           max="{{ now()->addDays(14)->toDateString() }}"
-                           class="w-full border-0 bg-stone-50 rounded-xl px-3 py-2.5 text-sm focus:outline-none focus:ring-2 focus:ring-orange-400">
-                    <select wire:model="scheduledSlot"
-                            class="w-full border-0 bg-stone-50 rounded-xl px-3 py-2.5 text-sm focus:outline-none focus:ring-2 focus:ring-orange-400">
-                        <option value="">{{ __('buyer.choose_a_time') }}</option>
-                        <option value="07:00:00">7:00 – 8:00 AM</option>
-                        <option value="08:00:00">8:00 – 9:00 AM</option>
-                        <option value="09:00:00">9:00 – 10:00 AM</option>
-                        <option value="10:00:00">10:00 – 11:00 AM</option>
-                        <option value="11:00:00">11:00 AM – 12:00 PM</option>
-                        <option value="13:00:00">1:00 – 2:00 PM</option>
-                        <option value="14:00:00">2:00 – 3:00 PM</option>
-                        <option value="15:00:00">3:00 – 4:00 PM</option>
-                        <option value="16:00:00">4:00 – 5:00 PM</option>
-                    </select>
-                </div>
-                @if($scheduledDate && $scheduledSlot)
-                    <div class="flex items-center gap-2 bg-green-50 rounded-lg px-3 py-2">
-                        <svg class="w-3.5 h-3.5 text-green-600 shrink-0" fill="currentColor" viewBox="0 0 20 20">
-                            <path fill-rule="evenodd" d="M10 18a8 8 0 100-16 8 8 0 000 16zm3.707-9.293a1 1 0 00-1.414-1.414L9 10.586 7.707 9.293a1 1 0 00-1.414 1.414l2 2a1 1 0 001.414 0l4-4z" clip-rule="evenodd"/>
+            {{-- Only for pickup: a delivery order has no pickup to schedule. --}}
+            @if($fulfillmentMethod === 'pickup')
+                {{-- ============ SCHEDULE PICK-UP (optional) ============ --}}
+                <div class="bg-white rounded-2xl shadow-sm px-4 py-4 space-y-3">
+                    <div class="flex items-center gap-2">
+                        <svg class="w-4 h-4 text-stone-400 shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M8 7V3m8 4V3m-9 8h10M5 21h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v12a2 2 0 002 2z"/>
                         </svg>
-                        <p class="text-xs text-green-700 font-medium">
-                            {{ __('buyer.scheduled_summary', ['date' => \Carbon\Carbon::parse($scheduledDate)->format('M d, Y'), 'time' => \Carbon\Carbon::parse($scheduledSlot)->format('g:i A')]) }}
-                        </p>
+                        <p class="text-sm font-semibold text-stone-700">{{ __('buyer.schedule_pickup') }} <span class="text-stone-400 font-normal text-xs">({{ __('delivery.optional') }})</span></p>
                     </div>
-                @endif
-            </div>
+                    <div class="grid grid-cols-1 sm:grid-cols-2 gap-2">
+                        <input wire:model="scheduledDate" type="date"
+                               min="{{ now()->addDay()->toDateString() }}"
+                               max="{{ now()->addDays(14)->toDateString() }}"
+                               class="w-full border-0 bg-stone-50 rounded-xl px-3 py-2.5 text-sm focus:outline-none focus:ring-2 focus:ring-orange-400">
+                        <select wire:model="scheduledSlot"
+                                class="w-full border-0 bg-stone-50 rounded-xl px-3 py-2.5 text-sm focus:outline-none focus:ring-2 focus:ring-orange-400">
+                            <option value="">{{ __('buyer.choose_a_time') }}</option>
+                            <option value="07:00:00">7:00 – 8:00 AM</option>
+                            <option value="08:00:00">8:00 – 9:00 AM</option>
+                            <option value="09:00:00">9:00 – 10:00 AM</option>
+                            <option value="10:00:00">10:00 – 11:00 AM</option>
+                            <option value="11:00:00">11:00 AM – 12:00 PM</option>
+                            <option value="13:00:00">1:00 – 2:00 PM</option>
+                            <option value="14:00:00">2:00 – 3:00 PM</option>
+                            <option value="15:00:00">3:00 – 4:00 PM</option>
+                            <option value="16:00:00">4:00 – 5:00 PM</option>
+                        </select>
+                    </div>
+                    @if($scheduledDate && $scheduledSlot)
+                        <div class="flex items-center gap-2 bg-green-50 rounded-lg px-3 py-2">
+                            <svg class="w-3.5 h-3.5 text-green-600 shrink-0" fill="currentColor" viewBox="0 0 20 20">
+                                <path fill-rule="evenodd" d="M10 18a8 8 0 100-16 8 8 0 000 16zm3.707-9.293a1 1 0 00-1.414-1.414L9 10.586 7.707 9.293a1 1 0 00-1.414 1.414l2 2a1 1 0 001.414 0l4-4z" clip-rule="evenodd"/>
+                            </svg>
+                            <p class="text-xs text-green-700 font-medium">
+                                {{ __('buyer.scheduled_summary', ['date' => \Carbon\Carbon::parse($scheduledDate)->format('M d, Y'), 'time' => \Carbon\Carbon::parse($scheduledSlot)->format('g:i A')]) }}
+                            </p>
+                        </div>
+                    @endif
+                </div>
+            @endif
 
             {{-- ============ NOTES ============ --}}
             <div class="bg-white rounded-2xl shadow-sm px-4 py-4">

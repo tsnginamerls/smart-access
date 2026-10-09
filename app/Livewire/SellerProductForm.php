@@ -306,7 +306,7 @@ class SellerProductForm extends Component
     public function render()
     {
         return view('livewire.seller-product-form', [
-            'categories' => Category::where('active', true)->orderBy('name_en')->get(),
+            'categories' => Category::where('active', true)->ordered()->get(),
         ]);
     }
 }

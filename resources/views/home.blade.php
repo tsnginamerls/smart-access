@@ -201,7 +201,7 @@
                 </a>
             </div>
             <div class="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 gap-4 reveal-grid">
-                @foreach(\App\Models\Category::where('active', true)->withCount('products')->get() as $cat)
+                @foreach(\App\Models\Category::where('active', true)->ordered()->withCount('products')->get() as $cat)
                     @php
                         $sample = $cat->products()->whereNotNull('thumbnail')->latest()->first();
                     @endphp

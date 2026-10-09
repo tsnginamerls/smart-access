@@ -18,6 +18,8 @@ class CategorySeeder extends Seeder
             ['name_en' => 'Honey & Bee Products', 'name_fil' => 'Pulot', 'name_bisaya' => 'Dugos', 'slug' => 'honey', 'type' => 'produce', 'icon' => '🍯'],
             ['name_en' => 'Coconut Products', 'name_fil' => 'Produktong Niyog', 'name_bisaya' => 'Produkto sa Lubi', 'slug' => 'coconut', 'type' => 'delicacy', 'icon' => '🥥'],
             ['name_en' => 'Bamboo Crafts', 'name_fil' => 'Bumbong', 'name_bisaya' => 'Kawayan', 'slug' => 'bamboo', 'type' => 'handicraft', 'icon' => '🎋'],
+            // Catch-all, always listed last (Category::scopeOrdered()).
+            ['name_en' => 'Others', 'name_fil' => 'Iba pa', 'name_bisaya' => 'Uban pa', 'slug' => 'others', 'type' => 'other', 'icon' => '📦'],
         ];
 
         foreach ($categories as $cat) {
