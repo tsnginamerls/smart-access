@@ -27,7 +27,7 @@
             </div>
             <div class="text-left sm:text-right shrink-0">
                 <p class="text-orange-300 text-[11px] font-bold uppercase tracking-[0.18em] mb-1">{{ __('seller.earnings_today') }}</p>
-                <p class="text-3xl font-bold text-white tabular-nums">₱{{ number_format($earnings->today, 2) }}</p>
+                <p class="text-3xl font-bold text-white tabular-nums">₱{{ number_format($earnings['today']['amount'], 2) }}</p>
             </div>
         </div>
     </div>
@@ -105,20 +105,47 @@
         </div>
     </div>
 
-    {{-- Earnings --}}
-    <div class="grid grid-cols-2 lg:grid-cols-4 gap-3 sm:gap-4">
-        @foreach([
-            [__('seller.earnings_today'), number_format($earnings->today, 2), 'text-orange-600', 'bg-orange-50 border-orange-100', 'bg-orange-500'],
-            [__('seller.earnings_this_week'), number_format($earnings->this_week, 2), 'text-blue-600', 'bg-blue-50 border-blue-100', 'bg-blue-500'],
-            [__('seller.earnings_this_month'), number_format($earnings->this_month, 2), 'text-purple-600', 'bg-purple-50 border-purple-100', 'bg-purple-500'],
-            [__('seller.earnings_all_time'), number_format($earnings->total, 2), 'text-emerald-600', 'bg-emerald-50 border-emerald-100', 'bg-emerald-500'],
-        ] as [$label, $value, $valueClass, $bgClass, $barClass])
-            <div class="relative rounded-2xl border p-3 sm:p-4 hover:-translate-y-0.5 hover:shadow-md transition-all overflow-hidden {{ $bgClass }}">
-                <div class="absolute top-0 left-0 right-0 h-1 {{ $barClass }}"></div>
-                <p class="text-[10px] sm:text-xs font-semibold text-stone-500 uppercase tracking-wide mb-1.5">{{ $label }}</p>
-                <p class="text-xl sm:text-2xl lg:text-3xl font-bold {{ $valueClass }} tabular-nums break-all">₱{{ $value }}</p>
-            </div>
-        @endforeach
+    {{-- Earnings — SellerAnalytics::earningsSummary(): completed orders only,
+         dated by completion, no delivery fee (same rules as /seller/trends). --}}
+    <div>
+        <div class="flex items-end justify-between gap-3 mb-3">
+            <h2 class="font-semibold text-stone-800">{{ __('seller.earnings_heading') }}</h2>
+            <a href="{{ route('seller.trends') }}" class="text-sm text-orange-600 hover:underline font-medium shrink-0">{{ __('seller.earnings_view_analytics') }}</a>
+        </div>
+        <div class="grid grid-cols-2 lg:grid-cols-4 gap-3 sm:gap-4">
+            @foreach([
+                'today' => [__('seller.earnings_today'), 'bg-orange-500'],
+                'week'  => [__('seller.earnings_this_week'), 'bg-blue-500'],
+                'month' => [__('seller.earnings_this_month'), 'bg-purple-500'],
+                'all'   => [__('seller.earnings_all_time'), 'bg-emerald-500'],
+            ] as $key => [$label, $dot])
+                @php
+                    $row = $earnings[$key];
+                    $shown = '₱' . number_format($row['amount'], 2);
+                    // Long figures step down a size so they never wrap on a phone.
+                    $size = mb_strlen($shown) > 10 ? 'text-lg sm:text-2xl' : 'text-xl sm:text-2xl';
+                    $range = match ($key) {
+                        'today' => $row['to']->translatedFormat('M j'),
+                        'week'  => $row['from']->isSameDay($row['to'])
+                                        ? $row['to']->translatedFormat('M j')
+                                        : $row['from']->translatedFormat('M j') . ' – ' . $row['to']->translatedFormat('M j'),
+                        'month' => $row['to']->translatedFormat('F Y'),
+                        'all'   => $row['from'] ? __('seller.earnings_since', ['date' => $row['from']->translatedFormat('M Y')]) : '',
+                    };
+                @endphp
+                <div class="bg-white rounded-2xl border border-stone-200 shadow-sm p-4 flex flex-col min-w-0">
+                    <div class="flex items-center gap-2">
+                        <span class="w-2 h-2 rounded-full shrink-0 {{ $dot }}" aria-hidden="true"></span>
+                        <p class="text-[11px] sm:text-xs font-semibold uppercase tracking-wide text-stone-500 truncate">{{ $label }}</p>
+                    </div>
+                    <p class="mt-2 {{ $size }} font-bold text-stone-900 leading-none whitespace-nowrap tabular-nums" title="{{ $shown }}">{{ $shown }}</p>
+                    <p class="mt-auto pt-2 text-[11px] text-stone-500 truncate">
+                        {{ trans_choice('seller.earnings_orders', $row['orders'], ['count' => $row['orders']]) . ($range ? ' · ' . $range : '') }}
+                    </p>
+                </div>
+            @endforeach
+        </div>
+        <p class="text-[11px] text-stone-400 mt-2">{{ __('seller.earnings_note') }}</p>
     </div>
 
     {{-- Product Health --}}

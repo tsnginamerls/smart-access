@@ -82,6 +82,47 @@ class SellerAnalytics
     }
 
     /** [start, end, previousStart] for the selected range. */
+    /**
+     * Earnings for the seller dashboard cards — same rules as report():
+     * completed orders only, the seller's own line items (no delivery fee),
+     * dated by completion in the site timezone, orders counted per checkout.
+     *
+     * @return array<string, array{amount: float, orders: int, from: ?Carbon, to: Carbon}>
+     *         keys: today, week (Monday → today), month, all
+     */
+    public function earningsSummary(): array
+    {
+        $now = now();
+        $periods = [
+            'today' => $now->copy()->startOfDay(),
+            'week'  => $now->copy()->startOfWeek(),
+            'month' => $now->copy()->startOfMonth(),
+            'all'   => null,
+        ];
+
+        $completed = OrderItem::query()
+            ->where('seller_id', $this->seller->id)
+            ->whereHas('order', fn ($o) => $o->where('status', 'completed'))
+            ->with('order:id,status,updated_at,completed_at')
+            ->get(['id', 'order_id', 'subtotal'])
+            ->each(fn ($i) => $i->completedOn = $i->order->completed_at ?? $i->order->updated_at);
+
+        $first = $completed->min('completedOn');
+
+        $out = [];
+        foreach ($periods as $key => $from) {
+            $items = $from ? $completed->filter(fn ($i) => $i->completedOn->between($from, $now)) : $completed;
+            $out[$key] = [
+                'amount' => round((float) $items->sum('subtotal'), 2),
+                'orders' => $items->pluck('order_id')->unique()->count(),
+                'from'   => $from ?? $first,
+                'to'     => $now,
+            ];
+        }
+
+        return $out;
+    }
+
     private function period(): array
     {
         $end = now();
