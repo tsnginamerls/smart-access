@@ -46,4 +46,5 @@ return [
     'no_ratings_yet' => 'No ratings yet',
     'view_store' => 'View Store →',
     'fresh_harvest' => 'Fresh harvest',
+    'no_map_pin' => "No map pin yet",
 ];

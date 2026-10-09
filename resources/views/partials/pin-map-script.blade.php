@@ -26,7 +26,7 @@ window.smPinMap = window.smPinMap || (function () {
     var pinHtml = '<div style="width:28px;height:28px;background:#ea580c;border:3px solid #fff;border-radius:50% 50% 50% 0;transform:rotate(-45deg);box-shadow:0 4px 12px rgba(0,0,0,.35);"></div>';
 
     /**
-     * opts: { lat, lng, center: [lat, lng], onChange(lat, lng), onError() }
+     * opts: { lat, lng, center: [lat, lng], onChange(lat, lng) }
      * Returns { ready: Promise<api> } where api has recenter(center), locate()
      * and pinCenter() — drops the pin where the map's centre crosshair is
      * (works without the phone's location permission).
@@ -62,13 +62,22 @@ window.smPinMap = window.smPinMap || (function () {
             return {
                 recenter: function (center) { if (!marker && center) map.setView(center, 14); },
                 pinCenter: function () { place(map.getCenter(), true); },
-                locate: function () {
-                    if (!navigator.geolocation) { if (opts.onError) opts.onError(); return; }
-                    navigator.geolocation.getCurrentPosition(function (p) {
+                // A quick, normal-accuracy fix first (works indoors, answers fast);
+                // only if that fails, a precise GPS fix with a longer timeout.
+                // done(errorCode|null): 1 blocked, 2 unavailable, 3 timed out.
+                locate: function (done) {
+                    var ok = function (p) {
                         var ll = { lat: p.coords.latitude, lng: p.coords.longitude };
                         map.setView(ll, 17);
                         place(ll, true);
-                    }, function () { if (opts.onError) opts.onError(); }, { enableHighAccuracy: true, timeout: 10000 });
+                        if (done) done(null);
+                    };
+                    var fail = function (e) { if (done) done((e && e.code) || 2); };
+                    if (!navigator.geolocation) { fail({ code: 2 }); return; }
+                    navigator.geolocation.getCurrentPosition(ok, function (first) {
+                        if (first && first.code === 1) { fail(first); return; }
+                        navigator.geolocation.getCurrentPosition(ok, fail, { enableHighAccuracy: true, timeout: 20000, maximumAge: 0 });
+                    }, { enableHighAccuracy: false, timeout: 8000, maximumAge: 300000 });
                 },
             };
         });
