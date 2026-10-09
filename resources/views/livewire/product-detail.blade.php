@@ -394,9 +394,9 @@
     </div>
 
     {{-- Reviews --}}
-    <div id="reviews" class="mt-14" x-data="reviewsSection({{ $product->id }}, {{ auth()->check() ? 'true' : 'false' }})">
+    <div id="reviews" class="mt-14">
         <div class="flex items-center justify-between mb-5">
-            <h2 class="text-xl font-bold text-stone-800">Customer Reviews</h2>
+            <h2 class="text-xl font-bold text-stone-800">{{ __('product.reviews_heading') }}</h2>
             <div class="flex items-center gap-2 bg-amber-50 border border-amber-200 px-3 py-1.5 rounded-full">
                 <div class="flex">
                     @for($i=1;$i<=5;$i++)
@@ -410,37 +410,22 @@
             </div>
         </div>
 
-        @auth
-            <div class="bg-stone-50 border border-stone-200 rounded-2xl p-5 mb-6">
-                <p class="font-semibold text-stone-800 mb-4 text-sm">Write a Review</p>
-                <div class="flex gap-1.5 mb-3">
-                    <template x-for="i in 5" :key="i">
-                        <button type="button" @click="newRating = i"
-                                class="w-10 h-10 transition-transform hover:scale-110 active:scale-95">
-                            <svg :class="i <= newRating ? 'text-amber-400' : 'text-stone-200 hover:text-amber-200'"
-                                 fill="currentColor" viewBox="0 0 20 20" class="w-full h-full transition-colors">
-                                <path d="M9.049 2.927c.3-.921 1.603-.921 1.902 0l1.07 3.292a1 1 0 00.95.69h3.462c.969 0 1.371 1.24.588 1.81l-2.8 2.034a1 1 0 00-.364 1.118l1.07 3.292c.3.921-.755 1.688-1.54 1.118l-2.8-2.034a1 1 0 00-1.175 0l-2.8 2.034c-.784.57-1.838-.197-1.539-1.118l1.07-3.292a1 1 0 00-.364-1.118L2.98 8.72c-.783-.57-.38-1.81.588-1.81h3.461a1 1 0 00.951-.69l1.07-3.292z"/>
-                            </svg>
-                        </button>
-                    </template>
-                    <span class="text-sm text-stone-400 self-center ml-1" x-text="newRating ? ['','Poor','Fair','Good','Great','Excellent'][newRating] : 'Select a rating'"></span>
-                </div>
-                <textarea x-model="newBody" rows="3" placeholder="Share your experience with this product…"
-                          class="w-full border border-stone-200 rounded-xl px-3 py-2.5 text-sm focus:outline-none focus:ring-2 focus:ring-orange-400 focus:border-transparent mb-3 bg-white resize-none"></textarea>
-                <div class="flex items-center gap-3">
-                    <button @click="submitReview" :disabled="!newRating || submitting"
-                            class="bg-orange-600 text-white text-sm font-semibold px-5 py-2.5 rounded-xl hover:bg-orange-700 active:scale-95 transition-all disabled:opacity-40 disabled:cursor-not-allowed">
-                        <span x-text="submitting ? 'Submitting…' : 'Submit Review'"></span>
-                    </button>
-                    <p x-show="reviewMsg" x-text="reviewMsg" class="text-sm text-green-600 font-medium"></p>
-                </div>
+        {{-- Only a buyer whose order with this product is completed can review
+             it — the same component as My Orders → To Review. --}}
+        @if($this->reviewableOrderId)
+            <div class="bg-orange-50/60 border border-orange-200 rounded-2xl p-4 mb-6">
+                <p class="font-semibold text-stone-800 text-sm mb-2">{{ __('product.review_yours') }}</p>
+                <livewire:order-item-review :order-id="$this->reviewableOrderId" :product-id="$product->id"
+                                            :wire:key="'pd-review-'.$product->id" />
             </div>
-        @else
-            <div class="bg-orange-50 border border-orange-200 rounded-xl p-4 mb-6 text-sm text-center">
-                <a href="{{ route('login') }}" class="text-orange-600 font-semibold hover:underline">Login</a>
-                <span class="text-stone-600"> to leave a review</span>
-            </div>
-        @endauth
+        @elseif(auth()->user()?->isBuyer())
+            <p class="bg-stone-50 border border-stone-200 rounded-xl p-4 mb-6 text-sm text-stone-600 text-center">{{ __('product.review_only_buyers') }}</p>
+        @elseif(! auth()->check())
+            <p class="bg-stone-50 border border-stone-200 rounded-xl p-4 mb-6 text-sm text-stone-600 text-center">
+                <a href="{{ route('login') }}" class="text-orange-600 font-semibold hover:underline">{{ __('product.review_login') }}</a>
+                · {{ __('product.review_only_buyers') }}
+            </p>
+        @endif
 
         <div class="space-y-3">
             @forelse($product->reviews as $review)
@@ -470,7 +455,7 @@
             @empty
                 <div class="text-center py-10 text-stone-400">
                     <div class="text-4xl mb-2">💬</div>
-                    <p class="text-sm">No reviews yet. Be the first to review this product!</p>
+                    <p class="text-sm">{{ __('product.no_reviews') }}</p>
                 </div>
             @endforelse
         </div>
