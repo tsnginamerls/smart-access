@@ -120,4 +120,22 @@ return [
 
     // Order tracking (TikTok-style tabs, estimated arrival)
     'finding_rider' => 'Nangita og rider (awtomatikong i-assign)',
+
+    // Rider guidelines (accepted once before going online)
+    'guidelines_title' => 'Mga Lagda sa Rider',
+    'guidelines_intro' => 'Basaha ug dawata kini sa dili pa ka mo-online — matag delivery nagrepresentar sa Smart Market.',
+    'guidelines_required_badge' => 'Dawata aron maka-online',
+    'guidelines_accepted_on' => 'Gidawat :date',
+    'guidelines_checkbox' => 'Nabasa nako kini nga mga lagda ug sundon nako sa matag delivery.',
+    'guidelines_accept' => 'Modawat ug mopadayon',
+    'guidelines_accepted_toast' => 'Salamat! Pwede na ka mo-online.',
+    'guidelines_accept_first' => 'Dawata una ang mga lagda sa rider sa dili pa ka mo-online.',
+    'guideline_helmet' => 'Kanunay pagsul-ob og saktong helmet — dili pwede ang kalo.',
+    'guideline_attire' => 'Pagsul-ob og limpyo ug desente nga sinina ug sirado nga sapatos — dili pwede ang sando, shorts o tsinelas.',
+    'guideline_id' => 'Dad-a kanunay ang imong Smart Market rider ID ug ipakita kung pangayuon.',
+    'guideline_courtesy' => 'Pagmatinahuron ug pailubon sa mga seller ug buyer.',
+    'guideline_food' => 'Amping-amping sa pagdala sa pagkaon ug baligya — tarong ang pagbutang, tabonan ug ayaw pabasa, ug ayaw gayud ablihi ang package.',
+    'guideline_traffic' => 'Sunda ang mga balaod sa trapiko — ayaw pagpakusog ug ayaw gamita ang cellphone samtang nagdrive.',
+    'guideline_no_smoking' => 'Bawal ang pagpanigarilyo ug pag-inom og alak samtang naa sa duty.',
+    'guideline_exact_cash' => 'Kolektaha ang eksaktong kantidad sa cash nga order, hatagi og saktong sukli, ug ayaw gayud pangayo og sobra.',
 ];

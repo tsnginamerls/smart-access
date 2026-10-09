@@ -100,6 +100,9 @@ class AccountApprovalEmailsTest extends TestCase
             'id_document'        => UploadedFile::fake()->image('id.jpg'),
             'id_document_back'      => UploadedFile::fake()->image('id-back.jpg'),
             'selfie'                => UploadedFile::fake()->image('selfie.jpg'),
+            'dti_cert'              => UploadedFile::fake()->create('dti.pdf', 100, 'application/pdf'),
+            'sanitary_permit'       => UploadedFile::fake()->create('sanitary.pdf', 100, 'application/pdf'),
+            'barangay_clearance'    => UploadedFile::fake()->create('clearance.pdf', 100, 'application/pdf'),
         ]);
 
         Mail::assertQueued(SellerRegistrationReceived::class, fn ($mail) => $mail->hasTo('seller@example.com'));

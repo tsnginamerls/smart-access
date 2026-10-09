@@ -53,9 +53,10 @@ class SellerResubmitDocuments extends Component
             'id_document' => ($user->id_document_path ? 'nullable' : 'required') . '|file|mimes:jpeg,png,jpg,pdf|max:5120',
             'id_document_back' => ($user->id_document_back_path ? 'nullable' : 'required') . '|file|mimes:jpeg,png,jpg,pdf|max:5120',
             'selfie' => ($user->selfie_path ? 'nullable' : 'required') . '|image|mimes:jpeg,png,jpg|max:5120',
-            'dti_cert' => 'nullable|file|mimes:jpeg,png,jpg,pdf|max:5120',
-            'sanitary_permit' => 'nullable|file|mimes:jpeg,png,jpg,pdf|max:5120',
-            'barangay_clearance' => 'nullable|file|mimes:jpeg,png,jpg,pdf|max:5120',
+            // Same rule for the (now required) accreditation documents.
+            'dti_cert' => ($seller?->dti_cert_path ? 'nullable' : 'required') . '|file|mimes:jpeg,png,jpg,pdf|max:5120',
+            'sanitary_permit' => ($seller?->sanitary_permit_path ? 'nullable' : 'required') . '|file|mimes:jpeg,png,jpg,pdf|max:5120',
+            'barangay_clearance' => ($seller?->barangay_clearance_path ? 'nullable' : 'required') . '|file|mimes:jpeg,png,jpg,pdf|max:5120',
         ]);
 
         $userUpdates = [

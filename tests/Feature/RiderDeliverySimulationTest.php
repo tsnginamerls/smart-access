@@ -130,7 +130,7 @@ class RiderDeliverySimulationTest extends TestCase
     public function test_a_waiting_delivery_order_gets_a_rider_when_one_comes_online(): void
     {
         [$product, $seller] = $this->makeProduct();
-        $rider = User::factory()->create(['role' => 'buyer', 'is_rider' => true, 'rider_status' => 'offline']);
+        $rider = User::factory()->create(['role' => 'buyer', 'is_rider' => true, 'rider_status' => 'offline', 'rider_guidelines_accepted_at' => now()]);
         $order = Order::create([
             'buyer_id' => User::factory()->create(['role' => 'buyer'])->id,
             'status' => 'ready', 'subtotal' => 100, 'total' => 100,
