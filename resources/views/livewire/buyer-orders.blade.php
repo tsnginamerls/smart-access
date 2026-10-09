@@ -64,7 +64,7 @@
                                             <div class="w-14 h-14 rounded-lg bg-orange-50 flex items-center justify-center text-xl shrink-0">🛒</div>
                                         @endif
                                         <div class="flex-1 min-w-0">
-                                            <p class="text-sm text-stone-800 truncate">{{ $item->product?->name_bisaya ?: $item->product?->name_en }}</p>
+                                            <p class="text-sm text-stone-800 truncate">{{ $item->product?->localized_name }}</p>
                                             @if($item->variant_label)
                                                 <p class="text-xs text-stone-400 truncate">{{ $item->variant_label }}</p>
                                             @endif

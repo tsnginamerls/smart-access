@@ -216,7 +216,7 @@
                         <div class="w-14 h-14 rounded-lg bg-orange-50 flex items-center justify-center text-xl shrink-0">🛒</div>
                     @endif
                     <div class="flex-1">
-                        <p class="font-medium text-stone-800">{{ $item->product->name_en }}</p>
+                        <p class="font-medium text-stone-800">{{ $item->product->localized_name }}</p>
                         @if($item->variant_label)
                             <span class="inline-block text-xs bg-orange-100 text-orange-700 px-2 py-0.5 rounded-full font-medium">{{ $item->variant_label }}</span>
                         @endif

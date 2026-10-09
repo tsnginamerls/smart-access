@@ -178,30 +178,6 @@
                     </div>
                 @endif
 
-                <div class="bg-white rounded-2xl border border-stone-200 shadow-sm p-4">
-                    <h3 class="font-semibold text-stone-800 text-sm mb-4 flex items-center gap-2">
-                        <svg class="w-4 h-4 text-orange-500" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 19v-6a2 2 0 00-2-2H5a2 2 0 00-2 2v6a2 2 0 002 2h2a2 2 0 002-2zm0 0V9a2 2 0 012-2h2a2 2 0 012 2v10m-6 0a2 2 0 002 2h2a2 2 0 002-2m0 0V5a2 2 0 012-2h2a2 2 0 012 2v14a2 2 0 01-2 2h-2a2 2 0 01-2-2z"/></svg>
-                        {{ __('seller.growth_score_breakdown') }}
-                    </h3>
-                    <div class="space-y-3 text-xs text-stone-600">
-                        <div class="flex justify-between items-center">
-                            <span class="text-stone-500">{{ __('seller.order_completion_rate') }}</span>
-                            <span class="font-semibold text-stone-700 bg-stone-100 px-2 py-0.5 rounded-lg">{{ __('seller.up_to_40_pts') }}</span>
-                        </div>
-                        <div class="flex justify-between items-center">
-                            <span class="text-stone-500">{{ __('seller.average_customer_rating') }}</span>
-                            <span class="font-semibold text-stone-700 bg-stone-100 px-2 py-0.5 rounded-lg">{{ __('seller.up_to_30_pts') }}</span>
-                        </div>
-                        <div class="flex justify-between items-center">
-                            <span class="text-stone-500">{{ __('seller.total_revenue') }}</span>
-                            <span class="font-semibold text-stone-700 bg-stone-100 px-2 py-0.5 rounded-lg">{{ __('seller.up_to_30_pts') }}</span>
-                        </div>
-                    </div>
-                    <div class="mt-4 pt-3 border-t border-stone-100 flex justify-between font-semibold text-sm">
-                        <span class="text-stone-700">{{ __('seller.your_score') }}</span>
-                        <span class="text-orange-600 font-bold" x-text="(data?.growth_score ?? '…') + ' / 100'"></span>
-                    </div>
-                </div>
             </div>
         </div>
     </div>

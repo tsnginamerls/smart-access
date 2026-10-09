@@ -52,9 +52,9 @@
                     </div>
                 @endif
                 <div class="min-w-0">
-                    <h2 class="text-xl font-bold text-stone-800 truncate">{{ $seal->product->name_bisaya ?: $seal->product->name_en }}</h2>
-                    @if($seal->product->name_bisaya && $seal->product->name_bisaya !== $seal->product->name_en)
-                        <p class="text-sm text-stone-400 italic">"{{ $seal->product->name_en }}"</p>
+                    <h2 class="text-xl font-bold text-stone-800 truncate">{{ $seal->product->localized_name }}</h2>
+                    @if($seal->product->alternate_name)
+                        <p class="text-sm text-stone-400 italic">"{{ $seal->product->alternate_name }}"</p>
                     @endif
                 </div>
             </div>

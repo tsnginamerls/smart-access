@@ -27,13 +27,15 @@ class Category extends Model
         return $this->hasMany(Product::class);
     }
 
+    /** Name in the visitor's language (Bisaya / Filipino / English), English when that translation is blank. */
     public function getLocalizedNameAttribute(): string
     {
-        $locale = app()->getLocale();
-        return match ($locale) {
-            'fil' => $this->name_fil ?? $this->name_en,
-            'bsy' => $this->name_bisaya ?? $this->name_en,
+        $name = match (app()->getLocale()) {
+            'fil' => $this->name_fil,
+            'bsy' => $this->name_bisaya,
             default => $this->name_en,
         };
+
+        return filled($name) ? $name : (string) $this->name_en;
     }
 }

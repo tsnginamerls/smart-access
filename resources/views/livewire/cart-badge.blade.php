@@ -49,7 +49,7 @@
                                 <div class="w-12 h-12 rounded-lg overflow-hidden bg-stone-100 shrink-0">
                                     @if($item->product?->thumbnail)
                                         <img src="{{ storage_url($item->product->thumbnail) }}"
-                                             alt="{{ $item->product?->name_en }}"
+                                             alt="{{ $item->product?->localized_name }}"
                                              class="w-full h-full object-cover" loading="lazy" decoding="async">
                                     @else
                                         <div class="w-full h-full flex items-center justify-center text-lg">🛍️</div>
@@ -57,7 +57,7 @@
                                 </div>
                                 <div class="flex-1 min-w-0">
                                     <p class="text-xs font-semibold text-stone-800 truncate">
-                                        {{ $item->product?->name_bisaya ?: $item->product?->name_en ?? 'Product' }}
+                                        {{ $item->product?->localized_name ?? 'Product' }}
                                     </p>
                                     @if($item->variant)
                                         <p class="text-[11px] text-stone-400 truncate">{{ $item->variant->label }}</p>

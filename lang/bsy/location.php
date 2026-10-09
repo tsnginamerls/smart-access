@@ -11,9 +11,10 @@ return [
     'barangay_invalid' => 'Pilia ang barangay gikan sa lista sa :municipality.',
     'pin_title' => 'I-pin ang imong eksaktong lokasyon',
     'pin_optional' => '(opsyonal, apan makatabang aron makit-an ka sa rider)',
-    'pin_hint' => 'I-tap ang mapa o i-drag ang pin sa inyong balay.',
+    'pin_hint' => 'Iusog ang mapa hangtod ang + naa na sa inyong balay, dayon pinduta ang "I-pin ang tunga" — o i-tap ang mapa.',
     'pinned' => 'Na-pin na ang lokasyon',
     'use_my_location' => 'Gamita akong lokasyon',
-    'geo_failed' => 'Dili makuha ang imong lokasyon. I-tap na lang ang mapa.',
+    'geo_failed' => "Dili makuha ang imong lokasyon. Iusog ang mapa ngadto sa inyong balay ug pinduta ang \"I-pin ang tunga\". Kung moingon ang imong phone nga dili makapangayo og permiso ang site, sirad-i ang mga chat bubble (sama sa Messenger) ug sulayi pag-usab.",
+    'pin_center' => 'I-pin ang tunga',
     'open_pin' => 'Eksaktong pin',
 ];

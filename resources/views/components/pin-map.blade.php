@@ -31,20 +31,33 @@
         },
         townChanged(town) { this.picker && this.picker.ready.then(api => api.recenter(this.centers[town])); },
         locate() { this.picker && this.picker.ready.then(api => api.locate()); },
+        pinCenter() { this.picker && this.picker.ready.then(api => api.pinCenter()); },
      }"
      @sm-town-changed.window="townChanged($event.detail.town)"
      {{ $attributes->merge(['class' => '']) }}>
-    <div x-ref="map" class="h-64 rounded-xl border border-stone-200 overflow-hidden z-0 bg-stone-100"></div>
+    <div class="relative">
+        <div x-ref="map" class="h-64 rounded-xl border border-stone-200 overflow-hidden z-0 bg-stone-100"></div>
+        {{-- Centre crosshair for "Pin the centre" (above Leaflet's panes, never blocks taps). --}}
+        <div class="pointer-events-none absolute inset-0 flex items-center justify-center" style="z-index: 500" aria-hidden="true">
+            <svg class="w-6 h-6 text-orange-600" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" d="M12 3v6m0 6v6M3 12h6m6 0h6"/></svg>
+        </div>
+    </div>
     <div class="flex flex-wrap items-center justify-between gap-2 mt-2">
         <p class="text-xs">
             <span x-show="lat" class="text-green-700 font-medium">✓ {{ __('location.pinned') }}</span>
             <span x-show="!lat" class="text-stone-500">{{ __('location.pin_hint') }}</span>
             <span x-show="geoError" x-cloak class="block text-amber-700 mt-0.5">{{ __('location.geo_failed') }}</span>
         </p>
-        <button type="button" @click="locate()"
-                class="text-xs font-semibold text-orange-600 bg-orange-50 hover:bg-orange-200 px-3 py-1.5 rounded-full transition-colors">
-            📍 {{ __('location.use_my_location') }}
-        </button>
+        <div class="flex flex-wrap gap-2">
+            <button type="button" @click="pinCenter()"
+                    class="text-xs font-semibold text-white bg-orange-600 hover:bg-orange-700 px-3 py-1.5 rounded-full transition-colors">
+                📌 {{ __('location.pin_center') }}
+            </button>
+            <button type="button" @click="locate()"
+                    class="text-xs font-semibold text-orange-600 bg-orange-50 hover:bg-orange-200 px-3 py-1.5 rounded-full transition-colors">
+                📍 {{ __('location.use_my_location') }}
+            </button>
+        </div>
     </div>
     @if($nameLat)
         <input type="hidden" name="{{ $nameLat }}" :value="lat ?? ''">
