@@ -121,6 +121,16 @@ The database starts empty. Load categories, products and the demo accounts once,
 >   ```
 > - Once Send Test Email works, turn on admin 2FA in Admin → Settings.
 
+### Adding the 25 town demo sellers to an existing database
+
+`db:seed` includes them. On a site that was already seeded, add just these (five verified sellers per town, five handicraft or delicacy products each):
+
+```
+php artisan db:seed --class=MunicipalSellersSeeder --force
+```
+
+The command prints the sellers' shared password **once** — write it down (or set `DEMO_SELLER_PASSWORD` in Railway → Variables first to choose it). Running it again changes nothing that already exists.
+
 ## 8. After it's live
 
 - **PayMongo webhook:** in the PayMongo dashboard, point the webhook to `https://<your-domain>/webhooks/paymongo`.

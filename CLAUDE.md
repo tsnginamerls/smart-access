@@ -54,6 +54,8 @@ php artisan storage:link
 > grandfathered in (login only checks the stored hash, never re-validates
 > complexity) — they still work for local dev/demo login as-is.
 
+`MunicipalSellersSeeder` (also part of `db:seed`) adds **25 more verified sellers — five per town, five handicraft or delicacy products each** (125 products; e.g. `lola.ising@smartmarket.ph`, emails listed in the seeder). They never get `password`: they share `DEMO_SELLER_PASSWORD` if set, otherwise one random password that the seeder prints once. Phones use the unassigned `0900` prefix so order SMS never reach a real person. Re-running it adds nothing twice, never resets stock or featured flags, never recreates a demo seller an admin deleted, and skips any phone number already taken.
+
 ## Key File Locations
 | Area | Path |
 |---|---|
