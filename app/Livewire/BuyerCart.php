@@ -331,6 +331,13 @@ class BuyerCart extends Component
         } catch (\RuntimeException $e) {
             $this->message = $e->getMessage();
             return;
+        } catch (\Throwable $e) {
+            // Never a 500 page at checkout: log the real error (Admin → Error
+            // Logs / host logs) and tell the buyer. The transaction rolled back,
+            // so no order was created and the cart is untouched.
+            report($e);
+            $this->message = __('buyer.checkout_failed');
+            return;
         }
 
         $rootOrder = $orders->first();
@@ -345,7 +352,13 @@ class BuyerCart extends Component
             return;
         }
 
-        app(\App\Services\OrderNotifier::class)->orderPlaced($orders);
+        // The order is already saved — a notification problem must not turn
+        // that into an error page.
+        try {
+            app(\App\Services\OrderNotifier::class)->orderPlaced($orders);
+        } catch (\Throwable $e) {
+            report($e);
+        }
 
         $message = $orders->count() > 1
             ? __('buyer.orders_placed_multi', ['count' => $orders->count()])

@@ -237,4 +237,6 @@ return [
     'rate_now' => 'Rate',
 
     'settings_password_via_reset' => 'To change your password, log out and tap "Forgot password?" on the log-in page — we\'ll send a code to your phone or email.',
+
+    'checkout_failed' => "Sorry, we couldn't place your order. Nothing was charged and your cart is unchanged — please try again.",
 ];

@@ -33,8 +33,11 @@ php artisan route:clear 2>/dev/null || true
 # File sessions fail when runtime-created dirs are owned by root, not www-data.
 export SESSION_DRIVER=cookie
 export SESSION_ENCRYPT=false
-# All log output to stderr so it appears in Render's log viewer
-export LOG_CHANNEL=stderr
+# Errors go to the host's log viewer (stderr — Railway → Deploy Logs) AND to
+# storage/logs/laravel.log, which Admin → Error Logs reads.
+export LOG_CHANNEL=stack
+export LOG_STACK=single,stderr
+export LOG_LEVEL=${LOG_LEVEL:-info}
 
 echo "[start] Caching config and routes..."
 php artisan config:cache
@@ -44,6 +47,11 @@ php artisan view:cache
 # The host tells us which port to serve on (Railway sets $PORT); 10000 is
 # the old default from docker/nginx.conf.
 sed -i -E "s/listen [0-9]+;/listen ${PORT:-10000};/" /etc/nginx/nginx.conf
+
+# The artisan commands above ran as root; make sure PHP-FPM (www-data) can
+# still write the log file and compiled views/cache they may have created.
+mkdir -p storage/logs && touch storage/logs/laravel.log
+chown -R www-data:www-data storage/logs storage/framework bootstrap/cache
 
 echo "[start] Starting PHP-FPM, Nginx and the scheduler..."
 exec /usr/bin/supervisord -c /etc/supervisor/conf.d/supervisord.conf

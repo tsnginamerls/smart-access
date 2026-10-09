@@ -237,4 +237,6 @@ return [
     'rate_now' => 'I-rate',
 
     'settings_password_via_reset' => 'Aron usbon ang imong password, mag-log out ug pinduta ang "Nalimtan ang password?" sa log-in nga panid — padad-an ka namo og code sa imong phone o email.',
+
+    'checkout_failed' => 'Pasayloa, wala nato mabutang ang imong order. Walay nabayran ug wala nausab ang imong cart — palihug sulayi pag-usab.',
 ];

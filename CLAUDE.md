@@ -168,6 +168,8 @@ check; the full setup (variables, volume, seeding, demo-password warning) is
 in `docs/deploy-railway.md`. `render.yaml` is from the previous Render setup
 and is no longer used.
 
+**Logs in production:** PHP-FPM keeps worker output (`docker/php-fpm-logging.conf`, `catch_workers_output = yes`) and `start.sh` sets `LOG_STACK=single,stderr`, so every Laravel error appears both in Railway → Deploy Logs (search `production.ERROR`) and in Admin → Error Logs (`storage/logs/laravel.log`, chowned to www-data after the root-run artisan commands). Checkout catches any unexpected error (logged with `report()`, buyer sees `buyer.checkout_failed`, transaction rolled back, cart intact) and a failing order notification never breaks a placed order.
+
 > The Barangay map/directory and Impact Tracker features were removed. The
 > `barangays` / `impact_stats` tables and the vestigial `barangay_id` columns
 > on `users` / `products` / `pickup_points` remain in the schema but are unused.
