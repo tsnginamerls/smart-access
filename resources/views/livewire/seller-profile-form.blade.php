@@ -45,24 +45,10 @@
                         </div>
                     </div>
 
-                    {{-- Password Change --}}
-                    <div class="pt-2 border-t border-stone-100">
-                        <p class="text-sm font-medium text-stone-700 mb-3">{{ __('seller.change_password_label') }} <span class="text-xs font-normal text-stone-400">{{ __('seller.change_password_hint') }}</span></p>
-                        <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
-                            <div>
-                                <label class="block text-xs font-medium text-stone-500 mb-1.5">{{ __('seller.new_password_label') }}</label>
-                                <input wire:model="new_password" type="password" placeholder="{{ __('seller.new_password_placeholder') }}"
-                                       class="w-full border border-stone-300 rounded-xl px-4 py-2.5 text-sm focus:outline-none focus:ring-2 focus:ring-orange-400 focus:border-transparent">
-                                @error('new_password')<p class="text-red-500 text-xs mt-1">{{ $message }}</p>@enderror
-                            </div>
-                            <div>
-                                <label class="block text-xs font-medium text-stone-500 mb-1.5">{{ __('seller.confirm_new_password_label') }}</label>
-                                <input wire:model="confirm_password" type="password" placeholder="{{ __('seller.confirm_new_password_placeholder') }}"
-                                       class="w-full border border-stone-300 rounded-xl px-4 py-2.5 text-sm focus:outline-none focus:ring-2 focus:ring-orange-400 focus:border-transparent">
-                                @error('confirm_password')<p class="text-red-500 text-xs mt-1">{{ $message }}</p>@enderror
-                            </div>
-                        </div>
-                        <p class="text-[11px] text-stone-400 mt-2">{{ __('auth.password_requirements_hint') }}</p>
+                    {{-- Passwords change only through "Forgot password?" on the log-in page (SMS/email code). --}}
+                    <div class="pt-2 border-t border-stone-100 flex items-start gap-2.5">
+                        <svg class="w-4 h-4 text-stone-400 shrink-0 mt-0.5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 15v2m-6 4h12a2 2 0 002-2v-6a2 2 0 00-2-2H6a2 2 0 00-2 2v6a2 2 0 002 2zm10-10V7a4 4 0 00-8 0v4h8z"/></svg>
+                        <p class="text-xs text-stone-500 leading-relaxed">{{ __('seller.password_via_reset') }}</p>
                     </div>
                 </div>
             </div>

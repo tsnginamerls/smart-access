@@ -399,4 +399,6 @@ return [
     'an_how_2' => 'A sale counts on the day the order was completed (Philippine time), not the day it was placed.',
     'an_how_3' => 'Each figure is compared with the previous period of the same length. Orders are counted once per checkout.',
     'an_how_4' => 'Completion rate compares completed and cancelled orders. Orders still open do not count against you.',
+
+    'password_via_reset' => 'To change your password, log out and tap "Forgot password?" on the log-in page — we\'ll send a code to your phone or email.',
 ];

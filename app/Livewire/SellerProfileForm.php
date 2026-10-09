@@ -3,9 +3,7 @@
 namespace App\Livewire;
 
 use Illuminate\Support\Facades\Auth;
-use Illuminate\Support\Facades\Hash;
 use Illuminate\Support\Facades\Storage;
-use Illuminate\Validation\Rules\Password;
 use Livewire\Component;
 use Livewire\WithFileUploads;
 
@@ -17,8 +15,6 @@ class SellerProfileForm extends Component
     public string $name         = '';
     public string $email        = '';
     public string $phone        = '';
-    public string $new_password = '';
-    public string $confirm_password = '';
 
     // Business info
     public string $business_name = '';
@@ -82,8 +78,6 @@ class SellerProfileForm extends Component
             'lat'              => 'nullable|numeric',
             'lng'              => 'nullable|numeric',
             'photo'            => 'nullable|image|max:5120',
-            'new_password'     => ['nullable', Password::default()],
-            'confirm_password' => 'nullable|same:new_password',
         ];
 
         $this->validate($rules);
@@ -92,9 +86,6 @@ class SellerProfileForm extends Component
         $userUpdates = ['name' => $this->name];
         if ($this->email) $userUpdates['email'] = $this->email;
         if ($this->phone) $userUpdates['phone'] = $this->phone;
-        if ($this->new_password) {
-            $userUpdates['password'] = Hash::make($this->new_password);
-        }
         $user->update($userUpdates);
 
         // Profile photo
@@ -119,8 +110,6 @@ class SellerProfileForm extends Component
             'longitude'     => $this->lng ?: null,
         ]);
 
-        $this->new_password     = '';
-        $this->confirm_password = '';
         $this->successMessage   = __('seller.profile_updated_toast');
     }
 

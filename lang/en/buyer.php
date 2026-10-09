@@ -228,4 +228,6 @@ return [
     'eta_short_delivery' => 'Est. delivery :range',
     'eta_short_pickup' => 'Pick-up :range',
     'rate_now' => 'Rate',
+
+    'settings_password_via_reset' => 'To change your password, log out and tap "Forgot password?" on the log-in page — we\'ll send a code to your phone or email.',
 ];

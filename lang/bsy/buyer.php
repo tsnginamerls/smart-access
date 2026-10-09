@@ -228,4 +228,6 @@ return [
     'eta_short_delivery' => 'Abot: :range',
     'eta_short_pickup' => 'Kuhaon: :range',
     'rate_now' => 'I-rate',
+
+    'settings_password_via_reset' => 'Aron usbon ang imong password, mag-log out ug pinduta ang "Nalimtan ang password?" sa log-in nga panid — padad-an ka namo og code sa imong phone o email.',
 ];

@@ -398,4 +398,6 @@ return [
     'an_how_2' => 'Ang baligya maihap sa adlaw nga nahuman ang order (oras sa Pilipinas), dili sa adlaw nga gi-order.',
     'an_how_3' => 'Ang matag numero gikumpara sa miaging panahon nga parehas ka dugay. Ang order maihap kausa matag checkout.',
     'an_how_4' => 'Ang rate sa pagkahuman nagkumpara sa nahuman ug gikansela nga order. Ang bukas pa nga order dili makadaot kanimo.',
+
+    'password_via_reset' => 'Aron usbon ang imong password, mag-log out ug pinduta ang "Nalimtan ang password?" sa log-in nga panid — padad-an ka namo og code sa imong phone o email.',
 ];

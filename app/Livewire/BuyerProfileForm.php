@@ -3,9 +3,7 @@
 namespace App\Livewire;
 
 use Illuminate\Support\Facades\Auth;
-use Illuminate\Support\Facades\Hash;
 use Illuminate\Support\Facades\Storage;
-use Illuminate\Validation\Rules\Password;
 use Livewire\Component;
 use Livewire\WithFileUploads;
 
@@ -16,8 +14,6 @@ class BuyerProfileForm extends Component
     public string $name  = '';
     public string $email = '';
     public string $phone = '';
-    public string $new_password = '';
-    public string $confirm_password = '';
 
     public $photo = null;
     public ?string $currentAvatar = null;
@@ -53,16 +49,11 @@ class BuyerProfileForm extends Component
             'email'            => 'nullable|email|max:255|unique:users,email,' . $user->id,
             'phone'            => 'nullable|string|max:20|unique:users,phone,' . $user->id,
             'photo'            => 'nullable|image|max:2048',
-            'new_password'     => ['nullable', Password::default()],
-            'confirm_password' => 'nullable|same:new_password',
         ]);
 
         $updates = ['name' => $this->name];
         if ($this->email) $updates['email'] = $this->email;
         if ($this->phone) $updates['phone'] = $this->phone;
-        if ($this->new_password) {
-            $updates['password'] = Hash::make($this->new_password);
-        }
 
         if ($this->photo) {
             if ($this->currentAvatar) {
@@ -75,8 +66,6 @@ class BuyerProfileForm extends Component
 
         $user->update($updates);
 
-        $this->new_password     = '';
-        $this->confirm_password = '';
         $this->successMessage   = __('buyer.settings_saved_toast');
     }
 
