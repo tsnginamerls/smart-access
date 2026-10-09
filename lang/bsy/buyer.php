@@ -49,6 +49,13 @@ return [
     'recent_orders' => 'Bag-ong mga Order',
     'no_orders_yet' => "Wala pa'y order",
     'purchase_history_hint' => 'Makita dinhi ang imong history sa pagpamalit',
+    // Featured by Town (TownFeatured)
+    'featured_by_town' => 'Bida sa Matag Lungsod',
+    'featured_by_town_sub' => 'Ang labing maayong produkto sa matag lungsod',
+    'featured_top_badge' => 'Nag-una sa :town',
+    'featured_sold' => ':count nabaligya',
+    'featured_new' => 'Bag-o sa merkado',
+    'featured_see_town' => 'Tan-awa tanan sa :town →',
     'recommended_for_you' => 'Girekomenda Para Nimo',
     'recommended_badge' => 'Para Nimo',
     'recommended_subtitle' => 'Base sa imong gitan-aw ug gipalit',

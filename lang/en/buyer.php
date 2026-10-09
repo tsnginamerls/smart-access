@@ -49,6 +49,13 @@ return [
     'recent_orders' => 'Recent Orders',
     'no_orders_yet' => 'No orders yet',
     'purchase_history_hint' => 'Your purchase history will appear here',
+    // Featured by Town (TownFeatured)
+    'featured_by_town' => 'Featured by Town',
+    'featured_by_town_sub' => 'The best products of each municipality',
+    'featured_top_badge' => '#1 in :town',
+    'featured_sold' => ':count sold',
+    'featured_new' => 'New in the market',
+    'featured_see_town' => 'See all from :town →',
     'recommended_for_you' => 'Recommended for You',
     'recommended_badge' => 'For You',
     'recommended_subtitle' => 'Based on what you view and buy',

@@ -5,6 +5,7 @@ namespace App\Livewire;
 use App\Models\CartItem;
 use App\Models\Order;
 use App\Services\ProductRecommender;
+use App\Services\TownFeatured;
 use Illuminate\Support\Facades\Auth;
 use Livewire\Component;
 
@@ -34,8 +35,11 @@ class BuyerDashboard extends Component
         // topped up with trending/new products — see ProductRecommender.
         $recommended = app(ProductRecommender::class)->forBuyer($user);
 
+        // The best products of each town, shown before the recommendations.
+        $featuredByTown = app(TownFeatured::class)->byTown();
+
         return view('livewire.buyer-dashboard', compact(
-            'recentOrders', 'cartCount', 'totalSpent', 'pendingOrders', 'recommended'
+            'recentOrders', 'cartCount', 'totalSpent', 'pendingOrders', 'recommended', 'featuredByTown'
         ));
     }
 }
