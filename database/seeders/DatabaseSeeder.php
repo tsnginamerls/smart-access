@@ -13,6 +13,7 @@ class DatabaseSeeder extends Seeder
             UserSeeder::class,
             PickupPointSeeder::class,
             ProductSeeder::class,
+            MunicipalSellersSeeder::class,
         ]);
     }
 }
