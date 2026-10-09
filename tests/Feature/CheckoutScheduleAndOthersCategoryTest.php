@@ -84,7 +84,7 @@ class CheckoutScheduleAndOthersCategoryTest extends TestCase
             ->set('scheduledDate', now()->addDays(2)->toDateString())
             ->set('scheduledSlot', '09:00')
             ->set('fulfillmentMethod', 'delivery')
-            ->set('deliveryPurok', 'Purok 1')->set('deliveryBarangay', 'Magosilom')->set('deliveryMunicipality', 'Cantilan')
+            ->set('deliveryMunicipality', 'Cantilan')->set('deliveryPurok', 'Purok 1')->set('deliveryBarangay', 'Magosilom (Pob.)')
             ->call('checkout');
 
         $order = Order::sole();
