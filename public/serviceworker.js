@@ -1,8 +1,9 @@
+// v7: re-fetches the precached manifest.json so phones get the real app icons.
 // v6: drops v5's cached pages (some were saved while the site still ran on
 // Render) and stops showing the cached homepage in place of a page that
 // failed to load — that made "Log In" look broken on phones.
 // v5: dropped v4, which could hold failed/404 image responses forever.
-const CACHE_NAME = 'smart-market-v6';
+const CACHE_NAME = 'smart-market-v7';
 const OFFLINE_URL = '/offline';
 
 const PRECACHE = [

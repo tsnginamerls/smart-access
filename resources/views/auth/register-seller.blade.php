@@ -34,7 +34,7 @@
             @else
                 @if(file_exists(public_path('images/logo.png')) || file_exists(public_path('images/logo.svg')))
                     <img src="{{ asset(file_exists(public_path('images/logo.svg')) ? 'images/logo.svg' : 'images/logo.png') }}"
-                         alt="{{ $site->site_name }}" class="h-8 w-auto object-contain">
+                         alt="{{ $site->site_name }}" class="h-10 w-10 rounded-full object-cover shrink-0 border border-orange-200 bg-white">
                 @else
                     <div class="w-8 h-8 bg-orange-600 rounded-xl flex items-center justify-center shadow-sm">
                         <svg class="w-4 h-4 text-white" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M16 11V7a4 4 0 00-8 0v4M5 9h14l1 12H4L5 9z"/></svg>
