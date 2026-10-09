@@ -55,19 +55,9 @@ class SellerDashboard extends Component
     {
         $seller = Auth::user()->seller;
 
-        $today      = now()->toDateString();
-        $weekStart  = now()->startOfWeek()->toDateString();
-        $monthStart = now()->startOfMonth()->toDateString();
-
-        $earnings = OrderItem::where('seller_id', $seller->id)
-            ->whereHas('order', fn ($q) => $q->where('status', 'completed'))
-            ->selectRaw("
-                COALESCE(SUM(subtotal), 0) as total,
-                COALESCE(SUM(CASE WHEN DATE(created_at) = ? THEN subtotal ELSE 0 END), 0) as today,
-                COALESCE(SUM(CASE WHEN DATE(created_at) >= ? THEN subtotal ELSE 0 END), 0) as this_week,
-                COALESCE(SUM(CASE WHEN DATE(created_at) >= ? THEN subtotal ELSE 0 END), 0) as this_month
-            ", [$today, $weekStart, $monthStart])
-            ->first();
+        // Same rules as the Analytics page (SellerAnalytics): completed orders,
+        // dated by completion — it used to date sales by when they were placed.
+        $earnings = (new \App\Services\SellerAnalytics($seller))->earningsSummary();
 
         // whereHas('order') excludes items whose parent order no longer exists
         // (e.g. soft-deleted) — without it, $item->order is null and the view's
