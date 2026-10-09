@@ -228,10 +228,6 @@
                                         class="text-xs px-3 py-2 min-h-[36px] bg-blue-600 text-white rounded-lg hover:bg-blue-700 active:scale-95 transition-all font-medium">
                                     {{ __('seller.confirm_button') }}
                                 </button>
-                                <button wire:click="markReady({{ $item->id }})"
-                                        class="text-xs px-3 py-2 min-h-[36px] bg-emerald-600 text-white rounded-lg hover:bg-emerald-700 active:scale-95 transition-all font-medium">
-                                    {{ __('seller.mark_ready') }}
-                                </button>
                             </div>
                         </div>
                     @endforeach

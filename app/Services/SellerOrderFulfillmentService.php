@@ -52,6 +52,11 @@ class SellerOrderFulfillmentService
             return ['ok' => false, 'message' => __('seller.order_not_found_toast'), 'type' => 'error'];
         }
 
+        // An order is confirmed before it can be marked ready.
+        if ((clone $itemsQuery)->where('seller_status', 'pending')->exists()) {
+            return ['ok' => false, 'message' => __('seller.confirm_first_toast'), 'type' => 'error'];
+        }
+
         $itemsQuery->where('seller_status', '!=', 'ready')->update(['seller_status' => 'ready']);
         $this->propagateOrderStatus($orderId);
 

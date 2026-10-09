@@ -35,6 +35,11 @@ class SellerOrderController extends Controller
             'seller_status' => 'required|in:pending,confirmed,ready',
         ]);
 
+        // Same rule as the website: confirm an order before marking it ready.
+        if ($data['seller_status'] === 'ready' && $orderItem->seller_status === 'pending') {
+            return response()->json(['message' => __('seller.confirm_first_toast')], 422);
+        }
+
         $orderItem->update($data);
 
         $order = $orderItem->order;
