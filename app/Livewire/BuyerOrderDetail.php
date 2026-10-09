@@ -4,7 +4,6 @@ namespace App\Livewire;
 
 use App\Models\Order;
 use App\Models\OrderDispute;
-use App\Models\Review;
 use App\Services\AuditService;
 use Illuminate\Support\Facades\Auth;
 use Livewire\Component;
@@ -75,18 +74,8 @@ class BuyerOrderDetail extends Component
 
     public function render()
     {
-        // Products in this order the buyer still has to rate ("To Review").
-        $unreviewedProductIds = $this->order->status === 'completed'
-            ? $this->order->items->pluck('product_id')->unique()
-                ->diff(Review::where('user_id', $this->order->buyer_id)
-                    ->whereIn('product_id', $this->order->items->pluck('product_id'))
-                    ->pluck('product_id'))
-                ->values()
-            : collect();
-
         return view('livewire.buyer-order-detail', [
             'eta' => $this->order->estimatedArrival(),
-            'unreviewedProductIds' => $unreviewedProductIds,
         ]);
     }
 }

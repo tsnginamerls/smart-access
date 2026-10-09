@@ -4,6 +4,7 @@ namespace App\Livewire;
 
 use App\Models\Order;
 use Illuminate\Support\Facades\Auth;
+use Livewire\Attributes\On;
 use Livewire\Attributes\Url;
 use Livewire\Component;
 use Livewire\WithPagination;
@@ -17,6 +18,12 @@ class BuyerOrders extends Component
     // Order::BUYER_TABS; older raw-status links are mapped in mount().
     #[Url(except: 'all')]
     public string $filter = 'all';
+
+    /** Re-render after a product is rated, so a fully reviewed order leaves "To Review". */
+    #[On('review-saved')]
+    public function refreshAfterReview(): void
+    {
+    }
 
     public function mount(): void
     {
@@ -38,7 +45,7 @@ class BuyerOrders extends Component
 
     public function render()
     {
-        $orders = Order::with(['items.product', 'items.seller', 'buyer'])
+        $orders = Order::with(['items.product', 'items.seller.user', 'buyer'])
             ->where('buyer_id', Auth::id())
             ->inBuyerTab($this->filter)
             ->latest()
