@@ -67,6 +67,7 @@ RUN chown -R www-data:www-data /var/www/html \
 # Copy runtime config files
 COPY docker/nginx.conf /etc/nginx/nginx.conf
 COPY docker/supervisord.conf /etc/supervisor/conf.d/supervisord.conf
+COPY docker/php-fpm-logging.conf /usr/local/etc/php-fpm.d/zz-logging.conf
 COPY docker/start.sh /start.sh
 RUN chmod +x /start.sh
 
