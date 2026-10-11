@@ -101,68 +101,65 @@
         @endif
     </div>
 
-    {{-- Featured by Town — the best products of each municipality (TownFeatured) --}}
+    {{-- Featured by Town — one section per town (Carrascal → Lanuza), each a
+         swipeable row of that town's best products (TownFeatured). --}}
     @if(! empty($featuredByTown))
-        @php
-            $towns = array_keys($featuredByTown);
-            $startTown = in_array(auth()->user()->municipality, $towns, true) ? auth()->user()->municipality : $towns[0];
-        @endphp
-        <div x-data="{ town: @js($startTown) }">
+        <div>
             <div class="mb-3">
                 <h2 class="font-bold text-stone-800">{{ __('buyer.featured_by_town') }}</h2>
                 <p class="text-xs text-stone-500 mt-0.5">{{ __('buyer.featured_by_town_sub') }}</p>
             </div>
 
-            <div class="flex gap-2 overflow-x-auto pb-2 mb-3" role="tablist">
-                @foreach($towns as $t)
-                    <button type="button" role="tab" @click="town = @js($t)" :aria-selected="town === @js($t)"
-                            :class="town === @js($t) ? 'bg-orange-600 text-white border-orange-600' : 'bg-white text-stone-600 border-stone-200'"
-                            class="shrink-0 px-3.5 py-1.5 rounded-full border text-xs font-semibold transition-colors">
-                        📍 {{ $t }}
-                    </button>
+            <div class="space-y-5">
+                @foreach($featuredByTown as $t => $rows)
+                    <section aria-label="{{ $t }}">
+                        <div class="flex items-center justify-between gap-3 mb-2">
+                            <h3 class="flex items-center gap-1.5 text-sm font-semibold text-stone-800">
+                                <span class="w-6 h-6 rounded-full bg-orange-100 text-orange-600 flex items-center justify-center text-xs" aria-hidden="true">📍</span>
+                                {{ $t }}
+                            </h3>
+                            <a href="{{ route('catalog', ['municipality' => $t]) }}" class="shrink-0 text-xs font-semibold text-orange-600 hover:underline">
+                                {{ __('buyer.featured_see_all') }}
+                            </a>
+                        </div>
+
+                        {{-- Left-to-right row; snaps card by card on phones --}}
+                        <div class="flex gap-3 overflow-x-auto snap-x snap-mandatory pb-2 -mx-1 px-1">
+                            @foreach($rows as $rank => $row)
+                                @php $product = $row['product']; @endphp
+                                <a href="{{ route('products.show', $product) }}"
+                                   class="snap-start shrink-0 w-36 sm:w-44 relative bg-white rounded-2xl border border-stone-200 overflow-hidden shadow-sm hover:shadow-md hover:border-orange-200 transition-all group">
+                                    <div class="relative overflow-hidden">
+                                        @if($product->thumbnail)
+                                            <img src="{{ storage_url($product->thumbnail) }}" alt="{{ $product->localized_name }}"
+                                                 class="w-full aspect-square object-cover group-hover:scale-105 transition-transform duration-500"
+                                                 loading="lazy" decoding="async">
+                                        @else
+                                            <div class="w-full aspect-square bg-gradient-to-br from-orange-50 to-amber-50 flex items-center justify-center text-4xl">
+                                                {{ $product->category->icon ?? '🛒' }}
+                                            </div>
+                                        @endif
+                                        @if($rank === 0)
+                                            <span class="absolute top-2 left-2 bg-white/90 backdrop-blur-sm text-orange-600 text-[9px] font-bold uppercase tracking-wide px-2 py-0.5 rounded-full shadow-sm">
+                                                🏆 {{ __('buyer.featured_top_badge', ['town' => $t]) }}
+                                            </span>
+                                        @endif
+                                    </div>
+                                    <div class="p-2.5">
+                                        <p class="text-sm font-semibold text-stone-800 truncate">{{ $product->localized_name }}</p>
+                                        <p class="text-[11px] text-stone-400 truncate">{{ $product->seller->business_name ?? $product->seller->user->name }}</p>
+                                        <p class="text-orange-600 font-bold text-sm mt-1">₱{{ number_format($product->price, 2) }}</p>
+                                        <p class="text-[11px] text-stone-500 truncate mt-1">
+                                            @if($row['rating'])<span class="text-amber-500">★</span> {{ number_format($row['rating'], 1) }} · @endif
+                                            {{ $row['sold'] > 0 ? __('buyer.featured_sold', ['count' => $row['sold']]) : __('buyer.featured_new') }}
+                                        </p>
+                                    </div>
+                                </a>
+                            @endforeach
+                        </div>
+                    </section>
                 @endforeach
             </div>
-
-            @foreach($featuredByTown as $t => $rows)
-                <div x-show="town === @js($t)" @if($t !== $startTown) x-cloak @endif role="tabpanel">
-                    <div class="grid grid-cols-2 lg:grid-cols-4 gap-4">
-                        @foreach($rows as $rank => $row)
-                            @php $product = $row['product']; @endphp
-                            <a href="{{ route('products.show', $product) }}"
-                               class="relative bg-white rounded-2xl border border-stone-200 overflow-hidden shadow-sm hover:shadow-xl hover:-translate-y-1 transition-all group">
-                                <div class="relative overflow-hidden">
-                                    @if($product->thumbnail)
-                                        <img src="{{ storage_url($product->thumbnail) }}" alt="{{ $product->localized_name }}"
-                                             class="w-full aspect-square object-cover group-hover:scale-110 transition-transform duration-500"
-                                             loading="lazy" decoding="async">
-                                    @else
-                                        <div class="w-full aspect-square bg-gradient-to-br from-orange-50 to-amber-50 flex items-center justify-center text-4xl">
-                                            {{ $product->category->icon ?? '🛒' }}
-                                        </div>
-                                    @endif
-                                    @if($rank === 0)
-                                        <span class="absolute top-2 left-2 bg-white/90 backdrop-blur-sm text-orange-600 text-[9px] font-bold uppercase tracking-wide px-2 py-0.5 rounded-full shadow-sm">
-                                            🏆 {{ __('buyer.featured_top_badge', ['town' => $t]) }}
-                                        </span>
-                                    @endif
-                                </div>
-                                <div class="p-3">
-                                    <p class="text-sm font-semibold text-stone-800 truncate">{{ $product->localized_name }}</p>
-                                    <p class="text-xs text-stone-400 truncate mt-0.5">{{ $product->seller->business_name ?? $product->seller->user->name }}</p>
-                                    <p class="text-orange-600 font-bold text-sm mt-1.5">₱{{ number_format($product->price, 2) }}</p>
-                                    <p class="text-[11px] text-stone-500 truncate mt-1.5 pt-1.5 border-t border-stone-100">
-                                        @if($row['rating'])<span class="text-amber-500">★</span> {{ number_format($row['rating'], 1) }} · @endif
-                                        {{ $row['sold'] > 0 ? __('buyer.featured_sold', ['count' => $row['sold']]) : __('buyer.featured_new') }}
-                                    </p>
-                                </div>
-                            </a>
-                        @endforeach
-                    </div>
-                    <a href="{{ route('catalog', ['municipality' => $t]) }}" class="inline-block mt-3 text-sm text-orange-600 hover:underline font-medium">
-                        {{ __('buyer.featured_see_town', ['town' => $t]) }}
-                    </a>
-                </div>
-            @endforeach
         </div>
     @endif
 

@@ -56,6 +56,7 @@ return [
     'featured_sold' => ':count nabaligya',
     'featured_new' => 'Bag-o sa merkado',
     'featured_see_town' => 'Tan-awa tanan sa :town →',
+    'featured_see_all' => 'Tan-awa tanan →',
     'recommended_for_you' => 'Girekomenda Para Nimo',
     'recommended_badge' => 'Para Nimo',
     'recommended_subtitle' => 'Base sa imong gitan-aw ug gipalit',

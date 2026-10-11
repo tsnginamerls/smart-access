@@ -56,6 +56,7 @@ return [
     'featured_sold' => ':count sold',
     'featured_new' => 'New in the market',
     'featured_see_town' => 'See all from :town →',
+    'featured_see_all' => 'See all →',
     'recommended_for_you' => 'Recommended for You',
     'recommended_badge' => 'For You',
     'recommended_subtitle' => 'Based on what you view and buy',
