@@ -177,6 +177,8 @@ and is no longer used.
 > on `users` / `products` / `pickup_points` remain in the schema but are unused.
 
 ## Database
+**Indexes:** PostgreSQL doesn't index foreign-key columns by itself, so `2026_10_11_000200_add_performance_indexes` adds the hot ones (products by seller/category/active, order items by order/product/seller, orders by buyer/rider/group, reviews, cart, sellers by user/town …), each only when missing — add new ones there the same way.
+
 All migrations in `database/migrations/` ordered by timestamp prefix. Run order:
 1. `users` (includes barangays, otp_codes, sessions)
 2. `sellers`
