@@ -199,6 +199,26 @@ class RiderDashboard extends Component
         $this->dispatch('toast', message: __('delivery.guidelines_accepted_toast'), type: 'success');
     }
 
+    /**
+     * The rider's phone shares its position while they're online (rider
+     * dashboard, every 2 minutes) so new delivery orders go to the rider
+     * nearest the seller. Outside the service area it's ignored.
+     */
+    public function updateLocation(mixed $lat, mixed $lng): void
+    {
+        $rider = Auth::user();
+        if (! is_numeric($lat) || ! is_numeric($lng)) return;
+        $lat = (float) $lat;
+        $lng = (float) $lng;
+        if ($lat < 8.5 || $lat > 10.5 || $lng < 125.5 || $lng > 126.6) return;
+
+        $rider->forceFill(['latitude' => $lat, 'longitude' => $lng, 'location_updated_at' => now()])->save();
+
+        if ($rider->rider_status === 'available') {
+            app(\App\Services\RiderAssignmentService::class)->assignWaitingOrders();
+        }
+    }
+
     public function setAvailability(string $status): void
     {
         if (! in_array($status, User::RIDER_STATUSES, true)) return;
@@ -213,8 +233,10 @@ class RiderDashboard extends Component
         Auth::user()->update(['rider_status' => $status]);
         $this->dispatch('toast', message: 'Availability set to ' . str_replace('_', ' ', $status) . '.', type: 'success');
 
-        // Coming online picks up any delivery that was waiting for a rider.
+        // Coming online picks up any delivery that was waiting for a rider,
+        // and starts sharing the phone's position (rider-dashboard view).
         if ($status === 'available') {
+            $this->dispatch('rider-online');
             app(\App\Services\RiderAssignmentService::class)->assignWaitingOrders();
         }
     }

@@ -3,6 +3,7 @@
 namespace App\Services;
 
 use App\Models\Order;
+use App\Models\Seller;
 use App\Models\User;
 
 /**
@@ -13,19 +14,25 @@ use App\Models\User;
  */
 class RiderAssignmentService
 {
+    /** A rider's own GPS fix counts as "where they are" for this long. */
+    public const FRESH_LOCATION_MINUTES = 30;
+
+    /** Each delivery a rider is already carrying counts like this many extra km. */
+    public const BUSY_PENALTY_KM = 3.0;
+
     /**
-     * Picks the best available rider for a seller's next delivery order — no
-     * GPS/real distance involved, just the same municipality field every
-     * seller and rider already has. Prefers riders in the seller's own
-     * municipality; if none are available there (or the seller hasn't set
-     * one), widens to any available rider system-wide. Among whichever pool
-     * applies, the rider currently juggling the fewest other in-progress
-     * deliveries wins, so the system doesn't keep stacking work on one rider
-     * while others sit idle; ties break on user id for a stable, predictable
-     * result. Returns null only when there is truly no available rider
-     * anywhere — that's the one case a seller still has to assign manually.
+     * Picks the available rider closest to the seller, so the pick-up is
+     * quick. Distance is measured from the seller's map pin (else their town
+     * centre) to the rider's last location shared from the rider dashboard
+     * (if from the last 30 minutes, else the centre of the rider's home
+     * town). Each in-progress delivery adds BUSY_PENALTY_KM, so an idle
+     * rider a little farther away beats one already carrying several orders.
+     * Ties break on user id for a stable result. Riders with no known
+     * position at all only win when nobody else is available. Null only when
+     * no rider is available anywhere — the order then waits and
+     * assignWaitingOrders() picks one up as soon as someone comes online.
      */
-    public function findBestAvailableRider(?string $sellerMunicipality): ?User
+    public function findBestAvailableRider(?string $sellerMunicipality, ?Seller $seller = null): ?User
     {
         $available = User::where('is_rider', true)->where('rider_status', 'available')->get();
 
@@ -33,25 +40,56 @@ class RiderAssignmentService
             return null;
         }
 
-        $candidates = $sellerMunicipality
-            ? $available->where('municipality', $sellerMunicipality)
-            : collect();
-
-        if ($candidates->isEmpty()) {
-            $candidates = $available;
-        }
-
-        // One grouped query for the whole candidate pool instead of a
-        // separate count() per rider (was N queries for N candidates).
-        $activeCounts = Order::whereIn('rider_id', $candidates->pluck('id'))
-            ->whereNotIn('delivery_status', ['delivered'])
+        // One grouped query for the whole pool instead of a count() per rider.
+        $activeCounts = Order::whereIn('rider_id', $available->pluck('id'))
+            ->whereNotIn('delivery_status', ['delivered', 'failed'])
             ->selectRaw('rider_id, COUNT(*) as c')
             ->groupBy('rider_id')
             ->pluck('c', 'rider_id');
 
-        return $candidates
-            ->sortBy(fn (User $rider) => ($activeCounts[$rider->id] ?? 0) * 1_000_000 + $rider->id)
+        $origin = $this->sellerPoint($seller, $sellerMunicipality ?? $seller?->municipality);
+
+        return $available
+            ->sortBy(function (User $rider) use ($origin, $activeCounts) {
+                $busy = (int) ($activeCounts[$rider->id] ?? 0) * self::BUSY_PENALTY_KM;
+                $point = $this->riderPoint($rider);
+                $km = ($origin && $point) ? $this->km($origin, $point) : 10_000; // unknown position: last resort
+
+                return [round($km + $busy, 3), $rider->id];
+            })
             ->first();
+    }
+
+    /** @return array{0: float, 1: float}|null */
+    private function sellerPoint(?Seller $seller, ?string $municipality): ?array
+    {
+        if ($seller && is_numeric($seller->latitude) && is_numeric($seller->longitude)) {
+            return [(float) $seller->latitude, (float) $seller->longitude];
+        }
+
+        return $municipality ? config("locations.centers.{$municipality}") : null;
+    }
+
+    /** @return array{0: float, 1: float}|null */
+    private function riderPoint(User $rider): ?array
+    {
+        if (is_numeric($rider->latitude) && is_numeric($rider->longitude)
+            && $rider->location_updated_at
+            && $rider->location_updated_at->gt(now()->subMinutes(self::FRESH_LOCATION_MINUTES))) {
+            return [(float) $rider->latitude, (float) $rider->longitude];
+        }
+
+        return $rider->municipality ? config("locations.centers.{$rider->municipality}") : null;
+    }
+
+    /** Great-circle distance in km (haversine). */
+    private function km(array $a, array $b): float
+    {
+        [$lat1, $lng1] = array_map('deg2rad', $a);
+        [$lat2, $lng2] = array_map('deg2rad', $b);
+        $h = sin(($lat2 - $lat1) / 2) ** 2 + cos($lat1) * cos($lat2) * sin(($lng2 - $lng1) / 2) ** 2;
+
+        return 6371 * 2 * asin(min(1, sqrt($h)));
     }
 
     /**
@@ -60,7 +98,7 @@ class RiderAssignmentService
      * soon as a rider is available — called when a rider switches to
      * "available" (RiderDashboard) and every minute by the scheduler
      * (`deliveries:assign-riders`). Oldest waiting order first; each one
-     * goes to findBestAvailableRider() for its seller's town.
+     * goes to findBestAvailableRider(), nearest to its seller.
      *
      * Each order is claimed with a conditional update (rider_id still
      * null), so two overlapping runs can never give one order two riders.
@@ -79,7 +117,8 @@ class RiderAssignmentService
         $assigned = 0;
 
         foreach ($waiting as $order) {
-            $rider = $this->findBestAvailableRider($order->items->first()?->seller?->municipality);
+            $seller = $order->items->first()?->seller;
+            $rider = $this->findBestAvailableRider($seller?->municipality, $seller);
 
             if (! $rider) {
                 break; // nobody available anywhere — the rest keep waiting

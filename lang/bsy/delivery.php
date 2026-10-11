@@ -78,7 +78,7 @@ return [
     'assign_rider_label' => 'Pag-asayn og rider',
     'assign_rider_button' => 'I-asayn',
     'no_riders_available' => 'Wala pay rider nga account — pangayo og admin nga mo-enable ug usa.',
-    'awaiting_rider' => 'Naghulat og rider nga i-asayn',
+    'awaiting_rider' => 'Nangita og rider duol sa seller — awtomatikong i-assign',
 
     // Buyer: pickup code shown on their own order page (also sent by SMS)
     'pickup_code_label' => 'Imong Code sa Pagkuha',
@@ -138,4 +138,5 @@ return [
     'guideline_traffic' => 'Sunda ang mga balaod sa trapiko — ayaw pagpakusog ug ayaw gamita ang cellphone samtang nagdrive.',
     'guideline_no_smoking' => 'Bawal ang pagpanigarilyo ug pag-inom og alak samtang naa sa duty.',
     'guideline_exact_cash' => 'Kolektaha ang eksaktong kantidad sa cash nga order, hatagi og saktong sukli, ug ayaw gayud pangayo og sobra.',
+    'location_sharing' => 'Gipaambit ang imong lokasyon aron ang mga order duol nimo moabot una kanimo.',
 ];

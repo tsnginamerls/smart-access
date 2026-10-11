@@ -92,6 +92,7 @@ class User extends Authenticatable
             'id_verified_at' => 'datetime',
             'is_rider' => 'boolean',
             'rider_guidelines_accepted_at' => 'datetime',
+            'location_updated_at' => 'datetime',
         ];
     }
 

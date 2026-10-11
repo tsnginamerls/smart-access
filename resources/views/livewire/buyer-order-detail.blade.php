@@ -1,29 +1,7 @@
 <div @if(!in_array($order->status, ['completed','cancelled'])) wire:poll.15s.visible="refresh" @endif
-     x-data="{
-    cancelling: false,
-    confirmCancel: false,
-    async doCancel() {
-        this.cancelling = true;
-        const token = localStorage.getItem('token') || '';
-        const res = await fetch('/api/orders/{{ $order->id }}/cancel', {
-            method: 'POST',
-            headers: {
-                'Accept': 'application/json',
-                'Authorization': 'Bearer ' + token,
-                'X-XSRF-TOKEN': decodeURIComponent(document.cookie.match(/XSRF-TOKEN=([^;]+)/)?.[1] ?? ''),
-            }
-        });
-        this.cancelling = false;
-        this.confirmCancel = false;
-        if (res.ok) {
-            window.dispatchEvent(new CustomEvent('toast', { detail: { message: {{ json_encode(__('buyer.order_cancelled_success')) }}, type: 'success' }}));
-            setTimeout(() => window.location.reload(), 1200);
-        } else {
-            const data = await res.json();
-            window.dispatchEvent(new CustomEvent('toast', { detail: { message: data.message || {{ json_encode(__('buyer.order_cancel_failed')) }}, type: 'error' }}));
-        }
-    }
-}">
+     x-data="{ cancelling: false, confirmCancel: false,
+               async doCancel() { this.cancelling = true; await $wire.cancelOrder(); this.cancelling = false; this.confirmCancel = false; } }">
+    <x-order-progress :order="$order" />
     <x-order-eta-banner :order="$order" :eta="$eta" />
 
     <div class="bg-white rounded-2xl border border-stone-200 p-6 mb-4">
