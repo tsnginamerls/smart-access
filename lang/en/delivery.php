@@ -78,7 +78,7 @@ return [
     'assign_rider_label' => 'Assign a rider',
     'assign_rider_button' => 'Assign',
     'no_riders_available' => 'No rider accounts yet — ask an admin to enable one.',
-    'awaiting_rider' => 'Awaiting rider assignment',
+    'awaiting_rider' => 'Finding a rider near the seller — assigned automatically',
 
     // Buyer: pickup code shown on their own order page (also sent by SMS)
     'pickup_code_label' => 'Your Pickup Code',
@@ -138,4 +138,5 @@ return [
     'guideline_traffic' => 'Follow traffic rules — no speeding and no phone use while driving.',
     'guideline_no_smoking' => 'No smoking or alcohol while on duty.',
     'guideline_exact_cash' => 'Collect the exact amount on cash orders, give correct change, and never ask for extra.',
+    'location_sharing' => 'Sharing your location so orders near you come to you first.',
 ];

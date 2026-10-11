@@ -103,7 +103,7 @@ return [
     'notes_label' => 'Notes:',
     'order_progress_heading' => 'Order Progress',
     'order_cancelled_label' => 'Order Cancelled',
-    'progress_placed' => 'Placed',
+    'progress_placed' => 'Order placed',
     'progress_confirmed' => 'Confirmed',
     'progress_ready' => 'Ready',
     'progress_completed' => 'Completed',
@@ -239,4 +239,10 @@ return [
     'settings_password_via_reset' => 'To change your password, log out and tap "Forgot password?" on the log-in page — we\'ll send a code to your phone or email.',
 
     'checkout_failed' => "Sorry, we couldn't place your order. Nothing was charged and your cart is unchanged — please try again.",
+    'progress_title' => 'Order progress',
+    'progress_on_the_way' => 'On the way',
+    'progress_delivered' => 'Delivered',
+    'progress_ready_pickup' => 'Ready for pick-up',
+    'progress_picked_up' => 'Picked up',
+    'progress_cancelled' => 'This order was cancelled.',
 ];

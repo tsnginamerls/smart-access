@@ -57,7 +57,7 @@ class SellerOrderController extends Controller
             // instead, falling back to "assign manually" only when no rider
             // is available anywhere right now.
             if ($order->isDelivery()) {
-                $bestRider = $this->riders->findBestAvailableRider($request->user()->seller->municipality);
+                $bestRider = $this->riders->findBestAvailableRider($request->user()->seller->municipality, $request->user()->seller);
                 if ($bestRider) {
                     $this->riders->assignRider($order, $bestRider, true);
                 }

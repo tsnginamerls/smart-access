@@ -6,6 +6,7 @@ use App\Models\Order;
 use App\Models\OrderDispute;
 use App\Services\AuditService;
 use Illuminate\Support\Facades\Auth;
+use Illuminate\Support\Facades\DB;
 use Livewire\Component;
 
 class BuyerOrderDetail extends Component
@@ -24,6 +25,36 @@ class BuyerOrderDetail extends Component
     public function refresh(): void
     {
         $this->order = $this->order->fresh(['items.product.seller.user', 'items.seller.user', 'buyer', 'dispute', 'rider']);
+    }
+
+    /**
+     * The buyer cancels a pending/confirmed order: stock goes back (to the
+     * variant when it was one). Runs here, in the web session — the page used
+     * to call the token-only mobile API, so cancelling always failed.
+     */
+    public function cancelOrder(): void
+    {
+        $order = Order::with('items.product', 'items.variant')->find($this->order->id);
+
+        if (! $order || $order->buyer_id !== Auth::id() || ! in_array($order->status, ['pending', 'confirmed'], true)) {
+            $this->dispatch('toast', message: __('buyer.order_cancel_failed'), type: 'error');
+            return;
+        }
+
+        DB::transaction(function () use ($order) {
+            // Re-check inside the transaction so a double tap can't restock twice.
+            $updated = Order::whereKey($order->id)->whereIn('status', ['pending', 'confirmed'])->update(['status' => 'cancelled']);
+            if ($updated === 0) {
+                return;
+            }
+            foreach ($order->items as $item) {
+                $item->variant_id ? $item->variant?->increment('stock', $item->qty) : $item->product?->increment('stock', $item->qty);
+            }
+        });
+
+        AuditService::log('order.cancelled_by_buyer', "Buyer cancelled order {$order->order_number}.", $order);
+        $this->refresh();
+        $this->dispatch('toast', message: __('buyer.order_cancelled_success'), type: 'success');
     }
 
     public function canFileDispute(): bool

@@ -103,7 +103,7 @@ return [
     'notes_label' => 'Mga Nota:',
     'order_progress_heading' => 'Progreso sa Order',
     'order_cancelled_label' => 'Gikanselar ang Order',
-    'progress_placed' => 'Gihimo',
+    'progress_placed' => 'Na-order na',
     'progress_confirmed' => 'Nakumpirma',
     'progress_ready' => 'Andam Na',
     'progress_completed' => 'Nahuman',
@@ -239,4 +239,10 @@ return [
     'settings_password_via_reset' => 'Aron usbon ang imong password, mag-log out ug pinduta ang "Nalimtan ang password?" sa log-in nga panid — padad-an ka namo og code sa imong phone o email.',
 
     'checkout_failed' => 'Pasayloa, wala nato mabutang ang imong order. Walay nabayran ug wala nausab ang imong cart — palihug sulayi pag-usab.',
+    'progress_title' => 'Kahimtang sa order',
+    'progress_on_the_way' => 'Padulong na',
+    'progress_delivered' => 'Nadawat na',
+    'progress_ready_pickup' => 'Andam na kuhaon',
+    'progress_picked_up' => 'Nakuha na',
+    'progress_cancelled' => 'Gikanselar kini nga order.',
 ];

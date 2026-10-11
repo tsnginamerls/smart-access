@@ -1,4 +1,18 @@
-<div x-data>
+{{-- While online, the phone shares its position every 2 minutes so new
+     deliveries go to the rider nearest the seller (RiderAssignmentService). --}}
+<div x-data="{
+        share() {
+            if (this.$el.dataset.online !== '1' || ! navigator.geolocation) return;
+            navigator.geolocation.getCurrentPosition(
+                p => $wire.updateLocation(p.coords.latitude, p.coords.longitude),
+                () => {},
+                { enableHighAccuracy: false, timeout: 10000, maximumAge: 60000 }
+            );
+        }
+     }"
+     x-init="share(); setInterval(() => share(), 120000)"
+     @rider-online.window="$nextTick(() => share())"
+     data-online="{{ $rider->rider_status === 'available' ? '1' : '0' }}">
     {{-- Rider identity + home town --}}
     <div class="bg-gradient-to-br from-stone-800 to-stone-900 text-white rounded-2xl p-4 sm:p-5 mb-5">
         <div class="flex flex-wrap items-center justify-between gap-3">
@@ -104,7 +118,12 @@
 
     {{-- Availability toggle --}}
     <div class="bg-white rounded-2xl border border-stone-200 p-4 mb-5 flex flex-wrap items-center justify-between gap-3">
-        <span class="text-sm font-semibold text-stone-700">{{ __('delivery.availability_label') }}</span>
+        <div class="min-w-0">
+            <span class="text-sm font-semibold text-stone-700">{{ __('delivery.availability_label') }}</span>
+            @if($rider->rider_status === 'available')
+                <p class="text-[11px] text-emerald-700 mt-0.5">📍 {{ __('delivery.location_sharing') }}</p>
+            @endif
+        </div>
         <div class="flex items-center gap-1.5">
             @foreach(\App\Models\User::RIDER_STATUSES as $status)
                 <button wire:click="setAvailability('{{ $status }}')"

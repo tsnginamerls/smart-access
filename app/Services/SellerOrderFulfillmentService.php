@@ -69,7 +69,7 @@ class SellerOrderFulfillmentService
         // Delivery-simulation orders skip the pickup OTP entirely — the
         // system auto-assigns the best available rider instead.
         if ($order->status === 'ready' && $order->isDelivery()) {
-            $bestRider = app(RiderAssignmentService::class)->findBestAvailableRider($seller->municipality);
+            $bestRider = app(RiderAssignmentService::class)->findBestAvailableRider($seller->municipality, $seller);
 
             if ($bestRider) {
                 app(RiderAssignmentService::class)->assignRider($order, $bestRider, true);
