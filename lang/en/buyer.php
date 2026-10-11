@@ -95,6 +95,12 @@ return [
     'cancelling' => 'Cancelling…',
     'order_cancelled_success' => 'Order cancelled successfully.',
     'order_cancel_failed' => 'Cannot cancel this order.',
+    'progress_title' => 'Order progress',
+    'progress_on_the_way' => 'On the way',
+    'progress_delivered' => 'Delivered',
+    'progress_ready_pickup' => 'Ready for pick-up',
+    'progress_picked_up' => 'Picked up',
+    'progress_cancelled' => 'This order was cancelled.',
     'payment_label' => 'Payment',
     'pickup_point_label' => 'Pick-up Point',
     'scheduled_pickup_label' => 'Scheduled Pickup',
@@ -239,10 +245,4 @@ return [
     'settings_password_via_reset' => 'To change your password, log out and tap "Forgot password?" on the log-in page — we\'ll send a code to your phone or email.',
 
     'checkout_failed' => "Sorry, we couldn't place your order. Nothing was charged and your cart is unchanged — please try again.",
-    'progress_title' => 'Order progress',
-    'progress_on_the_way' => 'On the way',
-    'progress_delivered' => 'Delivered',
-    'progress_ready_pickup' => 'Ready for pick-up',
-    'progress_picked_up' => 'Picked up',
-    'progress_cancelled' => 'This order was cancelled.',
 ];

@@ -95,6 +95,12 @@ return [
     'cancelling' => 'Gikanselar…',
     'order_cancelled_success' => 'Malampuson nga gikanselar ang order.',
     'order_cancel_failed' => 'Dili makanselar kini nga order.',
+    'progress_title' => 'Kahimtang sa order',
+    'progress_on_the_way' => 'Padulong na',
+    'progress_delivered' => 'Nadawat na',
+    'progress_ready_pickup' => 'Andam na kuhaon',
+    'progress_picked_up' => 'Nakuha na',
+    'progress_cancelled' => 'Gikanselar kini nga order.',
     'payment_label' => 'Bayad',
     'pickup_point_label' => 'Pick-up Point',
     'scheduled_pickup_label' => 'Naka-schedule nga Pickup',
@@ -239,10 +245,4 @@ return [
     'settings_password_via_reset' => 'Aron usbon ang imong password, mag-log out ug pinduta ang "Nalimtan ang password?" sa log-in nga panid — padad-an ka namo og code sa imong phone o email.',
 
     'checkout_failed' => 'Pasayloa, wala nato mabutang ang imong order. Walay nabayran ug wala nausab ang imong cart — palihug sulayi pag-usab.',
-    'progress_title' => 'Kahimtang sa order',
-    'progress_on_the_way' => 'Padulong na',
-    'progress_delivered' => 'Nadawat na',
-    'progress_ready_pickup' => 'Andam na kuhaon',
-    'progress_picked_up' => 'Nakuha na',
-    'progress_cancelled' => 'Gikanselar kini nga order.',
 ];
