@@ -9,8 +9,8 @@ use Illuminate\Support\Facades\Mail;
 /**
  * Thin, safe wrapper around Mail::to()->queue() for the account-approval
  * notification emails: skips silently when there's no address on file
- * (seller registration doesn't even collect one — phone is the primary
- * identifier in this app), and never lets a mail failure break the
+ * (older accounts — email is required at sign-up now), and never lets a
+ * mail failure break the
  * registration/approval/rejection action it's attached to — same
  * best-effort resilience posture as SmsService's sends.
  */

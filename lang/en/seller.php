@@ -275,7 +275,7 @@ return [
     'pending_step2_sub' => 'Admin will verify your business information',
     'pending_step3_title' => 'Access seller dashboard',
     'pending_step3_sub' => 'Available once approved',
-    'pending_footer_note' => "You will receive access to your dashboard once the admin approves your account.<br>This usually takes 1–2 business days. We'll notify you by SMS, and by email if you provided one.",
+    'pending_footer_note' => "You will receive access to your dashboard once the admin approves your account.<br>This usually takes 1–2 business days. We'll notify you by email and SMS.",
 
     // ── Rejected-application state (same page, shown instead of the above
     // once lgu_verified=false AND a rejection_reason is on file) ──

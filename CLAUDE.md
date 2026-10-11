@@ -162,8 +162,9 @@ at it while `schedule:work` is running, or jobs can run twice in a minute.
 Locally, use `php artisan schedule:work`.
 
 ## Deployment
-Production runs the repo's `Dockerfile` (PHP-FPM + nginx + scheduler under
-supervisord; `docker/start.sh` runs migrations on every boot, never seeds, and
+Production runs the repo's `Dockerfile` (PHP-FPM + nginx + scheduler + a
+`queue:work` worker under supervisord — the worker sends the queued account
+emails from `MailNotifier`, which otherwise sat in the `jobs` table forever; `docker/start.sh` runs migrations on every boot, never seeds, and
 makes nginx listen on `$PORT`, default 10000). **Railway** (Hobby, Singapore)
 is the target host: `railway.json` sets the Dockerfile builder and the `/health`
 check; the full setup (variables, volume, seeding, demo-password warning) is
