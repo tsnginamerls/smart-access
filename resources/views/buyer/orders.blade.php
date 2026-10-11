@@ -1,22 +1,16 @@
 <x-layouts.app :title="__('buyer.my_orders_heading')">
-    <div class="max-w-4xl mx-auto px-4 py-8">
-        <div class="mb-8 flex items-start justify-between gap-4">
-            <div>
-                <h1 class="text-2xl font-bold text-stone-800">{{ __('buyer.my_orders_heading') }}</h1>
-                <p class="text-stone-500 text-sm mt-1">{{ __('buyer.my_orders_subtitle') }}</p>
+    <div class="max-w-4xl mx-auto px-4 py-5 sm:py-8">
+        {{-- One clean row: title + a compact Shop button (settings live under My Profile) --}}
+        <div class="mb-5 flex items-center justify-between gap-3">
+            <div class="min-w-0">
+                <h1 class="text-xl sm:text-2xl font-bold text-stone-800 truncate">{{ __('buyer.my_orders_heading') }}</h1>
+                <p class="text-stone-500 text-xs sm:text-sm mt-0.5">{{ __('buyer.my_orders_subtitle') }}</p>
             </div>
-            <div class="flex items-center gap-2 shrink-0">
-                <a href="{{ route('buyer.settings') }}"
-                   title="{{ __('buyer.settings_page_title') }}"
-                   class="w-11 h-11 flex items-center justify-center rounded-xl border border-stone-200 text-stone-500 hover:text-orange-600 hover:border-orange-300 hover:bg-orange-50 transition-colors">
-                    <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M10.325 4.317c.426-1.756 2.924-1.756 3.35 0a1.724 1.724 0 002.573 1.066c1.543-.94 3.31.826 2.37 2.37a1.724 1.724 0 001.065 2.572c1.756.426 1.756 2.924 0 3.35a1.724 1.724 0 00-1.066 2.573c.94 1.543-.826 3.31-2.37 2.37a1.724 1.724 0 00-2.572 1.065c-.426 1.756-2.924 1.756-3.35 0a1.724 1.724 0 00-2.573-1.066c-1.543.94-3.31-.826-2.37-2.37a1.724 1.724 0 00-1.065-2.572c-1.756-.426-1.756-2.924 0-3.35a1.724 1.724 0 001.066-2.573c-.94-1.543.826-3.31 2.37-2.37.996.608 2.296.07 2.572-1.065z"/><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z"/></svg>
-                </a>
-                <a href="{{ route('catalog') }}"
-                   class="bg-orange-600 text-white rounded-xl px-5 py-2.5 font-semibold text-sm hover:bg-orange-700 active:scale-95 transition-all inline-flex items-center gap-2">
-                    <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M16 11V7a4 4 0 00-8 0v4M5 9h14l1 12H4L5 9z"/></svg>
-                    {{ __('buyer.shop_now') }}
-                </a>
-            </div>
+            <a href="{{ route('catalog') }}"
+               class="shrink-0 inline-flex items-center gap-1.5 bg-orange-600 text-white rounded-xl px-3.5 py-2 text-sm font-semibold hover:bg-orange-700 active:scale-95 transition-all">
+                <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M16 11V7a4 4 0 00-8 0v4M5 9h14l1 12H4L5 9z"/></svg>
+                {{ __('buyer.shop_now') }}
+            </a>
         </div>
         <livewire:buyer-orders />
     </div>
