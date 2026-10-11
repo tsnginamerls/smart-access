@@ -275,7 +275,7 @@ return [
     'pending_step2_sub' => 'I-verify sa admin ang imong impormasyon sa negosyo',
     'pending_step3_title' => 'Access sa Seller Dashboard',
     'pending_step3_sub' => 'Makuha ra kung naaprobahan na',
-    'pending_footer_note' => 'Makuha nimo ang access sa imong dashboard human aprobahan sa admin ang imong akawnt.<br>Kasagaran mokabat kini og 1–2 ka adlaw sa negosyo. Pahibawoon ka namo pinaagi sa SMS, ug email kung naghatag ka og usa.',
+    'pending_footer_note' => 'Makuha nimo ang access sa imong dashboard human aprobahan sa admin ang imong akawnt.<br>Kasagaran mokabat kini og 1–2 ka adlaw sa negosyo. Pahibaw-on ka namo pinaagi sa email ug SMS.',
 
     // ── Rejected-application state ──
     'rejected_page_title' => 'Wala Naaprobahan ang Aplikasyon',
