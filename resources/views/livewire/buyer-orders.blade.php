@@ -83,76 +83,59 @@
                         </p>
                     </div>
                 @else
+                    @php
+                        $first = $order->items->first();
+                        $stall = $first?->seller?->business_name ?: $first?->seller?->user?->name;
+                        $more = $order->items->count() - 1;
+                        $units = (int) $order->items->sum('qty');
+                        $statusText = match ($order->status) {
+                            'completed' => 'text-green-700',
+                            'cancelled' => 'text-red-600',
+                            'ready'     => 'text-blue-700',
+                            'confirmed' => 'text-purple-700',
+                            default     => 'text-amber-700',
+                        };
+                        $eta = in_array($order->status, ['pending', 'confirmed', 'ready'], true) ? $order->estimatedArrival() : null;
+                    @endphp
+                    {{-- Shopee/Lazada-style card: stall + status, the product itself, then ETA + total --}}
                     <a href="{{ route('buyer.order-detail', $order) }}"
                        class="group block bg-white rounded-2xl border border-stone-200 hover:border-orange-200 hover:shadow-md transition-all overflow-hidden">
+                        <div class="flex items-center justify-between gap-3 px-4 py-3 border-b border-stone-100">
+                            <p class="flex items-center gap-1.5 min-w-0 text-sm font-semibold text-stone-800">
+                                <svg class="w-4 h-4 text-orange-500 shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M3 9l1-5h16l1 5M3 9h18M3 9v11h18V9M9 20v-6h6v6"/></svg>
+                                <span class="truncate">{{ $stall ?? __('buyer.my_orders_heading') }}</span>
+                            </p>
+                            <span class="shrink-0 text-xs font-bold uppercase tracking-wide {{ $statusText }}">{{ __('buyer.status_' . $order->status) }}</span>
+                        </div>
 
-                        {{-- Status accent bar --}}
-                        <div class="h-1 w-full {{ match($order->status) {
-                            'completed' => 'bg-green-400',
-                            'cancelled' => 'bg-red-400',
-                            'ready'     => 'bg-blue-400',
-                            'confirmed' => 'bg-purple-400',
-                            default     => 'bg-amber-400',
-                        } }}"></div>
-
-                        <div class="p-5">
-                            {{-- Top row: icon + order number + status badge --}}
-                            <div class="flex items-start justify-between gap-3 mb-4">
-                                <div class="flex items-center gap-3 min-w-0">
-                                    <div class="w-10 h-10 rounded-xl flex items-center justify-center shrink-0
-                                        {{ match($order->status) {
-                                            'completed' => 'bg-green-100',
-                                            'cancelled' => 'bg-red-100',
-                                            'ready'     => 'bg-blue-100',
-                                            'confirmed' => 'bg-purple-100',
-                                            default     => 'bg-amber-100',
-                                        } }}">
-                                        @if($order->status === 'completed')
-                                            <svg class="w-5 h-5 text-green-600" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 13l4 4L19 7"/></svg>
-                                        @elseif($order->status === 'cancelled')
-                                            <svg class="w-5 h-5 text-red-500" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"/></svg>
-                                        @elseif($order->status === 'ready')
-                                            <svg class="w-5 h-5 text-blue-600" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 8h14M5 8a2 2 0 110-4h14a2 2 0 110 4M5 8v10a2 2 0 002 2h10a2 2 0 002-2V8m-9 4h4"/></svg>
-                                        @elseif($order->status === 'confirmed')
-                                            <svg class="w-5 h-5 text-purple-600" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z"/></svg>
-                                        @else
-                                            <svg class="w-5 h-5 text-amber-600" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z"/></svg>
-                                        @endif
-                                    </div>
-                                    <div class="min-w-0">
-                                        <p class="font-bold text-stone-800 text-sm font-mono tracking-tight truncate">{{ $order->order_number }}</p>
-                                        <p class="text-xs text-stone-400 mt-0.5">{{ $order->created_at->format('M d, Y · g:i A') }}</p>
-                                        @php $eta = in_array($order->status, ['pending', 'confirmed', 'ready'], true) ? $order->estimatedArrival() : null; @endphp
-                                        @if($eta)
-                                            <p class="text-xs font-medium text-orange-700 mt-1">
-                                                {{ $eta['kind'] === 'delivery' ? '🚚' : '📦' }} {{ __($eta['kind'] === 'delivery' ? 'buyer.eta_short_delivery' : 'buyer.eta_short_pickup', ['range' => \App\Support\OrderEta::formatRange($eta['from'], $eta['to'])]) }}
-                                            </p>
-                                        @endif
-                                    </div>
-                                </div>
-                                <span class="shrink-0 px-3 py-1 rounded-full text-xs font-semibold
-                                    {{ match($order->status) {
-                                        'completed' => 'bg-green-100 text-green-700',
-                                        'cancelled' => 'bg-red-100 text-red-600',
-                                        'ready'     => 'bg-blue-100 text-blue-700',
-                                        'confirmed' => 'bg-purple-100 text-purple-700',
-                                        default     => 'bg-amber-100 text-amber-700',
-                                    } }}">
-                                    {{ __('buyer.status_' . $order->status) }}
-                                </span>
+                        <div class="flex items-center gap-3 px-4 py-3">
+                            <div class="w-16 h-16 rounded-xl bg-orange-50 overflow-hidden shrink-0 flex items-center justify-center text-2xl">
+                                @if($first?->product?->thumbnail)
+                                    <img src="{{ storage_url($first->product->thumbnail) }}" alt="" class="w-full h-full object-cover" loading="lazy" decoding="async">
+                                @else
+                                    <span aria-hidden="true">🛍️</span>
+                                @endif
                             </div>
-
-                            {{-- Bottom row: items count + total + arrow --}}
-                            <div class="flex items-center justify-between pt-3 border-t border-stone-100">
-                                <span class="text-sm text-stone-500 flex items-center gap-1.5">
-                                    <svg class="w-3.5 h-3.5 text-stone-400" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M16 11V7a4 4 0 00-8 0v4M5 9h14l1 12H4L5 9z"/></svg>
-                                    {{ $order->items->count() }} {{ Str::plural('item', $order->items->count()) }}
-                                </span>
-                                <div class="flex items-center gap-2">
-                                    <span class="font-bold text-orange-600 text-base">₱{{ number_format($order->total, 2) }}</span>
-                                    <svg class="w-4 h-4 text-stone-300 group-hover:text-orange-400 group-hover:translate-x-0.5 transition-all" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5l7 7-7 7"/></svg>
-                                </div>
+                            <div class="min-w-0 flex-1">
+                                <p class="text-sm font-medium text-stone-800 truncate">{{ $first?->product?->localized_name ?? __('buyer.my_orders_heading') }}</p>
+                                <p class="text-xs text-stone-500 mt-0.5">
+                                    × {{ $first?->qty ?? 0 }}@if($more > 0) <span class="text-stone-400">· {{ trans_choice('buyer.order_more_items', $more, ['count' => $more]) }}</span>@endif
+                                </p>
+                                <p class="text-[11px] text-stone-400 mt-1 font-mono truncate">{{ $order->order_number }} · {{ $order->created_at->format('M d, Y') }}</p>
                             </div>
+                            <svg class="w-4 h-4 text-stone-300 group-hover:text-orange-400 shrink-0 transition-colors" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5l7 7-7 7"/></svg>
+                        </div>
+
+                        <div class="flex items-center justify-between gap-3 px-4 py-3 bg-stone-50/60 border-t border-stone-100">
+                            <p class="text-xs text-orange-700 font-medium truncate min-w-0">
+                                @if($eta)
+                                    {{ $eta['kind'] === 'delivery' ? '🚚' : '📦' }} {{ __($eta['kind'] === 'delivery' ? 'buyer.eta_short_delivery' : 'buyer.eta_short_pickup', ['range' => \App\Support\OrderEta::formatRange($eta['from'], $eta['to'])]) }}
+                                @endif
+                            </p>
+                            <p class="shrink-0 text-sm text-stone-600">
+                                {{ trans_choice('buyer.order_total_units', $units, ['count' => $units]) }}
+                                <span class="font-bold text-orange-600 text-base ml-1">₱{{ number_format($order->total, 2) }}</span>
+                            </p>
                         </div>
                     </a>
                 @endif

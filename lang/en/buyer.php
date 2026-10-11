@@ -67,7 +67,7 @@ return [
 
     // ── Orders list ──
     'my_orders_heading' => 'My Orders',
-    'my_orders_subtitle' => 'Track and manage your purchase history.',
+    'my_orders_subtitle' => "Track everything you bought and where it is now.",
     'shop_now' => 'Shop Now',
     'filter_all' => 'All',
     'filter_pending' => 'Pending',
@@ -239,4 +239,8 @@ return [
     'settings_password_via_reset' => 'To change your password, log out and tap "Forgot password?" on the log-in page — we\'ll send a code to your phone or email.',
 
     'checkout_failed' => "Sorry, we couldn't place your order. Nothing was charged and your cart is unchanged — please try again.",
+    'payment_status_unpaid' => "Not paid yet",
+    'payment_status_refunded' => "Refunded",
+    'order_more_items' => '{1} +1 more item|[2,*] +:count more items',
+    'order_total_units' => '{1} Total (1 item):|[2,*] Total (:count items):',
 ];

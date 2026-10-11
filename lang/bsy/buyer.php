@@ -67,7 +67,7 @@ return [
 
     // ── Orders list ──
     'my_orders_heading' => 'Akong mga Order',
-    'my_orders_subtitle' => 'Susiha ug dumalahi ang imong history sa pagpamalit.',
+    'my_orders_subtitle' => "Tan-awa ang tanan nimong gipalit ug asa na kini.",
     'shop_now' => 'Pamalit Na',
     'filter_all' => 'Tanan',
     'filter_pending' => 'Naghulat',
@@ -239,4 +239,8 @@ return [
     'settings_password_via_reset' => 'Aron usbon ang imong password, mag-log out ug pinduta ang "Nalimtan ang password?" sa log-in nga panid — padad-an ka namo og code sa imong phone o email.',
 
     'checkout_failed' => 'Pasayloa, wala nato mabutang ang imong order. Walay nabayran ug wala nausab ang imong cart — palihug sulayi pag-usab.',
+    'payment_status_unpaid' => "Wala pa mabayri",
+    'payment_status_refunded' => "Gi-refund",
+    'order_more_items' => '{1} +1 pa ka butang|[2,*] +:count pa ka butang',
+    'order_total_units' => '{1} Total (1 ka butang):|[2,*] Total (:count ka butang):',
 ];

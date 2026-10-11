@@ -97,28 +97,20 @@ class Product extends Model
         return round($this->reviews()->avg('rating') ?? 0, 1);
     }
 
-    /** Name in the visitor's language (Bisaya / Filipino / English), English when that translation is blank. */
+    /**
+     * The product's main name: its local (Bisaya) name, whatever language the
+     * site is in — Smart Market is for the people of Carcanmadcarlan, and that
+     * is the name they know it by. English when no Bisaya name was given.
+     */
     public function getLocalizedNameAttribute(): string
     {
-        $name = match (app()->getLocale()) {
-            'fil' => $this->name_fil,
-            'bsy' => $this->name_bisaya,
-            default => $this->name_en,
-        };
-
-        return filled($name) ? $name : (string) $this->name_en;
+        return filled($this->name_bisaya) ? (string) $this->name_bisaya : (string) $this->name_en;
     }
 
-    /**
-     * The same name in the other language, shown as a small second line:
-     * English while browsing in Bisaya, Bisaya while browsing in English.
-     * Null when there is no different translation.
-     */
+    /** The English name as a small second line, when it differs from the main name. */
     public function getAlternateNameAttribute(): ?string
     {
-        $other = app()->getLocale() === 'en' ? $this->name_bisaya : $this->name_en;
-
-        return filled($other) && $other !== $this->localized_name ? $other : null;
+        return filled($this->name_en) && $this->name_en !== $this->localized_name ? $this->name_en : null;
     }
 
     /**

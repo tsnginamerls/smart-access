@@ -32,26 +32,22 @@ class UiPolishTest extends TestCase
         }
     }
 
-    public function test_category_and_product_names_follow_the_chosen_language(): void
+    public function test_categories_follow_the_language_but_products_always_lead_with_bisaya(): void
     {
         $this->products(1);
 
-        app()->setLocale('en');
-        Livewire::test(ProductGrid::class)
-            ->assertSee('Delicacies')->assertDontSee('Kalan-on')
-            ->assertSee('Rice Cake 1')->assertSee('"Bibingka 1"', false);
-
-        app()->setLocale('bsy');
-        Livewire::test(ProductGrid::class)
-            ->assertSee('Kalan-on')
-            ->assertSee('Bibingka 1')->assertSee('"Rice Cake 1"', false);
+        foreach (['en', 'bsy'] as $locale) {
+            app()->setLocale($locale);
+            Livewire::test(ProductGrid::class)
+                ->assertSee($locale === 'en' ? 'Delicacies' : 'Kalan-on')
+                ->assertSeeInOrder(['Bibingka 1', '"Rice Cake 1"'], false);
+        }
     }
 
-    public function test_a_blank_translation_falls_back_to_english(): void
+    public function test_a_blank_bisaya_name_falls_back_to_english(): void
     {
         $product = Product::create(['seller_id' => $this->seller->id, 'category_id' => $this->category->id, 'name_en' => 'Banig', 'name_bisaya' => '', 'price' => 50, 'stock' => 5, 'active' => true]);
 
-        app()->setLocale('bsy');
         $this->assertSame('Banig', $product->localized_name);
         $this->assertNull($product->alternate_name);
     }
