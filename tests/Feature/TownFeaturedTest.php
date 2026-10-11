@@ -75,7 +75,7 @@ class TownFeaturedTest extends TestCase
         $this->assertSame(['Good'], $featured['Carmen']->map(fn ($r) => $r['product']->name_en)->all());
     }
 
-    public function test_the_dashboard_shows_the_section_before_recommendations_opening_on_the_buyers_town(): void
+    public function test_the_dashboard_shows_a_row_per_town_before_recommendations(): void
     {
         $this->product($this->seller('Madrid'), 'Madrid Kakanin');
         $this->product($this->seller('Carmen'), 'Carmen Tablea');
@@ -86,7 +86,9 @@ class TownFeaturedTest extends TestCase
             ->assertSee('Madrid Kakanin')->assertSee('Carmen Tablea')
             ->html();
 
-        $this->assertStringContainsString("x-data=\"{ town: 'Carmen' }\"", $html);
+        // One section per town in service-area order, each a swipeable row.
+        $this->assertLessThan(strpos($html, 'aria-label="Carmen"'), strpos($html, 'aria-label="Madrid"'));
+        $this->assertStringContainsString('overflow-x-auto snap-x', $html);
         $this->assertLessThan(strpos($html, __('buyer.recommended_for_you')), strpos($html, __('buyer.featured_by_town')));
     }
 }

@@ -22,7 +22,8 @@ use Illuminate\Support\Facades\Cache;
  */
 class TownFeatured
 {
-    public const PER_TOWN = 4;
+    /** Products per town row (swiped left-to-right on phones). */
+    public const PER_TOWN = 8;
 
     /**
      * @return array<string, Collection<int, array{product: Product, sold: int, rating: ?float}>>
