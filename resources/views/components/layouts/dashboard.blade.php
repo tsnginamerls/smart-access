@@ -24,38 +24,16 @@
      clicked; a fresh page load always starts with it hidden again. --}}
 <div id="page-loading-overlay" class="fixed inset-0 bg-stone-900/30 backdrop-blur-[2px] z-[300] hidden items-center justify-center">
     <div class="bg-white rounded-2xl px-6 py-5 shadow-xl flex flex-col items-center gap-3">
-        <svg class="animate-spin w-8 h-8 text-orange-600" fill="none" viewBox="0 0 24 24">
+        <svg class="animate-spin w-8 h-8 text-brand-600" fill="none" viewBox="0 0 24 24">
             <circle class="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" stroke-width="4"></circle>
             <path class="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4z"></path>
         </svg>
-        <p class="text-xs font-semibold text-stone-500">Loading…</p>
+        <p class="text-xs font-semibold text-stone-500">{{ __('ui.loading') }}</p>
     </div>
 </div>
 
-{{-- Toast --}}
-<div x-data="toastManager()" @toast.window="add($event.detail)"
-     class="fixed top-4 right-4 z-[200] flex flex-col gap-2 pointer-events-none">
-    <template x-for="t in toasts" :key="t.id">
-        <div x-show="t.visible"
-             x-transition:enter="transition ease-out duration-300"
-             x-transition:enter-start="opacity-0 translate-y-2 scale-95"
-             x-transition:enter-end="opacity-100 translate-y-0 scale-100"
-             x-transition:leave="transition ease-in duration-200"
-             x-transition:leave-start="opacity-100"
-             x-transition:leave-end="opacity-0 scale-95"
-             :class="{
-                'bg-emerald-600': t.type==='success',
-                'bg-red-600':     t.type==='error',
-                'bg-blue-600':    t.type==='info',
-                'bg-orange-500':  t.type==='warning'
-             }"
-             class="pointer-events-auto flex items-center gap-3 text-white text-sm font-medium px-4 py-3 rounded-xl shadow-xl min-w-[260px] max-w-sm">
-            <span x-text="t.type==='success'?'✓':t.type==='error'?'✕':'ℹ'" class="font-bold shrink-0"></span>
-            <span x-text="t.message" class="flex-1 leading-snug"></span>
-            <button @click="remove(t.id)" class="shrink-0 opacity-60 hover:opacity-100 transition-opacity text-lg leading-none">×</button>
-        </div>
-    </template>
-</div>
+{{-- Global toast stack (session flashes + Livewire `toast` events) --}}
+<x-ui.toasts />
 
 <div class="flex h-full" x-data="{ sidebarOpen: false }">
 
@@ -72,7 +50,7 @@
     {{-- Sidebar --}}
     <aside x-cloak
            :class="sidebarOpen ? 'translate-x-0' : '-translate-x-full'"
-           class="fixed inset-y-0 left-0 z-50 w-60 bg-stone-900 flex flex-col transition-transform duration-300 lg:relative lg:translate-x-0 lg:flex">
+           class="fixed inset-y-0 left-0 z-50 w-60 bg-stone-900 flex flex-col transition-transform duration-200 lg:relative lg:translate-x-0 lg:flex">
 
         {{-- Brand --}}
         <div class="h-14 px-4 flex items-center justify-between border-b border-stone-800 shrink-0">
@@ -80,15 +58,15 @@
                 @if($site->logo_path)
                     <img loading="lazy" decoding="async" src="{{ $site->logoUrl() }}" alt="{{ $site->site_name }}" class="h-7 w-7 rounded-full object-cover shrink-0"
                          onerror="this.hidden=true; this.nextElementSibling.hidden=false;">
-                    <div hidden class="w-7 h-7 bg-orange-500 rounded-lg flex items-center justify-center shrink-0">
+                    <div hidden class="w-7 h-7 bg-brand-500 rounded-lg flex items-center justify-center shrink-0">
                         <svg class="w-3.5 h-3.5 text-white" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                             <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M16 11V7a4 4 0 00-8 0v4M5 9h14l1 12H4L5 9z"/>
                         </svg>
                     </div>
                 @elseif(file_exists(public_path('images/logo.png')))
-                    <img loading="lazy" decoding="async" src="{{ asset('images/logo.png') }}" alt="{{ $site->site_name }}" class="h-8 w-8 rounded-full object-cover shrink-0 border border-orange-200 bg-white">
+                    <img loading="lazy" decoding="async" src="{{ asset('images/logo.png') }}" alt="{{ $site->site_name }}" class="h-8 w-8 rounded-full object-cover shrink-0 border border-brand-200 bg-white">
                 @else
-                    <div class="w-7 h-7 bg-orange-500 rounded-lg flex items-center justify-center shrink-0">
+                    <div class="w-7 h-7 bg-brand-500 rounded-lg flex items-center justify-center shrink-0">
                         <svg class="w-3.5 h-3.5 text-white" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                             <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M16 11V7a4 4 0 00-8 0v4M5 9h14l1 12H4L5 9z"/>
                         </svg>
@@ -96,10 +74,10 @@
                 @endif
                 <div class="min-w-0">
                     <p class="text-sm font-bold text-white leading-none tracking-tight">{{ $site->site_name }}</p>
-                    <p class="text-[9px] text-stone-600 leading-none mt-0.5 uppercase tracking-widest">Admin Panel</p>
+                    <p class="text-[11px] text-stone-600 leading-none mt-0.5 uppercase tracking-widest">Admin Panel</p>
                 </div>
             </a>
-            <button @click="sidebarOpen = false" class="lg:hidden p-1.5 text-stone-500 hover:text-white transition-colors rounded-lg hover:bg-stone-800">
+            <button @click="sidebarOpen = false" class="lg:hidden p-1.5 text-stone-500 hover:text-white transition-colors rounded-xl hover:bg-stone-800">
                 <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"/></svg>
             </button>
         </div>
@@ -117,7 +95,7 @@
                 @if($profilePhoto)
                     <img loading="lazy" decoding="async" src="{{ storage_url($profilePhoto) }}"
                          alt="{{ $authUser->name }}"
-                         class="w-12 h-12 rounded-full object-cover ring-2 ring-orange-500 shrink-0">
+                         class="w-12 h-12 rounded-full object-cover ring-2 ring-brand-500 shrink-0">
                 @else
                     <div class="w-12 h-12 rounded-full bg-stone-700 ring-2 ring-stone-600 flex items-center justify-center shrink-0">
                         {{-- Facebook-style default silhouette --}}
@@ -140,7 +118,7 @@
 
         {{-- Role chip --}}
         <div class="px-4 pt-3 pb-1.5 shrink-0">
-            <span class="inline-flex items-center gap-1.5 text-[9px] font-bold uppercase tracking-[0.15em] text-orange-400 bg-orange-500/10 border border-orange-500/20 rounded-md px-2 py-1">
+            <span class="inline-flex items-center gap-1.5 text-[11px] font-bold uppercase tracking-[0.15em] text-brand-400 bg-brand-500/10 border border-brand-500/20 rounded-full px-2 py-1">
                 <svg class="w-1.5 h-1.5 fill-current" viewBox="0 0 6 6"><circle cx="3" cy="3" r="3"/></svg>
                 {{ $authUser->roleLabel() }}
             </span>
@@ -148,7 +126,7 @@
 
         {{-- Nav label --}}
         <div class="px-4 pb-1.5 shrink-0">
-            <p class="text-[9px] font-bold uppercase tracking-[0.18em] text-stone-600">Navigation</p>
+            <p class="text-[11px] font-bold uppercase tracking-[0.18em] text-stone-600">Navigation</p>
         </div>
 
         {{-- Nav links --}}
@@ -172,11 +150,11 @@
                 @endif
                 <div class="flex-1 min-w-0">
                     <p class="text-xs font-semibold text-stone-200 truncate leading-none">{{ $authUser->name }}</p>
-                    <p class="text-[10px] text-stone-500 truncate leading-none mt-0.5">{{ $authUser->email ?? $authUser->phone }}</p>
+                    <p class="text-[11px] text-stone-500 truncate leading-none mt-0.5">{{ $authUser->email ?? $authUser->phone }}</p>
                 </div>
                 <form method="POST" action="{{ route('logout') }}">
                     @csrf
-                    <button title="Sign out" class="p-1.5 text-stone-600 hover:text-red-400 transition-colors rounded-lg hover:bg-stone-900">
+                    <button title="Sign out" class="p-1.5 text-stone-600 hover:text-danger-400 transition-colors rounded-xl hover:bg-stone-900">
                         <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                             <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M17 16l4-4m0 0l-4-4m4 4H7m6 4v1a3 3 0 01-3 3H6a3 3 0 01-3-3V7a3 3 0 013-3h4a3 3 0 013 3v1"/>
                         </svg>
@@ -205,13 +183,13 @@
                     @if($site->logo_path)
                         <img loading="lazy" decoding="async" src="{{ $site->logoUrl() }}" alt="" class="h-8 w-8 rounded-full object-cover shrink-0"
                              onerror="this.hidden=true; this.nextElementSibling.hidden=false;">
-                        <div hidden class="w-8 h-8 bg-orange-600 rounded-lg flex items-center justify-center shrink-0">
+                        <div hidden class="w-8 h-8 bg-brand-600 rounded-lg flex items-center justify-center shrink-0">
                             <svg class="w-5 h-5 text-white" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M16 11V7a4 4 0 00-8 0v4M5 9h14l1 12H4L5 9z"/></svg>
                         </div>
                     @elseif(file_exists(public_path('images/logo.png')))
-                        <img loading="lazy" decoding="async" src="{{ asset('images/logo.png') }}" alt="" class="h-9 w-9 rounded-full object-cover shrink-0 border border-orange-200 bg-white">
+                        <img loading="lazy" decoding="async" src="{{ asset('images/logo.png') }}" alt="" class="h-9 w-9 rounded-full object-cover shrink-0 border border-brand-200 bg-white">
                     @else
-                        <div class="w-8 h-8 bg-orange-600 rounded-lg flex items-center justify-center shrink-0">
+                        <div class="w-8 h-8 bg-brand-600 rounded-lg flex items-center justify-center shrink-0">
                             <svg class="w-5 h-5 text-white" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M16 11V7a4 4 0 00-8 0v4M5 9h14l1 12H4L5 9z"/></svg>
                         </div>
                     @endif
@@ -219,21 +197,21 @@
                 </a>
                 @php $topbarUnread = $authUser->unreadMessageCount(); @endphp
                 <a href="{{ route('messages.index') }}" aria-label="{{ __('seller.hub_messages') }}" title="{{ __('seller.hub_messages') }}"
-                   class="lg:hidden relative p-2 rounded-lg text-stone-500 hover:text-orange-600 hover:bg-orange-50 transition-colors shrink-0">
+                   class="lg:hidden relative p-2 rounded-lg text-stone-500 hover:text-brand-600 hover:bg-brand-50 transition-colors shrink-0">
                     <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M8 10h.01M12 10h.01M16 10h.01M9 16H5a2 2 0 01-2-2V6a2 2 0 012-2h14a2 2 0 012 2v8a2 2 0 01-2 2h-5l-5 5v-5z"/></svg>
                     @if($topbarUnread > 0)
-                        <span class="absolute -top-0.5 -right-0.5 min-w-[18px] h-[18px] bg-red-500 text-white text-[10px] font-bold rounded-full flex items-center justify-center px-1">{{ $topbarUnread > 9 ? '9+' : $topbarUnread }}</span>
+                        <span class="absolute -top-0.5 -right-0.5 min-w-[18px] h-[18px] bg-danger-500 text-white text-[11px] font-bold rounded-full flex items-center justify-center px-1">{{ $topbarUnread > 9 ? '9+' : $topbarUnread }}</span>
                     @endif
                 </a>
                 <button @click="sidebarOpen = true" aria-label="{{ __('nav.toggle_menu') }}"
-                        class="lg:hidden -mr-1 p-2 text-stone-500 hover:text-stone-700 rounded-lg hover:bg-stone-100 transition-colors shrink-0">
+                        class="lg:hidden -mr-1 p-2 text-stone-500 hover:text-stone-700 rounded-xl hover:bg-stone-100 transition-colors shrink-0">
                     <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true">
                         <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 6h16M4 12h16M4 18h16"/>
                     </svg>
                 </button>
             @else
                 <button @click="sidebarOpen = true" aria-label="{{ __('nav.toggle_menu') }}"
-                        class="lg:hidden p-1.5 text-stone-400 hover:text-stone-600 rounded-lg hover:bg-stone-100 transition-colors">
+                        class="lg:hidden p-1.5 text-stone-400 hover:text-stone-600 rounded-xl hover:bg-stone-100 transition-colors">
                     <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                         <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 6h16M4 12h16M4 18h16"/>
                     </svg>
@@ -286,31 +264,31 @@
                  style="padding-bottom: env(safe-area-inset-bottom);">
                 <div class="grid grid-cols-4 h-16">
                     <a href="{{ route('seller.dashboard') }}"
-                       class="flex flex-col items-center justify-center gap-1 transition-colors {{ request()->routeIs('seller.dashboard') ? 'text-orange-600' : 'text-stone-400' }}">
+                       class="flex flex-col items-center justify-center gap-1 transition-colors {{ request()->routeIs('seller.dashboard') ? 'text-brand-600' : 'text-stone-400' }}">
                         <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M3 12l2-2m0 0l7-7 7 7M5 10v10a1 1 0 001 1h3m10-11l2 2m-2-2v10a1 1 0 01-1 1h-3m-6 0a1 1 0 001-1v-4a1 1 0 011-1h2a1 1 0 011 1v4a1 1 0 001 1m-6 0h6"/></svg>
-                        <span class="text-[10px] font-semibold">{{ __('seller.nav_home') }}</span>
+                        <span class="text-[11px] font-semibold">{{ __('seller.nav_home') }}</span>
                     </a>
                     <a href="{{ route('seller.products') }}"
-                       class="flex flex-col items-center justify-center gap-1 transition-colors {{ request()->routeIs('seller.products') || request()->routeIs('seller.products.*') ? 'text-orange-600' : 'text-stone-400' }}">
+                       class="flex flex-col items-center justify-center gap-1 transition-colors {{ request()->routeIs('seller.products') || request()->routeIs('seller.products.*') ? 'text-brand-600' : 'text-stone-400' }}">
                         <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M20 7l-8-4-8 4m16 0l-8 4m8-4v10l-8 4m0-10L4 7m8 4v10M4 7v10l8 4"/></svg>
-                        <span class="text-[10px] font-semibold">{{ __('seller.nav_products') }}</span>
+                        <span class="text-[11px] font-semibold">{{ __('seller.nav_products') }}</span>
                     </a>
                     <a href="{{ route('seller.notifications') }}"
-                       class="flex flex-col items-center justify-center gap-1 transition-colors {{ request()->routeIs('seller.notifications') ? 'text-orange-600' : 'text-stone-400' }}">
+                       class="flex flex-col items-center justify-center gap-1 transition-colors {{ request()->routeIs('seller.notifications') ? 'text-brand-600' : 'text-stone-400' }}">
                         <span class="relative">
                             <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 17h5l-1.405-1.405A2.032 2.032 0 0118 14.158V11a6.002 6.002 0 00-4-5.659V5a2 2 0 10-4 0v.341C7.67 6.165 6 8.388 6 11v3.159c0 .538-.214 1.055-.595 1.436L4 17h5m6 0v1a3 3 0 11-6 0v-1m6 0H9"/></svg>
                             @if($sellerBadge > 0)
-                                <span class="absolute -top-1 -right-1.5 min-w-[15px] h-[15px] bg-red-500 text-white text-[9px] font-bold rounded-full flex items-center justify-center px-0.5">
+                                <span class="absolute -top-1 -right-1.5 min-w-[18px] h-[18px] bg-danger-500 text-white text-[11px] font-bold rounded-full flex items-center justify-center px-0.5">
                                     {{ $sellerBadge > 9 ? '9+' : $sellerBadge }}
                                 </span>
                             @endif
                         </span>
-                        <span class="text-[10px] font-semibold">{{ __('seller.nav_notifications') }}</span>
+                        <span class="text-[11px] font-semibold">{{ __('seller.nav_notifications') }}</span>
                     </a>
                     <a href="{{ route('seller.profile') }}"
-                       class="flex flex-col items-center justify-center gap-1 transition-colors {{ request()->routeIs('seller.profile') ? 'text-orange-600' : 'text-stone-400' }}">
+                       class="flex flex-col items-center justify-center gap-1 transition-colors {{ request()->routeIs('seller.profile') ? 'text-brand-600' : 'text-stone-400' }}">
                         <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M16 7a4 4 0 11-8 0 4 4 0 018 0zM12 14a7 7 0 00-7 7h14a7 7 0 00-7-7z"/></svg>
-                        <span class="text-[10px] font-semibold">{{ __('seller.nav_profile') }}</span>
+                        <span class="text-[11px] font-semibold">{{ __('seller.nav_profile') }}</span>
                     </a>
                 </div>
             </nav>
@@ -320,32 +298,6 @@
 
 @stack('scripts')
 <script>
-function toastManager() {
-    return {
-        toasts: [],
-        add({ message, type = 'success', duration = 3500 }) {
-            const id = Date.now();
-            this.toasts.push({ id, message, type, visible: true });
-            setTimeout(() => this.remove(id), duration);
-        },
-        remove(id) {
-            const t = this.toasts.find(x => x.id === id);
-            if (t) t.visible = false;
-            setTimeout(() => { this.toasts = this.toasts.filter(x => x.id !== id); }, 300);
-        }
-    }
-}
-@if(session('status'))
-document.addEventListener('DOMContentLoaded', () => {
-    window.dispatchEvent(new CustomEvent('toast', { detail: { message: @json(session('status')), type: 'success' } }));
-});
-@endif
-@if(session('error'))
-document.addEventListener('DOMContentLoaded', () => {
-    window.dispatchEvent(new CustomEvent('toast', { detail: { message: @json(session('error')), type: 'error' } }));
-});
-@endif
-
 // Show the loading overlay the instant a real navigation link is clicked —
 // skip anything Livewire's own wire:navigate handles itself (sidebar links),
 // new-tab clicks, and non-navigating hrefs. wire:navigate links get the same

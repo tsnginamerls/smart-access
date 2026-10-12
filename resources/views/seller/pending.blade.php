@@ -7,15 +7,15 @@
         {{-- Animated icon --}}
         <div class="relative w-24 h-24 mx-auto mb-6">
             @unless($isRejected)
-                <div class="absolute inset-0 rounded-full bg-orange-100 animate-ping opacity-30"></div>
+                <div class="absolute inset-0 rounded-full bg-brand-100 animate-ping opacity-30"></div>
             @endunless
-            <div class="relative w-24 h-24 {{ $isRejected ? 'bg-red-100' : 'bg-orange-100' }} rounded-full flex items-center justify-center">
+            <div class="relative w-24 h-24 {{ $isRejected ? 'bg-danger-100' : 'bg-brand-100' }} rounded-full flex items-center justify-center">
                 @if($isRejected)
-                    <svg class="w-11 h-11 text-red-500" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                    <svg class="w-11 h-11 text-danger-500" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                         <path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5" d="M6 18L18 6M6 6l12 12"/>
                     </svg>
                 @else
-                    <svg class="w-11 h-11 text-orange-500" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                    <svg class="w-11 h-11 text-brand-500" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                         <path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5"
                               d="M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z"/>
                     </svg>
@@ -30,19 +30,19 @@
 
         @if($isRejected)
             {{-- Rejection reason card --}}
-            <div class="bg-red-50 border border-red-200 rounded-2xl px-5 py-4 mb-6 text-left">
-                <p class="text-[11px] font-bold text-red-700 uppercase tracking-wide mb-1.5">{{ __('seller.rejected_reason_label') }}</p>
-                <p class="text-sm text-red-800 leading-relaxed">{{ $seller->rejection_reason }}</p>
+            <div class="bg-danger-50 border border-danger-200 rounded-2xl px-5 py-4 mb-6 text-left">
+                <p class="text-[11px] font-bold text-danger-700 uppercase tracking-wide mb-1.5">{{ __('seller.rejected_reason_label') }}</p>
+                <p class="text-sm text-danger-800 leading-relaxed">{{ $seller->rejection_reason }}</p>
             </div>
 
             <livewire:seller-resubmit-documents />
         @else
         {{-- Status steps card --}}
-        <div class="bg-orange-50 border border-orange-200 rounded-2xl px-5 py-5 mb-6 text-left space-y-4">
+        <div class="bg-brand-50 border border-brand-200 rounded-2xl px-5 py-5 mb-6 text-left space-y-4">
 
             {{-- Step 1: Done --}}
             <div class="flex items-start gap-3">
-                <div class="w-8 h-8 rounded-full bg-green-500 flex items-center justify-center shrink-0 shadow-sm">
+                <div class="w-8 h-8 rounded-full bg-success-500 flex items-center justify-center shrink-0 shadow-sm">
                     <svg class="w-4 h-4 text-white" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                         <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M5 13l4 4L19 7"/>
                     </svg>
@@ -54,11 +54,11 @@
             </div>
 
             {{-- Connector line --}}
-            <div class="ml-4 w-0.5 h-3 bg-orange-300 rounded-full"></div>
+            <div class="ml-4 w-0.5 h-3 bg-brand-300 rounded-full"></div>
 
             {{-- Step 2: Pending --}}
             <div class="flex items-start gap-3">
-                <div class="w-8 h-8 rounded-full bg-orange-500 flex items-center justify-center shrink-0 shadow-sm ring-4 ring-orange-100">
+                <div class="w-8 h-8 rounded-full bg-brand-500 flex items-center justify-center shrink-0 shadow-sm ring-4 ring-brand-100">
                     <svg class="w-4 h-4 text-white" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                         <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z"/>
                     </svg>

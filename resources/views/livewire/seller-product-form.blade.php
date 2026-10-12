@@ -10,8 +10,8 @@
         {{-- Section: Product Names --}}
         <div class="bg-white rounded-2xl border border-stone-200 shadow-sm overflow-hidden">
             <div class="flex items-center gap-3 px-6 py-4 bg-stone-50 border-b border-stone-100">
-                <div class="w-8 h-8 bg-orange-100 rounded-lg flex items-center justify-center shrink-0">
-                    <svg class="w-4 h-4 text-orange-600" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M7 7h.01M7 3h5c.512 0 1.024.195 1.414.586l7 7a2 2 0 010 2.828l-7 7a2 2 0 01-2.828 0l-7-7A1.994 1.994 0 013 12V7a4 4 0 014-4z"/></svg>
+                <div class="w-8 h-8 bg-brand-100 rounded-lg flex items-center justify-center shrink-0">
+                    <svg class="w-4 h-4 text-brand-600" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M7 7h.01M7 3h5c.512 0 1.024.195 1.414.586l7 7a2 2 0 010 2.828l-7 7a2 2 0 01-2.828 0l-7-7A1.994 1.994 0 013 12V7a4 4 0 014-4z"/></svg>
                 </div>
                 <div>
                     <h3 class="text-sm font-semibold text-stone-800">{{ __('seller.product_names_heading') }}</h3>
@@ -20,21 +20,21 @@
             </div>
             <div class="p-6 space-y-4">
                 <div>
-                    <label class="block text-sm font-medium text-stone-700 mb-1.5">{{ __('seller.name_en_label') }} <span class="text-orange-500">*</span></label>
+                    <label class="block text-sm font-medium text-stone-700 mb-1.5">{{ __('seller.name_en_label') }} <span class="text-brand-500">*</span></label>
                     <input wire:model="name_en" type="text" placeholder="{{ __('seller.name_en_placeholder') }}"
-                           class="w-full border border-stone-300 rounded-xl px-4 py-2.5 text-sm focus:outline-none focus:ring-2 focus:ring-orange-400 focus:border-transparent">
-                    @error('name_en')<p class="text-red-500 text-xs mt-1">{{ $message }}</p>@enderror
+                           class="w-full border border-stone-300 rounded-xl px-4 py-2.5 text-sm focus:outline-none focus:ring-2 focus:ring-brand-400 focus:border-transparent">
+                    @error('name_en')<p class="text-danger-500 text-xs mt-1">{{ $message }}</p>@enderror
                 </div>
                 <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
                     <div>
                         <label class="block text-sm font-medium text-stone-700 mb-1.5">{{ __('seller.name_fil_label') }}</label>
                         <input wire:model="name_fil" type="text" placeholder="Pangalan sa Filipino"
-                               class="w-full border border-stone-300 rounded-xl px-4 py-2.5 text-sm focus:outline-none focus:ring-2 focus:ring-orange-400 focus:border-transparent">
+                               class="w-full border border-stone-300 rounded-xl px-4 py-2.5 text-sm focus:outline-none focus:ring-2 focus:ring-brand-400 focus:border-transparent">
                     </div>
                     <div>
                         <label class="block text-sm font-medium text-stone-700 mb-1.5">{{ __('seller.name_bisaya_label') }}</label>
                         <input wire:model="name_bisaya" type="text" placeholder="Ngalan sa Bisaya"
-                               class="w-full border border-stone-300 rounded-xl px-4 py-2.5 text-sm focus:outline-none focus:ring-2 focus:ring-orange-400 focus:border-transparent">
+                               class="w-full border border-stone-300 rounded-xl px-4 py-2.5 text-sm focus:outline-none focus:ring-2 focus:ring-brand-400 focus:border-transparent">
                     </div>
                 </div>
             </div>
@@ -43,8 +43,8 @@
         {{-- Section: Details --}}
         <div class="bg-white rounded-2xl border border-stone-200 shadow-sm overflow-hidden">
             <div class="flex items-center gap-3 px-6 py-4 bg-stone-50 border-b border-stone-100">
-                <div class="w-8 h-8 bg-orange-100 rounded-lg flex items-center justify-center shrink-0">
-                    <svg class="w-4 h-4 text-orange-600" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5H7a2 2 0 00-2 2v12a2 2 0 002 2h10a2 2 0 002-2V7a2 2 0 00-2-2h-2M9 5a2 2 0 002 2h2a2 2 0 002-2M9 5a2 2 0 012-2h2a2 2 0 012 2"/></svg>
+                <div class="w-8 h-8 bg-brand-100 rounded-lg flex items-center justify-center shrink-0">
+                    <svg class="w-4 h-4 text-brand-600" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5H7a2 2 0 00-2 2v12a2 2 0 002 2h10a2 2 0 002-2V7a2 2 0 00-2-2h-2M9 5a2 2 0 002 2h2a2 2 0 002-2M9 5a2 2 0 012-2h2a2 2 0 012 2"/></svg>
                 </div>
                 <div>
                     <h3 class="text-sm font-semibold text-stone-800">{{ __('seller.product_details_heading') }}</h3>
@@ -54,15 +54,15 @@
             <div class="p-6 space-y-4">
                 <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
                     <div>
-                        <label class="block text-sm font-medium text-stone-700 mb-1.5">{{ __('seller.category_label') }} <span class="text-orange-500">*</span></label>
+                        <label class="block text-sm font-medium text-stone-700 mb-1.5">{{ __('seller.category_label') }} <span class="text-brand-500">*</span></label>
                         <select wire:model="category_id"
-                                class="w-full border border-stone-300 rounded-xl px-4 py-2.5 text-sm focus:outline-none focus:ring-2 focus:ring-orange-400 focus:border-transparent bg-white">
+                                class="w-full border border-stone-300 rounded-xl px-4 py-2.5 text-sm focus:outline-none focus:ring-2 focus:ring-brand-400 focus:border-transparent bg-white">
                             <option value="">{{ __('seller.select_category') }}</option>
                             @foreach($categories as $cat)
-                                <option value="{{ $cat->id }}">{{ $cat->icon }} {{ $cat->name_en }}</option>
+                                <option value="{{ $cat->id }}">{{ $cat->icon }} {{ $cat->localized_name }}</option>
                             @endforeach
                         </select>
-                        @error('category_id')<p class="text-red-500 text-xs mt-1">{{ $message }}</p>@enderror
+                        @error('category_id')<p class="text-danger-500 text-xs mt-1">{{ $message }}</p>@enderror
                     </div>
                 </div>
 
@@ -71,14 +71,14 @@
                     <div>
                         <label class="block text-sm font-medium text-stone-700 mb-1.5">{{ __('seller.color_label') }}</label>
                         <input wire:model="color" type="text" placeholder="{{ __('seller.color_placeholder') }}"
-                               class="w-full border border-stone-300 rounded-xl px-4 py-2.5 text-sm focus:outline-none focus:ring-2 focus:ring-orange-400 focus:border-transparent">
-                        @error('color')<p class="text-red-500 text-xs mt-1">{{ $message }}</p>@enderror
+                               class="w-full border border-stone-300 rounded-xl px-4 py-2.5 text-sm focus:outline-none focus:ring-2 focus:ring-brand-400 focus:border-transparent">
+                        @error('color')<p class="text-danger-500 text-xs mt-1">{{ $message }}</p>@enderror
                     </div>
                     <div>
                         <label class="block text-sm font-medium text-stone-700 mb-1.5">{{ __('seller.size_label') }}</label>
                         <input wire:model="size" type="text" placeholder="{{ __('seller.size_placeholder') }}"
-                               class="w-full border border-stone-300 rounded-xl px-4 py-2.5 text-sm focus:outline-none focus:ring-2 focus:ring-orange-400 focus:border-transparent">
-                        @error('size')<p class="text-red-500 text-xs mt-1">{{ $message }}</p>@enderror
+                               class="w-full border border-stone-300 rounded-xl px-4 py-2.5 text-sm focus:outline-none focus:ring-2 focus:ring-brand-400 focus:border-transparent">
+                        @error('size')<p class="text-danger-500 text-xs mt-1">{{ $message }}</p>@enderror
                     </div>
                 </div>
 
@@ -87,7 +87,7 @@
                     <label class="flex items-center gap-3 cursor-pointer select-none">
                         <div class="relative shrink-0">
                             <input wire:model.live="hasVariants" type="checkbox" class="sr-only peer">
-                            <div class="w-10 h-6 bg-stone-300 peer-checked:bg-orange-500 rounded-full transition-colors"></div>
+                            <div class="w-10 h-6 bg-stone-300 peer-checked:bg-brand-500 rounded-full transition-colors"></div>
                             <div class="absolute top-1 left-1 w-4 h-4 bg-white rounded-full shadow transition-transform peer-checked:translate-x-4"></div>
                         </div>
                         <div>
@@ -100,21 +100,21 @@
                 @if(! $hasVariants)
                     <div class="grid grid-cols-1 sm:grid-cols-3 gap-4">
                         <div>
-                            <label class="block text-sm font-medium text-stone-700 mb-1.5">{{ __('seller.price_label') }} <span class="text-orange-500">*</span></label>
+                            <label class="block text-sm font-medium text-stone-700 mb-1.5">{{ __('seller.price_label') }} <span class="text-brand-500">*</span></label>
                             <input wire:model="price" type="number" step="0.01" min="0" placeholder="0.00"
-                                   class="w-full border border-stone-300 rounded-xl px-4 py-2.5 text-sm focus:outline-none focus:ring-2 focus:ring-orange-400 focus:border-transparent">
-                            @error('price')<p class="text-red-500 text-xs mt-1">{{ $message }}</p>@enderror
+                                   class="w-full border border-stone-300 rounded-xl px-4 py-2.5 text-sm focus:outline-none focus:ring-2 focus:ring-brand-400 focus:border-transparent">
+                            @error('price')<p class="text-danger-500 text-xs mt-1">{{ $message }}</p>@enderror
                         </div>
                         <div>
-                            <label class="block text-sm font-medium text-stone-700 mb-1.5">{{ __('seller.stock_label') }} <span class="text-orange-500">*</span></label>
+                            <label class="block text-sm font-medium text-stone-700 mb-1.5">{{ __('seller.stock_label') }} <span class="text-brand-500">*</span></label>
                             <input wire:model="stock" type="number" min="0" placeholder="0"
-                                   class="w-full border border-stone-300 rounded-xl px-4 py-2.5 text-sm focus:outline-none focus:ring-2 focus:ring-orange-400 focus:border-transparent">
-                            @error('stock')<p class="text-red-500 text-xs mt-1">{{ $message }}</p>@enderror
+                                   class="w-full border border-stone-300 rounded-xl px-4 py-2.5 text-sm focus:outline-none focus:ring-2 focus:ring-brand-400 focus:border-transparent">
+                            @error('stock')<p class="text-danger-500 text-xs mt-1">{{ $message }}</p>@enderror
                         </div>
                         <div>
                             <label class="block text-sm font-medium text-stone-700 mb-1.5">{{ __('seller.min_order_label') }}</label>
                             <input wire:model="min_order" type="number" min="1" placeholder="1"
-                                   class="w-full border border-stone-300 rounded-xl px-4 py-2.5 text-sm focus:outline-none focus:ring-2 focus:ring-orange-400 focus:border-transparent">
+                                   class="w-full border border-stone-300 rounded-xl px-4 py-2.5 text-sm focus:outline-none focus:ring-2 focus:ring-brand-400 focus:border-transparent">
                         </div>
                     </div>
                 @else
@@ -134,7 +134,7 @@
                                     <span class="text-xs font-semibold text-stone-500 uppercase tracking-wide">{{ __('seller.variant_n', ['n' => $i + 1]) }}</span>
                                     @if(count($variants) > 1)
                                         <button type="button" wire:click="removeVariantRow({{ $i }})"
-                                                class="w-7 h-7 rounded-lg flex items-center justify-center text-stone-400 hover:text-red-500 hover:bg-red-100 transition-colors">
+                                                class="w-11 h-11 -m-2 rounded-xl flex items-center justify-center text-stone-400 hover:text-danger-500 hover:bg-danger-100 transition-colors">
                                             <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"/></svg>
                                         </button>
                                     @endif
@@ -143,25 +143,25 @@
                                     <div class="sm:col-span-5">
                                         <label class="block sm:hidden text-xs font-medium text-stone-500 mb-1">{{ __('seller.variant_label_header') }}</label>
                                         <input wire:model="variants.{{ $i }}.label" type="text" placeholder="{{ __('seller.variant_label_placeholder') }}"
-                                               class="w-full border border-stone-300 rounded-xl px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-orange-400 focus:border-transparent">
-                                        @error("variants.{$i}.label")<p class="text-red-500 text-xs mt-0.5">{{ $message }}</p>@enderror
+                                               class="w-full border border-stone-300 rounded-xl px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-brand-400 focus:border-transparent">
+                                        @error("variants.{$i}.label")<p class="text-danger-500 text-xs mt-0.5">{{ $message }}</p>@enderror
                                     </div>
                                     <div class="sm:col-span-3">
                                         <label class="block sm:hidden text-xs font-medium text-stone-500 mb-1">{{ __('seller.variant_price_header') }}</label>
                                         <input wire:model="variants.{{ $i }}.price" type="number" step="0.01" min="0" placeholder="0.00"
-                                               class="w-full border border-stone-300 rounded-xl px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-orange-400 focus:border-transparent">
-                                        @error("variants.{$i}.price")<p class="text-red-500 text-xs mt-0.5">{{ $message }}</p>@enderror
+                                               class="w-full border border-stone-300 rounded-xl px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-brand-400 focus:border-transparent">
+                                        @error("variants.{$i}.price")<p class="text-danger-500 text-xs mt-0.5">{{ $message }}</p>@enderror
                                     </div>
                                     <div class="sm:col-span-3">
                                         <label class="block sm:hidden text-xs font-medium text-stone-500 mb-1">{{ __('seller.variant_stock_header') }}</label>
                                         <input wire:model="variants.{{ $i }}.stock" type="number" min="0" placeholder="0"
-                                               class="w-full border border-stone-300 rounded-xl px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-orange-400 focus:border-transparent">
-                                        @error("variants.{$i}.stock")<p class="text-red-500 text-xs mt-0.5">{{ $message }}</p>@enderror
+                                               class="w-full border border-stone-300 rounded-xl px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-brand-400 focus:border-transparent">
+                                        @error("variants.{$i}.stock")<p class="text-danger-500 text-xs mt-0.5">{{ $message }}</p>@enderror
                                     </div>
                                     <div class="hidden sm:flex sm:col-span-1 justify-center">
                                         @if(count($variants) > 1)
                                             <button type="button" wire:click="removeVariantRow({{ $i }})"
-                                                    class="w-7 h-7 rounded-lg flex items-center justify-center text-stone-400 hover:text-red-500 hover:bg-red-50 transition-colors">
+                                                    class="w-11 h-11 -m-2 rounded-xl flex items-center justify-center text-stone-400 hover:text-danger-500 hover:bg-danger-50 transition-colors">
                                                 <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"/></svg>
                                             </button>
                                         @endif
@@ -170,7 +170,7 @@
                             </div>
                         @endforeach
                         <button type="button" wire:click="addVariantRow"
-                                class="mt-1 flex items-center gap-2 text-sm text-orange-600 hover:text-orange-700 font-medium transition-colors px-3 py-2 rounded-xl hover:bg-orange-50">
+                                class="mt-1 flex items-center gap-2 text-sm text-brand-600 hover:text-brand-700 font-medium transition-colors px-3 py-2 rounded-xl hover:bg-brand-50">
                             <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 4v16m8-8H4"/></svg>
                             {{ __('seller.add_another_variant') }}
                         </button>
@@ -179,7 +179,7 @@
                         <div class="sm:col-start-3">
                             <label class="block text-sm font-medium text-stone-700 mb-1.5">{{ __('seller.min_order_label') }}</label>
                             <input wire:model="min_order" type="number" min="1" placeholder="1"
-                                   class="w-full border border-stone-300 rounded-xl px-4 py-2.5 text-sm focus:outline-none focus:ring-2 focus:ring-orange-400 focus:border-transparent">
+                                   class="w-full border border-stone-300 rounded-xl px-4 py-2.5 text-sm focus:outline-none focus:ring-2 focus:ring-brand-400 focus:border-transparent">
                         </div>
                     </div>
                 @endif
@@ -187,12 +187,12 @@
                 <div class="pt-1">
                     <label class="block text-sm font-medium text-stone-700 mb-1.5">{{ __('seller.description_label') }}</label>
                     <textarea wire:model="description_en" rows="3" placeholder="{{ __('seller.description_placeholder') }}"
-                              class="w-full border border-stone-300 rounded-xl px-4 py-2.5 text-sm focus:outline-none focus:ring-2 focus:ring-orange-400 focus:border-transparent resize-none"></textarea>
+                              class="w-full border border-stone-300 rounded-xl px-4 py-2.5 text-sm focus:outline-none focus:ring-2 focus:ring-brand-400 focus:border-transparent resize-none"></textarea>
                 </div>
                 <div>
                     <label class="block text-sm font-medium text-stone-700 mb-1.5">{{ __('seller.makers_story_label') }}</label>
                     <textarea wire:model="story" rows="2" placeholder="{{ __('seller.makers_story_placeholder') }}"
-                              class="w-full border border-stone-300 rounded-xl px-4 py-2.5 text-sm focus:outline-none focus:ring-2 focus:ring-orange-400 focus:border-transparent resize-none"></textarea>
+                              class="w-full border border-stone-300 rounded-xl px-4 py-2.5 text-sm focus:outline-none focus:ring-2 focus:ring-brand-400 focus:border-transparent resize-none"></textarea>
                 </div>
             </div>
         </div>
@@ -205,13 +205,13 @@
         @endphp
         <div class="bg-white rounded-2xl border border-stone-200 shadow-sm overflow-hidden">
             <div class="flex items-center gap-3 px-4 sm:px-6 py-4 bg-stone-50 border-b border-stone-100">
-                <div class="w-8 h-8 bg-green-100 rounded-lg flex items-center justify-center shrink-0 text-base leading-none">🌾</div>
+                <div class="w-8 h-8 bg-success-100 rounded-lg flex items-center justify-center shrink-0 text-base leading-none">🌾</div>
                 <div class="flex-1 min-w-0">
                     <h3 class="text-sm font-semibold text-stone-800">{{ __('seller.harvest_calendar_heading') }}</h3>
                     <p class="text-xs text-stone-400">{{ __('seller.harvest_calendar_sub') }}</p>
                 </div>
                 @if($hSetCount > 0)
-                    <span class="text-xs font-semibold bg-green-100 text-green-700 px-2.5 py-1 rounded-full">{{ __('seller.months_set', ['count' => $hSetCount]) }}</span>
+                    <span class="text-xs font-semibold bg-success-100 text-success-700 px-2.5 py-1 rounded-full">{{ __('seller.months_set', ['count' => $hSetCount]) }}</span>
                 @endif
             </div>
             <div class="p-4 sm:p-6 space-y-4">
@@ -219,16 +219,16 @@
                 {{-- Reads top to bottom: what to do, what the colours mean, then
                      the months. Tapping cycles Not set → In season → Limited
                      (cycleHarvestMonth()). --}}
-                <div class="bg-green-50 border border-green-100 rounded-xl px-4 py-3 space-y-2.5">
-                    <p class="flex items-center gap-2 text-sm font-semibold text-green-800">
-                        <svg class="w-4 h-4 text-green-600 shrink-0" fill="currentColor" viewBox="0 0 20 20" aria-hidden="true"><path fill-rule="evenodd" d="M18 10a8 8 0 11-16 0 8 8 0 0116 0zm-7-4a1 1 0 11-2 0 1 1 0 012 0zM9 9a1 1 0 000 2v3a1 1 0 001 1h1a1 1 0 100-2v-3a1 1 0 00-1-1H9z" clip-rule="evenodd"/></svg>
+                <div class="bg-success-50 border border-success-100 rounded-xl px-4 py-3 space-y-2.5">
+                    <p class="flex items-center gap-2 text-sm font-semibold text-success-800">
+                        <svg class="w-4 h-4 text-success-600 shrink-0" fill="currentColor" viewBox="0 0 20 20" aria-hidden="true"><path fill-rule="evenodd" d="M18 10a8 8 0 11-16 0 8 8 0 0116 0zm-7-4a1 1 0 11-2 0 1 1 0 012 0zM9 9a1 1 0 000 2v3a1 1 0 001 1h1a1 1 0 100-2v-3a1 1 0 00-1-1H9z" clip-rule="evenodd"/></svg>
                         {{ __('seller.harvest_tip_tap_month') }}
                     </p>
                     <ul class="space-y-1.5 text-xs text-stone-600 leading-snug">
                         <li class="flex items-start gap-2"><span class="w-3 h-3 mt-0.5 rounded-full border-2 border-stone-300 bg-white shrink-0"></span>{{ __('seller.legend_not_set') }}</li>
-                        <li class="flex items-start gap-2"><span class="w-3 h-3 mt-0.5 rounded-full bg-green-400 shrink-0"></span>{{ __('seller.legend_in_season') }}</li>
-                        <li class="flex items-start gap-2"><span class="w-3 h-3 mt-0.5 rounded-full bg-amber-400 shrink-0"></span>{{ __('seller.legend_limited') }}</li>
-                        <li class="flex items-start gap-2"><span class="w-3 h-3 mt-0.5 flex items-center justify-center shrink-0"><span class="w-1.5 h-1.5 rounded-full bg-blue-500"></span></span>{{ __('seller.legend_current_month') }}</li>
+                        <li class="flex items-start gap-2"><span class="w-3 h-3 mt-0.5 rounded-full bg-success-400 shrink-0"></span>{{ __('seller.legend_in_season') }}</li>
+                        <li class="flex items-start gap-2"><span class="w-3 h-3 mt-0.5 rounded-full bg-warning-400 shrink-0"></span>{{ __('seller.legend_limited') }}</li>
+                        <li class="flex items-start gap-2"><span class="w-3 h-3 mt-0.5 flex items-center justify-center shrink-0"><span class="w-1.5 h-1.5 rounded-full bg-info-500"></span></span>{{ __('seller.legend_current_month') }}</li>
                     </ul>
                 </div>
 
@@ -244,11 +244,11 @@
                         <button type="button"
                                 wire:click="cycleHarvestMonth({{ $m }})"
                                 class="relative min-h-[64px] rounded-xl px-1.5 py-2.5 flex flex-col items-center justify-center text-center transition-all active:scale-95 border-2 select-none
-                                    {{ $isInSeason ? 'bg-green-50 border-green-400 text-green-800' :
-                                       ($isLimited  ? 'bg-amber-50 border-amber-400 text-amber-800' :
+                                    {{ $isInSeason ? 'bg-success-50 border-success-400 text-success-800' :
+                                       ($isLimited  ? 'bg-warning-50 border-warning-400 text-warning-800' :
                                                       'bg-stone-50 border-stone-200 text-stone-400 hover:border-stone-300') }}">
                             @if($isNow)
-                                <span class="absolute top-1 right-1.5 w-1.5 h-1.5 rounded-full bg-blue-500"></span>
+                                <span class="absolute top-1 right-1.5 w-1.5 h-1.5 rounded-full bg-info-500"></span>
                             @endif
                             <span class="block text-sm font-bold">{{ $abbr }}</span>
                             @if($isInSeason || $isLimited)
@@ -273,8 +273,8 @@
         {{-- Section: Photos --}}
         <div class="bg-white rounded-2xl border border-stone-200 shadow-sm overflow-hidden">
             <div class="flex items-center gap-3 px-6 py-4 bg-stone-50 border-b border-stone-100">
-                <div class="w-8 h-8 bg-orange-100 rounded-lg flex items-center justify-center shrink-0">
-                    <svg class="w-4 h-4 text-orange-600" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5" d="M4 16l4.586-4.586a2 2 0 012.828 0L16 16m-2-2l1.586-1.586a2 2 0 012.828 0L20 14m-6-6h.01M6 20h12a2 2 0 002-2V6a2 2 0 00-2-2H6a2 2 0 00-2 2v12a2 2 0 002 2z"/></svg>
+                <div class="w-8 h-8 bg-brand-100 rounded-lg flex items-center justify-center shrink-0">
+                    <svg class="w-4 h-4 text-brand-600" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5" d="M4 16l4.586-4.586a2 2 0 012.828 0L16 16m-2-2l1.586-1.586a2 2 0 012.828 0L20 14m-6-6h.01M6 20h12a2 2 0 002-2V6a2 2 0 00-2-2H6a2 2 0 00-2 2v12a2 2 0 002 2z"/></svg>
                 </div>
                 <div class="flex-1">
                     <h3 class="text-sm font-semibold text-stone-800">{{ __('seller.product_photos_heading') }}</h3>
@@ -282,7 +282,7 @@
                 </div>
                 @php $totalPhotos = count($existingImages) + count($images); @endphp
                 @if($totalPhotos > 0)
-                    <span class="text-xs font-semibold bg-orange-100 text-orange-700 px-2.5 py-1 rounded-full">
+                    <span class="text-xs font-semibold bg-brand-100 text-brand-700 px-2.5 py-1 rounded-full">
                         {{ __('seller.photos_count', ['count' => $totalPhotos]) }}
                     </span>
                 @endif
@@ -300,12 +300,12 @@
                                          class="w-full h-full object-cover rounded-xl border border-stone-200"
                                          loading="lazy" decoding="async">
                                     @if($i === 0)
-                                        <span class="absolute bottom-1.5 left-1.5 text-[10px] bg-orange-500 text-white px-1.5 py-0.5 rounded-full font-semibold leading-none">{{ __('seller.cover_badge') }}</span>
+                                        <span class="absolute bottom-1.5 left-1.5 text-[11px] bg-brand-500 text-white px-1.5 py-0.5 rounded-full font-semibold leading-none">{{ __('seller.cover_badge') }}</span>
                                     @endif
                                     <button type="button"
                                             wire:click="removeExistingImage({{ $img['id'] }})"
                                             wire:confirm="{{ __('seller.remove_photo_confirm') }}"
-                                            class="absolute top-1.5 right-1.5 w-6 h-6 bg-red-500 hover:bg-red-600 text-white rounded-full
+                                            class="absolute top-1.5 right-1.5 w-7 h-7 bg-danger-500 hover:bg-danger-600 text-white rounded-full after:content-[''] after:absolute after:-inset-2
                                                    flex items-center justify-center opacity-100 [@media(hover:hover)]:opacity-0 [@media(hover:hover)]:group-hover:opacity-100 transition-opacity shadow-md"
                                             title="{{ __('seller.remove_tooltip') }}">
                                         <svg class="w-3 h-3" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="3" d="M6 18L18 6M6 6l12 12"/></svg>
@@ -326,14 +326,14 @@
                             @foreach($images as $i => $image)
                                 <div class="relative group aspect-square">
                                     <img loading="lazy" decoding="async" src="{{ $image->temporaryUrl() }}" alt="New photo {{ $i + 1 }}"
-                                         class="w-full h-full object-cover rounded-xl border-2 border-orange-300">
+                                         class="w-full h-full object-cover rounded-xl border-2 border-brand-300">
                                     @if($i === 0 && empty($existingImages))
-                                        <span class="absolute bottom-1.5 left-1.5 text-[10px] bg-orange-500 text-white px-1.5 py-0.5 rounded-full font-semibold leading-none">{{ __('seller.cover_badge') }}</span>
+                                        <span class="absolute bottom-1.5 left-1.5 text-[11px] bg-brand-500 text-white px-1.5 py-0.5 rounded-full font-semibold leading-none">{{ __('seller.cover_badge') }}</span>
                                     @endif
-                                    <span class="absolute top-1.5 left-1.5 text-[10px] bg-black/50 text-white px-1.5 py-0.5 rounded-full font-medium leading-none">{{ __('seller.new_badge') }}</span>
+                                    <span class="absolute top-1.5 left-1.5 text-[11px] bg-black/50 text-white px-1.5 py-0.5 rounded-full font-medium leading-none">{{ __('seller.new_badge') }}</span>
                                     <button type="button"
                                             wire:click="removeImage({{ $i }})"
-                                            class="absolute top-1.5 right-1.5 w-6 h-6 bg-red-500 hover:bg-red-600 text-white rounded-full
+                                            class="absolute top-1.5 right-1.5 w-7 h-7 bg-danger-500 hover:bg-danger-600 text-white rounded-full after:content-[''] after:absolute after:-inset-2
                                                    flex items-center justify-center opacity-100 [@media(hover:hover)]:opacity-0 [@media(hover:hover)]:group-hover:opacity-100 transition-opacity shadow-md"
                                             title="{{ __('seller.remove_tooltip') }}">
                                         <svg class="w-3 h-3" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="3" d="M6 18L18 6M6 6l12 12"/></svg>
@@ -347,9 +347,9 @@
                 {{-- Upload area --}}
                 <div wire:loading.class="opacity-50 pointer-events-none" wire:target="images">
                     <label for="product-images"
-                           class="flex flex-col items-center justify-center border-2 border-dashed border-stone-300 rounded-xl p-6 text-center cursor-pointer hover:border-orange-400 hover:bg-orange-50/40 transition-all group">
-                        <div class="w-10 h-10 bg-stone-100 group-hover:bg-orange-100 rounded-xl flex items-center justify-center mb-2 transition-colors">
-                            <svg class="w-5 h-5 text-stone-400 group-hover:text-orange-500 transition-colors" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                           class="flex flex-col items-center justify-center border-2 border-dashed border-stone-300 rounded-xl p-6 text-center cursor-pointer hover:border-brand-400 hover:bg-brand-50/40 transition-all group">
+                        <div class="w-10 h-10 bg-stone-100 group-hover:bg-brand-100 rounded-xl flex items-center justify-center mb-2 transition-colors">
+                            <svg class="w-5 h-5 text-stone-400 group-hover:text-brand-500 transition-colors" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                                 <path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5" d="M7 16a4 4 0 01-.88-7.903A5 5 0 1115.9 6L16 6a5 5 0 011 9.9M15 13l-3-3m0 0l-3 3m3-3v12"/>
                             </svg>
                         </div>
@@ -362,19 +362,19 @@
                 </div>
 
                 {{-- Upload progress --}}
-                <div wire:loading wire:target="images" class="flex items-center gap-2 text-orange-600 text-sm">
+                <div wire:loading wire:target="images" class="flex items-center gap-2 text-brand-600 text-sm">
                     <svg class="animate-spin w-4 h-4" fill="none" viewBox="0 0 24 24"><circle class="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" stroke-width="4"></circle><path class="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4z"></path></svg>
                     {{ __('seller.uploading_photos') }}
                 </div>
 
-                @error('images.*')<p class="text-red-500 text-xs">{{ $message }}</p>@enderror
+                @error('images.*')<p class="text-danger-500 text-xs">{{ $message }}</p>@enderror
             </div>
         </div>
 
         {{-- Action Buttons --}}
         <div class="bg-white rounded-2xl border border-stone-200 shadow-sm p-5 flex flex-col gap-3">
             <button type="submit" wire:loading.attr="disabled" wire:target="save"
-                    class="w-full bg-orange-600 text-white font-semibold px-6 py-3 rounded-xl hover:bg-orange-700 active:scale-95 transition-all text-sm flex items-center justify-center gap-2 disabled:opacity-60 disabled:cursor-not-allowed">
+                    class="w-full bg-brand-600 text-white font-semibold px-6 py-3 rounded-xl hover:bg-brand-700 active:scale-95 transition-all text-sm flex items-center justify-center gap-2 disabled:opacity-60 disabled:cursor-not-allowed">
                 <svg wire:loading wire:target="save" class="animate-spin w-4 h-4" fill="none" viewBox="0 0 24 24"><circle class="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" stroke-width="4"></circle><path class="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4z"></path></svg>
                 <svg wire:loading.remove wire:target="save" class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M5 13l4 4L19 7"/></svg>
                 {{ $productId ? __('seller.save_changes_button') : __('seller.create_product_button') }}
