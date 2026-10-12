@@ -7,15 +7,15 @@
             $isActive = request()->route('conversation')?->id === $conv->id;
         @endphp
         <a href="{{ route('messages.show', $conv) }}"
-           class="flex items-center gap-3 px-4 py-3.5 hover:bg-orange-50 transition-colors {{ $isActive ? 'bg-orange-50 border-r-2 border-orange-500' : '' }}">
+           class="flex items-center gap-3 px-4 py-3.5 hover:bg-brand-50 transition-colors {{ $isActive ? 'bg-brand-50 border-r-2 border-brand-500' : '' }}">
 
             {{-- Avatar --}}
             <div class="relative shrink-0">
-                <div class="w-11 h-11 rounded-full bg-gradient-to-br from-orange-100 to-orange-200 flex items-center justify-center text-orange-700 font-bold text-base ring-2 ring-white">
+                <div class="w-11 h-11 rounded-full bg-gradient-to-br from-brand-100 to-brand-200 flex items-center justify-center text-brand-700 font-bold text-base ring-2 ring-white">
                     {{ strtoupper(substr($other->name, 0, 1)) }}
                 </div>
                 @if($unread > 0)
-                    <span class="absolute -top-0.5 -right-0.5 min-w-[18px] h-[18px] bg-orange-600 text-white text-[10px] font-bold rounded-full flex items-center justify-center px-1 ring-2 ring-white">
+                    <span class="absolute -top-0.5 -right-0.5 min-w-[18px] h-[18px] bg-brand-600 text-white text-[11px] font-bold rounded-full flex items-center justify-center px-1 ring-2 ring-white">
                         {{ $unread > 9 ? '9+' : $unread }}
                     </span>
                 @endif
@@ -28,7 +28,7 @@
                         {{ $other->name }}
                     </p>
                     @if($latest)
-                        <span class="text-[10px] text-stone-400 shrink-0 tabular-nums">
+                        <span class="text-[11px] text-stone-400 shrink-0 tabular-nums">
                             {{ $latest->created_at->diffForHumans(short: true) }}
                         </span>
                     @endif
@@ -49,27 +49,19 @@
                         @endif
                     </p>
                 @else
-                    <p class="text-xs text-stone-400 italic">No messages yet</p>
+                    <p class="text-xs text-stone-400 italic">{{ __('chat.no_messages_yet') }}</p>
                 @endif
                 @if($conv->product)
-                    <p class="text-[10px] text-orange-500 mt-0.5 truncate font-medium">re: {{ $conv->product->localized_name }}</p>
+                    <p class="text-[11px] text-brand-500 mt-0.5 truncate font-medium">re: {{ $conv->product->localized_name }}</p>
                 @endif
             </div>
 
             {{-- Unread dot --}}
             @if($unread > 0)
-                <div class="w-2 h-2 rounded-full bg-orange-500 shrink-0"></div>
+                <div class="w-2 h-2 rounded-full bg-brand-500 shrink-0"></div>
             @endif
         </a>
     @empty
-        <div class="px-6 py-16 text-center">
-            <div class="w-14 h-14 bg-orange-50 rounded-full flex items-center justify-center mx-auto mb-3">
-                <svg class="w-7 h-7 text-orange-400" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5" d="M8 10h.01M12 10h.01M16 10h.01M9 16H5a2 2 0 01-2-2V6a2 2 0 012-2h14a2 2 0 012 2v8a2 2 0 01-2 2h-5l-5 5v-5z"/>
-                </svg>
-            </div>
-            <p class="text-sm font-semibold text-stone-700">No conversations yet</p>
-            <p class="text-xs text-stone-400 mt-1">Visit a product page to start chatting with a seller</p>
-        </div>
+        <x-ui.empty-state icon="💬" class="border-0 rounded-none" :title="__('chat.empty_title')" :body="__('chat.empty_body')" />
     @endforelse
 </div>

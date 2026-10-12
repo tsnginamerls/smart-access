@@ -1,10 +1,5 @@
 <div>
-    @if($successMessage)
-        <div class="bg-green-50 border border-green-200 text-green-700 rounded-xl p-4 mb-5 text-sm flex items-center gap-3">
-            <svg class="w-4 h-4 text-green-600 shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M5 13l4 4L19 7"/></svg>
-            {{ $successMessage }}
-        </div>
-    @endif
+    <x-ui.flash type="success" :message="$successMessage" dismissible class="mb-5" />
 
     <form wire:submit="save">
     <div class="grid grid-cols-1 lg:grid-cols-3 gap-5 lg:gap-6 items-start">

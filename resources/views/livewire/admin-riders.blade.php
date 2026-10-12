@@ -251,12 +251,12 @@
                     <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
                         <div>
                             <label class="block text-xs font-semibold text-stone-600 mb-1">Phone (login)</label>
-                            <input wire:model="newPhone" type="tel" placeholder="09XXXXXXXXX" class="w-full border border-stone-300 rounded-xl px-3 py-2.5 text-sm focus:outline-none focus:ring-2 focus:ring-orange-400">
+                            <input inputmode="tel" autocomplete="tel" wire:model="newPhone" type="tel" placeholder="09XXXXXXXXX" class="w-full border border-stone-300 rounded-xl px-3 py-2.5 text-sm focus:outline-none focus:ring-2 focus:ring-orange-400">
                             @error('newPhone') <p class="text-xs text-red-600 mt-1">{{ $message }}</p> @enderror
                         </div>
                         <div>
                             <label class="block text-xs font-semibold text-stone-600 mb-1">Email <span class="font-normal text-stone-400">(optional)</span></label>
-                            <input wire:model="newEmail" type="email" class="w-full border border-stone-300 rounded-xl px-3 py-2.5 text-sm focus:outline-none focus:ring-2 focus:ring-orange-400">
+                            <input inputmode="email" autocomplete="email" autocapitalize="none" spellcheck="false" wire:model="newEmail" type="email" class="w-full border border-stone-300 rounded-xl px-3 py-2.5 text-sm focus:outline-none focus:ring-2 focus:ring-orange-400">
                             @error('newEmail') <p class="text-xs text-red-600 mt-1">{{ $message }}</p> @enderror
                         </div>
                     </div>

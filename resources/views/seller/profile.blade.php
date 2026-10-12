@@ -24,10 +24,10 @@
     ];
 
     $quickLinks = [
-        ['route' => 'seller.products',        'label' => __('seller.hub_products'),    'badge' => 0,                           'bg' => 'bg-orange-50', 'fg' => 'text-orange-600', 'icon' => 'M20 7l-8-4-8 4m16 0l-8 4m8-4v10l-8 4m0-10L4 7m8 4v10M4 7v10l8 4'],
-        ['route' => 'seller.products.create', 'label' => __('seller.hub_add_product'), 'badge' => 0,                           'bg' => 'bg-green-50',  'fg' => 'text-green-600',  'icon' => 'M12 4v16m8-8H4'],
+        ['route' => 'seller.products',        'label' => __('seller.hub_products'),    'badge' => 0,                           'bg' => 'bg-brand-50', 'fg' => 'text-brand-600', 'icon' => 'M20 7l-8-4-8 4m16 0l-8 4m8-4v10l-8 4m0-10L4 7m8 4v10M4 7v10l8 4'],
+        ['route' => 'seller.products.create', 'label' => __('seller.hub_add_product'), 'badge' => 0,                           'bg' => 'bg-success-50',  'fg' => 'text-success-600',  'icon' => 'M12 4v16m8-8H4'],
         ['route' => 'seller.trends',          'label' => __('seller.hub_trends'),      'badge' => 0,                           'bg' => 'bg-purple-50', 'fg' => 'text-purple-600', 'icon' => 'M13 7h8m0 0v8m0-8l-8 8-4-4-6 6'],
-        ['route' => 'messages.index',         'label' => __('seller.hub_messages'),    'badge' => $user->unreadMessageCount(), 'bg' => 'bg-blue-50',   'fg' => 'text-blue-600',   'icon' => 'M8 12h.01M12 12h.01M16 12h.01M21 12c0 4.418-4.03 8-9 8a9.863 9.863 0 01-4.255-.949L3 20l1.395-3.72C3.512 15.042 3 13.574 3 12c0-4.418 4.03-8 9-8s9 3.582 9 8z'],
+        ['route' => 'messages.index',         'label' => __('seller.hub_messages'),    'badge' => $user->unreadMessageCount(), 'bg' => 'bg-info-50',   'fg' => 'text-info-600',   'icon' => 'M8 12h.01M12 12h.01M16 12h.01M21 12c0 4.418-4.03 8-9 8a9.863 9.863 0 01-4.255-.949L3 20l1.395-3.72C3.512 15.042 3 13.574 3 12c0-4.418 4.03-8 9-8s9 3.582 9 8z'],
     ];
 
     $photo = $seller->profile_photo ?? $user->avatar;
@@ -39,7 +39,7 @@
 
     {{-- Breadcrumb (desktop; the hub header replaces it on phones) --}}
     <nav class="hidden lg:flex items-center gap-1.5 text-sm text-stone-400 mb-6">
-        <a href="{{ route('seller.dashboard') }}" class="hover:text-orange-600 transition-colors font-medium">{{ __('seller.breadcrumb_dashboard') }}</a>
+        <a href="{{ route('seller.dashboard') }}" class="hover:text-brand-600 transition-colors font-medium">{{ __('seller.breadcrumb_dashboard') }}</a>
         <svg class="w-3.5 h-3.5 text-stone-300" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5l7 7-7 7"/></svg>
         <span class="text-stone-700 font-semibold">{{ __('seller.my_profile') }}</span>
     </nav>
@@ -47,7 +47,7 @@
     {{-- ── Hub (phones/tablets) ── --}}
     <div class="lg:hidden space-y-5 mb-5">
         {{-- Profile header --}}
-        <div class="relative overflow-hidden rounded-2xl bg-gradient-to-br from-orange-500 to-orange-600 text-white shadow-sm">
+        <div class="relative overflow-hidden rounded-2xl bg-gradient-to-br from-brand-500 to-brand-600 text-white shadow-sm">
             <div class="absolute -right-10 -top-10 w-40 h-40 rounded-full bg-white/10"></div>
             <div class="absolute right-16 -bottom-12 w-28 h-28 rounded-full bg-white/10"></div>
             <div class="relative p-5 flex items-center gap-4">
@@ -61,16 +61,16 @@
                 @endif
                 <div class="min-w-0 flex-1">
                     <h1 class="text-lg font-bold leading-tight truncate">{{ $seller->business_name ?: $user->name }}</h1>
-                    <p class="text-sm text-orange-100 truncate">{{ $user->email ?: $user->phone }}</p>
+                    <p class="text-sm text-brand-100 truncate">{{ $user->email ?: $user->phone }}</p>
                     <a href="#followers" class="mt-1 inline-flex items-baseline gap-1 text-sm hover:underline underline-offset-2">
                         <span class="font-bold">{{ $seller->followersCount() }}</span>
-                        <span class="text-orange-100">{{ __('seller.followers_suffix') }}</span>
+                        <span class="text-brand-100">{{ __('seller.followers_suffix') }}</span>
                     </a>
                     <div class="mt-2 flex flex-wrap items-center gap-2">
-                        <span class="inline-flex items-center gap-1 text-[11px] font-semibold bg-white text-green-700 rounded-full px-2.5 py-0.5">
+                        <span class="inline-flex items-center gap-1 text-[11px] font-semibold bg-white text-success-700 rounded-full px-2.5 py-0.5">
                             {{ $seller->lgu_verified ? __('trust.lgu_verified') : __('seller.hub_approved_seller') }}
                         </span>
-                        <span class="text-[11px] text-orange-100">{{ __('seller.hub_selling_since', ['date' => $seller->created_at->format('M Y')]) }}</span>
+                        <span class="text-[11px] text-brand-100">{{ __('seller.hub_selling_since', ['date' => $seller->created_at->format('M Y')]) }}</span>
                     </div>
                 </div>
             </div>
@@ -80,7 +80,7 @@
         <div class="bg-white rounded-2xl border border-stone-200 shadow-sm">
             <div class="flex items-center justify-between px-5 py-4 border-b border-stone-100">
                 <h2 class="text-sm font-semibold text-stone-800">{{ __('seller.hub_orders_heading') }}</h2>
-                <a href="{{ route('seller.orders', ['filter' => 'all']) }}" class="text-xs font-semibold text-orange-600 hover:text-orange-700 inline-flex items-center gap-0.5">
+                <a href="{{ route('seller.orders', ['filter' => 'all']) }}" class="text-xs font-semibold text-brand-600 hover:text-brand-700 inline-flex items-center gap-0.5">
                     {{ __('seller.hub_view_all') }}
                     <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5l7 7-7 7"/></svg>
                 </a>
@@ -88,13 +88,13 @@
             <div class="grid grid-cols-4 py-4">
                 @foreach($orderShortcuts as $s)
                     <a href="{{ route('seller.orders', ['filter' => $s['filter']]) }}" class="flex flex-col items-center gap-1.5 group">
-                        <span class="relative w-11 h-11 rounded-xl bg-stone-50 group-hover:bg-orange-50 flex items-center justify-center transition-colors">
-                            <svg class="w-5 h-5 text-stone-600 group-hover:text-orange-600 transition-colors" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.8" d="{{ $s['icon'] }}"/></svg>
+                        <span class="relative w-11 h-11 rounded-xl bg-stone-50 group-hover:bg-brand-50 flex items-center justify-center transition-colors">
+                            <svg class="w-5 h-5 text-stone-600 group-hover:text-brand-600 transition-colors" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.8" d="{{ $s['icon'] }}"/></svg>
                             @if($s['count'] > 0)
-                                <span class="absolute -top-1.5 -right-1.5 min-w-[18px] h-[18px] bg-orange-600 text-white text-[10px] font-bold rounded-full flex items-center justify-center px-1">{{ $s['count'] > 99 ? '99+' : $s['count'] }}</span>
+                                <span class="absolute -top-1.5 -right-1.5 min-w-[18px] h-[18px] bg-brand-600 text-white text-[11px] font-bold rounded-full flex items-center justify-center px-1">{{ $s['count'] > 99 ? '99+' : $s['count'] }}</span>
                             @endif
                         </span>
-                        <span class="text-[11px] font-medium text-stone-600 group-hover:text-orange-700 text-center leading-tight">{{ $s['label'] }}</span>
+                        <span class="text-[11px] font-medium text-stone-600 group-hover:text-brand-700 text-center leading-tight">{{ $s['label'] }}</span>
                     </a>
                 @endforeach
             </div>
@@ -111,7 +111,7 @@
                         <span class="relative w-11 h-11 rounded-xl {{ $link['bg'] }} flex items-center justify-center group-hover:scale-105 transition-transform">
                             <svg class="w-5 h-5 {{ $link['fg'] }}" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.8" d="{{ $link['icon'] }}"/></svg>
                             @if($link['badge'] > 0)
-                                <span class="absolute -top-1.5 -right-1.5 min-w-[18px] h-[18px] bg-red-500 text-white text-[10px] font-bold rounded-full flex items-center justify-center px-1">{{ $link['badge'] > 9 ? '9+' : $link['badge'] }}</span>
+                                <span class="absolute -top-1.5 -right-1.5 min-w-[18px] h-[18px] bg-danger-500 text-white text-[11px] font-bold rounded-full flex items-center justify-center px-1">{{ $link['badge'] > 9 ? '9+' : $link['badge'] }}</span>
                             @endif
                         </span>
                         <span class="text-[11px] font-medium text-stone-600 text-center leading-tight px-0.5">{{ $link['label'] }}</span>
@@ -138,7 +138,7 @@
     {{-- Logout (phones; the desktop sidebar has its own) --}}
     <form method="POST" action="{{ route('logout') }}" class="lg:hidden mt-5">
         @csrf
-        <button type="submit" class="w-full flex items-center justify-center gap-2.5 px-5 py-3.5 bg-white border border-stone-200 rounded-2xl text-sm font-semibold text-red-600 hover:bg-red-50 hover:border-red-200 transition-colors shadow-sm">
+        <button type="submit" class="w-full flex items-center justify-center gap-2.5 px-5 py-3.5 bg-white border border-stone-200 rounded-xl text-sm font-semibold text-danger-600 hover:bg-danger-50 hover:border-danger-200 transition-colors shadow-sm">
             <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M17 16l4-4m0 0l-4-4m4 4H7m6 4v1a3 3 0 01-3 3H6a3 3 0 01-3-3V7a3 3 0 013-3h4a3 3 0 013 3v1"/></svg>
             {{ __('seller.hub_logout') }}
         </button>

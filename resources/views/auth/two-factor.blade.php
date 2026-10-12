@@ -15,32 +15,11 @@
     <h1 class="text-[1.45rem] font-bold text-stone-900 tracking-tight mb-0.5">{{ __('auth.twofa_heading') }}</h1>
     <p class="text-stone-500 text-[0.8125rem] mb-6">{{ __('auth.twofa_intro') }}</p>
 
-    @if($errors->any())
-        <div class="flex items-start gap-2.5 bg-red-50 border border-red-200 text-red-700 rounded-xl px-4 py-3 mb-5 text-sm">
-            <svg class="w-4 h-4 mt-0.5 shrink-0" fill="currentColor" viewBox="0 0 20 20">
-                <path fill-rule="evenodd" d="M18 10a8 8 0 11-16 0 8 8 0 0116 0zm-7 4a1 1 0 11-2 0 1 1 0 012 0zm-1-9a1 1 0 00-1 1v4a1 1 0 102 0V6a1 1 0 00-1-1z" clip-rule="evenodd"/>
-            </svg>
-            <span>{{ $errors->first() }}</span>
-        </div>
-    @endif
+    <x-ui.flash type="error" :message="$errors->first()" class="mb-5" />
 
-    @if(session('status'))
-        <div class="flex items-start gap-2.5 bg-green-50 border border-green-200 text-green-700 rounded-xl px-4 py-3 mb-5 text-sm">
-            <svg class="w-4 h-4 mt-0.5 shrink-0" fill="currentColor" viewBox="0 0 20 20">
-                <path fill-rule="evenodd" d="M10 18a8 8 0 100-16 8 8 0 000 16zm3.707-9.293a1 1 0 00-1.414-1.414L9 10.586 7.707 9.293a1 1 0 00-1.414 1.414l2 2a1 1 0 001.414 0l4-4z" clip-rule="evenodd"/>
-            </svg>
-            <span>{{ session('status') }}</span>
-        </div>
-    @endif
+    <x-ui.flash type="success" :message="session('status')" class="mb-5" />
 
-    @if(session('error'))
-        <div class="flex items-start gap-2.5 bg-amber-50 border border-amber-200 text-amber-700 rounded-xl px-4 py-3 mb-5 text-sm">
-            <svg class="w-4 h-4 mt-0.5 shrink-0" fill="currentColor" viewBox="0 0 20 20">
-                <path fill-rule="evenodd" d="M8.257 3.099c.765-1.36 2.722-1.36 3.486 0l5.58 9.92c.75 1.334-.213 2.98-1.742 2.98H4.42c-1.53 0-2.493-1.646-1.743-2.98l5.58-9.92zM11 13a1 1 0 11-2 0 1 1 0 012 0zm-1-8a1 1 0 00-1 1v3a1 1 0 002 0V6a1 1 0 00-1-1z" clip-rule="evenodd"/>
-            </svg>
-            <span>{{ session('error') }}</span>
-        </div>
-    @endif
+    <x-ui.flash type="warning" :message="session('error')" class="mb-5" />
 
     {{-- Two modes, one field ("code"): the 6-digit emailed code, or a
          backup/recovery code. Opens on the recovery tab when the code
@@ -49,10 +28,10 @@
         <div class="grid grid-cols-2 gap-1 p-1 bg-stone-100 rounded-xl mb-4 text-[0.8125rem] font-semibold">
             <button type="button" @click="mode = 'email'; $nextTick(() => $refs.emailInput.focus())"
                     :class="mode === 'email' ? 'bg-white text-stone-900 shadow-sm' : 'text-stone-500 hover:text-stone-700'"
-                    class="rounded-lg py-2 px-1 transition-all">{{ __('auth.twofa_tab_email') }}</button>
+                    class="rounded-xl py-2 px-1 transition-all">{{ __('auth.twofa_tab_email') }}</button>
             <button type="button" @click="mode = 'recovery'; $nextTick(() => document.getElementById('recovery-code').focus())"
                     :class="mode === 'recovery' ? 'bg-white text-stone-900 shadow-sm' : 'text-stone-500 hover:text-stone-700'"
-                    class="rounded-lg py-2 px-1 transition-all">{{ __('auth.twofa_tab_recovery') }}</button>
+                    class="rounded-xl py-2 px-1 transition-all">{{ __('auth.twofa_tab_recovery') }}</button>
         </div>
 
         {{-- Email code --}}
@@ -61,7 +40,7 @@
             <div>
                 <label class="block text-[0.8125rem] font-semibold text-stone-700 mb-1.5">{{ __('auth.twofa_email_label') }}</label>
                 <input x-ref="emailInput" name="code" type="text" inputmode="numeric" placeholder="000000" maxlength="7"
-                       class="w-full border border-stone-200 rounded-xl py-3.5 text-2xl tracking-[0.3em] text-center font-bold font-mono focus:outline-none focus:ring-2 focus:ring-orange-500/20 focus:border-orange-400 transition-all"
+                       class="w-full border border-stone-200 rounded-xl py-3.5 text-2xl tracking-[0.3em] text-center font-bold font-mono focus:outline-none focus:ring-2 focus:ring-brand-500/20 focus:border-brand-400 transition-all"
                        autocomplete="one-time-code" :required="mode === 'email'" :disabled="mode !== 'email'" @if(! session('error')) autofocus @endif>
                 <p class="text-xs text-stone-400 mt-1.5 text-center">{{ __('auth.twofa_email_hint') }}</p>
             </div>
@@ -78,7 +57,7 @@
             <div>
                 <label class="block text-[0.8125rem] font-semibold text-stone-700 mb-1.5">{{ __('auth.twofa_recovery_label') }}</label>
                 <input x-ref="recoveryInput" id="recovery-code" name="code" type="text" placeholder="{{ __('auth.twofa_recovery_placeholder') }}" maxlength="255"
-                       class="w-full border border-stone-200 rounded-xl px-4 py-3 text-base font-mono focus:outline-none focus:ring-2 focus:ring-orange-500/20 focus:border-orange-400 transition-all"
+                       class="w-full border border-stone-200 rounded-xl px-4 py-3 text-base font-mono focus:outline-none focus:ring-2 focus:ring-brand-500/20 focus:border-brand-400 transition-all"
                        autocomplete="off" autocapitalize="off" spellcheck="false"
                        :required="mode === 'recovery'" :disabled="mode !== 'recovery'" @if(session('error')) autofocus @endif>
             </div>
@@ -99,7 +78,7 @@
                 <form method="POST" action="{{ route('2fa.resend') }}">
                     @csrf
                     <button type="submit" :disabled="wait > 0"
-                            class="w-full text-xs font-semibold py-2.5 px-2 rounded-lg border border-stone-200 text-stone-700 hover:border-orange-300 hover:text-orange-700 disabled:opacity-50 disabled:cursor-not-allowed transition-colors">
+                            class="w-full text-xs font-semibold py-2.5 px-2 rounded-xl border border-stone-200 text-stone-700 hover:border-brand-300 hover:text-brand-700 disabled:opacity-50 disabled:cursor-not-allowed transition-colors">
                         <span x-show="wait <= 0">{{ __('auth.twofa_resend_email') }}</span>
                         <span x-show="wait > 0" x-cloak>{{ __('auth.twofa_resend_in') }} <span x-text="wait"></span>s</span>
                     </button>
@@ -108,14 +87,14 @@
                     <form method="POST" action="{{ route('2fa.resend-sms') }}">
                         @csrf
                         <button type="submit" :disabled="wait > 0"
-                                class="w-full text-xs font-semibold py-2.5 px-2 rounded-lg border border-stone-200 text-stone-700 hover:border-orange-300 hover:text-orange-700 disabled:opacity-50 disabled:cursor-not-allowed transition-colors">
+                                class="w-full text-xs font-semibold py-2.5 px-2 rounded-xl border border-stone-200 text-stone-700 hover:border-brand-300 hover:text-brand-700 disabled:opacity-50 disabled:cursor-not-allowed transition-colors">
                             {{ __('auth.twofa_text_me', ['phone' => $maskedPhone]) }}
                         </button>
                     </form>
                 @endif
             </div>
             <button type="button" @click="mode = 'recovery'; $nextTick(() => document.getElementById('recovery-code').focus())"
-                    class="w-full mt-3 text-xs font-medium text-orange-600 hover:text-orange-700">
+                    class="w-full mt-3 text-xs font-medium text-brand-600 hover:text-brand-700">
                 {{ __('auth.twofa_use_recovery') }}
             </button>
             <p class="text-[11px] text-stone-400 mt-2 text-center">{{ __('auth.twofa_check_spam') }}</p>

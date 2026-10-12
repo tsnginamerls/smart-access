@@ -22,7 +22,7 @@
     <div @class(['mx-auto mb-3 flex items-center justify-center rounded-full bg-stone-100', 'w-12 h-12 text-2xl' => $compact, 'w-16 h-16 text-3xl' => ! $compact]) aria-hidden="true">
         {{ $icon }}
     </div>
-    <p class="font-semibold text-stone-800">{{ $title ?? __('ui.empty_title') }}</p>
+    <p @class(['font-semibold text-stone-800 max-w-sm mx-auto', 'text-sm' => $compact])>{{ $title ?? __('ui.empty_title') }}</p>
     @if($body !== false)
         <p class="text-sm text-stone-500 mt-1 max-w-sm mx-auto">{{ $body ?? __('ui.empty_body') }}</p>
     @endif
