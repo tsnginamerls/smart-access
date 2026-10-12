@@ -9,12 +9,12 @@
             </svg>
             <input wire:model.live.debounce.300ms="search"
                    type="text" placeholder="Search descriptions, users, IPs…"
-                   class="w-full border border-stone-200 bg-white rounded-xl pl-9 pr-4 py-2 text-sm placeholder:text-stone-400 focus:outline-none focus:ring-2 focus:ring-orange-400 shadow-sm">
+                   class="w-full border border-stone-200 bg-white rounded-xl pl-9 pr-4 py-2 text-sm placeholder:text-stone-400 focus:outline-none focus:ring-2 focus:ring-brand-400 shadow-sm">
         </div>
 
         {{-- Action filter --}}
         <select wire:model.live="action"
-                class="border border-stone-200 bg-white rounded-xl px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-orange-400 shadow-sm">
+                class="border border-stone-200 bg-white rounded-xl px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-brand-400 shadow-sm">
             <option value="">All actions</option>
             @foreach($actions as $act)
                 <option value="{{ $act }}">{{ $act }}</option>
@@ -23,15 +23,15 @@
 
         {{-- Date range --}}
         <input wire:model.live="dateFrom" type="date"
-               class="border border-stone-200 bg-white rounded-xl px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-orange-400 shadow-sm">
+               class="border border-stone-200 bg-white rounded-xl px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-brand-400 shadow-sm">
         <span class="text-xs text-stone-400">to</span>
         <input wire:model.live="dateTo" type="date"
-               class="border border-stone-200 bg-white rounded-xl px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-orange-400 shadow-sm">
+               class="border border-stone-200 bg-white rounded-xl px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-brand-400 shadow-sm">
 
         {{-- Clear --}}
         @if($search || $action || $dateFrom || $dateTo)
             <button wire:click="$set('search','');$set('action','');$set('dateFrom','');$set('dateTo','')"
-                    class="text-xs text-stone-400 hover:text-orange-600 transition-colors px-2 py-1 rounded-lg hover:bg-orange-50">
+                    class="text-xs text-stone-400 hover:text-brand-600 transition-colors px-2 py-1 rounded-xl hover:bg-brand-50">
                 Clear filters
             </button>
         @endif
@@ -78,16 +78,16 @@
                             <td class="px-4 py-3">
                                 @php
                                     $actionColor = match(true) {
-                                        str_contains($log->action, 'approved') => 'bg-emerald-100 text-emerald-700',
-                                        str_contains($log->action, 'rejected') || str_contains($log->action, 'revoked') || str_contains($log->action, 'deleted') => 'bg-red-100 text-red-700',
+                                        str_contains($log->action, 'approved') => 'bg-success-100 text-success-700',
+                                        str_contains($log->action, 'rejected') || str_contains($log->action, 'revoked') || str_contains($log->action, 'deleted') => 'bg-danger-100 text-danger-700',
                                         str_contains($log->action, 'completed') => 'bg-violet-100 text-violet-700',
-                                        str_contains($log->action, 'ready') => 'bg-green-100 text-green-700',
-                                        str_contains($log->action, 'login') => 'bg-blue-100 text-blue-700',
+                                        str_contains($log->action, 'ready') => 'bg-success-100 text-success-700',
+                                        str_contains($log->action, 'login') => 'bg-info-100 text-info-700',
                                         str_contains($log->action, 'logout') => 'bg-stone-100 text-stone-600',
-                                        default => 'bg-orange-100 text-orange-700',
+                                        default => 'bg-brand-100 text-brand-700',
                                     };
                                 @endphp
-                                <span class="inline-block px-2 py-0.5 rounded-md text-[11px] font-semibold {{ $actionColor }}">
+                                <span class="inline-block px-2 py-0.5 rounded-full text-[11px] font-semibold {{ $actionColor }}">
                                     {{ $log->action }}
                                 </span>
                             </td>
@@ -96,7 +96,7 @@
                                 @if($log->metadata)
                                     <details class="mt-1">
                                         <summary class="text-[11px] text-stone-400 cursor-pointer hover:text-stone-600">metadata</summary>
-                                        <pre class="text-[10px] text-stone-500 mt-1 bg-stone-50 rounded p-2 overflow-x-auto">{{ json_encode($log->metadata, JSON_PRETTY_PRINT) }}</pre>
+                                        <pre class="text-[11px] text-stone-500 mt-1 bg-stone-50 rounded p-2 overflow-x-auto">{{ json_encode($log->metadata, JSON_PRETTY_PRINT) }}</pre>
                                     </details>
                                 @endif
                             </td>

@@ -16,21 +16,21 @@
                 <p class="text-xl font-black text-stone-900 leading-none">{{ $totalCount }}</p>
             </div>
         </div>
-        <div class="bg-white rounded-2xl border border-amber-200 shadow-sm p-4 flex items-center gap-3">
-            <div class="w-9 h-9 bg-amber-50 rounded-xl flex items-center justify-center shrink-0">
-                <span class="w-2 h-2 rounded-full bg-amber-500 animate-pulse"></span>
+        <div class="bg-white rounded-2xl border border-warning-200 shadow-sm p-4 flex items-center gap-3">
+            <div class="w-9 h-9 bg-warning-50 rounded-xl flex items-center justify-center shrink-0">
+                <span class="w-2 h-2 rounded-full bg-warning-500 animate-pulse"></span>
             </div>
             <div>
-                <p class="text-[11px] font-semibold text-amber-500 uppercase tracking-wide">Pending ID Review</p>
+                <p class="text-[11px] font-semibold text-warning-500 uppercase tracking-wide">Pending ID Review</p>
                 <p class="text-xl font-black text-stone-900 leading-none">{{ $pendingCount }}</p>
             </div>
         </div>
-        <div class="bg-white rounded-2xl border border-emerald-200 shadow-sm p-4 flex items-center gap-3">
-            <div class="w-9 h-9 bg-emerald-50 rounded-xl flex items-center justify-center shrink-0">
-                <svg class="w-4 h-4 text-emerald-600" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z"/></svg>
+        <div class="bg-white rounded-2xl border border-success-200 shadow-sm p-4 flex items-center gap-3">
+            <div class="w-9 h-9 bg-success-50 rounded-xl flex items-center justify-center shrink-0">
+                <svg class="w-4 h-4 text-success-600" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z"/></svg>
             </div>
             <div>
-                <p class="text-[11px] font-semibold text-emerald-600 uppercase tracking-wide">ID Verified</p>
+                <p class="text-[11px] font-semibold text-success-600 uppercase tracking-wide">ID Verified</p>
                 <p class="text-xl font-black text-stone-900 leading-none">{{ $verifiedCount }}</p>
             </div>
         </div>
@@ -47,7 +47,7 @@
                 ['value' => 'unverified', 'label' => 'No ID (legacy)'],
             ] as $tab)
                 <button wire:click="$set('filter', '{{ $tab['value'] }}')"
-                        class="inline-flex items-center gap-2 px-4 py-2 rounded-lg text-sm font-medium transition-all whitespace-nowrap
+                        class="inline-flex items-center gap-2 px-4 py-2 rounded-xl text-sm font-medium transition-all whitespace-nowrap
                                {{ $filter === $tab['value']
                                    ? 'bg-stone-900 text-white shadow-sm'
                                    : 'text-stone-500 hover:text-stone-800 hover:bg-stone-100' }}">
@@ -64,7 +64,7 @@
             </svg>
             <input wire:model.live.debounce.300ms="search" type="text" placeholder="Search buyers…"
                    class="w-56 border border-stone-200 bg-white rounded-xl pl-9 pr-4 py-2 text-sm placeholder:text-stone-400
-                          focus:outline-none focus:ring-2 focus:ring-orange-400 focus:border-transparent shadow-sm">
+                          focus:outline-none focus:ring-2 focus:ring-brand-400 focus:border-transparent shadow-sm">
             @if($search)
                 <button wire:click="$set('search', '')"
                         class="absolute right-3 top-1/2 -translate-y-1/2 text-stone-400 hover:text-stone-700">
@@ -80,7 +80,7 @@
     <div class="bg-white rounded-2xl border border-stone-200 shadow-sm overflow-hidden">
 
         {{-- Mobile cards --}}
-        <div class="md:hidden divide-y divide-stone-100">
+        <div class="md:hidden divide-y divide-stone-100 transition-opacity duration-150" wire:loading.class="opacity-50 pointer-events-none" wire:target="search,filter,gotoPage,nextPage,previousPage">
             @forelse($buyers as $buyer)
                 <div class="p-4">
                     <div class="flex items-start gap-3">
@@ -94,13 +94,13 @@
                                     <p class="text-xs text-stone-400 truncate">{{ $buyer->email ?? $buyer->phone }}</p>
                                 </div>
                                 @if($buyer->id_verification_status === 'verified')
-                                    <span class="shrink-0 inline-flex items-center gap-1 text-[11px] font-semibold text-emerald-700 bg-emerald-50 border border-emerald-200 px-2 py-0.5 rounded-lg">Verified</span>
+                                    <span class="shrink-0 inline-flex items-center gap-1 text-[11px] font-semibold text-success-700 bg-success-50 border border-success-200 px-2 py-0.5 rounded-full">Verified</span>
                                 @elseif($buyer->id_verification_status === 'rejected')
-                                    <span class="shrink-0 text-[11px] font-semibold text-red-700 bg-red-50 border border-red-200 px-2 py-0.5 rounded-lg">Rejected</span>
+                                    <span class="shrink-0 text-[11px] font-semibold text-danger-700 bg-danger-50 border border-danger-200 px-2 py-0.5 rounded-full">Rejected</span>
                                 @elseif($buyer->id_verification_status === 'pending')
-                                    <span class="shrink-0 inline-flex items-center gap-1 text-[11px] font-semibold text-amber-700 bg-amber-50 border border-amber-200 px-2 py-0.5 rounded-lg">Pending</span>
+                                    <span class="shrink-0 inline-flex items-center gap-1 text-[11px] font-semibold text-warning-700 bg-warning-50 border border-warning-200 px-2 py-0.5 rounded-full">Pending</span>
                                 @else
-                                    <span class="shrink-0 text-[11px] font-semibold text-stone-500 bg-stone-100 border border-stone-200 px-2 py-0.5 rounded-lg">No ID</span>
+                                    <span class="shrink-0 text-[11px] font-semibold text-stone-500 bg-stone-100 border border-stone-200 px-2 py-0.5 rounded-full">No ID</span>
                                 @endif
                             </div>
                             <p class="text-xs text-stone-400 mt-1">{{ \App\Models\User::ID_TYPES[$buyer->id_type] ?? 'No ID type on file' }} · {{ $buyer->created_at->format('M d, Y') }}</p>
@@ -108,18 +108,18 @@
                     </div>
                     <div class="flex items-center gap-2 mt-3">
                         <button wire:click="viewBuyer({{ $buyer->id }})"
-                                class="flex-1 inline-flex items-center justify-center gap-1.5 px-3 py-2 min-h-[40px] bg-white border border-stone-200 text-stone-600 text-xs font-semibold rounded-lg active:scale-95 transition-all">
+                                class="flex-1 inline-flex items-center justify-center gap-1.5 px-3 py-2 min-h-[40px] bg-white border border-stone-200 text-stone-600 text-xs font-semibold rounded-xl active:scale-95 transition-all">
                             Review
                         </button>
                         @if($buyer->id_verification_status !== 'verified' && $buyer->id_document_path)
                             <button wire:click="verify({{ $buyer->id }})" wire:loading.attr="disabled" wire:target="verify({{ $buyer->id }})"
-                                    class="flex-1 inline-flex items-center justify-center gap-1.5 px-3 py-2 min-h-[40px] bg-emerald-600 text-white text-xs font-semibold rounded-lg active:scale-95 transition-all disabled:opacity-60">
+                                    class="flex-1 inline-flex items-center justify-center gap-1.5 px-3 py-2 min-h-[40px] bg-success-600 text-white text-xs font-semibold rounded-xl active:scale-95 transition-all disabled:opacity-60">
                                 <span wire:loading.remove wire:target="verify({{ $buyer->id }})">Verify</span>
                                 <span wire:loading wire:target="verify({{ $buyer->id }})">…</span>
                             </button>
                         @elseif($buyer->id_verification_status === 'verified')
                             <button wire:click="unverify({{ $buyer->id }})" wire:loading.attr="disabled" wire:target="unverify({{ $buyer->id }})"
-                                    class="flex-1 inline-flex items-center justify-center gap-1.5 px-3 py-2 min-h-[40px] bg-white border border-red-200 text-red-600 text-xs font-semibold rounded-lg active:scale-95 transition-all disabled:opacity-60">
+                                    class="flex-1 inline-flex items-center justify-center gap-1.5 px-3 py-2 min-h-[40px] bg-white border border-danger-200 text-danger-600 text-xs font-semibold rounded-xl active:scale-95 transition-all disabled:opacity-60">
                                 <span wire:loading.remove wire:target="unverify({{ $buyer->id }})">Revoke</span>
                                 <span wire:loading wire:target="unverify({{ $buyer->id }})">…</span>
                             </button>
@@ -127,18 +127,12 @@
                     </div>
                 </div>
             @empty
-                <div class="px-5 py-16 text-center">
-                    <div class="w-14 h-14 bg-stone-100 rounded-2xl flex items-center justify-center mx-auto mb-3">
-                        <svg class="w-7 h-7 text-stone-300" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5" d="M16 7a4 4 0 11-8 0 4 4 0 018 0zM12 14a7 7 0 00-7 7h14a7 7 0 00-7-7z"/></svg>
-                    </div>
-                    <p class="text-sm font-semibold text-stone-600">No buyers found</p>
-                    <p class="text-xs text-stone-400 mt-1">{{ $search ? 'Try a different search term' : 'No buyers match this filter' }}</p>
-                </div>
+                <x-ui.empty-state compact icon="👤" class="border-0 rounded-none" title="No buyers found" :body="$search ? 'Try a different search term' : 'No buyers match this filter'" />
             @endforelse
         </div>
 
         {{-- Desktop table --}}
-        <div class="hidden md:block overflow-x-auto">
+        <div class="hidden md:block overflow-x-auto transition-opacity duration-150" wire:loading.class="opacity-50 pointer-events-none" wire:target="search,filter,gotoPage,nextPage,previousPage">
             <table class="w-full text-sm min-w-[640px]">
                 <thead>
                     <tr class="border-b border-stone-100 bg-stone-50/80">
@@ -151,7 +145,7 @@
                 </thead>
                 <tbody class="divide-y divide-stone-50">
                     @forelse($buyers as $buyer)
-                        <tr class="hover:bg-orange-50/30 transition-colors group">
+                        <tr class="hover:bg-brand-50/30 transition-colors group">
                             <td class="px-5 py-4">
                                 <div class="flex items-center gap-3">
                                     <div class="w-9 h-9 rounded-full bg-gradient-to-br from-stone-700 to-stone-900 flex items-center justify-center text-white font-bold text-sm shrink-0">
@@ -171,22 +165,22 @@
                             </td>
                             <td class="px-5 py-4">
                                 @if($buyer->id_verification_status === 'verified')
-                                    <span class="inline-flex items-center gap-1.5 text-xs font-semibold text-emerald-700 bg-emerald-50 border border-emerald-200 px-2.5 py-1 rounded-lg">
+                                    <span class="inline-flex items-center gap-1.5 text-xs font-semibold text-success-700 bg-success-50 border border-success-200 px-2.5 py-1 rounded-full">
                                         <svg class="w-3 h-3" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M5 13l4 4L19 7"/></svg>
                                         Verified
                                     </span>
                                 @elseif($buyer->id_verification_status === 'rejected')
-                                    <span class="inline-flex items-center gap-1.5 text-xs font-semibold text-red-700 bg-red-50 border border-red-200 px-2.5 py-1 rounded-lg">
+                                    <span class="inline-flex items-center gap-1.5 text-xs font-semibold text-danger-700 bg-danger-50 border border-danger-200 px-2.5 py-1 rounded-full">
                                         <svg class="w-3 h-3" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"/></svg>
                                         Rejected
                                     </span>
                                 @elseif($buyer->id_verification_status === 'pending')
-                                    <span class="inline-flex items-center gap-1.5 text-xs font-semibold text-amber-700 bg-amber-50 border border-amber-200 px-2.5 py-1 rounded-lg">
-                                        <span class="w-1.5 h-1.5 rounded-full bg-amber-500 animate-pulse"></span>
+                                    <span class="inline-flex items-center gap-1.5 text-xs font-semibold text-warning-700 bg-warning-50 border border-warning-200 px-2.5 py-1 rounded-full">
+                                        <span class="w-1.5 h-1.5 rounded-full bg-warning-500 animate-pulse"></span>
                                         Pending
                                     </span>
                                 @else
-                                    <span class="inline-flex items-center gap-1.5 text-xs font-semibold text-stone-500 bg-stone-100 border border-stone-200 px-2.5 py-1 rounded-lg">
+                                    <span class="inline-flex items-center gap-1.5 text-xs font-semibold text-stone-500 bg-stone-100 border border-stone-200 px-2.5 py-1 rounded-full">
                                         No ID on file
                                     </span>
                                 @endif
@@ -194,13 +188,13 @@
                             <td class="px-5 py-4">
                                 <div class="flex items-center justify-end gap-2">
                                     <button wire:click="viewBuyer({{ $buyer->id }})"
-                                            class="inline-flex items-center gap-1.5 px-3 py-1.5 bg-white border border-stone-200 text-stone-600 text-xs font-semibold rounded-lg hover:bg-stone-50 hover:border-stone-300 transition-all">
+                                            class="inline-flex items-center gap-1.5 px-3 py-1.5 bg-white border border-stone-200 text-stone-600 text-xs font-semibold rounded-xl hover:bg-stone-50 hover:border-stone-300 transition-all">
                                         <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z"/><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M2.458 12C3.732 7.943 7.523 5 12 5c4.478 0 8.268 2.943 9.542 7-1.274 4.057-5.064 7-9.542 7-4.477 0-8.268-2.943-9.542-7z"/></svg>
                                         Review
                                     </button>
                                     @if($buyer->id_verification_status !== 'verified' && $buyer->id_document_path)
                                         <button wire:click="verify({{ $buyer->id }})" wire:loading.attr="disabled" wire:target="verify({{ $buyer->id }})"
-                                                class="inline-flex items-center gap-1.5 px-3 py-1.5 bg-emerald-600 text-white text-xs font-semibold rounded-lg hover:bg-emerald-700 transition-all disabled:opacity-60">
+                                                class="inline-flex items-center gap-1.5 px-3 py-1.5 bg-success-600 text-white text-xs font-semibold rounded-xl hover:bg-success-700 transition-all disabled:opacity-60">
                                             <span wire:loading.remove wire:target="verify({{ $buyer->id }})">
                                                 <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M5 13l4 4L19 7"/></svg>
                                             </span>
@@ -211,7 +205,7 @@
                                         </button>
                                     @elseif($buyer->id_verification_status === 'verified')
                                         <button wire:click="unverify({{ $buyer->id }})" wire:loading.attr="disabled" wire:target="unverify({{ $buyer->id }})"
-                                                class="inline-flex items-center gap-1.5 px-3 py-1.5 bg-white border border-red-200 text-red-600 text-xs font-semibold rounded-lg hover:bg-red-50 transition-all disabled:opacity-60">
+                                                class="inline-flex items-center gap-1.5 px-3 py-1.5 bg-white border border-danger-200 text-danger-600 text-xs font-semibold rounded-xl hover:bg-danger-50 transition-all disabled:opacity-60">
                                             <span wire:loading.remove wire:target="unverify({{ $buyer->id }})">Revoke</span>
                                             <span wire:loading wire:target="unverify({{ $buyer->id }})">…</span>
                                         </button>
@@ -221,12 +215,8 @@
                         </tr>
                     @empty
                         <tr>
-                            <td colspan="5" class="px-5 py-20 text-center">
-                                <div class="w-14 h-14 bg-stone-100 rounded-2xl flex items-center justify-center mx-auto mb-3">
-                                    <svg class="w-7 h-7 text-stone-300" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5" d="M16 7a4 4 0 11-8 0 4 4 0 018 0zM12 14a7 7 0 00-7 7h14a7 7 0 00-7-7z"/></svg>
-                                </div>
-                                <p class="text-sm font-semibold text-stone-600">No buyers found</p>
-                                <p class="text-xs text-stone-400 mt-1">{{ $search ? 'Try a different search term' : 'No buyers match this filter' }}</p>
+                            <td colspan="5" class="p-0">
+                                <x-ui.empty-state compact icon="👤" class="border-0 rounded-none" title="No buyers found" :body="$search ? 'Try a different search term' : 'No buyers match this filter'" />
                             </td>
                         </tr>
                     @endforelse
@@ -286,7 +276,7 @@
                     </div>
                 </div>
                 <button wire:click="closeView()"
-                        class="w-10 h-10 bg-stone-100 hover:bg-stone-200 rounded-lg flex items-center justify-center text-stone-500 hover:text-stone-800 transition-colors shrink-0">
+                        class="w-10 h-10 bg-stone-100 hover:bg-stone-200 rounded-xl flex items-center justify-center text-stone-500 hover:text-stone-800 transition-colors shrink-0">
                     <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M6 18L18 6M6 6l12 12"/></svg>
                 </button>
             </div>
@@ -295,7 +285,7 @@
             <div class="flex-1 overflow-y-auto">
 
                 <div class="px-6 pt-5 pb-4">
-                    <p class="text-[10px] font-bold text-stone-400 uppercase tracking-widest mb-3">Identity &amp; Contact</p>
+                    <p class="text-[11px] font-bold text-stone-400 uppercase tracking-widest mb-3">Identity &amp; Contact</p>
                     <div class="grid grid-cols-2 gap-2">
                         @foreach([
                             ['Phone',     $b->phone ?? '—'],
@@ -304,7 +294,7 @@
                             ['ID Number', $b->id_number ?? '—'],
                         ] as [$lbl, $val])
                             <div class="bg-stone-50 rounded-xl p-3 min-w-0">
-                                <p class="text-[10px] text-stone-400 mb-0.5">{{ $lbl }}</p>
+                                <p class="text-[11px] text-stone-400 mb-0.5">{{ $lbl }}</p>
                                 <p class="text-xs font-semibold text-stone-800 truncate">{{ $val }}</p>
                             </div>
                         @endforeach
@@ -314,7 +304,7 @@
                 <div class="border-t border-stone-50"></div>
 
                 <div class="px-6 pt-5 pb-4">
-                    <p class="text-[10px] font-bold text-stone-400 uppercase tracking-widest mb-3">Identity Documents</p>
+                    <p class="text-[11px] font-bold text-stone-400 uppercase tracking-widest mb-3">Identity Documents</p>
 
                     @if($hasAnyDoc)
                         <div class="space-y-3">
@@ -332,12 +322,12 @@
                                              CLAUDE.md): a bad-quality phone photo would falsely reject honest
                                              sellers/buyers more often than it'd catch a real fake, so this
                                              stays a human, side-by-side check. --}}
-                                        <div class="bg-amber-50 border border-amber-200 border-b-0 rounded-t-xl px-4 py-3 flex items-center justify-between gap-3">
+                                        <div class="bg-warning-50 border border-warning-200 border-b-0 rounded-t-xl px-4 py-3 flex items-center justify-between gap-3">
                                             <div>
-                                                <p class="text-[10px] font-bold text-amber-700 uppercase tracking-widest">Check against photo (front, back &amp; selfie below)</p>
-                                                <p class="text-sm font-black text-amber-900 tracking-wide">{{ $b->id_number ?? '—' }}</p>
+                                                <p class="text-[11px] font-bold text-warning-700 uppercase tracking-widest">Check against photo (front, back &amp; selfie below)</p>
+                                                <p class="text-sm font-black text-warning-900 tracking-wide">{{ $b->id_number ?? '—' }}</p>
                                             </div>
-                                            <span class="text-xs font-semibold text-amber-700 bg-amber-100 px-2.5 py-1 rounded-full shrink-0">
+                                            <span class="text-xs font-semibold text-warning-700 bg-warning-100 px-2.5 py-1 rounded-full shrink-0">
                                                 {{ \App\Models\User::ID_TYPES[$b->id_type] ?? '—' }}
                                             </span>
                                         </div>
@@ -353,11 +343,11 @@
                                         <a href="{{ $url }}" target="_blank"
                                            class="flex items-center gap-3 px-4 py-3 {{ $isImage ? 'border-t border-stone-100' : '' }} hover:bg-stone-50 transition-colors group">
                                             <span class="text-lg leading-none">{{ $doc['icon'] }}</span>
-                                            <span class="flex-1 text-sm font-semibold text-stone-700 group-hover:text-orange-700 transition-colors">{{ $doc['label'] }}</span>
+                                            <span class="flex-1 text-sm font-semibold text-stone-700 group-hover:text-brand-700 transition-colors">{{ $doc['label'] }}</span>
                                             @if(!$isImage)
-                                                <span class="text-[10px] font-bold uppercase text-stone-400 bg-stone-100 px-2 py-0.5 rounded">{{ strtoupper($ext) }}</span>
+                                                <span class="text-[11px] font-bold uppercase text-stone-400 bg-stone-100 px-2 py-0.5 rounded-full">{{ strtoupper($ext) }}</span>
                                             @endif
-                                            <svg class="w-3.5 h-3.5 text-stone-400 group-hover:text-orange-500 transition-colors shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M10 6H6a2 2 0 00-2 2v10a2 2 0 002 2h10a2 2 0 002-2v-4M14 4h6m0 0v6m0-6L10 14"/></svg>
+                                            <svg class="w-3.5 h-3.5 text-stone-400 group-hover:text-brand-500 transition-colors shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M10 6H6a2 2 0 00-2 2v10a2 2 0 002 2h10a2 2 0 002-2v-4M14 4h6m0 0v6m0-6L10 14"/></svg>
                                         </a>
                                     </div>
                                 @endif
@@ -372,24 +362,24 @@
 
                 {{-- ── Rejection reason (if previously rejected) ── --}}
                 @if($b->id_verification_status === 'rejected' && $b->id_rejection_reason)
-                    <div class="mx-6 mb-4 bg-red-50 border border-red-200 rounded-xl p-4">
-                        <p class="text-[10px] font-bold text-red-600 uppercase tracking-widest mb-2">Previous Rejection</p>
-                        <p class="text-sm text-red-800 leading-relaxed">{{ $b->id_rejection_reason }}</p>
+                    <div class="mx-6 mb-4 bg-danger-50 border border-danger-200 rounded-xl p-4">
+                        <p class="text-[11px] font-bold text-danger-600 uppercase tracking-widest mb-2">Previous Rejection</p>
+                        <p class="text-sm text-danger-800 leading-relaxed">{{ $b->id_rejection_reason }}</p>
                     </div>
                 @endif
 
                 {{-- ── Verification record (if approved) ── --}}
                 @if($b->id_verification_status === 'verified' && $b->idVerifier)
-                    <div class="mx-6 mb-4 bg-emerald-50 border border-emerald-200 rounded-xl p-4">
-                        <p class="text-[10px] font-bold text-emerald-700 uppercase tracking-widest mb-3">Verification Record</p>
+                    <div class="mx-6 mb-4 bg-success-50 border border-success-200 rounded-xl p-4">
+                        <p class="text-[11px] font-bold text-success-700 uppercase tracking-widest mb-3">Verification Record</p>
                         <div class="grid grid-cols-2 gap-3">
                             <div>
-                                <p class="text-[10px] text-emerald-600 mb-0.5">Verified by</p>
-                                <p class="text-sm font-bold text-emerald-800">{{ $b->idVerifier->name }}</p>
+                                <p class="text-[11px] text-success-600 mb-0.5">Verified by</p>
+                                <p class="text-sm font-bold text-success-800">{{ $b->idVerifier->name }}</p>
                             </div>
                             <div>
-                                <p class="text-[10px] text-emerald-600 mb-0.5">Verified on</p>
-                                <p class="text-sm font-bold text-emerald-800">{{ $b->id_verified_at?->format('M d, Y') ?? '—' }}</p>
+                                <p class="text-[11px] text-success-600 mb-0.5">Verified on</p>
+                                <p class="text-sm font-bold text-success-800">{{ $b->id_verified_at?->format('M d, Y') ?? '—' }}</p>
                             </div>
                         </div>
                     </div>
@@ -397,19 +387,19 @@
 
                 {{-- ── Rejection form (inline) ── --}}
                 @if($showRejectForm && $rejectingId === $b->id)
-                    <div class="mx-6 mb-4 bg-red-50 border border-red-200 rounded-xl p-4">
-                        <p class="text-[10px] font-bold text-red-600 uppercase tracking-widest mb-3">Write Rejection Reason</p>
+                    <div class="mx-6 mb-4 bg-danger-50 border border-danger-200 rounded-xl p-4">
+                        <p class="text-[11px] font-bold text-danger-600 uppercase tracking-widest mb-3">Write Rejection Reason</p>
                         <textarea wire:model="rejectionReason" rows="3"
                                   placeholder="Explain why this ID is being rejected…"
-                                  class="w-full border border-red-200 rounded-xl px-3 py-2.5 text-sm bg-white focus:outline-none focus:ring-2 focus:ring-red-400 resize-none mb-3"></textarea>
-                        @error('rejectionReason') <p class="text-xs text-red-600 -mt-2 mb-2">{{ $message }}</p> @enderror
+                                  class="w-full border border-danger-200 rounded-xl px-3 py-2.5 text-sm bg-white focus:outline-none focus:ring-2 focus:ring-danger-400 resize-none mb-3"></textarea>
+                        @error('rejectionReason') <p class="text-xs text-danger-600 -mt-2 mb-2">{{ $message }}</p> @enderror
                         <div class="flex gap-2">
                             <button wire:click="$set('showRejectForm', false)"
                                     class="flex-1 py-2.5 border border-stone-200 bg-white text-stone-600 text-sm font-semibold rounded-xl hover:bg-stone-50 transition-colors">
                                 Cancel
                             </button>
                             <button wire:click="submitRejection()"
-                                    class="flex-1 py-2.5 bg-red-600 text-white text-sm font-semibold rounded-xl hover:bg-red-700 transition-colors">
+                                    class="flex-1 py-2.5 bg-danger-600 text-white text-sm font-semibold rounded-xl hover:bg-danger-700 transition-colors">
                                 <span wire:loading.remove wire:target="submitRejection">Confirm Rejection</span>
                                 <span wire:loading wire:target="submitRejection">Saving…</span>
                             </button>
@@ -430,7 +420,7 @@
                     <div class="flex-1 flex justify-end gap-2">
                         <button wire:click="unverify({{ $b->id }})"
                                 wire:loading.attr="disabled" wire:target="unverify({{ $b->id }})"
-                                class="flex items-center gap-2 px-5 py-2.5 border border-red-200 bg-white text-red-600 text-sm font-bold rounded-xl hover:bg-red-50 transition-colors disabled:opacity-60">
+                                class="flex items-center gap-2 px-5 py-2.5 border border-danger-200 bg-white text-danger-600 text-sm font-bold rounded-xl hover:bg-danger-50 transition-colors disabled:opacity-60">
                             <span wire:loading.remove wire:target="unverify({{ $b->id }})">Revoke Verification</span>
                             <span wire:loading wire:target="unverify({{ $b->id }})">Revoking…</span>
                         </button>
@@ -438,13 +428,13 @@
                 @elseif($b->id_document_path)
                     <div class="flex-1 flex justify-end gap-2">
                         <button wire:click="openRejectForm({{ $b->id }})"
-                                class="flex items-center gap-1.5 px-4 py-2.5 border border-red-200 bg-white text-red-600 text-sm font-semibold rounded-xl hover:bg-red-50 transition-colors">
+                                class="flex items-center gap-1.5 px-4 py-2.5 border border-danger-200 bg-white text-danger-600 text-sm font-semibold rounded-xl hover:bg-danger-50 transition-colors">
                             <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"/></svg>
                             Reject
                         </button>
                         <button wire:click="verify({{ $b->id }})"
                                 wire:loading.attr="disabled" wire:target="verify({{ $b->id }})"
-                                class="flex items-center gap-2 px-5 py-2.5 bg-emerald-600 text-white text-sm font-bold rounded-xl hover:bg-emerald-700 transition-colors disabled:opacity-60">
+                                class="flex items-center gap-2 px-5 py-2.5 bg-success-600 text-white text-sm font-bold rounded-xl hover:bg-success-700 transition-colors disabled:opacity-60">
                             <span wire:loading.remove wire:target="verify({{ $b->id }})">
                                 <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M5 13l4 4L19 7"/></svg>
                             </span>
