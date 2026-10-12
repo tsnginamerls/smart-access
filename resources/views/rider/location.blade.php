@@ -23,7 +23,7 @@
         </div>
     </x-slot:heading>
 
-    <a href="{{ route('rider.dashboard') }}" class="inline-flex items-center gap-1.5 text-sm text-orange-600 hover:text-orange-700 font-medium mb-4">
+    <a href="{{ route('rider.dashboard') }}" class="inline-flex items-center gap-1.5 text-sm text-brand-600 hover:text-brand-700 font-medium mb-4">
         {{ __('rider_location.back_to_dashboard') }}
     </a>
 
