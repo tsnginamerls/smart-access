@@ -27,7 +27,7 @@
 
         {{-- Background photo --}}
         <div class="absolute inset-0">
-            <img src="{{ asset('images/hero-bg.png') }}"
+            <img loading="eager" fetchpriority="high" src="{{ asset('images/hero-bg.png') }}"
                  alt="Smart Market — {{ __('home.hero_headline_1') }} {{ __('home.hero_headline_2') }}"
                  class="w-full h-full object-cover object-center"
                  fetchpriority="high" decoding="async">
@@ -62,7 +62,7 @@
                 {{-- CTA buttons --}}
                 <div class="flex flex-col sm:flex-row gap-4 mb-10">
                     <a href="{{ route('catalog') }}"
-                       class="inline-flex items-center justify-center gap-2.5 bg-orange-500 hover:bg-orange-600 active:scale-95 text-white font-bold rounded-2xl transition-all shadow-lg"
+                       class="inline-flex items-center justify-center gap-2.5 bg-brand-500 hover:bg-brand-600 active:scale-95 text-white font-bold rounded-2xl transition-all shadow-lg"
                        style="padding: 14px 36px; font-size: 1rem; letter-spacing: 0.01em;">
                         <svg class="w-5 h-5 shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 6h16M4 10h16M4 14h16M4 18h16"/></svg>
                         {{ __('home.browse_products') }}
@@ -102,7 +102,7 @@
                 <h2 class="text-2xl font-bold text-stone-800">{{ __('home.featured_products') }}</h2>
                 <p class="text-stone-500 text-sm mt-1">{{ __('home.featured_products_sub') }}</p>
             </div>
-            <a href="{{ route('catalog') }}" class="text-sm font-medium text-orange-600 hover:text-orange-700 flex items-center gap-1">
+            <a href="{{ route('catalog') }}" class="text-sm font-medium text-brand-600 hover:text-brand-700 flex items-center gap-1">
                 {{ __('home.view_all') }}
                 <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5l7 7-7 7"/></svg>
             </a>
@@ -115,7 +115,7 @@
         <section class="max-w-7xl mx-auto px-4 pb-12">
             <div class="mb-5">
                 <h2 class="text-xl font-bold text-stone-800 flex items-center gap-2">
-                    <svg class="w-5 h-5 text-orange-600" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13 7h8m0 0v8m0-8l-8 8-4-4-6 6"/></svg>
+                    <svg class="w-5 h-5 text-brand-600" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13 7h8m0 0v8m0-8l-8 8-4-4-6 6"/></svg>
                     {{ __('home.trending_now') }}
                 </h2>
                 <p class="text-stone-500 text-sm mt-1">{{ __('home.trending_subtitle') }}</p>
@@ -123,18 +123,18 @@
             <div class="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-6 gap-3 reveal-grid">
                 @foreach($trending as $p)
                     <a href="{{ route('products.show', $p) }}"
-                       class="reveal bg-white rounded-xl border border-stone-200 overflow-hidden hover:shadow-md hover:-translate-y-0.5 transition-all group">
+                       class="reveal bg-white rounded-2xl border border-stone-200 overflow-hidden hover:shadow-md hover:-translate-y-0.5 transition-all group">
                         @if($p->thumbnail)
                             {{-- Own box so image-fallback.js covers only the photo, never the name/price --}}
                             <div class="relative overflow-hidden">
-                                <img src="{{ storage_url($p->thumbnail) }}" style="view-transition-name: product-image-{{ $p->id }}" class="w-full aspect-square object-cover group-hover:scale-105 transition-transform duration-300" loading="lazy" decoding="async">
+                                <img src="{{ storage_url($p->thumbnail) }}" alt="{{ $p->localized_name }}" style="view-transition-name: product-image-{{ $p->id }}" class="w-full aspect-square object-cover group-hover:scale-105 transition-transform duration-200" loading="lazy" decoding="async">
                             </div>
                         @else
-                            <div style="view-transition-name: product-image-{{ $p->id }}" class="w-full aspect-square bg-orange-50 flex items-center justify-center text-2xl">🛍️</div>
+                            <div style="view-transition-name: product-image-{{ $p->id }}" class="w-full aspect-square bg-brand-50 flex items-center justify-center text-2xl">🛍️</div>
                         @endif
                         <div class="p-2">
                             <p class="text-xs font-semibold text-stone-700 truncate">{{ $p->localized_name }}</p>
-                            <p class="text-orange-600 font-bold text-xs mt-0.5">₱{{ number_format($p->price, 2) }}</p>
+                            <p class="text-brand-600 font-bold text-xs mt-0.5"><x-ui.price :amount="$p->price" /></p>
                         </div>
                     </a>
                 @endforeach
@@ -149,7 +149,7 @@
                 <h2 class="text-xl font-bold text-stone-800 mb-5">{{ __('home.recently_viewed') }}</h2>
                 <div class="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-6 gap-3">
                     <template x-for="i in 6" :key="i">
-                        <div class="bg-white rounded-xl border border-stone-200 overflow-hidden">
+                        <div class="bg-white rounded-2xl border border-stone-200 overflow-hidden">
                             <div class="w-full aspect-square bg-stone-100 shimmer"></div>
                             <div class="p-2 space-y-1.5">
                                 <div class="h-3 bg-stone-100 rounded w-4/5 shimmer"></div>
@@ -166,19 +166,19 @@
                 <div class="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-6 gap-3 reveal-grid">
                     <template x-for="p in items" :key="p.id">
                         <a :href="'/products/' + p.id"
-                           class="reveal bg-white rounded-xl border border-stone-200 overflow-hidden hover:shadow-md hover:-translate-y-0.5 transition-all group">
+                           class="reveal bg-white rounded-2xl border border-stone-200 overflow-hidden hover:shadow-md hover:-translate-y-0.5 transition-all group">
                             <template x-if="p.thumbnail">
                                 {{-- Own box so image-fallback.js covers only the photo, never the name/price --}}
                                 <div class="relative overflow-hidden">
-                                    <img :src="p.thumbnail_url" :style="'view-transition-name: product-image-' + p.id" class="w-full aspect-square object-cover group-hover:scale-105 transition-transform duration-300" loading="lazy" decoding="async">
+                                    <img :src="p.thumbnail_url" :style="'view-transition-name: product-image-' + p.id" class="w-full aspect-square object-cover group-hover:scale-105 transition-transform duration-200" loading="lazy" decoding="async">
                                 </div>
                             </template>
                             <template x-if="!p.thumbnail">
-                                <div :style="'view-transition-name: product-image-' + p.id" class="w-full aspect-square bg-orange-50 flex items-center justify-center text-2xl">🛍️</div>
+                                <div :style="'view-transition-name: product-image-' + p.id" class="w-full aspect-square bg-brand-50 flex items-center justify-center text-2xl">🛍️</div>
                             </template>
                             <div class="p-2">
-                                <p class="text-xs font-semibold text-stone-700 truncate" x-text="p.name_en"></p>
-                                <p class="text-orange-600 font-bold text-xs mt-0.5" x-text="'₱' + Number(p.price).toFixed(2)"></p>
+                                <p class="text-xs font-semibold text-stone-700 truncate" x-text="p.name_bisaya || p.name_en"></p>
+                                <p class="text-brand-600 font-bold text-xs mt-0.5" x-text="smPeso(p.price)"></p>
                             </div>
                         </a>
                     </template>
@@ -195,7 +195,7 @@
                     <h2 class="text-xl font-bold text-stone-800">{{ __('home.shop_by_category') }}</h2>
                     <p class="text-stone-500 text-sm mt-0.5">{{ __('home.shop_by_category_sub') }}</p>
                 </div>
-                <a href="{{ route('catalog') }}" class="text-sm font-semibold text-orange-600 hover:text-orange-700 flex items-center gap-1 transition-colors">
+                <a href="{{ route('catalog') }}" class="text-sm font-semibold text-brand-600 hover:text-brand-700 flex items-center gap-1 transition-colors">
                     {{ __('home.browse_all') }}
                     <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5l7 7-7 7"/></svg>
                 </a>
@@ -206,22 +206,22 @@
                         $sample = $cat->products()->whereNotNull('thumbnail')->latest()->first();
                     @endphp
                     <a href="{{ route('catalog') }}?categoryId={{ $cat->id }}"
-                       class="reveal group relative rounded-2xl overflow-hidden shadow-sm hover:shadow-xl transition-all duration-300 active:scale-[0.98]"
+                       class="reveal group relative rounded-2xl overflow-hidden shadow-sm hover:shadow-xl transition-all duration-200 active:scale-[0.98]"
                        style="aspect-ratio: 4/3;">
                         {{-- Background image or gradient fallback --}}
                         @if($sample?->thumbnail)
                             <img src="{{ storage_url($sample->thumbnail) }}"
                                  alt="{{ $cat->localized_name }}"
-                                 class="absolute inset-0 w-full h-full object-cover group-hover:scale-110 transition-transform duration-500 ease-out"
+                                 class="absolute inset-0 w-full h-full object-cover group-hover:scale-110 transition-transform duration-200 ease-out"
                                  loading="lazy" decoding="async">
                         @else
-                            <div class="absolute inset-0 bg-gradient-to-br from-orange-100 to-amber-200 flex items-center justify-center">
+                            <div class="absolute inset-0 bg-gradient-to-br from-brand-100 to-warning-200 flex items-center justify-center">
                                 <span class="text-6xl opacity-60">{{ $cat->icon }}</span>
                             </div>
                         @endif
 
                         {{-- Dark gradient overlay for text legibility --}}
-                        <div class="absolute inset-0 bg-gradient-to-t from-black/75 via-black/20 to-black/5 group-hover:from-black/85 transition-all duration-300"></div>
+                        <div class="absolute inset-0 bg-gradient-to-t from-black/75 via-black/20 to-black/5 group-hover:from-black/85 transition-all duration-200"></div>
 
                         {{-- Top-right: product count badge --}}
                         @if($cat->products_count > 0)
@@ -245,47 +245,47 @@
 
     {{-- Harvest Calendar Teaser --}}
     <section class="max-w-7xl mx-auto px-4 pb-12">
-        <div class="bg-gradient-to-r from-green-600 to-emerald-500 rounded-2xl p-6 sm:p-8 text-white flex flex-col sm:flex-row items-center gap-6">
+        <div class="bg-gradient-to-r from-success-600 to-success-500 rounded-2xl p-6 sm:p-8 text-white flex flex-col sm:flex-row items-center gap-6">
             <div class="text-4xl sm:text-5xl shrink-0">🌾</div>
             <div class="flex-1 text-center sm:text-left">
                 <h2 class="text-xl font-bold mb-1">{{ __('home.harvest_calendar') }}</h2>
-                <p class="text-green-100 text-sm">{{ __('home.harvest_teaser') }}</p>
+                <p class="text-success-100 text-sm">{{ __('home.harvest_teaser') }}</p>
             </div>
             <a href="{{ route('harvest.calendar') }}"
-               class="shrink-0 bg-white text-green-700 font-semibold px-6 py-2.5 rounded-xl hover:bg-green-50 active:scale-95 transition-all whitespace-nowrap">
+               class="shrink-0 bg-white text-success-700 font-semibold px-6 py-2.5 rounded-xl hover:bg-success-50 active:scale-95 transition-all whitespace-nowrap">
                 {{ __('home.view_harvest_calendar') }} →
             </a>
         </div>
     </section>
 
     {{-- Seller CTA --}}
-    <section class="bg-orange-50 border-t border-orange-100 py-16 px-4">
+    <section class="bg-brand-50 border-t border-brand-100 py-16 px-4">
         <div class="max-w-4xl mx-auto text-center">
-            <p class="text-orange-600 text-sm font-semibold uppercase tracking-widest mb-3">{{ __('home.maker_eyebrow') }}</p>
+            <p class="text-brand-600 text-sm font-semibold uppercase tracking-widest mb-3">{{ __('home.maker_eyebrow') }}</p>
             <h2 class="text-3xl sm:text-4xl font-bold text-stone-800 mb-3">{{ __('home.join_smart_market') }}</h2>
             <p class="text-stone-500 mb-8 max-w-md mx-auto leading-relaxed">{{ __('home.join_subtext') }}</p>
             <div class="flex flex-col sm:flex-row items-center justify-center gap-4 mb-10">
                 <div class="flex items-center gap-2 text-stone-600 text-sm">
-                    <div class="w-6 h-6 rounded-full bg-green-100 flex items-center justify-center shrink-0">
-                        <svg class="w-3.5 h-3.5 text-green-600" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M5 13l4 4L19 7"/></svg>
+                    <div class="w-6 h-6 rounded-full bg-success-100 flex items-center justify-center shrink-0">
+                        <svg class="w-3.5 h-3.5 text-success-600" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M5 13l4 4L19 7"/></svg>
                     </div>
                     {{ __('home.perk_free') }}
                 </div>
                 <div class="flex items-center gap-2 text-stone-600 text-sm">
-                    <div class="w-6 h-6 rounded-full bg-green-100 flex items-center justify-center shrink-0">
-                        <svg class="w-3.5 h-3.5 text-green-600" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M5 13l4 4L19 7"/></svg>
+                    <div class="w-6 h-6 rounded-full bg-success-100 flex items-center justify-center shrink-0">
+                        <svg class="w-3.5 h-3.5 text-success-600" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M5 13l4 4L19 7"/></svg>
                     </div>
                     {{ __('home.perk_badge') }}
                 </div>
                 <div class="flex items-center gap-2 text-stone-600 text-sm">
-                    <div class="w-6 h-6 rounded-full bg-green-100 flex items-center justify-center shrink-0">
-                        <svg class="w-3.5 h-3.5 text-green-600" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M5 13l4 4L19 7"/></svg>
+                    <div class="w-6 h-6 rounded-full bg-success-100 flex items-center justify-center shrink-0">
+                        <svg class="w-3.5 h-3.5 text-success-600" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M5 13l4 4L19 7"/></svg>
                     </div>
                     {{ __('home.perk_seal') }}
                 </div>
             </div>
             <a href="{{ route('register.seller') }}"
-               class="inline-flex items-center gap-2 bg-orange-600 text-white font-semibold px-8 py-3.5 rounded-xl hover:bg-orange-700 active:scale-95 transition-all shadow-md shadow-orange-200">
+               class="inline-flex items-center gap-2 bg-brand-600 text-white font-semibold px-8 py-3.5 rounded-xl hover:bg-brand-700 active:scale-95 transition-all shadow-md shadow-brand-200">
                 {{ __('home.register_as_seller') }}
                 <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5l7 7-7 7"/></svg>
             </a>

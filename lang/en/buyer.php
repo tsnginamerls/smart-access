@@ -14,6 +14,11 @@ return [
     'message_link' => 'Message',
     'message_with_emoji' => '💬 Message',
     'remove_item_tooltip' => 'Remove item',
+    'select_all' => 'All',
+    'item_count' => ':count item|:count items',
+    'cart_panel_title' => 'Your Cart',
+    'cart_panel_nothing_yet' => 'Nothing added yet',
+    'view_cart_checkout' => 'View Cart & Checkout',
 
     // Status badges (shared across dashboard, orders list, order detail)
     'status_pending' => 'Pending',

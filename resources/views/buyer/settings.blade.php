@@ -22,9 +22,9 @@
     $cartCount = $user->cartItems()->count();
 
     $quickLinks = [
-        ['route' => 'messages.index',    'label' => __('buyer.profile_messages'), 'badge' => $unread,    'bg' => 'bg-blue-50',   'fg' => 'text-blue-600',   'icon' => 'M8 12h.01M12 12h.01M16 12h.01M21 12c0 4.418-4.03 8-9 8a9.863 9.863 0 01-4.255-.949L3 20l1.395-3.72C3.512 15.042 3 13.574 3 12c0-4.418 4.03-8 9-8s9 3.582 9 8z'],
-        ['route' => 'buyer.cart',        'label' => __('buyer.profile_cart'),     'badge' => $cartCount, 'bg' => 'bg-orange-50', 'fg' => 'text-orange-600', 'icon' => 'M3 3h2l.4 2M7 13h10l4-8H5.4M7 13L5.4 5M7 13l-2.293 2.293c-.63.63-.184 1.707.707 1.707H17m0 0a2 2 0 100 4 2 2 0 000-4zm-8 2a2 2 0 11-4 0 2 2 0 014 0z'],
-        ['route' => 'harvest.calendar',  'label' => __('buyer.profile_harvest'),  'badge' => 0,          'bg' => 'bg-green-50',  'fg' => 'text-green-600',  'icon' => 'M8 7V3m8 4V3m-9 8h10M5 21h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v12a2 2 0 002 2z'],
+        ['route' => 'messages.index',    'label' => __('buyer.profile_messages'), 'badge' => $unread,    'bg' => 'bg-info-50',   'fg' => 'text-info-600',   'icon' => 'M8 12h.01M12 12h.01M16 12h.01M21 12c0 4.418-4.03 8-9 8a9.863 9.863 0 01-4.255-.949L3 20l1.395-3.72C3.512 15.042 3 13.574 3 12c0-4.418 4.03-8 9-8s9 3.582 9 8z'],
+        ['route' => 'buyer.cart',        'label' => __('buyer.profile_cart'),     'badge' => $cartCount, 'bg' => 'bg-brand-50', 'fg' => 'text-brand-600', 'icon' => 'M3 3h2l.4 2M7 13h10l4-8H5.4M7 13L5.4 5M7 13l-2.293 2.293c-.63.63-.184 1.707.707 1.707H17m0 0a2 2 0 100 4 2 2 0 000-4zm-8 2a2 2 0 11-4 0 2 2 0 014 0z'],
+        ['route' => 'harvest.calendar',  'label' => __('buyer.profile_harvest'),  'badge' => 0,          'bg' => 'bg-success-50',  'fg' => 'text-success-600',  'icon' => 'M8 7V3m8 4V3m-9 8h10M5 21h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v12a2 2 0 002 2z'],
         ['route' => 'marketplace.map',   'label' => __('buyer.profile_map'),      'badge' => 0,          'bg' => 'bg-purple-50', 'fg' => 'text-purple-600', 'icon' => 'M17.657 16.657L13.414 20.9a1.998 1.998 0 01-2.827 0l-4.244-4.243a8 8 0 1111.314 0zM15 11a3 3 0 11-6 0 3 3 0 016 0z'],
     ];
 
@@ -36,12 +36,12 @@
     <div class="max-w-2xl mx-auto px-4 py-6 sm:py-8 space-y-5">
 
         {{-- Profile header --}}
-        <div class="relative overflow-hidden rounded-2xl bg-gradient-to-br from-orange-500 to-orange-600 text-white shadow-sm">
+        <div class="relative overflow-hidden rounded-2xl bg-gradient-to-br from-brand-500 to-brand-600 text-white shadow-sm">
             <div class="absolute -right-10 -top-10 w-40 h-40 rounded-full bg-white/10"></div>
             <div class="absolute right-16 -bottom-12 w-28 h-28 rounded-full bg-white/10"></div>
             <div class="relative p-5 sm:p-6 flex items-center gap-4">
                 @if($user->avatar)
-                    <img src="{{ storage_url($user->avatar) }}" alt="{{ $user->name }}"
+                    <img loading="lazy" decoding="async" src="{{ storage_url($user->avatar) }}" alt="{{ $user->name }}"
                          class="w-16 h-16 sm:w-20 sm:h-20 rounded-full object-cover ring-4 ring-white/40 shrink-0">
                 @else
                     <div class="w-16 h-16 sm:w-20 sm:h-20 rounded-full bg-white/20 ring-4 ring-white/30 flex items-center justify-center text-2xl sm:text-3xl font-bold shrink-0">
@@ -50,22 +50,22 @@
                 @endif
                 <div class="min-w-0 flex-1">
                     <h1 class="text-lg sm:text-xl font-bold leading-tight truncate">{{ $user->name }}</h1>
-                    <p class="text-sm text-orange-100 truncate">{{ $user->email ?: $user->phone }}</p>
+                    <p class="text-sm text-brand-100 truncate">{{ $user->email ?: $user->phone }}</p>
                     {{-- Following count (buyers follow sellers; only sellers can be followed,
                          so there's no buyer "Followers" count). Jumps to the Following card. --}}
                     <a href="#following" class="mt-1 inline-flex items-baseline gap-1 text-sm hover:underline underline-offset-2">
                         <span class="font-bold">{{ $followingCount }}</span>
-                        <span class="text-orange-100">{{ __('buyer.profile_following') }}</span>
+                        <span class="text-brand-100">{{ __('buyer.profile_following') }}</span>
                     </a>
                     <div class="mt-2 flex flex-wrap items-center gap-2">
                         @if($idStatus === 'verified')
-                            <span class="inline-flex items-center gap-1 text-[11px] font-semibold bg-white text-green-700 rounded-full px-2.5 py-0.5">{{ __('buyer.settings_id_verified') }}</span>
+                            <span class="inline-flex items-center gap-1 text-[11px] font-semibold bg-white text-success-700 rounded-full px-2.5 py-0.5">{{ __('buyer.settings_id_verified') }}</span>
                         @elseif($idStatus === 'rejected')
-                            <span class="inline-flex items-center gap-1 text-[11px] font-semibold bg-white text-red-600 rounded-full px-2.5 py-0.5">ID {{ __('buyer.settings_id_rejected') }}</span>
+                            <span class="inline-flex items-center gap-1 text-[11px] font-semibold bg-white text-danger-600 rounded-full px-2.5 py-0.5">ID {{ __('buyer.settings_id_rejected') }}</span>
                         @else
                             <span class="inline-flex items-center gap-1 text-[11px] font-semibold bg-white/20 text-white rounded-full px-2.5 py-0.5">ID {{ __('buyer.settings_id_pending') }}</span>
                         @endif
-                        <span class="text-[11px] text-orange-100">{{ __('buyer.profile_member_since', ['date' => $user->created_at->format('M Y')]) }}</span>
+                        <span class="text-[11px] text-brand-100">{{ __('buyer.profile_member_since', ['date' => $user->created_at->format('M Y')]) }}</span>
                     </div>
                 </div>
             </div>
@@ -75,7 +75,7 @@
         <div class="bg-white rounded-2xl border border-stone-200 shadow-sm">
             <div class="flex items-center justify-between px-5 py-4 border-b border-stone-100">
                 <h2 class="text-sm font-semibold text-stone-800">{{ __('buyer.my_orders_heading') }}</h2>
-                <a href="{{ route('buyer.orders') }}" class="text-xs font-semibold text-orange-600 hover:text-orange-700 inline-flex items-center gap-0.5">
+                <a href="{{ route('buyer.orders') }}" class="text-xs font-semibold text-brand-600 hover:text-brand-700 inline-flex items-center gap-0.5">
                     {{ __('buyer.profile_view_all') }}
                     <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5l7 7-7 7"/></svg>
                 </a>
@@ -85,13 +85,13 @@
                     @php $count = $statusCounts[$s['tab']] ?? 0; @endphp
                     <a href="{{ route('buyer.orders', ['filter' => $s['tab']]) }}"
                        class="flex-1 min-w-0 flex flex-col items-center gap-1.5 group">
-                        <span class="relative w-11 h-11 rounded-xl bg-stone-50 group-hover:bg-orange-50 flex items-center justify-center transition-colors">
-                            <svg class="w-5 h-5 text-stone-600 group-hover:text-orange-600 transition-colors" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.8" d="{{ $s['icon'] }}"/></svg>
+                        <span class="relative w-11 h-11 rounded-xl bg-stone-50 group-hover:bg-brand-50 flex items-center justify-center transition-colors">
+                            <svg class="w-5 h-5 text-stone-600 group-hover:text-brand-600 transition-colors" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.8" d="{{ $s['icon'] }}"/></svg>
                             @if($count > 0)
-                                <span class="absolute -top-1.5 -right-1.5 min-w-[18px] h-[18px] bg-orange-600 text-white text-[10px] font-bold rounded-full flex items-center justify-center px-1">{{ $count > 99 ? '99+' : $count }}</span>
+                                <span class="absolute -top-1.5 -right-1.5 min-w-[18px] h-[18px] bg-brand-600 text-white text-[11px] font-bold rounded-full flex items-center justify-center px-1">{{ $count > 99 ? '99+' : $count }}</span>
                             @endif
                         </span>
-                        <span class="text-[11px] sm:text-xs font-medium text-stone-600 group-hover:text-orange-700 text-center leading-tight px-0.5">{{ __('buyer.tab_' . $s['tab']) }}</span>
+                        <span class="text-[11px] sm:text-xs font-medium text-stone-600 group-hover:text-brand-700 text-center leading-tight px-0.5">{{ __('buyer.tab_' . $s['tab']) }}</span>
                     </a>
                 @endforeach
             </div>
@@ -108,7 +108,7 @@
                         <span class="relative w-11 h-11 rounded-xl {{ $link['bg'] }} flex items-center justify-center group-hover:scale-105 transition-transform">
                             <svg class="w-5 h-5 {{ $link['fg'] }}" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.8" d="{{ $link['icon'] }}"/></svg>
                             @if($link['badge'] > 0)
-                                <span class="absolute -top-1.5 -right-1.5 min-w-[18px] h-[18px] bg-red-500 text-white text-[10px] font-bold rounded-full flex items-center justify-center px-1">{{ $link['badge'] > 9 ? '9+' : $link['badge'] }}</span>
+                                <span class="absolute -top-1.5 -right-1.5 min-w-[18px] h-[18px] bg-danger-500 text-white text-[11px] font-bold rounded-full flex items-center justify-center px-1">{{ $link['badge'] > 9 ? '9+' : $link['badge'] }}</span>
                             @endif
                         </span>
                         <span class="text-[11px] sm:text-xs font-medium text-stone-600 text-center leading-tight">{{ $link['label'] }}</span>
@@ -131,7 +131,7 @@
         {{-- Logout --}}
         <form method="POST" action="{{ route('logout') }}">
             @csrf
-            <button type="submit" class="w-full flex items-center justify-center gap-2.5 px-5 py-3.5 bg-white border border-stone-200 rounded-2xl text-sm font-semibold text-red-600 hover:bg-red-50 hover:border-red-200 transition-colors shadow-sm">
+            <button type="submit" class="w-full flex items-center justify-center gap-2.5 px-5 py-3.5 bg-white border border-stone-200 rounded-xl text-sm font-semibold text-danger-600 hover:bg-danger-50 hover:border-danger-200 transition-colors shadow-sm">
                 <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M17 16l4-4m0 0l-4-4m4 4H7m6 4v1a3 3 0 01-3 3H6a3 3 0 01-3-3V7a3 3 0 013-3h4a3 3 0 013 3v1"/></svg>
                 {{ __('buyer.profile_logout') }}
             </button>

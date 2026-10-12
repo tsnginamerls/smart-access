@@ -8,11 +8,11 @@
             </svg>
             <input wire:model.live.debounce.300ms="search"
                    type="text" placeholder="Search messages…"
-                   class="w-full border border-stone-200 bg-white rounded-xl pl-9 pr-4 py-2 text-sm placeholder:text-stone-400 focus:outline-none focus:ring-2 focus:ring-orange-400 shadow-sm">
+                   class="w-full border border-stone-200 bg-white rounded-xl pl-9 pr-4 py-2 text-sm placeholder:text-stone-400 focus:outline-none focus:ring-2 focus:ring-brand-400 shadow-sm">
         </div>
 
         <select wire:model.live="level"
-                class="border border-stone-200 bg-white rounded-xl px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-orange-400 shadow-sm">
+                class="border border-stone-200 bg-white rounded-xl px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-brand-400 shadow-sm">
             <option value="">All levels</option>
             @foreach($levelCounts as $lvl => $count)
                 <option value="{{ $lvl }}">{{ $lvl }} ({{ $count }})</option>
@@ -21,7 +21,7 @@
 
         @if($search || $level)
             <button wire:click="$set('search','');$set('level','')"
-                    class="text-xs text-stone-400 hover:text-orange-600 transition-colors px-2 py-1 rounded-lg hover:bg-orange-50">
+                    class="text-xs text-stone-400 hover:text-brand-600 transition-colors px-2 py-1 rounded-xl hover:bg-brand-50">
                 Clear filters
             </button>
         @endif
@@ -33,7 +33,7 @@
         @if($logExists && $entries->total() > 0)
             <button wire:click="clearLog"
                     wire:confirm="Permanently delete all contents of the log file? This cannot be undone."
-                    class="text-xs font-medium text-red-500 hover:text-red-600 border border-red-200 hover:bg-red-50 rounded-lg px-3 py-2 transition-colors">
+                    class="text-xs font-medium text-danger-500 hover:text-danger-600 border border-danger-200 hover:bg-danger-50 rounded-xl px-3 py-2 transition-colors">
                 Clear log
             </button>
         @endif
@@ -60,16 +60,16 @@
                 @foreach($entries as $i => $entry)
                     @php
                         $levelStyle = match($entry['level']) {
-                            'EMERGENCY', 'ALERT', 'CRITICAL', 'ERROR' => 'bg-red-100 text-red-700',
-                            'WARNING' => 'bg-amber-100 text-amber-700',
-                            'NOTICE', 'INFO' => 'bg-blue-100 text-blue-700',
+                            'EMERGENCY', 'ALERT', 'CRITICAL', 'ERROR' => 'bg-danger-100 text-danger-700',
+                            'WARNING' => 'bg-warning-100 text-warning-700',
+                            'NOTICE', 'INFO' => 'bg-info-100 text-info-700',
                             default => 'bg-stone-100 text-stone-600',
                         };
                     @endphp
                     <div class="px-4 py-3">
                         <button @click="open = open === {{ $i }} ? null : {{ $i }}"
                                 class="w-full flex items-start gap-3 text-left">
-                            <span class="shrink-0 mt-0.5 inline-block px-2 py-0.5 rounded-md text-[10px] font-bold uppercase tracking-wide {{ $levelStyle }}">
+                            <span class="shrink-0 mt-0.5 inline-block px-2 py-0.5 rounded-full text-[11px] font-bold uppercase tracking-wide {{ $levelStyle }}">
                                 {{ $entry['level'] }}
                             </span>
                             <div class="flex-1 min-w-0">
@@ -85,7 +85,7 @@
                         </button>
                         @if($entry['trace'])
                             <pre x-show="open === {{ $i }}" x-cloak
-                                 class="mt-2 text-[10px] text-stone-500 bg-stone-50 rounded-lg p-3 overflow-x-auto leading-relaxed">{{ $entry['trace'] }}</pre>
+                                 class="mt-2 text-[11px] text-stone-500 bg-stone-50 rounded-lg p-3 overflow-x-auto leading-relaxed">{{ $entry['trace'] }}</pre>
                         @endif
                     </div>
                 @endforeach

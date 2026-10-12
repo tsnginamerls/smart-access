@@ -3,8 +3,8 @@
     {{-- About / how it works --}}
     <div class="bg-white rounded-2xl border border-stone-200 shadow-sm overflow-hidden">
         <div class="flex items-center gap-3 px-6 py-4 bg-stone-50 border-b border-stone-100">
-            <div class="w-8 h-8 bg-orange-100 rounded-lg flex items-center justify-center shrink-0">
-                <svg class="w-4 h-4 text-orange-600" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 7c0-1.657 3.582-3 8-3s8 1.343 8 3-3.582 3-8 3-8-1.343-8-3zm0 0v10c0 1.657 3.582 3 8 3s8-1.343 8-3V7m-16 5c0 1.657 3.582 3 8 3s8-1.343 8-3"/></svg>
+            <div class="w-8 h-8 bg-brand-100 rounded-lg flex items-center justify-center shrink-0">
+                <svg class="w-4 h-4 text-brand-600" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 7c0-1.657 3.582-3 8-3s8 1.343 8 3-3.582 3-8 3-8-1.343-8-3zm0 0v10c0 1.657 3.582 3 8 3s8-1.343 8-3V7m-16 5c0 1.657 3.582 3 8 3s8-1.343 8-3"/></svg>
             </div>
             <div>
                 <h3 class="text-sm font-semibold text-stone-800">Database Backups</h3>
@@ -26,9 +26,9 @@
             </div>
 
             @if($diskLabel === 'local' && app()->environment('production'))
-                <div class="bg-red-50 border border-red-200 rounded-xl p-4 flex items-start gap-2.5">
-                    <svg class="w-4 h-4 text-red-500 mt-0.5 shrink-0" fill="currentColor" viewBox="0 0 20 20"><path fill-rule="evenodd" d="M8.257 3.099c.765-1.36 2.722-1.36 3.486 0l5.58 9.92c.75 1.334-.213 2.98-1.742 2.98H4.42c-1.53 0-2.493-1.646-1.743-2.98l5.58-9.92zM11 13a1 1 0 11-2 0 1 1 0 012 0zm-1-8a1 1 0 00-1 1v3a1 1 0 002 0V6a1 1 0 00-1-1z" clip-rule="evenodd"/></svg>
-                    <p class="text-xs text-red-700 leading-relaxed">
+                <div class="bg-danger-50 border border-danger-200 rounded-xl p-4 flex items-start gap-2.5">
+                    <svg class="w-4 h-4 text-danger-500 mt-0.5 shrink-0" fill="currentColor" viewBox="0 0 20 20"><path fill-rule="evenodd" d="M8.257 3.099c.765-1.36 2.722-1.36 3.486 0l5.58 9.92c.75 1.334-.213 2.98-1.742 2.98H4.42c-1.53 0-2.493-1.646-1.743-2.98l5.58-9.92zM11 13a1 1 0 11-2 0 1 1 0 012 0zm-1-8a1 1 0 00-1 1v3a1 1 0 002 0V6a1 1 0 00-1-1z" clip-rule="evenodd"/></svg>
+                    <p class="text-xs text-danger-700 leading-relaxed">
                         <strong>Backups created here will be lost on the next restart.</strong> This environment's private storage isn't configured to use persistent storage (Cloudflare R2) yet — download every backup immediately after creating it, or finish the R2 setup first.
                     </p>
                 </div>
@@ -36,7 +36,7 @@
 
             <button wire:click="createBackup" wire:loading.attr="disabled" wire:target="createBackup"
                     wire:confirm="Create a new backup now? This reads every row in the database and may take a few seconds."
-                    class="inline-flex items-center gap-2 bg-orange-600 text-white text-sm font-semibold px-5 py-2.5 rounded-xl hover:bg-orange-700 active:scale-95 transition-all disabled:opacity-60">
+                    class="inline-flex items-center gap-2 bg-brand-600 text-white text-sm font-semibold px-5 py-2.5 rounded-xl hover:bg-brand-700 active:scale-95 transition-all disabled:opacity-60">
                 <span wire:loading.remove wire:target="createBackup" class="inline-flex items-center gap-2">
                     <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 4v16m8-8H4"/></svg>
                     Create Backup Now
@@ -70,8 +70,8 @@
             <div class="divide-y divide-stone-100">
                 @foreach($backups as $backup)
                     <div class="px-6 py-3.5 flex items-center gap-3 hover:bg-stone-50/70 transition-colors">
-                        <div class="w-9 h-9 rounded-lg bg-orange-50 flex items-center justify-center shrink-0">
-                            <svg class="w-4 h-4 text-orange-500" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z"/></svg>
+                        <div class="w-9 h-9 rounded-lg bg-brand-50 flex items-center justify-center shrink-0">
+                            <svg class="w-4 h-4 text-brand-500" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z"/></svg>
                         </div>
                         <div class="flex-1 min-w-0">
                             <p class="text-sm font-semibold text-stone-800 font-mono truncate">{{ $backup['filename'] }}</p>
@@ -79,14 +79,14 @@
                         </div>
                         <div class="flex items-center gap-2 shrink-0">
                             <a href="{{ route('admin.backups.download', $backup['filename']) }}"
-                               class="inline-flex items-center gap-1.5 text-xs px-3 py-1.5 bg-white border border-stone-200 text-stone-600 font-semibold rounded-lg hover:bg-stone-50 hover:border-stone-300 transition-all">
+                               class="inline-flex items-center gap-1.5 text-xs px-3 py-1.5 bg-white border border-stone-200 text-stone-600 font-semibold rounded-xl hover:bg-stone-50 hover:border-stone-300 transition-all">
                                 <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 16v2a2 2 0 002 2h12a2 2 0 002-2v-2M7 10l5 5 5-5M12 15V3"/></svg>
                                 Download
                             </a>
                             <button wire:click="deleteBackup('{{ $backup['filename'] }}')"
                                     wire:confirm="Delete this backup? This can't be undone."
                                     wire:loading.attr="disabled" wire:target="deleteBackup('{{ $backup['filename'] }}')"
-                                    class="inline-flex items-center gap-1 text-xs px-3 py-1.5 rounded-lg border border-red-200 text-red-600 font-medium hover:bg-red-50 transition-all disabled:opacity-60">
+                                    class="inline-flex items-center gap-1 text-xs px-3 py-1.5 rounded-xl border border-danger-200 text-danger-600 font-medium hover:bg-danger-50 transition-all disabled:opacity-60">
                                 <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16"/></svg>
                                 Delete
                             </button>

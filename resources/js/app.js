@@ -6,8 +6,14 @@ import './growth-ring';
 import './count-up';
 import './scroll-reveal';
 import { Livewire, Alpine } from '../../vendor/livewire/livewire/dist/livewire.esm';
+import './request-feedback';
+import './fab-guard';
 
 window.Alpine = Alpine;
+
+// Peso amounts rendered by Alpine (x-text) — same output as the Blade
+// <x-ui.price> component: "₱1,234.50", always 2 decimals.
+window.smPeso = (amount) => '₱' + Number(amount || 0).toLocaleString('en-PH', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
 
 // "You Might Also Like" on the product page. `exclude` = product ids the
 // page already shows in "Frequently Bought Together", so none repeat.
@@ -16,8 +22,11 @@ window.recommendations = function (productId, exclude = []) {
         items: [], loading: true,
         async init() {
             const query = exclude.length ? `?exclude=${exclude.join(',')}` : '';
-            const res = await fetch(`/api/products/${productId}/recommendations${query}`);
-            this.items = await res.json();
+            // A failed request just hides the section (never an endless skeleton).
+            try {
+                const res = await fetch(`/api/products/${productId}/recommendations${query}`);
+                this.items = res.ok ? await res.json() : [];
+            } catch (e) { this.items = []; }
             this.loading = false;
         }
     };
@@ -29,8 +38,10 @@ window.recentlyViewed = function () {
     return {
         items: [], loading: true,
         async init() {
-            const res = await fetch('/api/products/recently-viewed');
-            this.items = await res.json();
+            try {
+                const res = await fetch('/api/products/recently-viewed');
+                this.items = res.ok ? await res.json() : [];
+            } catch (e) { this.items = []; }
             this.loading = false;
         }
     };

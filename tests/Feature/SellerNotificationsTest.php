@@ -194,7 +194,7 @@ class SellerNotificationsTest extends TestCase
         $response->assertSee(__('seller.nav_products'));
         $response->assertSee(__('seller.nav_notifications'));
         $response->assertSee(__('seller.nav_profile'));
-        $response->assertSee('bg-red-500', false); // the unread-count badge element
+        $response->assertSee('bg-danger-500', false); // the unread-count badge element
     }
 
     public function test_an_admin_does_not_see_the_seller_bottom_nav(): void

@@ -26,17 +26,17 @@
     <div class="max-w-2xl mx-auto flex items-center justify-between">
         <a href="{{ route('home') }}" class="flex items-center gap-2.5 group">
             @if($site->logo_path)
-                <img src="{{ $site->logoUrl() }}" alt="{{ $site->site_name }}" class="h-8 w-8 rounded-full object-cover shrink-0"
+                <img loading="lazy" decoding="async" src="{{ $site->logoUrl() }}" alt="{{ $site->site_name }}" class="h-8 w-8 rounded-full object-cover shrink-0"
                      onerror="this.hidden=true; this.nextElementSibling.hidden=false;">
-                <div hidden class="w-8 h-8 bg-orange-600 rounded-xl flex items-center justify-center shadow-sm">
+                <div hidden class="w-8 h-8 bg-brand-600 rounded-xl flex items-center justify-center shadow-sm">
                     <svg class="w-4 h-4 text-white" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M16 11V7a4 4 0 00-8 0v4M5 9h14l1 12H4L5 9z"/></svg>
                 </div>
             @else
                 @if(file_exists(public_path('images/logo.png')) || file_exists(public_path('images/logo.svg')))
-                    <img src="{{ asset(file_exists(public_path('images/logo.svg')) ? 'images/logo.svg' : 'images/logo.png') }}"
-                         alt="{{ $site->site_name }}" class="h-10 w-10 rounded-full object-cover shrink-0 border border-orange-200 bg-white">
+                    <img loading="lazy" decoding="async" src="{{ asset(file_exists(public_path('images/logo.svg')) ? 'images/logo.svg' : 'images/logo.png') }}"
+                         alt="{{ $site->site_name }}" class="h-10 w-10 rounded-full object-cover shrink-0 border border-brand-200 bg-white">
                 @else
-                    <div class="w-8 h-8 bg-orange-600 rounded-xl flex items-center justify-center shadow-sm">
+                    <div class="w-8 h-8 bg-brand-600 rounded-xl flex items-center justify-center shadow-sm">
                         <svg class="w-4 h-4 text-white" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M16 11V7a4 4 0 00-8 0v4M5 9h14l1 12H4L5 9z"/></svg>
                     </div>
                     <span class="font-bold text-stone-800 text-base">{{ $site->site_name }}</span>
@@ -45,9 +45,9 @@
         </a>
         <div class="flex items-center gap-3">
             <a href="{{ route('login') }}"
-               class="inline-flex items-center gap-1.5 text-sm font-medium text-stone-500 hover:text-orange-600 transition-colors">
+               class="inline-flex items-center gap-1.5 text-sm font-medium text-stone-500 hover:text-brand-600 transition-colors">
                 {{ __('auth.already_registered') }}
-                <span class="text-orange-600 font-bold">{{ __('auth.sign_in_arrow') }}</span>
+                <span class="text-brand-600 font-bold">{{ __('auth.sign_in_arrow') }}</span>
             </a>
         </div>
     </div>
@@ -57,7 +57,7 @@
 
     {{-- Page heading --}}
     <div class="text-center mb-8">
-        <span class="inline-flex items-center gap-1.5 bg-green-100 text-green-700 border border-green-200 text-xs font-semibold px-3 py-1.5 rounded-full mb-4">
+        <span class="inline-flex items-center gap-1.5 bg-success-100 text-success-700 border border-success-200 text-xs font-semibold px-3 py-1.5 rounded-full mb-4">
             <svg class="w-3.5 h-3.5" fill="currentColor" viewBox="0 0 20 20"><path fill-rule="evenodd" d="M10 18a8 8 0 100-16 8 8 0 000 16zm3.707-9.293a1 1 0 00-1.414-1.414L9 10.586 7.707 9.293a1 1 0 00-1.414 1.414l2 2a1 1 0 001.414 0l4-4z" clip-rule="evenodd"/></svg>
             {{ __('auth.lgu_badge') }}
         </span>
@@ -72,33 +72,30 @@
         {{-- Circles row: one full-width line behind all three circles --}}
         <div class="relative flex items-center justify-between mb-3">
             {{-- Single continuous line behind the circles --}}
-            <div class="absolute inset-x-0 top-1/2 -translate-y-1/2 h-1.5 bg-orange-400 rounded-full"></div>
+            <div class="absolute inset-x-0 top-1/2 -translate-y-1/2 h-1.5 bg-brand-400 rounded-full"></div>
             {{-- Circle 1 --}}
-            <div class="relative z-10 w-11 h-11 rounded-full bg-orange-600 text-white font-extrabold text-base flex items-center justify-center shadow-md shadow-orange-300 ring-4 ring-orange-100">1</div>
+            <div class="relative z-10 w-11 h-11 rounded-full bg-brand-600 text-white font-extrabold text-base flex items-center justify-center shadow-md shadow-brand-300 ring-4 ring-brand-100">1</div>
             {{-- Circle 2 --}}
-            <div class="relative z-10 w-11 h-11 rounded-full bg-orange-600 text-white font-extrabold text-base flex items-center justify-center shadow-md shadow-orange-300 ring-4 ring-orange-100">2</div>
+            <div class="relative z-10 w-11 h-11 rounded-full bg-brand-600 text-white font-extrabold text-base flex items-center justify-center shadow-md shadow-brand-300 ring-4 ring-brand-100">2</div>
             {{-- Circle 3 --}}
-            <div class="relative z-10 w-11 h-11 rounded-full bg-orange-600 text-white font-extrabold text-base flex items-center justify-center shadow-md shadow-orange-300 ring-4 ring-orange-100">3</div>
+            <div class="relative z-10 w-11 h-11 rounded-full bg-brand-600 text-white font-extrabold text-base flex items-center justify-center shadow-md shadow-brand-300 ring-4 ring-brand-100">3</div>
         </div>
         {{-- Labels row: aligned under each circle --}}
         <div class="flex items-center justify-between">
-            <span class="w-11 text-center text-[11px] font-semibold text-orange-600">{{ __('auth.step_account') }}</span>
-            <span class="w-11 text-center text-[11px] font-semibold text-orange-600">{{ __('auth.step_business') }}</span>
-            <span class="w-11 text-center text-[11px] font-semibold text-orange-600">{{ __('auth.step_location') }}</span>
+            <span class="w-11 text-center text-[11px] font-semibold text-brand-600">{{ __('auth.step_account') }}</span>
+            <span class="w-11 text-center text-[11px] font-semibold text-brand-600">{{ __('auth.step_business') }}</span>
+            <span class="w-11 text-center text-[11px] font-semibold text-brand-600">{{ __('auth.step_location') }}</span>
         </div>
     </div>
 
     {{-- Validation errors --}}
     @if($errors->any())
-        <div class="bg-red-50 border border-red-300 rounded-2xl p-4 mb-6 flex gap-3">
-            <svg class="w-5 h-5 text-red-500 shrink-0 mt-0.5" fill="currentColor" viewBox="0 0 20 20"><path fill-rule="evenodd" d="M18 10a8 8 0 11-16 0 8 8 0 0116 0zm-7 4a1 1 0 11-2 0 1 1 0 012 0zm-1-9a1 1 0 00-1 1v4a1 1 0 102 0V6a1 1 0 00-1-1z" clip-rule="evenodd"/></svg>
-            <div class="text-sm text-red-700">
+        <x-ui.flash type="error" class="mb-5">
                 <p class="font-bold mb-1">{{ __('auth.fix_errors') }}</p>
                 <ul class="list-disc list-inside space-y-0.5">
                     @foreach($errors->all() as $e)<li>{{ $e }}</li>@endforeach
                 </ul>
-            </div>
-        </div>
+        </x-ui.flash>
     @endif
 
     {{-- ═══════════════════════════════════════════════════════════════
@@ -113,15 +110,15 @@
         <div class="bg-white rounded-2xl border border-stone-200 shadow-sm mb-4 overflow-hidden">
 
             {{-- Section header --}}
-            <div class="flex items-center gap-3 px-5 py-4 border-b border-stone-100 bg-gradient-to-r from-orange-600 to-orange-500">
+            <div class="flex items-center gap-3 px-5 py-4 border-b border-stone-100 bg-gradient-to-r from-brand-600 to-brand-500">
                 <div class="w-8 h-8 bg-white/20 rounded-lg flex items-center justify-center shrink-0">
                     <svg class="w-4.5 h-4.5 text-white" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M16 7a4 4 0 11-8 0 4 4 0 018 0zM12 14a7 7 0 00-7 7h14a7 7 0 00-7-7z"/></svg>
                 </div>
                 <div class="flex-1 min-w-0">
                     <h2 class="font-bold text-white text-sm">{{ __('auth.section1_title') }}</h2>
-                    <p class="text-orange-200 text-xs">{{ __('auth.section1_sub') }}</p>
+                    <p class="text-brand-200 text-xs">{{ __('auth.section1_sub') }}</p>
                 </div>
-                <span class="bg-white text-orange-600 text-xs font-bold px-2.5 py-1 rounded-full shadow-sm">{{ __('auth.step1of3') }}</span>
+                <span class="bg-white text-brand-600 text-xs font-bold px-2.5 py-1 rounded-full shadow-sm">{{ __('auth.step1of3') }}</span>
             </div>
 
             <div class="p-5 grid grid-cols-1 sm:grid-cols-2 gap-4">
@@ -132,7 +129,7 @@
                         <label style="display:block;width:112px;height:112px;cursor:pointer;">
                             <div id="sav-circle"
                                  style="width:112px;height:112px;border-radius:50%;overflow:hidden;position:relative;border:2px dashed #d6d3d1;background:#fafaf9;transition:border 0.2s,box-shadow 0.2s;">
-                                <img id="sav-img" alt=""
+                                <img loading="lazy" decoding="async" id="sav-img" alt=""
                                      style="display:none;position:absolute;inset:0;width:100%;height:100%;object-fit:cover;">
                                 <div id="sav-placeholder"
                                      style="width:100%;height:100%;display:flex;align-items:center;justify-content:center;">
@@ -163,74 +160,74 @@
                         <p id="sav-hint" style="font-size:12px;color:#a8a29e;">{{ __('auth.profile_photo_label') }} <span style="color:#c4b5a4;">{{ __('auth.profile_photo_optional') }}</span></p>
                         <p id="sav-name" style="display:none;font-size:12px;color:#ea580c;font-weight:600;margin-top:2px;"></p>
                     </div>
-                    @error('avatar') <p class="text-xs text-red-600">{{ $message }}</p> @enderror
+                    @error('avatar') <p class="text-xs text-danger-600">{{ $message }}</p> @enderror
                 </div>
 
                 {{-- Full Name --}}
                 <div class="sm:col-span-2">
                     <label class="block text-[0.8125rem] font-semibold text-stone-700 mb-1">
-                        {{ __('auth.full_name_label') }} <span class="text-orange-500">*</span>
+                        {{ __('auth.full_name_label') }} <span class="text-brand-500">*</span>
                     </label>
                     <div class="relative">
                         <div class="absolute left-3.5 top-1/2 -translate-y-1/2 text-stone-400 pointer-events-none">
                             <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M16 7a4 4 0 11-8 0 4 4 0 018 0zM12 14a7 7 0 00-7 7h14a7 7 0 00-7-7z"/></svg>
                         </div>
-                        <input name="name" type="text" value="{{ old('name') }}" required autofocus
+                        <input autocomplete="name" name="name" type="text" value="{{ old('name') }}" required autofocus
                                placeholder="{{ __('auth.seller_name_placeholder') }}"
-                               class="w-full border {{ $errors->has('name') ? 'border-red-400 bg-red-50' : 'border-stone-300 bg-white' }} rounded-xl pl-10 pr-4 py-3 text-base focus:outline-none focus:ring-2 focus:ring-orange-400 focus:border-transparent transition-all placeholder:text-stone-300">
+                               class="w-full border {{ $errors->has('name') ? 'border-danger-400 bg-danger-50' : 'border-stone-300 bg-white' }} rounded-xl pl-10 pr-4 py-3 text-base focus:outline-none focus:ring-2 focus:ring-brand-400 focus:border-transparent transition-all placeholder:text-stone-300">
                     </div>
-                    @error('name') <p class="mt-1 text-xs text-red-600">{{ $message }}</p> @enderror
+                    @error('name') <p class="mt-1 text-xs text-danger-600">{{ $message }}</p> @enderror
                 </div>
 
                 {{-- Phone --}}
                 <div>
                     <label class="block text-[0.8125rem] font-semibold text-stone-700 mb-1">
-                        {{ __('auth.phone_number_label') }} <span class="text-orange-500">*</span>
+                        {{ __('auth.phone_number_label') }} <span class="text-brand-500">*</span>
                     </label>
                     <div class="relative">
                         <div class="absolute left-3.5 top-1/2 -translate-y-1/2 text-stone-400 pointer-events-none">
                             <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M3 5a2 2 0 012-2h3.28a1 1 0 01.948.684l1.498 4.493a1 1 0 01-.502 1.21l-2.257 1.13a11.042 11.042 0 005.516 5.516l1.13-2.257a1 1 0 011.21-.502l4.493 1.498a1 1 0 01.684.949V19a2 2 0 01-2 2h-1C9.716 21 3 14.284 3 6V5z"/></svg>
                         </div>
-                        <input name="phone" type="tel" placeholder="09xxxxxxxxx" value="{{ old('phone') }}" required
-                               class="w-full border {{ $errors->has('phone') ? 'border-red-400 bg-red-50' : 'border-stone-300 bg-white' }} rounded-xl pl-10 pr-4 py-3 text-base focus:outline-none focus:ring-2 focus:ring-orange-400 focus:border-transparent transition-all placeholder:text-stone-300">
+                        <input inputmode="tel" autocomplete="tel" name="phone" type="tel" placeholder="09xxxxxxxxx" value="{{ old('phone') }}" required
+                               class="w-full border {{ $errors->has('phone') ? 'border-danger-400 bg-danger-50' : 'border-stone-300 bg-white' }} rounded-xl pl-10 pr-4 py-3 text-base focus:outline-none focus:ring-2 focus:ring-brand-400 focus:border-transparent transition-all placeholder:text-stone-300">
                     </div>
                     <p class="mt-1.5 text-xs text-stone-400">{{ __('auth.sms_alert_hint') }}</p>
-                    @error('phone') <p class="mt-1 text-xs text-red-600">{{ $message }}</p> @enderror
+                    @error('phone') <p class="mt-1 text-xs text-danger-600">{{ $message }}</p> @enderror
                 </div>
 
                 {{-- Email (required — codes and approval updates are emailed) --}}
                 <div>
                     <label class="block text-[0.8125rem] font-semibold text-stone-700 mb-1">
-                        {{ __('auth.email_optional') }} <span class="text-orange-500">*</span>
+                        {{ __('auth.email_optional') }} <span class="text-brand-500">*</span>
                     </label>
                     <div class="relative">
                         <div class="absolute left-3.5 top-1/2 -translate-y-1/2 text-stone-400 pointer-events-none">
                             <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M3 8l7.89 5.26a2 2 0 002.22 0L21 8M5 19h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v10a2 2 0 002 2z"/></svg>
                         </div>
-                        <input name="email" type="email" placeholder="your@email.com" value="{{ old('email') }}" required autocomplete="email" inputmode="email"
-                               class="w-full border {{ $errors->has('email') ? 'border-red-400 bg-red-50' : 'border-stone-300 bg-white' }} rounded-xl pl-10 pr-4 py-3 text-base focus:outline-none focus:ring-2 focus:ring-orange-400 focus:border-transparent transition-all placeholder:text-stone-300">
+                        <input name="email" type="email" autocapitalize="none" spellcheck="false" placeholder="your@email.com" value="{{ old('email') }}" required autocomplete="email" inputmode="email"
+                               class="w-full border {{ $errors->has('email') ? 'border-danger-400 bg-danger-50' : 'border-stone-300 bg-white' }} rounded-xl pl-10 pr-4 py-3 text-base focus:outline-none focus:ring-2 focus:ring-brand-400 focus:border-transparent transition-all placeholder:text-stone-300">
                     </div>
                     <p class="mt-1.5 text-xs text-stone-400">{{ __('auth.registration_email_hint') }}</p>
-                    @error('email') <p class="mt-1 text-xs text-red-600">{{ $message }}</p> @enderror
+                    @error('email') <p class="mt-1 text-xs text-danger-600">{{ $message }}</p> @enderror
                 </div>
 
                 {{-- Password --}}
                 <div>
                     <label class="block text-[0.8125rem] font-semibold text-stone-700 mb-1">
-                        {{ __('auth.password_label') }} <span class="text-orange-500">*</span>
+                        {{ __('auth.password_label') }} <span class="text-brand-500">*</span>
                     </label>
                     {{-- Flex wrapper owns the border — eye button always stays inside --}}
                     <div class="flex items-center rounded-xl border transition-all
-                                {{ $errors->has('password') ? 'border-red-400 bg-red-50' : 'border-stone-300 bg-white' }}
-                                focus-within:ring-2 focus-within:ring-orange-400 focus-within:border-transparent">
+                                {{ $errors->has('password') ? 'border-danger-400 bg-danger-50' : 'border-stone-300 bg-white' }}
+                                focus-within:ring-2 focus-within:ring-brand-400 focus-within:border-transparent">
                         <span class="pl-3.5 shrink-0 text-stone-400 pointer-events-none">
                             <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 15v2m-6 4h12a2 2 0 002-2v-6a2 2 0 00-2-2H6a2 2 0 00-2 2v6a2 2 0 002 2zm10-10V7a4 4 0 00-8 0v4h8z"/></svg>
                         </span>
-                        <input id="seller-pass" name="password" type="password"
+                        <input autocomplete="new-password" id="seller-pass" name="password" type="password"
                                x-model="password" required placeholder="{{ __('auth.password_placeholder') }}"
                                class="flex-1 min-w-0 px-3 py-3 text-base bg-transparent focus:outline-none placeholder:text-stone-300">
                         <button type="button" onclick="sellerTogglePass('seller-pass','sp-eye-open','sp-eye-slash')"
-                                class="pr-3.5 pl-2 shrink-0 text-stone-400 hover:text-orange-500 transition-colors">
+                                class="pr-3.5 pl-2 shrink-0 text-stone-400 hover:text-brand-500 transition-colors">
                             {{-- Open eye: shown by default (password hidden) --}}
                             <svg id="sp-eye-open" class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                                 <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z"/>
@@ -245,34 +242,34 @@
                     {{-- Strength bar --}}
                     <div x-show="password.length > 0" class="mt-2 space-y-1">
                         <div class="flex gap-1 h-1.5">
-                            <div class="flex-1 rounded-full transition-colors duration-300" :class="strength >= 1 ? strengthColor : 'bg-stone-200'"></div>
-                            <div class="flex-1 rounded-full transition-colors duration-300" :class="strength >= 2 ? strengthColor : 'bg-stone-200'"></div>
-                            <div class="flex-1 rounded-full transition-colors duration-300" :class="strength >= 3 ? strengthColor : 'bg-stone-200'"></div>
-                            <div class="flex-1 rounded-full transition-colors duration-300" :class="strength >= 4 ? strengthColor : 'bg-stone-200'"></div>
+                            <div class="flex-1 rounded-full transition-colors duration-200" :class="strength >= 1 ? strengthColor : 'bg-stone-200'"></div>
+                            <div class="flex-1 rounded-full transition-colors duration-200" :class="strength >= 2 ? strengthColor : 'bg-stone-200'"></div>
+                            <div class="flex-1 rounded-full transition-colors duration-200" :class="strength >= 3 ? strengthColor : 'bg-stone-200'"></div>
+                            <div class="flex-1 rounded-full transition-colors duration-200" :class="strength >= 4 ? strengthColor : 'bg-stone-200'"></div>
                         </div>
                         <p class="text-xs font-medium"
-                           :class="{'text-red-500':strength<=1,'text-amber-500':strength===2,'text-blue-500':strength===3,'text-green-600':strength===4}"
+                           :class="{'text-danger-500':strength<=1,'text-warning-500':strength===2,'text-info-500':strength===3,'text-success-600':strength===4}"
                            x-text="strengthLabel"></p>
                     </div>
                     <p class="mt-1.5 text-xs text-stone-400">{{ __('auth.password_requirements_hint') }}</p>
-                    @error('password') <p class="mt-1 text-xs text-red-600">{{ $message }}</p> @enderror
+                    @error('password') <p class="mt-1 text-xs text-danger-600">{{ $message }}</p> @enderror
                 </div>
 
                 {{-- Confirm Password --}}
                 <div>
                     <label class="block text-[0.8125rem] font-semibold text-stone-700 mb-1">
-                        {{ __('auth.confirm_password_label') }} <span class="text-orange-500">*</span>
+                        {{ __('auth.confirm_password_label') }} <span class="text-brand-500">*</span>
                     </label>
-                    <div class="flex items-center rounded-xl border transition-all bg-white focus-within:ring-2 focus-within:ring-orange-400 focus-within:border-transparent"
-                         :class="confirm.length > 0 ? (passwordsMatch ? 'border-green-400' : 'border-red-400') : 'border-stone-300'">
+                    <div class="flex items-center rounded-xl border transition-all bg-white focus-within:ring-2 focus-within:ring-brand-400 focus-within:border-transparent"
+                         :class="confirm.length > 0 ? (passwordsMatch ? 'border-success-400' : 'border-danger-400') : 'border-stone-300'">
                         <span class="pl-3.5 shrink-0 text-stone-400 pointer-events-none">
                             <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12l2 2 4-4m5.618-4.016A11.955 11.955 0 0112 2.944a11.955 11.955 0 01-8.618 3.04A12.02 12.02 0 003 9c0 5.591 3.824 10.29 9 11.622 5.176-1.332 9-6.03 9-11.622 0-1.042-.133-2.052-.382-3.016z"/></svg>
                         </span>
-                        <input id="seller-confirm" name="password_confirmation" type="password"
+                        <input autocomplete="new-password" id="seller-confirm" name="password_confirmation" type="password"
                                x-model="confirm" required placeholder="{{ __('auth.confirm_password_placeholder') }}"
                                class="flex-1 min-w-0 px-3 py-3 text-base bg-transparent focus:outline-none placeholder:text-stone-300">
                         <button type="button" onclick="sellerTogglePass('seller-confirm','sc-eye-open','sc-eye-slash')"
-                                class="pr-3.5 pl-2 shrink-0 text-stone-400 hover:text-orange-500 transition-colors">
+                                class="pr-3.5 pl-2 shrink-0 text-stone-400 hover:text-brand-500 transition-colors">
                             {{-- Open eye: shown by default --}}
                             <svg id="sc-eye-open" class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                                 <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z"/>
@@ -284,11 +281,11 @@
                             </svg>
                         </button>
                     </div>
-                    <p x-show="confirm.length > 0 && !passwordsMatch" x-cloak class="mt-1.5 text-xs text-red-500 font-medium flex items-center gap-1">
+                    <p x-show="confirm.length > 0 && !passwordsMatch" x-cloak class="mt-1.5 text-xs text-danger-500 font-medium flex items-center gap-1">
                         <svg class="w-3 h-3 shrink-0" fill="currentColor" viewBox="0 0 20 20"><path fill-rule="evenodd" d="M18 10a8 8 0 11-16 0 8 8 0 0116 0zm-7 4a1 1 0 11-2 0 1 1 0 012 0zm-1-9a1 1 0 00-1 1v4a1 1 0 102 0V6a1 1 0 00-1-1z" clip-rule="evenodd"/></svg>
                         {{ __('auth.pw_mismatch') }}
                     </p>
-                    <p x-show="passwordsMatch" x-cloak class="mt-1.5 text-xs text-green-600 font-medium flex items-center gap-1">
+                    <p x-show="passwordsMatch" x-cloak class="mt-1.5 text-xs text-success-600 font-medium flex items-center gap-1">
                         <svg class="w-3 h-3 shrink-0" fill="currentColor" viewBox="0 0 20 20"><path fill-rule="evenodd" d="M10 18a8 8 0 100-16 8 8 0 000 16zm3.707-9.293a1 1 0 00-1.414-1.414L9 10.586 7.707 9.293a1 1 0 00-1.414 1.414l2 2a1 1 0 001.414 0l4-4z" clip-rule="evenodd"/></svg>
                         {{ __('auth.pw_match') }}
                     </p>
@@ -302,15 +299,15 @@
         ───────────────────────────────────── --}}
         <div class="bg-white rounded-2xl border border-stone-200 shadow-sm mb-4 overflow-hidden">
 
-            <div class="flex items-center gap-3 px-5 py-4 border-b border-stone-100 bg-gradient-to-r from-orange-600 to-orange-500">
+            <div class="flex items-center gap-3 px-5 py-4 border-b border-stone-100 bg-gradient-to-r from-brand-600 to-brand-500">
                 <div class="w-8 h-8 bg-white/20 rounded-lg flex items-center justify-center shrink-0">
                     <svg class="w-4.5 h-4.5 text-white" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 21V5a2 2 0 00-2-2H7a2 2 0 00-2 2v16m14 0h2m-2 0h-5m-9 0H3m2 0h5M9 7h1m-1 4h1m4-4h1m-1 4h1m-5 10v-5a1 1 0 011-1h2a1 1 0 011 1v5m-4 0h4"/></svg>
                 </div>
                 <div class="flex-1 min-w-0">
                     <h2 class="font-bold text-white text-sm">{{ __('auth.section2_title') }}</h2>
-                    <p class="text-orange-200 text-xs">{{ __('auth.section2_sub') }}</p>
+                    <p class="text-brand-200 text-xs">{{ __('auth.section2_sub') }}</p>
                 </div>
-                <span class="bg-white text-orange-600 text-xs font-bold px-2.5 py-1 rounded-full shadow-sm">{{ __('auth.step2of3') }}</span>
+                <span class="bg-white text-brand-600 text-xs font-bold px-2.5 py-1 rounded-full shadow-sm">{{ __('auth.step2of3') }}</span>
             </div>
 
             <div class="p-5 space-y-4">
@@ -318,38 +315,38 @@
                 {{-- Business name --}}
                 <div>
                     <label class="block text-[0.8125rem] font-semibold text-stone-700 mb-1">
-                        {{ __('auth.business_name_label') }} <span class="text-orange-500">*</span>
+                        {{ __('auth.business_name_label') }} <span class="text-brand-500">*</span>
                     </label>
                     <div class="relative">
                         <div class="absolute left-3.5 top-1/2 -translate-y-1/2 text-stone-400 pointer-events-none">
                             <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M16 11V7a4 4 0 00-8 0v4M5 9h14l1 12H4L5 9z"/></svg>
                         </div>
-                        <input name="business_name" type="text" value="{{ old('business_name') }}" required
+                        <input autocomplete="organization" name="business_name" type="text" value="{{ old('business_name') }}" required
                                placeholder="{{ __('auth.business_name_placeholder') }}"
-                               class="w-full border {{ $errors->has('business_name') ? 'border-red-400 bg-red-50' : 'border-stone-300 bg-white' }} rounded-xl pl-10 pr-4 py-3 text-base focus:outline-none focus:ring-2 focus:ring-orange-400 focus:border-transparent transition-all placeholder:text-stone-300">
+                               class="w-full border {{ $errors->has('business_name') ? 'border-danger-400 bg-danger-50' : 'border-stone-300 bg-white' }} rounded-xl pl-10 pr-4 py-3 text-base focus:outline-none focus:ring-2 focus:ring-brand-400 focus:border-transparent transition-all placeholder:text-stone-300">
                     </div>
                     <p class="mt-1.5 text-xs text-stone-400">{{ __('auth.business_name_hint') }}</p>
-                    @error('business_name') <p class="mt-1 text-xs text-red-600">{{ $message }}</p> @enderror
+                    @error('business_name') <p class="mt-1 text-xs text-danger-600">{{ $message }}</p> @enderror
                 </div>
 
                 {{-- Bio --}}
                 <div>
                     <label class="block text-[0.8125rem] font-semibold text-stone-700 mb-1">
-                        {{ __('auth.about_products_label') }} <span class="text-orange-500">*</span>
+                        {{ __('auth.about_products_label') }} <span class="text-brand-500">*</span>
                     </label>
                     <textarea name="bio" rows="3" required
                               placeholder="{{ __('auth.bio_placeholder') }}"
-                              class="w-full border {{ $errors->has('bio') ? 'border-red-400 bg-red-50' : 'border-stone-300 bg-white' }} rounded-xl px-4 py-3 text-base focus:outline-none focus:ring-2 focus:ring-orange-400 focus:border-transparent transition-all resize-none placeholder:text-stone-300">{{ old('bio') }}</textarea>
+                              class="w-full border {{ $errors->has('bio') ? 'border-danger-400 bg-danger-50' : 'border-stone-300 bg-white' }} rounded-xl px-4 py-3 text-base focus:outline-none focus:ring-2 focus:ring-brand-400 focus:border-transparent transition-all resize-none placeholder:text-stone-300">{{ old('bio') }}</textarea>
                     <p class="mt-1.5 text-xs text-stone-400">{{ __('auth.about_products_hint') }}</p>
-                    @error('bio') <p class="mt-1 text-xs text-red-600">{{ $message }}</p> @enderror
+                    @error('bio') <p class="mt-1 text-xs text-danger-600">{{ $message }}</p> @enderror
                 </div>
 
                 {{-- Product types hint --}}
-                <div class="rounded-xl bg-orange-50 border border-orange-100 p-3.5">
-                    <p class="text-xs font-semibold text-orange-700 mb-2">{{ __('auth.popular_products') }}</p>
+                <div class="rounded-xl bg-brand-50 border border-brand-100 p-3.5">
+                    <p class="text-xs font-semibold text-brand-700 mb-2">{{ __('auth.popular_products') }}</p>
                     <div class="flex flex-wrap gap-1.5">
                         @foreach(__('auth.popular_product_list') as $item)
-                            <span class="text-xs bg-white border border-orange-200 text-orange-700 px-2.5 py-1 rounded-full font-medium">{{ $item }}</span>
+                            <span class="text-xs bg-white border border-brand-200 text-brand-700 px-2.5 py-1 rounded-full font-medium">{{ $item }}</span>
                         @endforeach
                     </div>
                 </div>
@@ -362,22 +359,22 @@
         ───────────────────────────────────── --}}
         <div class="bg-white rounded-2xl border border-stone-200 shadow-sm mb-4 overflow-hidden">
 
-            <div class="flex items-center gap-3 px-5 py-4 border-b border-stone-100 bg-gradient-to-r from-emerald-700 to-emerald-600">
+            <div class="flex items-center gap-3 px-5 py-4 border-b border-stone-100 bg-gradient-to-r from-success-700 to-success-600">
                 <div class="w-8 h-8 bg-white/20 rounded-lg flex items-center justify-center shrink-0">
                     <svg class="w-4.5 h-4.5 text-white" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z"/></svg>
                 </div>
                 <div class="flex-1 min-w-0">
                     <h2 class="font-bold text-white text-sm">{{ __('auth.section2b_title') }}</h2>
-                    <p class="text-emerald-200 text-xs">{{ __('auth.section2b_sub') }}</p>
+                    <p class="text-success-200 text-xs">{{ __('auth.section2b_sub') }}</p>
                 </div>
-                <span class="bg-white text-emerald-700 text-xs font-bold px-2.5 py-1 rounded-full shadow-sm">{{ __('auth.required_badge') }}</span>
+                <span class="bg-white text-success-700 text-xs font-bold px-2.5 py-1 rounded-full shadow-sm">{{ __('auth.required_badge') }}</span>
             </div>
 
             <div class="p-5 space-y-4">
 
-                <div class="flex items-start gap-2.5 bg-emerald-50 border border-emerald-100 rounded-xl px-4 py-3">
-                    <svg class="w-4 h-4 text-emerald-600 shrink-0 mt-0.5" fill="currentColor" viewBox="0 0 20 20"><path fill-rule="evenodd" d="M18 10a8 8 0 11-16 0 8 8 0 0116 0zm-7-4a1 1 0 11-2 0 1 1 0 012 0zM9 9a1 1 0 000 2v3a1 1 0 001 1h1a1 1 0 100-2v-3a1 1 0 00-1-1H9z" clip-rule="evenodd"/></svg>
-                    <p class="text-xs text-emerald-800 leading-relaxed">
+                <div class="flex items-start gap-2.5 bg-success-50 border border-success-100 rounded-xl px-4 py-3">
+                    <svg class="w-4 h-4 text-success-600 shrink-0 mt-0.5" fill="currentColor" viewBox="0 0 20 20"><path fill-rule="evenodd" d="M18 10a8 8 0 11-16 0 8 8 0 0116 0zm-7-4a1 1 0 11-2 0 1 1 0 012 0zM9 9a1 1 0 000 2v3a1 1 0 001 1h1a1 1 0 100-2v-3a1 1 0 00-1-1H9z" clip-rule="evenodd"/></svg>
+                    <p class="text-xs text-success-800 leading-relaxed">
                         {{ __('auth.doc_upload_hint') }}
                     </p>
                 </div>
@@ -389,16 +386,16 @@
                 ] as $doc)
                     <div>
                         <label class="block text-[0.8125rem] font-semibold text-stone-700 mb-1">
-                            {{ $doc['label'] }} <span class="text-orange-500">*</span>
+                            {{ $doc['label'] }} <span class="text-brand-500">*</span>
                         </label>
-                        <label class="flex items-center gap-3 border-2 border-dashed border-stone-300 bg-stone-50 hover:border-emerald-400 hover:bg-emerald-50 rounded-xl px-4 py-3 cursor-pointer transition-all group">
-                            <div class="w-8 h-8 bg-white rounded-lg border border-stone-200 flex items-center justify-center shrink-0 group-hover:border-emerald-300">
-                                <svg class="w-4 h-4 text-stone-400 group-hover:text-emerald-500" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                        <label class="flex items-center gap-3 border-2 border-dashed border-stone-300 bg-stone-50 hover:border-success-400 hover:bg-success-50 rounded-xl px-4 py-3 cursor-pointer transition-all group">
+                            <div class="w-8 h-8 bg-white rounded-lg border border-stone-200 flex items-center justify-center shrink-0 group-hover:border-success-300">
+                                <svg class="w-4 h-4 text-stone-400 group-hover:text-success-500" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                                     <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M7 16a4 4 0 01-.88-7.903A5 5 0 1115.9 6L16 6a5 5 0 011 9.9M15 13l-3-3m0 0l-3 3m3-3v12"/>
                                 </svg>
                             </div>
                             <div class="flex-1 min-w-0">
-                                <p id="doc-name-{{ $doc['name'] }}" class="text-sm text-stone-400 group-hover:text-emerald-600 truncate">
+                                <p id="doc-name-{{ $doc['name'] }}" class="text-sm text-stone-400 group-hover:text-success-600 truncate">
                                     {{ __('auth.click_to_upload') }}
                                 </p>
                             </div>
@@ -407,7 +404,7 @@
                                    class="sr-only"
                                    onchange="document.getElementById('doc-name-{{ $doc['name'] }}').textContent = this.files[0]?.name || '{{ __('auth.click_to_upload') }}'">
                         </label>
-                        @error($doc['key']) <p class="mt-1 text-xs text-red-600">{{ $message }}</p> @enderror
+                        @error($doc['key']) <p class="mt-1 text-xs text-danger-600">{{ $message }}</p> @enderror
                     </div>
                 @endforeach
 
@@ -419,15 +416,15 @@
         ───────────────────────────────────── --}}
         <div class="bg-white rounded-2xl border border-stone-200 shadow-sm mb-4 overflow-hidden">
 
-            <div class="flex items-center gap-3 px-5 py-4 border-b border-stone-100 bg-gradient-to-r from-orange-700 to-orange-600">
+            <div class="flex items-center gap-3 px-5 py-4 border-b border-stone-100 bg-gradient-to-r from-brand-700 to-brand-600">
                 <div class="w-8 h-8 bg-white/20 rounded-lg flex items-center justify-center shrink-0">
                     <svg class="w-4.5 h-4.5 text-white" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M16 7a4 4 0 11-8 0 4 4 0 018 0zM12 14a7 7 0 00-7 7h14a7 7 0 00-7-7z"/></svg>
                 </div>
                 <div class="flex-1 min-w-0">
                     <h2 class="font-bold text-white text-sm">{{ __('auth.id_section_title') }}</h2>
-                    <p class="text-orange-100 text-xs">{{ __('auth.id_section_hint_seller') }}</p>
+                    <p class="text-brand-100 text-xs">{{ __('auth.id_section_hint_seller') }}</p>
                 </div>
-                <span class="bg-white text-orange-700 text-xs font-bold px-2.5 py-1 rounded-full shadow-sm">{{ __('auth.required_badge') }}</span>
+                <span class="bg-white text-brand-700 text-xs font-bold px-2.5 py-1 rounded-full shadow-sm">{{ __('auth.required_badge') }}</span>
             </div>
 
             <div class="p-5 space-y-4">
@@ -435,41 +432,41 @@
                 <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
                     <div>
                         <label class="block text-[0.8125rem] font-semibold text-stone-700 mb-1">
-                            {{ __('auth.id_type_label') }} <span class="text-orange-500">*</span>
+                            {{ __('auth.id_type_label') }} <span class="text-brand-500">*</span>
                         </label>
                         <select name="id_type" required
-                                class="w-full border {{ $errors->has('id_type') ? 'border-red-400 bg-red-50' : 'border-stone-300 bg-white' }} rounded-xl px-4 py-2.5 text-sm focus:outline-none focus:ring-2 focus:ring-orange-400 focus:border-transparent transition-all">
+                                class="w-full border {{ $errors->has('id_type') ? 'border-danger-400 bg-danger-50' : 'border-stone-300 bg-white' }} rounded-xl px-4 py-2.5 text-sm focus:outline-none focus:ring-2 focus:ring-brand-400 focus:border-transparent transition-all">
                             <option value="">{{ __('auth.id_type_select') }}</option>
                             @foreach(array_keys(\App\Models\User::ID_TYPES) as $value)
                                 <option value="{{ $value }}" {{ old('id_type') === $value ? 'selected' : '' }}>{{ __('auth.id_type_' . $value) }}</option>
                             @endforeach
                         </select>
-                        @error('id_type') <p class="mt-1 text-xs text-red-600">{{ $message }}</p> @enderror
+                        @error('id_type') <p class="mt-1 text-xs text-danger-600">{{ $message }}</p> @enderror
                     </div>
                     <div>
                         <label class="block text-[0.8125rem] font-semibold text-stone-700 mb-1">
-                            {{ __('auth.id_number_label') }} <span class="text-orange-500">*</span>
+                            {{ __('auth.id_number_label') }} <span class="text-brand-500">*</span>
                         </label>
-                        <input name="id_number" type="text" value="{{ old('id_number') }}" required
+                        <input autocomplete="off" autocapitalize="characters" name="id_number" type="text" value="{{ old('id_number') }}" required
                                placeholder="{{ __('auth.id_number_placeholder') }}"
-                               class="w-full border {{ $errors->has('id_number') ? 'border-red-400 bg-red-50' : 'border-stone-300 bg-white' }} rounded-xl px-4 py-2.5 text-sm focus:outline-none focus:ring-2 focus:ring-orange-400 focus:border-transparent transition-all">
-                        @error('id_number') <p class="mt-1 text-xs text-red-600">{{ $message }}</p> @enderror
+                               class="w-full border {{ $errors->has('id_number') ? 'border-danger-400 bg-danger-50' : 'border-stone-300 bg-white' }} rounded-xl px-4 py-2.5 text-sm focus:outline-none focus:ring-2 focus:ring-brand-400 focus:border-transparent transition-all">
+                        @error('id_number') <p class="mt-1 text-xs text-danger-600">{{ $message }}</p> @enderror
                     </div>
                 </div>
 
                 <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
                     <div>
                         <label class="block text-[0.8125rem] font-semibold text-stone-700 mb-1">
-                            {{ __('auth.id_front_label') }} <span class="text-orange-500">*</span>
+                            {{ __('auth.id_front_label') }} <span class="text-brand-500">*</span>
                         </label>
-                        <label class="flex items-center gap-3 border-2 border-dashed border-stone-300 bg-stone-50 hover:border-orange-400 hover:bg-orange-50 rounded-xl px-4 py-3 cursor-pointer transition-all group">
-                            <div class="w-8 h-8 bg-white rounded-lg border border-stone-200 flex items-center justify-center shrink-0 group-hover:border-orange-300">
-                                <svg class="w-4 h-4 text-stone-400 group-hover:text-orange-500" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                        <label class="flex items-center gap-3 border-2 border-dashed border-stone-300 bg-stone-50 hover:border-brand-400 hover:bg-brand-50 rounded-xl px-4 py-3 cursor-pointer transition-all group">
+                            <div class="w-8 h-8 bg-white rounded-lg border border-stone-200 flex items-center justify-center shrink-0 group-hover:border-brand-300">
+                                <svg class="w-4 h-4 text-stone-400 group-hover:text-brand-500" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                                     <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M7 16a4 4 0 01-.88-7.903A5 5 0 1115.9 6L16 6a5 5 0 011 9.9M15 13l-3-3m0 0l-3 3m3-3v12"/>
                                 </svg>
                             </div>
                             <div class="flex-1 min-w-0">
-                                <p id="doc-name-id_document" class="text-sm text-stone-400 group-hover:text-orange-600 truncate">
+                                <p id="doc-name-id_document" class="text-sm text-stone-400 group-hover:text-brand-600 truncate">
                                     {{ __('auth.click_to_upload') }}
                                 </p>
                             </div>
@@ -478,20 +475,20 @@
                                    class="sr-only"
                                    onchange="document.getElementById('doc-name-id_document').textContent = this.files[0]?.name || {{ Js::from(__('auth.click_to_upload')) }}">
                         </label>
-                        @error('id_document') <p class="mt-1 text-xs text-red-600">{{ $message }}</p> @enderror
+                        @error('id_document') <p class="mt-1 text-xs text-danger-600">{{ $message }}</p> @enderror
                     </div>
                     <div>
                         <label class="block text-[0.8125rem] font-semibold text-stone-700 mb-1">
-                            {{ __('auth.id_back_label') }} <span class="text-orange-500">*</span>
+                            {{ __('auth.id_back_label') }} <span class="text-brand-500">*</span>
                         </label>
-                        <label class="flex items-center gap-3 border-2 border-dashed border-stone-300 bg-stone-50 hover:border-orange-400 hover:bg-orange-50 rounded-xl px-4 py-3 cursor-pointer transition-all group">
-                            <div class="w-8 h-8 bg-white rounded-lg border border-stone-200 flex items-center justify-center shrink-0 group-hover:border-orange-300">
-                                <svg class="w-4 h-4 text-stone-400 group-hover:text-orange-500" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                        <label class="flex items-center gap-3 border-2 border-dashed border-stone-300 bg-stone-50 hover:border-brand-400 hover:bg-brand-50 rounded-xl px-4 py-3 cursor-pointer transition-all group">
+                            <div class="w-8 h-8 bg-white rounded-lg border border-stone-200 flex items-center justify-center shrink-0 group-hover:border-brand-300">
+                                <svg class="w-4 h-4 text-stone-400 group-hover:text-brand-500" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                                     <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M7 16a4 4 0 01-.88-7.903A5 5 0 1115.9 6L16 6a5 5 0 011 9.9M15 13l-3-3m0 0l-3 3m3-3v12"/>
                                 </svg>
                             </div>
                             <div class="flex-1 min-w-0">
-                                <p id="doc-name-id_document_back" class="text-sm text-stone-400 group-hover:text-orange-600 truncate">
+                                <p id="doc-name-id_document_back" class="text-sm text-stone-400 group-hover:text-brand-600 truncate">
                                     {{ __('auth.click_to_upload') }}
                                 </p>
                             </div>
@@ -500,24 +497,24 @@
                                    class="sr-only"
                                    onchange="document.getElementById('doc-name-id_document_back').textContent = this.files[0]?.name || {{ Js::from(__('auth.click_to_upload')) }}">
                         </label>
-                        @error('id_document_back') <p class="mt-1 text-xs text-red-600">{{ $message }}</p> @enderror
+                        @error('id_document_back') <p class="mt-1 text-xs text-danger-600">{{ $message }}</p> @enderror
                     </div>
                 </div>
                 <p class="text-[11px] text-stone-400 -mt-2">{{ __('auth.id_files_hint') }}</p>
 
                 <div>
                     <label class="block text-[0.8125rem] font-semibold text-stone-700 mb-1">
-                        {{ __('auth.selfie_label') }} <span class="text-orange-500">*</span>
+                        {{ __('auth.selfie_label') }} <span class="text-brand-500">*</span>
                     </label>
-                    <label class="flex items-center gap-3 border-2 border-dashed border-stone-300 bg-stone-50 hover:border-orange-400 hover:bg-orange-50 rounded-xl px-4 py-3 cursor-pointer transition-all group">
-                        <div class="w-8 h-8 bg-white rounded-lg border border-stone-200 flex items-center justify-center shrink-0 group-hover:border-orange-300">
-                            <svg class="w-4 h-4 text-stone-400 group-hover:text-orange-500" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                    <label class="flex items-center gap-3 border-2 border-dashed border-stone-300 bg-stone-50 hover:border-brand-400 hover:bg-brand-50 rounded-xl px-4 py-3 cursor-pointer transition-all group">
+                        <div class="w-8 h-8 bg-white rounded-lg border border-stone-200 flex items-center justify-center shrink-0 group-hover:border-brand-300">
+                            <svg class="w-4 h-4 text-stone-400 group-hover:text-brand-500" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                                 <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z"/>
                                 <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M2.458 12C3.732 7.943 7.523 5 12 5c4.478 0 8.268 2.943 9.542 7-1.274 4.057-5.064 7-9.542 7-4.477 0-8.268-2.943-9.542-7z"/>
                             </svg>
                         </div>
                         <div class="flex-1 min-w-0">
-                            <p id="doc-name-selfie" class="text-sm text-stone-400 group-hover:text-orange-600 truncate">
+                            <p id="doc-name-selfie" class="text-sm text-stone-400 group-hover:text-brand-600 truncate">
                                 {{ __('auth.click_to_upload') }}
                             </p>
                         </div>
@@ -527,7 +524,7 @@
                                onchange="document.getElementById('doc-name-selfie').textContent = this.files[0]?.name || {{ Js::from(__('auth.click_to_upload')) }}">
                     </label>
                     <p class="text-[11px] text-stone-400 mt-1">{{ __('auth.selfie_hint') }}</p>
-                    @error('selfie') <p class="mt-1 text-xs text-red-600">{{ $message }}</p> @enderror
+                    @error('selfie') <p class="mt-1 text-xs text-danger-600">{{ $message }}</p> @enderror
                 </div>
 
             </div>
@@ -538,23 +535,23 @@
         ───────────────────────────────────── --}}
         <div class="bg-white rounded-2xl border border-stone-200 shadow-sm mb-6 overflow-hidden">
 
-            <div class="flex items-center gap-3 px-5 py-4 border-b border-stone-100 bg-gradient-to-r from-orange-600 to-orange-500">
+            <div class="flex items-center gap-3 px-5 py-4 border-b border-stone-100 bg-gradient-to-r from-brand-600 to-brand-500">
                 <div class="w-8 h-8 bg-white/20 rounded-lg flex items-center justify-center shrink-0">
                     <svg class="w-4.5 h-4.5 text-white" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M17.657 16.657L13.414 20.9a1.998 1.998 0 01-2.827 0l-4.244-4.243a8 8 0 1111.314 0z"/><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 11a3 3 0 11-6 0 3 3 0 016 0z"/></svg>
                 </div>
                 <div class="flex-1 min-w-0">
                     <h2 class="font-bold text-white text-sm">{{ __('auth.section3_title') }}</h2>
-                    <p class="text-orange-200 text-xs">{{ __('auth.section3_sub') }}</p>
+                    <p class="text-brand-200 text-xs">{{ __('auth.section3_sub') }}</p>
                 </div>
-                <span class="bg-white text-orange-600 text-xs font-bold px-2.5 py-1 rounded-full shadow-sm">{{ __('auth.step3of3') }}</span>
+                <span class="bg-white text-brand-600 text-xs font-bold px-2.5 py-1 rounded-full shadow-sm">{{ __('auth.step3of3') }}</span>
             </div>
 
             <div class="p-5">
 
                 {{-- Instruction --}}
-                <div class="flex items-start gap-2.5 bg-blue-50 border border-blue-100 rounded-xl px-4 py-3 mb-4">
-                    <svg class="w-4 h-4 text-blue-500 shrink-0 mt-0.5" fill="currentColor" viewBox="0 0 20 20"><path fill-rule="evenodd" d="M18 10a8 8 0 11-16 0 8 8 0 0116 0zm-7-4a1 1 0 11-2 0 1 1 0 012 0zM9 9a1 1 0 000 2v3a1 1 0 001 1h1a1 1 0 100-2v-3a1 1 0 00-1-1H9z" clip-rule="evenodd"/></svg>
-                    <p class="text-xs text-blue-800 leading-relaxed">
+                <div class="flex items-start gap-2.5 bg-info-50 border border-info-100 rounded-xl px-4 py-3 mb-4">
+                    <svg class="w-4 h-4 text-info-500 shrink-0 mt-0.5" fill="currentColor" viewBox="0 0 20 20"><path fill-rule="evenodd" d="M18 10a8 8 0 11-16 0 8 8 0 0116 0zm-7-4a1 1 0 11-2 0 1 1 0 012 0zM9 9a1 1 0 000 2v3a1 1 0 001 1h1a1 1 0 100-2v-3a1 1 0 00-1-1H9z" clip-rule="evenodd"/></svg>
+                    <p class="text-xs text-info-800 leading-relaxed">
                         <strong>{{ __('auth.map_instruction_1') }}</strong> {{ __('auth.or') }} <strong>{{ __('auth.map_instruction_2') }}</strong> {{ __('auth.map_instruction_3') }}
                     </p>
                 </div>
@@ -564,7 +561,7 @@
 
                 {{-- Locate me button (plain onclick — no Alpine dependency) --}}
                 <button type="button" id="locate-btn" onclick="sellerLocateMe()"
-                        class="mt-3 w-full flex items-center justify-center gap-2 border border-stone-300 bg-stone-50 hover:bg-orange-50 hover:border-orange-300 text-stone-600 hover:text-orange-700 text-sm font-medium py-2.5 rounded-xl transition-all disabled:opacity-50 disabled:cursor-not-allowed">
+                        class="mt-3 w-full flex items-center justify-center gap-2 border border-stone-300 bg-stone-50 hover:bg-brand-50 hover:border-brand-300 text-stone-600 hover:text-brand-700 text-sm font-medium py-2.5 rounded-xl transition-all disabled:opacity-50 disabled:cursor-not-allowed">
                     <svg id="locate-icon" class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 8c-2.21 0-4 1.79-4 4s1.79 4 4 4 4-1.79 4-4-1.79-4-4-4zm8.94 3A8.994 8.994 0 0013 3.06V1h-2v2.06A8.994 8.994 0 003.06 11H1v2h2.06A8.994 8.994 0 0011 20.94V23h2v-2.06A8.994 8.994 0 0020.94 13H23v-2h-2.06z"/></svg>
                     <span id="locate-text">{{ __('auth.use_current_location') }}</span>
                 </button>
@@ -572,25 +569,25 @@
                 {{-- Coord readouts --}}
                 <div class="mt-3 grid grid-cols-2 gap-3">
                     <div>
-                        <label class="block text-[0.8125rem] font-semibold text-stone-600 mb-1">{{ __('auth.latitude') }} <span class="text-orange-500">*</span></label>
+                        <label class="block text-[0.8125rem] font-semibold text-stone-600 mb-1">{{ __('auth.latitude') }} <span class="text-brand-500">*</span></label>
                         <input name="latitude" x-model="lat" type="text" readonly required
                                placeholder="{{ __('auth.tap_map_short') }}"
                                class="w-full border border-stone-200 bg-stone-50 rounded-xl px-3 py-2.5 text-sm text-stone-700 font-mono cursor-not-allowed focus:outline-none"
-                               :class="lat ? 'border-green-300 text-green-700' : 'border-stone-200'">
+                               :class="lat ? 'border-success-300 text-success-700' : 'border-stone-200'">
                     </div>
                     <div>
-                        <label class="block text-[0.8125rem] font-semibold text-stone-600 mb-1">{{ __('auth.longitude') }} <span class="text-orange-500">*</span></label>
+                        <label class="block text-[0.8125rem] font-semibold text-stone-600 mb-1">{{ __('auth.longitude') }} <span class="text-brand-500">*</span></label>
                         <input name="longitude" x-model="lng" type="text" readonly required
                                placeholder="{{ __('auth.tap_map_short') }}"
                                class="w-full border border-stone-200 bg-stone-50 rounded-xl px-3 py-2.5 text-sm text-stone-700 font-mono cursor-not-allowed focus:outline-none"
-                               :class="lng ? 'border-green-300 text-green-700' : 'border-stone-200'">
+                               :class="lng ? 'border-success-300 text-success-700' : 'border-stone-200'">
                     </div>
                 </div>
-                <p x-show="lat && lng" x-cloak class="mt-2 text-xs text-green-600 font-medium flex items-center gap-1">
+                <p x-show="lat && lng" x-cloak class="mt-2 text-xs text-success-600 font-medium flex items-center gap-1">
                     <svg class="w-3.5 h-3.5" fill="currentColor" viewBox="0 0 20 20"><path fill-rule="evenodd" d="M10 18a8 8 0 100-16 8 8 0 000 16zm3.707-9.293a1 1 0 00-1.414-1.414L9 10.586 7.707 9.293a1 1 0 00-1.414 1.414l2 2a1 1 0 001.414 0l4-4z" clip-rule="evenodd"/></svg>
                     {{ __('auth.location_pinned') }}
                 </p>
-                <p x-show="!lat" class="mt-2 text-xs text-amber-600 font-medium flex items-center gap-1">
+                <p x-show="!lat" class="mt-2 text-xs text-warning-600 font-medium flex items-center gap-1">
                     <svg class="w-3.5 h-3.5" fill="currentColor" viewBox="0 0 20 20"><path fill-rule="evenodd" d="M8.257 3.099c.765-1.36 2.722-1.36 3.486 0l5.58 9.92c.75 1.334-.213 2.98-1.742 2.98H4.42c-1.53 0-2.493-1.646-1.743-2.98l5.58-9.92zM11 13a1 1 0 11-2 0 1 1 0 012 0zm-1-8a1 1 0 00-1 1v3a1 1 0 002 0V6a1 1 0 00-1-1z" clip-rule="evenodd"/></svg>
                     {{ __('auth.please_tap_map') }}
                 </p>
@@ -599,27 +596,27 @@
                 <x-address-select class="mt-4 grid grid-cols-1 sm:grid-cols-3 gap-3"
                                   :municipality="old('municipality')" :barangay="old('barangay')"
                                   label-class="block text-[0.8125rem] font-semibold text-stone-700 mb-1"
-                                  input-class="w-full border border-stone-300 bg-white rounded-xl px-3.5 py-3 text-base focus:outline-none focus:ring-2 focus:ring-orange-400 focus:border-transparent transition-all" />
+                                  input-class="w-full border border-stone-300 bg-white rounded-xl px-3.5 py-3 text-base focus:outline-none focus:ring-2 focus:ring-brand-400 focus:border-transparent transition-all" />
 
                 {{-- Structured address --}}
                 <div class="mt-3 grid grid-cols-1 sm:grid-cols-2 gap-3">
                     <div>
                         <label class="block text-[0.8125rem] font-semibold text-stone-700 mb-1">
-                            {{ __('auth.purok_label') }} <span class="text-orange-500">*</span>
+                            {{ __('auth.purok_label') }} <span class="text-brand-500">*</span>
                         </label>
-                        <input name="purok" type="text" value="{{ old('purok') }}" required
+                        <input autocomplete="address-line2" name="purok" type="text" value="{{ old('purok') }}" required
                                placeholder="{{ __('auth.purok_placeholder') }}"
-                               class="w-full border {{ $errors->has('purok') ? 'border-red-400 bg-red-50' : 'border-stone-300 bg-white' }} rounded-xl px-3.5 py-3 text-base focus:outline-none focus:ring-2 focus:ring-orange-400 focus:border-transparent transition-all placeholder:text-stone-300">
-                        @error('purok') <p class="mt-1 text-xs text-red-600">{{ $message }}</p> @enderror
+                               class="w-full border {{ $errors->has('purok') ? 'border-danger-400 bg-danger-50' : 'border-stone-300 bg-white' }} rounded-xl px-3.5 py-3 text-base focus:outline-none focus:ring-2 focus:ring-brand-400 focus:border-transparent transition-all placeholder:text-stone-300">
+                        @error('purok') <p class="mt-1 text-xs text-danger-600">{{ $message }}</p> @enderror
                     </div>
                     <div>
                         <label class="block text-[0.8125rem] font-semibold text-stone-700 mb-1">
                             {{ __('auth.street_label') }} <span class="text-stone-400 normal-case font-normal">{{ __('auth.optional') }}</span>
                         </label>
-                        <input name="street" type="text" value="{{ old('street') }}"
+                        <input autocomplete="address-line1" name="street" type="text" value="{{ old('street') }}"
                                placeholder="{{ __('auth.street_placeholder') }}"
-                               class="w-full border {{ $errors->has('street') ? 'border-red-400 bg-red-50' : 'border-stone-300 bg-white' }} rounded-xl px-3.5 py-3 text-base focus:outline-none focus:ring-2 focus:ring-orange-400 focus:border-transparent transition-all placeholder:text-stone-300">
-                        @error('street') <p class="mt-1 text-xs text-red-600">{{ $message }}</p> @enderror
+                               class="w-full border {{ $errors->has('street') ? 'border-danger-400 bg-danger-50' : 'border-stone-300 bg-white' }} rounded-xl px-3.5 py-3 text-base focus:outline-none focus:ring-2 focus:ring-brand-400 focus:border-transparent transition-all placeholder:text-stone-300">
+                        @error('street') <p class="mt-1 text-xs text-danger-600">{{ $message }}</p> @enderror
                     </div>
                     <div>
                         <label class="block text-[0.8125rem] font-semibold text-stone-700 mb-1">
@@ -627,13 +624,13 @@
                         </label>
                         <input name="landmark" type="text" value="{{ old('landmark') }}"
                                placeholder="{{ __('auth.landmark_placeholder') }}"
-                               class="w-full border {{ $errors->has('landmark') ? 'border-red-400 bg-red-50' : 'border-stone-300 bg-white' }} rounded-xl px-3.5 py-3 text-base focus:outline-none focus:ring-2 focus:ring-orange-400 focus:border-transparent transition-all placeholder:text-stone-300">
-                        @error('landmark') <p class="mt-1 text-xs text-red-600">{{ $message }}</p> @enderror
+                               class="w-full border {{ $errors->has('landmark') ? 'border-danger-400 bg-danger-50' : 'border-stone-300 bg-white' }} rounded-xl px-3.5 py-3 text-base focus:outline-none focus:ring-2 focus:ring-brand-400 focus:border-transparent transition-all placeholder:text-stone-300">
+                        @error('landmark') <p class="mt-1 text-xs text-danger-600">{{ $message }}</p> @enderror
                     </div>
                 </div>
 
-                <p class="mt-3 text-xs text-amber-700 bg-amber-50 border border-amber-200 rounded-xl px-3.5 py-2.5 flex items-start gap-1.5">
-                    <svg class="w-3.5 h-3.5 shrink-0 mt-0.5 text-amber-500" fill="currentColor" viewBox="0 0 20 20"><path fill-rule="evenodd" d="M8.257 3.099c.765-1.36 2.722-1.36 3.486 0l5.58 9.92c.75 1.334-.213 2.98-1.742 2.98H4.42c-1.53 0-2.493-1.646-1.743-2.98l5.58-9.92zM11 13a1 1 0 11-2 0 1 1 0 012 0zm-1-8a1 1 0 00-1 1v3a1 1 0 002 0V6a1 1 0 00-1-1z" clip-rule="evenodd"/></svg>
+                <p class="mt-3 text-xs text-warning-700 bg-warning-50 border border-warning-200 rounded-xl px-3.5 py-2.5 flex items-start gap-1.5">
+                    <svg class="w-3.5 h-3.5 shrink-0 mt-0.5 text-warning-500" fill="currentColor" viewBox="0 0 20 20"><path fill-rule="evenodd" d="M8.257 3.099c.765-1.36 2.722-1.36 3.486 0l5.58 9.92c.75 1.334-.213 2.98-1.742 2.98H4.42c-1.53 0-2.493-1.646-1.743-2.98l5.58-9.92zM11 13a1 1 0 11-2 0 1 1 0 012 0zm-1-8a1 1 0 00-1 1v3a1 1 0 002 0V6a1 1 0 00-1-1z" clip-rule="evenodd"/></svg>
                     {{ __('auth.location_privacy_note') }}
                 </p>
             </div>
@@ -641,21 +638,21 @@
 
         {{-- What happens next --}}
         <div class="bg-stone-900 rounded-2xl p-5 mb-6">
-            <h3 class="text-sm font-bold text-orange-400 mb-3 flex items-center gap-2">
+            <h3 class="text-sm font-bold text-brand-400 mb-3 flex items-center gap-2">
                 <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5H7a2 2 0 00-2 2v12a2 2 0 002 2h10a2 2 0 002-2V7a2 2 0 00-2-2h-2M9 5a2 2 0 002 2h2a2 2 0 002-2M9 5a2 2 0 012-2h2a2 2 0 012 2"/></svg>
                 {{ __('auth.whats_next') }}
             </h3>
             <div class="space-y-3">
                 <div class="flex items-center gap-3">
-                    <div class="w-7 h-7 rounded-full bg-orange-600 text-white text-xs font-bold flex items-center justify-center shrink-0">1</div>
+                    <div class="w-7 h-7 rounded-full bg-brand-600 text-white text-xs font-bold flex items-center justify-center shrink-0">1</div>
                     <p class="text-sm text-stone-300">{{ __('auth.next_1') }} <span class="text-white font-semibold">{{ __('auth.next_1_bold') }}</span></p>
                 </div>
                 <div class="flex items-center gap-3">
-                    <div class="w-7 h-7 rounded-full bg-orange-600 text-white text-xs font-bold flex items-center justify-center shrink-0">2</div>
+                    <div class="w-7 h-7 rounded-full bg-brand-600 text-white text-xs font-bold flex items-center justify-center shrink-0">2</div>
                     <p class="text-sm text-stone-300">{{ __('auth.next_2') }} <span class="text-white font-semibold">{{ __('auth.next_2_bold') }}</span></p>
                 </div>
                 <div class="flex items-center gap-3">
-                    <div class="w-7 h-7 rounded-full bg-green-600 text-white text-xs font-bold flex items-center justify-center shrink-0">✓</div>
+                    <div class="w-7 h-7 rounded-full bg-success-600 text-white text-xs font-bold flex items-center justify-center shrink-0">✓</div>
                     <p class="text-sm text-stone-300">{{ __('auth.next_3') }} <span class="text-white font-semibold">{{ __('auth.next_3_bold') }}</span></p>
                 </div>
             </div>
@@ -663,7 +660,7 @@
 
         {{-- Submit --}}
         <button type="submit"
-                class="w-full bg-orange-600 hover:bg-orange-700 active:scale-[0.98] text-white font-bold py-4 rounded-2xl transition-all shadow-lg shadow-orange-200 flex items-center justify-center gap-2.5 text-base">
+                class="w-full bg-brand-600 hover:bg-brand-700 active:scale-[0.98] text-white font-bold py-4 rounded-xl transition-all shadow-lg shadow-brand-200 flex items-center justify-center gap-2.5 text-base">
             <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z"/></svg>
             {{ __('auth.submit_seller_btn') }}
         </button>
@@ -673,7 +670,7 @@
         </p>
         <p class="text-center text-sm text-stone-500 mt-2">
             {{ __('auth.already_have_account') }}
-            <a href="{{ route('login') }}" class="text-orange-600 font-bold hover:underline">{{ __('auth.sign_in_here') }}</a>
+            <a href="{{ route('login') }}" class="text-brand-600 font-bold hover:underline">{{ __('auth.sign_in_here') }}</a>
         </p>
     </form>
 
@@ -730,7 +727,7 @@ function sellerReg() {
             return ['', '{{ __('auth.pw_weak') }}', '{{ __('auth.pw_fair') }}', '{{ __('auth.pw_good') }}', '{{ __('auth.pw_strong') }}'][this.strength] ?? '';
         },
         get strengthColor() {
-            return ['', 'bg-red-400', 'bg-amber-400', 'bg-blue-400', 'bg-green-500'][this.strength];
+            return ['', 'bg-danger-400', 'bg-warning-400', 'bg-info-400', 'bg-success-500'][this.strength];
         },
         get passwordsMatch() {
             return this.confirm.length > 0 && this.password === this.confirm;

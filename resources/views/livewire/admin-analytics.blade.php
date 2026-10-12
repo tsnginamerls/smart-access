@@ -2,10 +2,10 @@
     {{-- KPI Cards --}}
     <div class="grid grid-cols-2 lg:grid-cols-4 gap-4 mb-5">
         @foreach([
-            ['Verified Sellers', $stats['verified_sellers'], '', 'bg-emerald-50', 'text-emerald-500', '<path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z"/>'],
-            ['Total Buyers',     $stats['total_buyers'],     '', 'bg-blue-50',    'text-blue-500',    '<path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M16 7a4 4 0 11-8 0 4 4 0 018 0zM12 14a7 7 0 00-7 7h14a7 7 0 00-7-7z"/>'],
+            ['Verified Sellers', $stats['verified_sellers'], '', 'bg-success-50', 'text-success-500', '<path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z"/>'],
+            ['Total Buyers',     $stats['total_buyers'],     '', 'bg-info-50',    'text-info-500',    '<path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M16 7a4 4 0 11-8 0 4 4 0 018 0zM12 14a7 7 0 00-7 7h14a7 7 0 00-7-7z"/>'],
             ['Completed Orders', $stats['completed_orders'], '', 'bg-violet-50',  'text-violet-500',  '<path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5H7a2 2 0 00-2 2v12a2 2 0 002 2h10a2 2 0 002-2V7a2 2 0 00-2-2h-2M9 5a2 2 0 002 2h2a2 2 0 002-2M9 5a2 2 0 012-2h2a2 2 0 012 2m-6 9l2 2 4-4"/>'],
-            ['Total Revenue',    $stats['total_revenue'],    '₱', 'bg-orange-50',  'text-orange-500',  'peso'],
+            ['Total Revenue',    $stats['total_revenue'],    '₱', 'bg-brand-50',  'text-brand-500',  'peso'],
         ] as [$label, $value, $prefix, $iconBg, $iconColor, $iconPath])
             @php
                 $shown = $prefix . number_format((float) $value, 0);
@@ -39,7 +39,7 @@
                 <p class="text-xs text-stone-400 mt-0.5">Monthly revenue from completed orders (last 6 months)</p>
             </div>
             <div class="sm:text-right shrink-0">
-                <p class="text-lg font-black text-orange-600 whitespace-nowrap tabular-nums">₱{{ number_format($stats['total_revenue'], 0) }}</p>
+                <p class="text-lg font-black text-brand-600 whitespace-nowrap tabular-nums"><x-ui.price :amount="$stats['total_revenue']" /></p>
                 <p class="text-xs text-stone-400">All-time revenue</p>
             </div>
         </div>
@@ -83,11 +83,11 @@
             </div>
             <div class="flex items-center justify-center gap-5 mt-5">
                 <div class="flex items-center gap-1.5">
-                    <div class="w-2 h-2 rounded-full bg-emerald-500"></div>
+                    <div class="w-2 h-2 rounded-full bg-success-500"></div>
                     <span class="text-xs text-stone-600">Verified <span class="font-bold">({{ $stats['verified_sellers'] ?? 0 }})</span></span>
                 </div>
                 <div class="flex items-center gap-1.5">
-                    <div class="w-2 h-2 rounded-full bg-orange-400"></div>
+                    <div class="w-2 h-2 rounded-full bg-brand-400"></div>
                     <span class="text-xs text-stone-600">Pending <span class="font-bold">({{ $stats['pending_sellers'] ?? 0 }})</span></span>
                 </div>
             </div>
@@ -110,22 +110,22 @@
                 @foreach($topProducts as $i => $item)
                     <div class="px-5 py-3.5 flex items-center gap-4 hover:bg-stone-50/60 transition-colors">
                         <div class="w-7 h-7 rounded-lg flex items-center justify-center text-xs font-black shrink-0
-                            {{ $i === 0 ? 'bg-amber-100 text-amber-700'
+                            {{ $i === 0 ? 'bg-warning-100 text-warning-700'
                              : ($i === 1 ? 'bg-stone-100 text-stone-600'
-                             : ($i === 2 ? 'bg-orange-100 text-orange-600'
+                             : ($i === 2 ? 'bg-brand-100 text-brand-600'
                                          : 'bg-stone-50 text-stone-400')) }}">
                             {{ $i + 1 }}
                         </div>
                         <div class="flex-1 min-w-0">
                             <p class="font-semibold text-stone-800 text-sm truncate">{{ $item->product?->name_en ?? '—' }}</p>
                             <div class="mt-1.5 h-1 bg-stone-100 rounded-full overflow-hidden">
-                                <div class="h-full bg-orange-500 rounded-full transition-all"
+                                <div class="h-full bg-brand-500 rounded-full transition-all"
                                      style="width: {{ $maxSold > 0 ? round(($item->total_sold / $maxSold) * 100) : 0 }}%"></div>
                             </div>
                         </div>
                         <div class="text-right shrink-0">
                             <p class="text-sm font-bold text-stone-800">{{ number_format($item->total_sold) }} <span class="text-xs font-normal text-stone-400">sold</span></p>
-                            <p class="text-xs font-semibold text-orange-600">₱{{ number_format($item->revenue, 2) }}</p>
+                            <p class="text-xs font-semibold text-brand-600"><x-ui.price :amount="$item->revenue" /></p>
                         </div>
                     </div>
                 @endforeach

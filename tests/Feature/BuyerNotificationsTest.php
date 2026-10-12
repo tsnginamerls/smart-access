@@ -128,7 +128,7 @@ class BuyerNotificationsTest extends TestCase
 
         $response->assertSee(__('buyer.nav_home'));
         $response->assertSee(__('buyer.nav_notifications'));
-        $response->assertSee('bg-red-500', false); // the unread-count badge element
+        $response->assertSee('bg-danger-500', false); // the unread-count badge element
     }
 
     public function test_a_guest_does_not_see_the_bottom_nav(): void

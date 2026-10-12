@@ -28,7 +28,7 @@
 @foreach($groups as $group)
     @if($group['label'])
         <div class="px-3 pt-4 pb-1">
-            <p class="text-[10px] font-semibold uppercase tracking-widest text-stone-600">{{ $group['label'] }}</p>
+            <p class="text-[11px] font-semibold uppercase tracking-widest text-stone-600">{{ $group['label'] }}</p>
         </div>
     @endif
     @foreach($group['links'] as $link)
@@ -36,7 +36,7 @@
         <a href="{{ route($link['route']) }}" wire:navigate
            class="flex items-center gap-3 px-3 py-2.5 rounded-xl text-sm font-medium transition-all duration-150
                   {{ $active
-                      ? 'bg-orange-600 text-white shadow-sm'
+                      ? 'bg-brand-600 text-white shadow-sm'
                       : 'text-stone-300 hover:bg-stone-800 hover:text-white' }}">
             <svg class="w-4 h-4 shrink-0 {{ $active ? 'text-white' : 'text-stone-500' }}" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                 {!! $link['icon'] !!}
