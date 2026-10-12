@@ -35,4 +35,5 @@ return [
     'back_to_storefront' => 'Balik sa Tindahan',
     'settings_language_heading' => 'Pinulongan',
     'settings_language_sub' => 'Pilia ang gusto nimong pinulongan sa app.',
+    'messages' => 'Mga Mensahe',
 ];

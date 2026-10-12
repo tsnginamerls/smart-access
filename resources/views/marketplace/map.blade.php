@@ -97,7 +97,7 @@
     <nav class="bg-white border-b border-stone-200 sticky top-0 z-50 h-14">
         <div class="max-w-7xl mx-auto px-4 h-full flex items-center justify-between">
             <div class="flex items-center gap-2">
-                <a href="{{ route('home') }}" class="text-orange-600 hover:text-orange-700 transition-colors">
+                <a href="{{ route('home') }}" class="text-brand-600 hover:text-brand-700 transition-colors">
                     <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                         <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M10 19l-7-7m0 0l7-7m-7 7h18"/>
                     </svg>
@@ -106,7 +106,7 @@
                 <span class="font-semibold text-stone-800 text-sm">{{ __('map.title') }}</span>
                 <span class="hidden sm:inline text-xs text-stone-400 ml-1">· Carrascal, Cantilan, Madrid, Carmen & Lanuza, Surigao del Sur</span>
             </div>
-            <a href="{{ route('home') }}" class="text-sm font-medium text-orange-600 hover:text-orange-700">{{ __('map.browse_products') }} →</a>
+            <a href="{{ route('home') }}" class="text-sm font-medium text-brand-600 hover:text-brand-700">{{ __('map.browse_products') }} →</a>
         </div>
     </nav>
 
@@ -119,7 +119,7 @@
                 <p class="text-stone-500 text-sm mt-0.5">{{ __('map.find_verified_sellers') }}</p>
             </div>
             <div class="hidden sm:flex items-center gap-2 text-xs">
-                <span class="bg-orange-50 text-orange-700 border border-orange-200 rounded-full px-3 py-1.5 font-medium"
+                <span class="bg-brand-50 text-brand-700 border border-brand-200 rounded-full px-3 py-1.5 font-medium"
                       x-text="sellers.length + ' ' + pluralize(sellers.length, '{{ __('map.word_seller') }}')"></span>
                 <span class="bg-stone-50 text-stone-600 border border-stone-200 rounded-full px-3 py-1.5 font-medium"
                       x-text="sellers.reduce((a,s) => a + s.product_count, 0) + ' ' + pluralize(sellers.reduce((a,s) => a + s.product_count, 0), '{{ __('map.word_product') }}')"></span>
@@ -137,19 +137,19 @@
                     <button id="map-layer-street"
                             onclick="window._mapInstance && window._mapInstance.switchLayer('street')"
                             style="background:#ea580c;color:#fff;border-color:#c2410c;"
-                            class="px-3 py-1 rounded-lg text-xs font-bold border transition-all">
+                            class="px-3 py-1 rounded-xl text-xs font-bold border transition-all">
                         🗺 {{ __('map.view_map') }}
                     </button>
                     <button id="map-layer-hybrid"
                             onclick="window._mapInstance && window._mapInstance.switchLayer('hybrid')"
                             style="background:rgba(255,255,255,0.95);color:#374151;border-color:rgba(0,0,0,.2);"
-                            class="px-3 py-1 rounded-lg text-xs font-bold border transition-all">
+                            class="px-3 py-1 rounded-xl text-xs font-bold border transition-all">
                         ⊕ {{ __('map.view_hybrid') }}
                     </button>
                     <button id="map-layer-satellite"
                             onclick="window._mapInstance && window._mapInstance.switchLayer('satellite')"
                             style="background:rgba(255,255,255,0.95);color:#374151;border-color:rgba(0,0,0,.2);"
-                            class="px-3 py-1 rounded-lg text-xs font-bold border transition-all">
+                            class="px-3 py-1 rounded-xl text-xs font-bold border transition-all">
                         🛰 {{ __('map.view_satellite') }}
                     </button>
                 </div>
@@ -162,7 +162,7 @@
                     <div x-show="loading" x-cloak
                          class="absolute inset-0 bg-stone-100/80 flex items-center justify-center z-[1000] rounded-2xl">
                         <div class="text-center">
-                            <div class="w-10 h-10 border-4 border-orange-500 border-t-transparent rounded-full animate-spin mx-auto mb-2"></div>
+                            <div class="w-10 h-10 border-4 border-brand-500 border-t-transparent rounded-full animate-spin mx-auto mb-2"></div>
                             <p class="text-sm text-stone-500 font-medium">{{ __('map.loading_map') }}</p>
                         </div>
                     </div>
@@ -171,21 +171,21 @@
                 <div class="flex flex-wrap items-center justify-between gap-2 mt-2 px-0.5">
                     <div class="flex flex-wrap items-center gap-x-4 gap-y-1.5 text-xs text-stone-500">
                         <span class="flex items-center gap-1.5">
-                            <span class="inline-block w-4 h-4 bg-orange-500 rounded-full border-2 border-white shadow-sm"></span>
+                            <span class="inline-block w-4 h-4 bg-brand-500 rounded-full border-2 border-white shadow-sm"></span>
                             {{ __('map.legend_seller') }}
                         </span>
                         <span class="flex items-center gap-1.5">
-                            <span class="inline-block w-4 h-4 bg-orange-500 rounded-full border-2 border-white shadow-sm text-white text-[9px] font-bold flex items-center justify-center">3</span>
+                            <span class="inline-block w-4 h-4 bg-brand-500 rounded-full border-2 border-white shadow-sm text-white text-[11px] font-bold flex items-center justify-center">3</span>
                             {{ __('map.legend_cluster') }}
                         </span>
                         <span class="flex items-center gap-1.5">
-                            <span class="inline-block w-3.5 h-3.5 bg-blue-600 rounded-full border-2 border-white shadow-sm ring-2 ring-blue-300"></span>
+                            <span class="inline-block w-3.5 h-3.5 bg-info-600 rounded-full border-2 border-white shadow-sm ring-2 ring-info-300"></span>
                             {{ __('map.legend_your_location') }}
                         </span>
                         <span class="flex items-center gap-1.5">
                             <span class="relative inline-block w-4 h-4">
-                                <span class="absolute inset-0 rounded-full bg-green-500/40 animate-ping"></span>
-                                <span class="relative inline-block w-4 h-4 bg-orange-500 rounded-full border-2 border-white shadow-sm"></span>
+                                <span class="absolute inset-0 rounded-full bg-success-500/40 animate-ping"></span>
+                                <span class="relative inline-block w-4 h-4 bg-brand-500 rounded-full border-2 border-white shadow-sm"></span>
                             </span>
                             {{ __('map.legend_fresh_harvest') }}
                         </span>
@@ -207,7 +207,7 @@
                     <input x-model.debounce.200ms="search" type="search"
                            placeholder="{{ __('map.search_placeholder') }}"
                            class="w-full border border-stone-300 rounded-xl pl-9 pr-4 py-2.5 text-sm bg-white
-                                  focus:outline-none focus:ring-2 focus:ring-orange-400 focus:border-transparent">
+                                  focus:outline-none focus:ring-2 focus:ring-brand-400 focus:border-transparent">
                 </div>
 
                 <p class="text-xs text-stone-400 px-1 -mt-1"
@@ -219,7 +219,7 @@
                     <template x-if="loading">
                         <div class="space-y-2">
                             <template x-for="i in 4" :key="i">
-                                <div class="bg-white rounded-xl border border-stone-200 p-4">
+                                <div class="bg-white rounded-2xl border border-stone-200 p-4">
                                     <div class="h-4 bg-stone-200 rounded w-2/3 mb-2 shimmer"></div>
                                     <div class="h-3 bg-stone-200 rounded w-1/2 mb-3 shimmer"></div>
                                     <div class="h-3 bg-stone-200 rounded w-1/3 shimmer"></div>
@@ -230,17 +230,17 @@
 
                     {{-- Seller cards --}}
                     <template x-for="seller in filtered" :key="seller.id">
-                        <div class="bg-white rounded-xl border border-stone-200 p-4 cursor-pointer group
-                                    hover:border-orange-400 hover:shadow-md transition-all duration-150"
+                        <div class="bg-white rounded-2xl border border-stone-200 p-4 cursor-pointer group
+                                    hover:border-brand-400 hover:shadow-md transition-all duration-150"
                              :class="activeSeller?.id === seller.id
-                                         ? 'border-orange-500 shadow-md ring-1 ring-orange-300'
+                                         ? 'border-brand-500 shadow-md ring-1 ring-brand-300'
                                          : ''"
                              role="button" tabindex="0"
                              @click="focusSeller(seller)" @keydown.enter.prevent="focusSeller(seller)">
 
                             <div class="flex items-start justify-between gap-2">
                                 <div class="flex-1 min-w-0">
-                                    <p class="font-semibold text-stone-800 text-sm truncate group-hover:text-orange-700 transition-colors"
+                                    <p class="font-semibold text-stone-800 text-sm truncate group-hover:text-brand-700 transition-colors"
                                        x-text="seller.business_name || seller.user_name"></p>
                                     <p class="text-xs text-stone-500 mt-0.5 flex items-center gap-1">
                                         <svg class="w-3 h-3 shrink-0" fill="currentColor" viewBox="0 0 20 20">
@@ -253,7 +253,7 @@
                                     <div class="flex justify-end">
                                         <template x-for="i in 5" :key="i">
                                             <svg class="w-3 h-3"
-                                                 :class="i <= Math.round(seller.avg_rating || 0) ? 'text-amber-400' : 'text-stone-200'"
+                                                 :class="i <= Math.round(seller.avg_rating || 0) ? 'text-warning-400' : 'text-stone-200'"
                                                  fill="currentColor" viewBox="0 0 20 20">
                                                 <path d="M9.049 2.927c.3-.921 1.603-.921 1.902 0l1.07 3.292a1 1 0 00.95.69h3.462c.969 0 1.371 1.24.588 1.81l-2.8 2.034a1 1 0 00-.364 1.118l1.07 3.292c.3.921-.755 1.688-1.54 1.118l-2.8-2.034a1 1 0 00-1.175 0l-2.8 2.034c-.784.57-1.838-.197-1.539-1.118l1.07-3.292a1 1 0 00-.364-1.118L2.98 8.72c-.783-.57-.38-1.81.588-1.81h3.461a1 1 0 00.951-.69l1.07-3.292z"/>
                                             </svg>
@@ -266,16 +266,16 @@
                             <div class="flex items-center gap-2 mt-3">
                                 <span class="text-xs px-2 py-0.5 rounded-full font-medium"
                                       :class="{
-                                          'bg-green-100 text-green-700':  seller.capacity_status === 'available',
-                                          'bg-yellow-100 text-yellow-700': seller.capacity_status === 'limited',
-                                          'bg-red-100 text-red-600':      seller.capacity_status === 'unavailable',
+                                          'bg-success-100 text-success-700':  seller.capacity_status === 'available',
+                                          'bg-warning-100 text-warning-700': seller.capacity_status === 'limited',
+                                          'bg-danger-100 text-danger-600':      seller.capacity_status === 'unavailable',
                                       }"
                                       x-text="seller.capacity_status === 'available' ? '{{ __('map.status_open') }}' : seller.capacity_status === 'limited' ? '{{ __('map.status_limited') }}' : '{{ __('map.status_unavailable') }}'">
                                 </span>
-                                <span class="text-xs text-green-700 font-medium">{{ __('map.verified_badge') }}</span>
+                                <span class="text-xs text-success-700 font-medium">{{ __('map.verified_badge') }}</span>
                             </div>
 
-                            <p class="text-xs text-orange-500 font-medium mt-2 opacity-100 [@media(hover:hover)]:opacity-0 [@media(hover:hover)]:group-hover:opacity-100 transition-opacity"
+                            <p class="text-xs text-brand-500 font-medium mt-2 opacity-100 [@media(hover:hover)]:opacity-0 [@media(hover:hover)]:group-hover:opacity-100 transition-opacity"
                                x-show="hasPin(seller)">
                                 {{ __('map.click_to_see_on_map') }}
                             </p>
@@ -300,16 +300,16 @@
 
         {{-- Stats --}}
         <div class="mt-5 grid grid-cols-1 sm:grid-cols-3 gap-3">
-            <div class="bg-white rounded-xl border border-stone-200 px-4 py-3 text-center">
-                <p class="text-xl font-bold text-orange-600" x-text="sellers.length"></p>
+            <div class="bg-white rounded-2xl border border-stone-200 px-4 py-3 text-center">
+                <p class="text-xl font-bold text-brand-600" x-text="sellers.length"></p>
                 <p class="text-xs text-stone-500 mt-0.5">{{ __('map.stat_verified_sellers') }}</p>
             </div>
-            <div class="bg-white rounded-xl border border-stone-200 px-4 py-3 text-center">
-                <p class="text-xl font-bold text-orange-600" x-text="sellers.reduce((a,s) => a + s.product_count, 0)"></p>
+            <div class="bg-white rounded-2xl border border-stone-200 px-4 py-3 text-center">
+                <p class="text-xl font-bold text-brand-600" x-text="sellers.reduce((a,s) => a + s.product_count, 0)"></p>
                 <p class="text-xs text-stone-500 mt-0.5">{{ __('map.stat_products_available') }}</p>
             </div>
-            <div class="bg-white rounded-xl border border-stone-200 px-4 py-3 text-center">
-                <p class="text-xl font-bold text-orange-600">5</p>
+            <div class="bg-white rounded-2xl border border-stone-200 px-4 py-3 text-center">
+                <p class="text-xl font-bold text-brand-600">5</p>
                 <p class="text-xs text-stone-500 mt-0.5">{{ __('map.stat_municipalities_covered') }}</p>
             </div>
         </div>

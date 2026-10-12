@@ -30,7 +30,7 @@ function applyFallback(img) {
 
         const placeholder = document.createElement('div');
         placeholder.className =
-            'img-fallback absolute inset-0 flex items-center justify-center text-5xl bg-gradient-to-br from-orange-50 to-amber-50';
+            'img-fallback absolute inset-0 flex items-center justify-center text-5xl bg-gradient-to-br from-brand-50 to-warning-50';
         placeholder.setAttribute('aria-hidden', 'true');
         placeholder.textContent = img.dataset.fallback || '🛍️';
         parent.prepend(placeholder);

@@ -9,8 +9,8 @@
 @endphp
 
 <div {{ $attributes->merge(['class' => 'flex items-start gap-3']) }}>
-    <span class="w-9 h-9 rounded-full bg-orange-50 flex items-center justify-center shrink-0">
-        <svg class="w-[18px] h-[18px] text-orange-500" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true">
+    <span class="w-9 h-9 rounded-full bg-brand-50 flex items-center justify-center shrink-0">
+        <svg class="w-[18px] h-[18px] text-brand-500" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true">
             <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M17.657 16.657L13.414 20.9a1.998 1.998 0 01-2.827 0l-4.244-4.243a8 8 0 1111.314 0z"/>
             <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 11a3 3 0 11-6 0 3 3 0 016 0z"/>
         </svg>
@@ -20,14 +20,14 @@
         @if($address)
             <p class="text-xs text-stone-500 mt-0.5 break-words">{{ $address }}</p>
         @else
-            <p class="text-xs text-amber-600 mt-0.5">{{ __('buyer.pickup_no_address') }}</p>
+            <p class="text-xs text-warning-600 mt-0.5">{{ __('buyer.pickup_no_address') }}</p>
         @endif
 
         @if($mapsUrl || $phone)
             <div class="flex flex-wrap gap-2 mt-2">
                 @if($mapsUrl)
                     <a href="{{ $mapsUrl }}" target="_blank" rel="noopener"
-                       class="inline-flex items-center gap-1.5 text-xs font-semibold text-orange-600 bg-orange-50 hover:bg-orange-200 px-3 py-1.5 rounded-full transition-colors">
+                       class="inline-flex items-center gap-1.5 text-xs font-semibold text-brand-600 bg-brand-50 hover:bg-brand-200 px-3 py-1.5 rounded-full transition-colors">
                         <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 20l-5.447-2.724A1 1 0 013 16.382V5.618a1 1 0 011.447-.894L9 7m0 13l6-3m-6 3V7m6 10l4.553 2.276A1 1 0 0021 18.382V7.618a1 1 0 00-.553-.894L15 4m0 13V4m0 0L9 7"/></svg>
                         {{ __('buyer.open_in_maps') }}
                     </a>

@@ -251,3 +251,62 @@ html { -webkit-tap-highlight-color: transparent; }
         animation-iteration-count: infinite !important;
     }
 }
+
+/* Double-tap guard for every Livewire action button. Livewire 4 puts
+   data-loading on the element whose wire:click / wire:submit started a
+   request, until it finishes. While it's there the control can't be tapped
+   again and shows a spinner in place of its label (same size, so nothing
+   moves). <x-ui.button> handles this itself (.ui-btn, real `disabled`), so
+   it's skipped here; Livewire already disables a wire:submit form's submit
+   button, this adds the spinner to it. Spinner is white on filled buttons
+   (text-white), brand orange on light ones. */
+button[data-loading]:not(.ui-btn),
+a[data-loading]:not(.ui-btn),
+[role="button"][data-loading],
+form[data-loading] button[type="submit"]:not(.ui-btn) {
+    position: relative;
+    pointer-events: none;
+    cursor: progress;
+    color: transparent !important;
+}
+button[data-loading]:not(.ui-btn) > *,
+a[data-loading]:not(.ui-btn) > *,
+[role="button"][data-loading] > *,
+form[data-loading] button[type="submit"]:not(.ui-btn) > * {
+    visibility: hidden;
+}
+button[data-loading]:not(.ui-btn)::after,
+a[data-loading]:not(.ui-btn)::after,
+[role="button"][data-loading]::after,
+form[data-loading] button[type="submit"]:not(.ui-btn)::after {
+    content: '';
+    position: absolute;
+    top: 50%;
+    left: 50%;
+    width: 1.1em;
+    height: 1.1em;
+    margin: -0.55em 0 0 -0.55em;
+    border-radius: 9999px;
+    border: 2px solid var(--color-brand-600);
+    border-right-color: transparent;
+    animation: ui-spin 0.7s linear infinite !important;
+    visibility: visible;
+}
+button[data-loading].text-white::after,
+a[data-loading].text-white::after,
+form[data-loading] button[type="submit"].text-white::after {
+    border-color: #fff;
+    border-right-color: transparent;
+}
+@keyframes ui-spin { to { transform: rotate(360deg); } }
+@media (prefers-reduced-motion: reduce) {
+    button[data-loading]::after, a[data-loading]::after,
+    [role="button"][data-loading]::after, form[data-loading] button[type="submit"]::after {
+        animation-duration: 1.5s !important;
+        animation-iteration-count: infinite !important;
+    }
+}
+
+/* Floating cart/help buttons step aside at the end of a page (fab-guard.js). */
+.sm-fab { transition: opacity .15s ease, transform .15s ease; }
+html.sm-fab-hidden .sm-fab { opacity: 0; transform: translateY(12px); pointer-events: none; }

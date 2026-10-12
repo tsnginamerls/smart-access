@@ -3,31 +3,31 @@
     {{-- Stats --}}
     <div class="grid grid-cols-2 lg:grid-cols-4 gap-4">
         <a href="{{ route('buyer.cart') }}"
-           class="relative bg-white rounded-2xl border border-stone-200 p-4 sm:p-5 hover:border-orange-300 hover:shadow-lg hover:shadow-orange-100 hover:-translate-y-0.5 transition-all overflow-hidden group">
-            <div class="absolute top-0 left-0 right-0 h-1 bg-orange-500"></div>
-            <div class="w-10 h-10 rounded-xl bg-orange-50 ring-1 ring-orange-100 flex items-center justify-center mb-3 group-hover:bg-orange-100 transition-colors">
-                <svg class="w-5 h-5 text-orange-600" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M3 3h2l.4 2M7 13h10l4-8H5.4M7 13L5.4 5M7 13l-2.293 2.293c-.63.63-.184 1.707.707 1.707H17m0 0a2 2 0 100 4 2 2 0 000-4zm-8 2a2 2 0 11-4 0 2 2 0 014 0z"/></svg>
+           class="relative bg-white rounded-2xl border border-stone-200 p-4 sm:p-5 hover:border-brand-300 hover:shadow-lg hover:shadow-brand-100 hover:-translate-y-0.5 transition-all overflow-hidden group">
+            <div class="absolute top-0 left-0 right-0 h-1 bg-brand-500"></div>
+            <div class="w-10 h-10 rounded-xl bg-brand-50 ring-1 ring-brand-100 flex items-center justify-center mb-3 group-hover:bg-brand-100 transition-colors">
+                <svg class="w-5 h-5 text-brand-600" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M3 3h2l.4 2M7 13h10l4-8H5.4M7 13L5.4 5M7 13l-2.293 2.293c-.63.63-.184 1.707.707 1.707H17m0 0a2 2 0 100 4 2 2 0 000-4zm-8 2a2 2 0 11-4 0 2 2 0 014 0z"/></svg>
             </div>
-            <p class="text-2xl sm:text-3xl font-bold text-orange-600 tabular-nums leading-none whitespace-nowrap">{{ $cartCount }}</p>
+            <p class="text-2xl sm:text-3xl font-bold text-brand-600 tabular-nums leading-none whitespace-nowrap">{{ $cartCount }}</p>
             <p class="text-stone-500 text-sm mt-1.5">{{ __('buyer.items_in_cart') }}</p>
         </a>
 
         <a href="{{ route('buyer.orders') }}"
-           class="relative bg-white rounded-2xl border border-stone-200 p-4 sm:p-5 hover:border-blue-300 hover:shadow-lg hover:shadow-blue-100 hover:-translate-y-0.5 transition-all overflow-hidden group">
-            <div class="absolute top-0 left-0 right-0 h-1 bg-blue-500"></div>
-            <div class="w-10 h-10 rounded-xl bg-blue-50 ring-1 ring-blue-100 flex items-center justify-center mb-3 group-hover:bg-blue-100 transition-colors">
-                <svg class="w-5 h-5 text-blue-600" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5H7a2 2 0 00-2 2v12a2 2 0 002 2h10a2 2 0 002-2V7a2 2 0 00-2-2h-2M9 5a2 2 0 002 2h2a2 2 0 002-2M9 5a2 2 0 012-2h2a2 2 0 012 2"/></svg>
+           class="relative bg-white rounded-2xl border border-stone-200 p-4 sm:p-5 hover:border-info-300 hover:shadow-lg hover:shadow-info-100 hover:-translate-y-0.5 transition-all overflow-hidden group">
+            <div class="absolute top-0 left-0 right-0 h-1 bg-info-500"></div>
+            <div class="w-10 h-10 rounded-xl bg-info-50 ring-1 ring-info-100 flex items-center justify-center mb-3 group-hover:bg-info-100 transition-colors">
+                <svg class="w-5 h-5 text-info-600" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5H7a2 2 0 00-2 2v12a2 2 0 002 2h10a2 2 0 002-2V7a2 2 0 00-2-2h-2M9 5a2 2 0 002 2h2a2 2 0 002-2M9 5a2 2 0 012-2h2a2 2 0 012 2"/></svg>
             </div>
-            <p class="text-2xl sm:text-3xl font-bold text-blue-600 tabular-nums leading-none whitespace-nowrap">{{ $pendingOrders }}</p>
+            <p class="text-2xl sm:text-3xl font-bold text-info-600 tabular-nums leading-none whitespace-nowrap">{{ $pendingOrders }}</p>
             <p class="text-stone-500 text-sm mt-1.5">{{ __('buyer.active_orders') }}</p>
         </a>
 
-        <div class="col-span-2 sm:col-span-1 relative bg-white rounded-2xl border border-stone-200 p-4 sm:p-5 hover:border-emerald-300 hover:shadow-lg hover:shadow-emerald-100 hover:-translate-y-0.5 transition-all overflow-hidden">
-            <div class="absolute top-0 left-0 right-0 h-1 bg-emerald-500"></div>
-            <div class="w-10 h-10 rounded-xl bg-emerald-50 ring-1 ring-emerald-100 flex items-center justify-center mb-3">
-                <x-icons.peso class="w-5 h-5 text-emerald-600" />
+        <div class="col-span-2 sm:col-span-1 relative bg-white rounded-2xl border border-stone-200 p-4 sm:p-5 hover:border-success-300 hover:shadow-lg hover:shadow-success-100 hover:-translate-y-0.5 transition-all overflow-hidden">
+            <div class="absolute top-0 left-0 right-0 h-1 bg-success-500"></div>
+            <div class="w-10 h-10 rounded-xl bg-success-50 ring-1 ring-success-100 flex items-center justify-center mb-3">
+                <x-icons.peso class="w-5 h-5 text-success-600" />
             </div>
-            <p class="text-2xl sm:text-3xl font-bold text-emerald-600 tabular-nums leading-none whitespace-nowrap">₱{{ number_format($totalSpent, 0) }}</p>
+            <p class="text-2xl sm:text-3xl font-bold text-success-600 tabular-nums leading-none whitespace-nowrap"><x-ui.price :amount="$totalSpent" /></p>
             <p class="text-stone-500 text-sm mt-1.5">{{ __('buyer.total_spent') }}</p>
         </div>
 
@@ -46,54 +46,41 @@
     <div class="bg-white rounded-2xl border border-stone-200 overflow-hidden shadow-sm">
         <div class="px-5 py-4 border-b border-stone-100 flex items-center justify-between">
             <h2 class="font-bold text-stone-800">{{ __('buyer.recent_orders') }}</h2>
-            <a href="{{ route('buyer.orders') }}" class="text-sm text-orange-600 hover:underline font-medium shrink-0">{{ __('buyer.view_all') }}</a>
+            <a href="{{ route('buyer.orders') }}" class="text-sm text-brand-600 hover:underline font-medium shrink-0">{{ __('buyer.view_all') }}</a>
         </div>
 
         @if($recentOrders->isEmpty())
-            <div class="py-16 text-center">
-                <div class="w-16 h-16 rounded-full bg-orange-50 flex items-center justify-center mx-auto mb-4">
-                    <svg class="w-8 h-8 text-orange-300" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5" d="M16 11V7a4 4 0 00-8 0v4M5 9h14l1 12H4L5 9z"/></svg>
-                </div>
-                <p class="text-stone-500 font-medium mb-1">{{ __('buyer.no_orders_yet') }}</p>
-                <p class="text-stone-400 text-sm mb-4">{{ __('buyer.purchase_history_hint') }}</p>
-                <a href="{{ route('catalog') }}"
-                   class="inline-block bg-orange-600 text-white text-sm font-semibold px-5 py-2.5 rounded-xl hover:bg-orange-700 active:scale-95 transition-all">
-                    {{ __('buyer.start_shopping') }}
-                </a>
+            <div class="p-4">
+                <x-ui.empty-state icon="🛍️" class="border-0" :title="__('buyer.no_orders_yet')" :body="__('buyer.purchase_history_hint')">
+                    <x-ui.button :href="route('catalog')">{{ __('buyer.start_shopping') }}</x-ui.button>
+                </x-ui.empty-state>
             </div>
         @else
             <div class="divide-y divide-stone-100">
                 @foreach($recentOrders as $order)
                     @php
-                        $statusIconBg = match($order->status) { 'completed' => 'bg-emerald-100', 'cancelled' => 'bg-red-100', 'ready' => 'bg-blue-100', default => 'bg-amber-100' };
-                        $statusPill = match($order->status) {
-                            'completed' => 'bg-emerald-100 text-emerald-700',
-                            'cancelled' => 'bg-red-100 text-red-600',
-                            'ready'     => 'bg-blue-100 text-blue-700',
-                            'confirmed' => 'bg-purple-100 text-purple-700',
-                            default     => 'bg-amber-100 text-amber-700',
-                        };
+                        $statusIconBg = match($order->status) { 'completed' => 'bg-success-100', 'cancelled' => 'bg-danger-100', 'ready' => 'bg-brand-100', 'confirmed' => 'bg-info-100', default => 'bg-warning-100' };
                     @endphp
                     <a href="{{ route('buyer.order-detail', $order) }}"
                        class="px-5 py-4 flex items-center justify-between hover:bg-stone-50/80 transition-colors group">
                         <div class="flex items-center gap-3.5 min-w-0">
                             <div class="w-11 h-11 rounded-2xl flex items-center justify-center shrink-0 {{ $statusIconBg }} group-hover:scale-105 transition-transform">
                                 @if($order->status === 'completed')
-                                    <svg class="w-5 h-5 text-emerald-600" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 13l4 4L19 7"/></svg>
+                                    <svg class="w-5 h-5 text-success-600" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 13l4 4L19 7"/></svg>
                                 @elseif($order->status === 'cancelled')
-                                    <svg class="w-5 h-5 text-red-500" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"/></svg>
+                                    <svg class="w-5 h-5 text-danger-500" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"/></svg>
                                 @else
-                                    <svg class="w-5 h-5 text-amber-600" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z"/></svg>
+                                    <svg class="w-5 h-5 text-warning-600" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z"/></svg>
                                 @endif
                             </div>
                             <div class="min-w-0">
-                                <p class="font-semibold text-stone-800 text-sm">{{ $order->items->count() }} {{ Str::plural('item', $order->items->count()) }}</p>
+                                <p class="font-semibold text-stone-800 text-sm">{{ trans_choice('buyer.item_count', $order->items->count(), ['count' => $order->items->count()]) }}</p>
                                 <p class="text-xs text-stone-400 font-mono truncate mt-0.5">{{ $order->order_number }} · {{ $order->created_at->format('M d, Y') }}</p>
                             </div>
                         </div>
                         <div class="text-right shrink-0 ml-3">
-                            <span class="inline-block px-2.5 py-1 rounded-full text-xs font-semibold mb-1.5 {{ $statusPill }}">{{ __('buyer.status_' . $order->status) }}</span>
-                            <p class="font-bold text-stone-900 text-sm">₱{{ number_format($order->total, 2) }}</p>
+                            <x-ui.badge :status="$order->status" class="mb-1.5" />
+                            <p class="font-bold text-stone-900 text-sm"><x-ui.price :amount="$order->total" /></p>
                         </div>
                     </a>
                 @endforeach
@@ -115,10 +102,10 @@
                     <section aria-label="{{ $t }}">
                         <div class="flex items-center justify-between gap-3 mb-2">
                             <h3 class="flex items-center gap-1.5 text-sm font-semibold text-stone-800">
-                                <span class="w-6 h-6 rounded-full bg-orange-100 text-orange-600 flex items-center justify-center text-xs" aria-hidden="true">📍</span>
+                                <span class="w-6 h-6 rounded-full bg-brand-100 text-brand-600 flex items-center justify-center text-xs" aria-hidden="true">📍</span>
                                 {{ $t }}
                             </h3>
-                            <a href="{{ route('catalog', ['municipality' => $t]) }}" class="shrink-0 text-xs font-semibold text-orange-600 hover:underline">
+                            <a href="{{ route('catalog', ['municipality' => $t]) }}" class="shrink-0 inline-flex items-center min-h-[44px] px-1 text-xs font-semibold text-brand-600 hover:underline">
                                 {{ __('buyer.featured_see_all') }}
                             </a>
                         </div>
@@ -128,19 +115,19 @@
                             @foreach($rows as $rank => $row)
                                 @php $product = $row['product']; @endphp
                                 <a href="{{ route('products.show', $product) }}"
-                                   class="snap-start shrink-0 w-36 sm:w-44 relative bg-white rounded-2xl border border-stone-200 overflow-hidden shadow-sm hover:shadow-md hover:border-orange-200 transition-all group">
+                                   class="snap-start shrink-0 w-36 sm:w-44 relative bg-white rounded-2xl border border-stone-200 overflow-hidden shadow-sm hover:shadow-md hover:border-brand-200 transition-all group">
                                     <div class="relative overflow-hidden">
                                         @if($product->thumbnail)
                                             <img src="{{ storage_url($product->thumbnail) }}" alt="{{ $product->localized_name }}"
-                                                 class="w-full aspect-square object-cover group-hover:scale-105 transition-transform duration-500"
+                                                 class="w-full aspect-square object-cover group-hover:scale-105 transition-transform duration-200"
                                                  loading="lazy" decoding="async">
                                         @else
-                                            <div class="w-full aspect-square bg-gradient-to-br from-orange-50 to-amber-50 flex items-center justify-center text-4xl">
+                                            <div class="w-full aspect-square bg-gradient-to-br from-brand-50 to-warning-50 flex items-center justify-center text-4xl">
                                                 {{ $product->category->icon ?? '🛒' }}
                                             </div>
                                         @endif
                                         @if($rank === 0)
-                                            <span class="absolute top-2 left-2 bg-white/90 backdrop-blur-sm text-orange-600 text-[9px] font-bold uppercase tracking-wide px-2 py-0.5 rounded-full shadow-sm">
+                                            <span class="absolute top-2 left-2 bg-white/90 backdrop-blur-sm text-brand-600 text-[11px] font-bold uppercase tracking-wide px-2 py-0.5 rounded-full shadow-sm">
                                                 🏆 {{ __('buyer.featured_top_badge', ['town' => $t]) }}
                                             </span>
                                         @endif
@@ -148,9 +135,9 @@
                                     <div class="p-2.5">
                                         <p class="text-sm font-semibold text-stone-800 truncate">{{ $product->localized_name }}</p>
                                         <p class="text-[11px] text-stone-400 truncate">{{ $product->seller->business_name ?? $product->seller->user->name }}</p>
-                                        <p class="text-orange-600 font-bold text-sm mt-1">₱{{ number_format($product->price, 2) }}</p>
+                                        <p class="text-brand-600 font-bold text-sm mt-1"><x-ui.price :amount="$product->price" /></p>
                                         <p class="text-[11px] text-stone-500 truncate mt-1">
-                                            @if($row['rating'])<span class="text-amber-500">★</span> {{ number_format($row['rating'], 1) }} · @endif
+                                            @if($row['rating'])<span class="text-warning-500">★</span> {{ number_format($row['rating'], 1) }} · @endif
                                             {{ $row['sold'] > 0 ? __('buyer.featured_sold', ['count' => $row['sold']]) : __('buyer.featured_new') }}
                                         </p>
                                     </div>
@@ -176,7 +163,7 @@
                         {{ $personalized ? __('buyer.recommended_subtitle') : __('buyer.recommended_subtitle_new') }}
                     </p>
                 </div>
-                <a href="{{ route('catalog') }}" class="text-sm text-orange-600 hover:underline font-medium shrink-0">{{ __('buyer.browse_all') }}</a>
+                <a href="{{ route('catalog') }}" class="text-sm text-brand-600 hover:underline font-medium shrink-0">{{ __('buyer.browse_all') }}</a>
             </div>
             <div class="grid grid-cols-2 lg:grid-cols-4 gap-4">
                 @foreach($recommended as $pick)
@@ -195,15 +182,15 @@
                             @if($product->thumbnail)
                                 <img src="{{ storage_url($product->thumbnail) }}"
                                      alt="{{ $product->localized_name }}"
-                                     class="w-full aspect-square object-cover group-hover:scale-110 transition-transform duration-500"
+                                     class="w-full aspect-square object-cover group-hover:scale-110 transition-transform duration-200"
                                      loading="lazy" decoding="async">
                             @else
-                                <div class="w-full aspect-square bg-gradient-to-br from-orange-50 to-amber-50 flex items-center justify-center text-4xl">
+                                <div class="w-full aspect-square bg-gradient-to-br from-brand-50 to-warning-50 flex items-center justify-center text-4xl">
                                     {{ $product->category->icon ?? '🛒' }}
                                 </div>
                             @endif
                             @if(in_array($pick['reason'], ['viewed', 'category'], true))
-                                <span class="absolute top-2 left-2 bg-white/90 backdrop-blur-sm text-orange-600 text-[9px] font-bold uppercase tracking-wide px-2 py-0.5 rounded-full shadow-sm">
+                                <span class="absolute top-2 left-2 bg-white/90 backdrop-blur-sm text-brand-600 text-[11px] font-bold uppercase tracking-wide px-2 py-0.5 rounded-full shadow-sm">
                                     {{ __('buyer.recommended_badge') }}
                                 </span>
                             @endif
@@ -211,7 +198,7 @@
                         <div class="p-3">
                             <p class="text-sm font-semibold text-stone-800 truncate">{{ $product->localized_name }}</p>
                             <p class="text-xs text-stone-400 truncate mt-0.5">{{ $product->seller->business_name ?? $product->seller->user->name }}</p>
-                            <p class="text-orange-600 font-bold text-sm mt-1.5">₱{{ number_format($product->price, 2) }}</p>
+                            <p class="text-brand-600 font-bold text-sm mt-1.5"><x-ui.price :amount="$product->price" /></p>
                             <p class="text-[11px] text-stone-500 truncate mt-1.5 pt-1.5 border-t border-stone-100">
                                 <span aria-hidden="true">{{ $reason[0] }}</span> {{ $reason[1] }}
                             </p>

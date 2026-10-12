@@ -14,6 +14,11 @@ return [
     'message_link' => 'Mensahe',
     'message_with_emoji' => '💬 Mensahe',
     'remove_item_tooltip' => 'Wagtangon ang item',
+    'select_all' => 'Tanan',
+    'item_count' => ':count ka item|:count ka item',
+    'cart_panel_title' => 'Imong Cart',
+    'cart_panel_nothing_yet' => 'Wala pay gidugang',
+    'view_cart_checkout' => 'Tan-awa ang Cart ug Checkout',
 
     // Status badges (shared across dashboard, orders list, order detail)
     'status_pending' => 'Naghulat',

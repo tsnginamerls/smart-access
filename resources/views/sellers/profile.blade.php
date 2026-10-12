@@ -21,16 +21,16 @@
         {{-- Header card --}}
         <div class="bg-white rounded-2xl border border-stone-200 shadow-sm overflow-hidden mb-6">
             {{-- Top accent strip --}}
-            <div class="h-2 bg-gradient-to-r from-orange-500 to-orange-400"></div>
+            <div class="h-2 bg-gradient-to-r from-brand-500 to-brand-400"></div>
             <div class="p-6">
                 <div class="flex flex-col sm:flex-row gap-5">
                     {{-- Avatar --}}
                     @if($seller->user->avatar)
                         <img loading="lazy" decoding="async" src="{{ storage_url($seller->user->avatar) }}"
                              alt="{{ $seller->user->name }}"
-                             class="w-24 h-24 rounded-2xl object-cover shrink-0 shadow-md ring-2 ring-orange-100">
+                             class="w-24 h-24 rounded-2xl object-cover shrink-0 shadow-md ring-2 ring-brand-100">
                     @else
-                        <div class="w-24 h-24 rounded-2xl bg-gradient-to-br from-orange-500 to-orange-600 flex items-center justify-center text-4xl shrink-0 font-bold text-white shadow-md shadow-orange-100">
+                        <div class="w-24 h-24 rounded-2xl bg-gradient-to-br from-brand-500 to-brand-600 flex items-center justify-center text-4xl shrink-0 font-bold text-white shadow-md shadow-brand-100">
                             {{ strtoupper(substr($seller->business_name ?? $seller->user->name, 0, 1)) }}
                         </div>
                     @endif
@@ -38,26 +38,26 @@
                         <div class="flex flex-wrap items-center gap-2.5 mb-1.5">
                             <h1 class="text-xl font-bold text-stone-800">{{ $seller->business_name ?? $seller->user->name }}</h1>
                             @if($seller->lgu_verified)
-                                <span class="inline-flex items-center gap-1 bg-green-100 text-green-700 border border-green-200 text-xs font-semibold px-2.5 py-1 rounded-full">
+                                <span class="inline-flex items-center gap-1 bg-success-100 text-success-700 border border-success-200 text-xs font-semibold px-2.5 py-1 rounded-full">
                                     <svg class="w-3 h-3" fill="currentColor" viewBox="0 0 20 20"><path fill-rule="evenodd" d="M6.267 3.455a3.066 3.066 0 001.745-.723 3.066 3.066 0 013.976 0 3.066 3.066 0 001.745.723 3.066 3.066 0 012.812 2.812c.051.643.304 1.254.723 1.745a3.066 3.066 0 010 3.976 3.066 3.066 0 00-.723 1.745 3.066 3.066 0 01-2.812 2.812 3.066 3.066 0 00-1.745.723 3.066 3.066 0 01-3.976 0 3.066 3.066 0 00-1.745-.723 3.066 3.066 0 01-2.812-2.812 3.066 3.066 0 00-.723-1.745 3.066 3.066 0 010-3.976 3.066 3.066 0 00.723-1.745 3.066 3.066 0 012.812-2.812zm7.44 5.252a1 1 0 00-1.414-1.414L9 10.586 7.707 9.293a1 1 0 00-1.414 1.414l2 2a1 1 0 001.414 0l4-4z" clip-rule="evenodd"/></svg>
                                     {{ __('trust.lgu_verified') }}
                                 </span>
                             @endif
                             {{-- Trust badges (panel feedback: trust/safety) — only shown when earned, never an empty state --}}
                             @if($seller->user->isIdVerified())
-                                <span class="inline-flex items-center gap-1 bg-blue-100 text-blue-700 border border-blue-200 text-xs font-semibold px-2.5 py-1 rounded-full">
+                                <span class="inline-flex items-center gap-1 bg-info-100 text-info-700 border border-info-200 text-xs font-semibold px-2.5 py-1 rounded-full">
                                     <svg class="w-3 h-3" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z"/></svg>
                                     {{ __('trust.id_verified') }}
                                 </span>
                             @endif
                             @if($seller->trustBadges()['orders_completed'])
-                                <span class="inline-flex items-center gap-1 bg-amber-100 text-amber-700 border border-amber-200 text-xs font-semibold px-2.5 py-1 rounded-full">
+                                <span class="inline-flex items-center gap-1 bg-warning-100 text-warning-700 border border-warning-200 text-xs font-semibold px-2.5 py-1 rounded-full">
                                     <svg class="w-3 h-3" fill="currentColor" viewBox="0 0 20 20"><path d="M9.049 2.927c.3-.921 1.603-.921 1.902 0l1.07 3.292a1 1 0 00.95.69h3.462c.969 0 1.371 1.24.588 1.81l-2.8 2.034a1 1 0 00-.364 1.118l1.07 3.292c.3.921-.755 1.688-1.54 1.118l-2.8-2.034a1 1 0 00-1.175 0l-2.8 2.034c-.784.57-1.838-.197-1.539-1.118l1.07-3.292a1 1 0 00-.364-1.118L2.98 8.72c-.783-.57-.38-1.81.588-1.81h3.461a1 1 0 00.951-.69l1.07-3.292z"/></svg>
                                     {{ __('trust.orders_completed', ['count' => $seller->trustBadges()['orders_completed']]) }}
                                 </span>
                             @endif
                             <span class="px-2.5 py-1 rounded-full text-xs font-semibold
-                                {{ $seller->capacity_status === 'available' ? 'bg-green-100 text-green-700 border border-green-200' : ($seller->capacity_status === 'limited' ? 'bg-yellow-100 text-yellow-700 border border-yellow-200' : 'bg-red-100 text-red-600 border border-red-200') }}">
+                                {{ $seller->capacity_status === 'available' ? 'bg-success-100 text-success-700 border border-success-200' : ($seller->capacity_status === 'limited' ? 'bg-warning-100 text-warning-700 border border-warning-200' : 'bg-danger-100 text-danger-600 border border-danger-200') }}">
                                 {{ $seller->capacity_status === 'available' ? __('seller.open_for_orders') : ($seller->capacity_status === 'limited' ? __('seller.limited_stock') : __('seller.unavailable_label')) }}
                             </span>
                         </div>
@@ -74,12 +74,12 @@
                         @endif
                         <div class="flex items-center gap-5 text-sm">
                             <div class="flex items-center gap-1.5 text-stone-600">
-                                <svg class="w-4 h-4 text-orange-500" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M3 3h2l.4 2M7 13h10l4-8H5.4M7 13L5.4 5M7 13l-2.293 2.293c-.63.63-.184 1.707.707 1.707H17m0 0a2 2 0 100 4 2 2 0 000-4zm-8 2a2 2 0 11-4 0 2 2 0 014 0z"/></svg>
+                                <svg class="w-4 h-4 text-brand-500" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M3 3h2l.4 2M7 13h10l4-8H5.4M7 13L5.4 5M7 13l-2.293 2.293c-.63.63-.184 1.707.707 1.707H17m0 0a2 2 0 100 4 2 2 0 000-4zm-8 2a2 2 0 11-4 0 2 2 0 014 0z"/></svg>
                                 <strong x-text="data?.seller?.products?.length ?? '…'"></strong>
                                 <span class="text-stone-400">{{ __('seller.products_count_suffix') }}</span>
                             </div>
                             <div class="flex items-center gap-1.5 text-stone-600">
-                                <svg class="w-4 h-4 text-yellow-500" fill="currentColor" viewBox="0 0 20 20"><path d="M9.049 2.927c.3-.921 1.603-.921 1.902 0l1.07 3.292a1 1 0 00.95.69h3.462c.969 0 1.371 1.24.588 1.81l-2.8 2.034a1 1 0 00-.364 1.118l1.07 3.292c.3.921-.755 1.688-1.54 1.118l-2.8-2.034a1 1 0 00-1.175 0l-2.8 2.034c-.784.57-1.838-.197-1.539-1.118l1.07-3.292a1 1 0 00-.364-1.118L2.98 8.72c-.783-.57-.38-1.81.588-1.81h3.461a1 1 0 00.951-.69l1.07-3.292z"/></svg>
+                                <svg class="w-4 h-4 text-warning-500" fill="currentColor" viewBox="0 0 20 20"><path d="M9.049 2.927c.3-.921 1.603-.921 1.902 0l1.07 3.292a1 1 0 00.95.69h3.462c.969 0 1.371 1.24.588 1.81l-2.8 2.034a1 1 0 00-.364 1.118l1.07 3.292c.3.921-.755 1.688-1.54 1.118l-2.8-2.034a1 1 0 00-1.175 0l-2.8 2.034c-.784.57-1.838-.197-1.539-1.118l1.07-3.292a1 1 0 00-.364-1.118L2.98 8.72c-.783-.57-.38-1.81.588-1.81h3.461a1 1 0 00.951-.69l1.07-3.292z"/></svg>
                                 <strong x-text="data?.avg_rating ?? '…'"></strong>
                                 <span class="text-stone-400">/ 5</span>
                             </div>
@@ -93,7 +93,7 @@
                             @if(auth()->user()->isBuyer())
                                 <div class="mt-4">
                                     <a href="{{ route('messages.start', $seller->user_id) }}"
-                                       class="inline-flex items-center gap-2 px-5 py-2.5 bg-orange-600 text-white font-semibold text-sm rounded-xl hover:bg-orange-700 active:scale-95 transition-all shadow-sm shadow-orange-200">
+                                       class="inline-flex items-center gap-2 px-5 py-2.5 bg-brand-600 text-white font-semibold text-sm rounded-xl hover:bg-brand-700 active:scale-95 transition-all shadow-sm shadow-brand-200">
                                         <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                                             <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M8 10h.01M12 10h.01M16 10h.01M9 16H5a2 2 0 01-2-2V6a2 2 0 012-2h14a2 2 0 012 2v8a2 2 0 01-2 2h-5l-5 5v-5z"/>
                                         </svg>
@@ -104,7 +104,7 @@
                         @else
                             <div class="mt-4">
                                 <a href="{{ route('login') }}"
-                                   class="inline-flex items-center gap-2 px-5 py-2.5 border-2 border-stone-300 text-stone-600 font-medium text-sm rounded-xl hover:border-orange-400 hover:text-orange-600 transition-all">
+                                   class="inline-flex items-center gap-2 px-5 py-2.5 border-2 border-stone-300 text-stone-600 font-medium text-sm rounded-xl hover:border-brand-400 hover:text-brand-600 transition-all">
                                     <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                                         <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M8 10h.01M12 10h.01M16 10h.01M9 16H5a2 2 0 01-2-2V6a2 2 0 012-2h14a2 2 0 012 2v8a2 2 0 01-2 2h-5l-5 5v-5z"/>
                                     </svg>
@@ -139,18 +139,30 @@
                     <div class="flex-1 h-px bg-stone-200"></div>
                     <span class="text-xs text-stone-400 bg-stone-100 px-2.5 py-1 rounded-full font-medium" x-text="(data?.seller?.products?.length ?? 0) + ' {{ __('seller.items_suffix') }}'"></span>
                 </div>
+                {{-- Loading / error / empty states for the product list --}}
+                <div x-show="! data && ! failed">
+                    <x-ui.skeleton variant="product" count="3" grid="grid-cols-2 sm:grid-cols-3" />
+                </div>
+                <div x-show="failed" x-cloak>
+                    <x-ui.flash type="error" :message="__('ui.request_failed')" />
+                </div>
+                <div x-show="data && (data?.seller?.products?.length ?? 0) === 0" x-cloak>
+                    <x-ui.empty-state compact icon="🛒" :title="__('product_grid.no_products_found')" :body="false" />
+                </div>
                 <div class="grid grid-cols-2 sm:grid-cols-3 gap-4">
                     <template x-for="product in data?.seller?.products ?? []" :key="product.id">
-                        <a :href="'/products/' + product.id" class="bg-white rounded-2xl border border-stone-200 overflow-hidden hover:shadow-md hover:border-orange-200 transition-all group">
+                        <a :href="'/products/' + product.id" class="bg-white rounded-2xl border border-stone-200 overflow-hidden hover:shadow-md hover:border-brand-200 transition-all group">
                             <template x-if="product.thumbnail">
-                                <img :src="product.thumbnail_url" class="w-full aspect-square object-cover group-hover:scale-105 transition-transform duration-300" loading="lazy" decoding="async">
+                                <div class="relative overflow-hidden">
+                                    <img :src="product.thumbnail_url" :alt="product.name_bisaya || product.name_en" class="w-full aspect-square object-cover group-hover:scale-105 transition-transform duration-200" loading="lazy" decoding="async">
+                                </div>
                             </template>
                             <template x-if="!product.thumbnail">
-                                <div class="w-full aspect-square bg-orange-50 flex items-center justify-center text-3xl">🛒</div>
+                                <div class="w-full aspect-square bg-brand-50 flex items-center justify-center text-3xl">🛒</div>
                             </template>
                             <div class="p-3">
-                                <p class="text-sm font-semibold text-stone-800 truncate" x-text="product.name_en"></p>
-                                <p class="text-orange-600 font-bold text-sm mt-1" x-text="'₱' + Number(product.price).toFixed(2)"></p>
+                                <p class="text-sm font-semibold text-stone-800 truncate" x-text="product.name_bisaya || product.name_en"></p>
+                                <p class="text-brand-600 font-bold text-sm mt-1" x-text="smPeso(product.price)"></p>
                             </div>
                         </a>
                     </template>
@@ -163,7 +175,7 @@
                     <div class="bg-white rounded-2xl border border-stone-200 overflow-hidden shadow-sm">
                         <div class="px-4 pt-4 pb-2">
                             <h3 class="font-semibold text-stone-800 text-sm flex items-center gap-2">
-                                <svg class="w-4 h-4 text-orange-500" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M17.657 16.657L13.414 20.9a1.998 1.998 0 01-2.827 0l-4.244-4.243a8 8 0 1111.314 0z"/><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 11a3 3 0 11-6 0 3 3 0 016 0z"/></svg>
+                                <svg class="w-4 h-4 text-brand-500" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M17.657 16.657L13.414 20.9a1.998 1.998 0 01-2.827 0l-4.244-4.243a8 8 0 1111.314 0z"/><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 11a3 3 0 11-6 0 3 3 0 016 0z"/></svg>
                                 {{ __('seller.seller_location_heading') }}
                             </h3>
                             @if($seller->address)
@@ -171,9 +183,9 @@
                             @endif
                         </div>
                         <div id="seller-location-map" style="height:360px;"></div>
-                        <div class="px-4 py-3 bg-green-50 border-t border-green-100 flex items-center gap-1.5">
-                            <svg class="w-3.5 h-3.5 text-green-600 shrink-0" fill="currentColor" viewBox="0 0 20 20"><path fill-rule="evenodd" d="M10 18a8 8 0 100-16 8 8 0 000 16zm3.707-9.293a1 1 0 00-1.414-1.414L9 10.586 7.707 9.293a1 1 0 00-1.414 1.414l2 2a1 1 0 001.414 0l4-4z" clip-rule="evenodd"/></svg>
-                            <p class="text-xs text-green-700 font-semibold">{{ __('seller.location_verified_lgu') }}</p>
+                        <div class="px-4 py-3 bg-success-50 border-t border-success-100 flex items-center gap-1.5">
+                            <svg class="w-3.5 h-3.5 text-success-600 shrink-0" fill="currentColor" viewBox="0 0 20 20"><path fill-rule="evenodd" d="M10 18a8 8 0 100-16 8 8 0 000 16zm3.707-9.293a1 1 0 00-1.414-1.414L9 10.586 7.707 9.293a1 1 0 00-1.414 1.414l2 2a1 1 0 001.414 0l4-4z" clip-rule="evenodd"/></svg>
+                            <p class="text-xs text-success-700 font-semibold">{{ __('seller.location_verified_lgu') }}</p>
                         </div>
                     </div>
                 @endif
@@ -186,9 +198,16 @@
     function sellerProfile(sellerId) {
         return {
             data: null,
+            failed: false,
             async init() {
-                const res = await fetch(`/api/sellers/${sellerId}`);
-                this.data = await res.json();
+                try {
+                    const res = await fetch(`/api/sellers/${sellerId}`);
+                    if (! res.ok) throw new Error(res.status);
+                    this.data = await res.json();
+                } catch (e) {
+                    this.failed = true;
+                    return;
+                }
 
                 @if($seller->latitude && $seller->longitude)
                 await this.$nextTick();

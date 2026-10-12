@@ -1,17 +1,19 @@
 {{--
     Loading placeholder using the site's .shimmer sweep (app.css).
     variant: line | text (3 lines) | card | list-item | product (grid card)
-    `count` repeats it. Hidden from screen readers; pair it with wire:loading
-    on the parent, e.g.
+    `count` repeats it; `grid` lays the copies out as grid columns (e.g.
+    grid="grid-cols-2 md:grid-cols-4"). Hidden from screen readers; pair it
+    with wire:loading on the parent, e.g.
 
     <div wire:loading.block wire:target="filter"><x-ui.skeleton variant="list-item" count="3" /></div>
 --}}
 @props([
     'variant' => 'line',
     'count' => 1,
+    'grid' => null,
 ])
 
-<div {{ $attributes->class('space-y-3') }} aria-hidden="true">
+<div {{ $attributes->class($grid ? 'grid gap-3 sm:gap-4 ' . $grid : 'space-y-3') }} aria-hidden="true">
     @for($i = 0; $i < (int) $count; $i++)
         @switch($variant)
             @case('text')

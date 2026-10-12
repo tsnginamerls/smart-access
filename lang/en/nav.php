@@ -35,4 +35,5 @@ return [
     'back_to_storefront' => 'Back to Storefront',
     'settings_language_heading' => 'Language',
     'settings_language_sub' => 'Choose your preferred language for the app.',
+    'messages' => 'Messages',
 ];

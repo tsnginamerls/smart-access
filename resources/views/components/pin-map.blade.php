@@ -43,24 +43,24 @@
         <div x-ref="map" class="h-64 rounded-xl border border-stone-200 overflow-hidden z-0 bg-stone-100"></div>
         {{-- Centre crosshair for "Pin the centre" (above Leaflet's panes, never blocks taps). --}}
         <div class="pointer-events-none absolute inset-0 flex items-center justify-center" style="z-index: 500" aria-hidden="true">
-            <svg class="w-6 h-6 text-orange-600" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" d="M12 3v6m0 6v6M3 12h6m6 0h6"/></svg>
+            <svg class="w-6 h-6 text-brand-600" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" d="M12 3v6m0 6v6M3 12h6m6 0h6"/></svg>
         </div>
     </div>
     <div class="flex flex-wrap items-center justify-between gap-2 mt-2">
         <p class="text-xs">
-            <span x-show="lat" class="text-green-700 font-medium">✓ {{ __('location.pinned') }}</span>
+            <span x-show="lat" class="text-success-700 font-medium">✓ {{ __('location.pinned') }}</span>
             <span x-show="!lat" class="text-stone-500">{{ __('location.pin_hint') }}</span>
-            <span x-show="geoError === 1" x-cloak class="block text-amber-700 mt-0.5">{{ __('location.geo_denied') }}</span>
-            <span x-show="geoError === 2" x-cloak class="block text-amber-700 mt-0.5">{{ __('location.geo_unavailable') }}</span>
-            <span x-show="geoError === 3" x-cloak class="block text-amber-700 mt-0.5">{{ __('location.geo_timeout') }}</span>
+            <span x-show="geoError === 1" x-cloak class="block text-warning-700 mt-0.5">{{ __('location.geo_denied') }}</span>
+            <span x-show="geoError === 2" x-cloak class="block text-warning-700 mt-0.5">{{ __('location.geo_unavailable') }}</span>
+            <span x-show="geoError === 3" x-cloak class="block text-warning-700 mt-0.5">{{ __('location.geo_timeout') }}</span>
         </p>
         <div class="flex flex-wrap gap-2">
             <button type="button" @click="pinCenter()"
-                    class="text-xs font-semibold text-white bg-orange-600 hover:bg-orange-700 px-3 py-1.5 rounded-full transition-colors">
+                    class="text-xs font-semibold text-white bg-brand-600 hover:bg-brand-700 px-3 py-1.5 rounded-full transition-colors">
                 📌 {{ __('location.pin_center') }}
             </button>
             <button type="button" @click="locate()" :disabled="locating"
-                    class="text-xs font-semibold text-orange-600 bg-orange-50 hover:bg-orange-200 px-3 py-1.5 rounded-full transition-colors disabled:opacity-60">
+                    class="text-xs font-semibold text-brand-600 bg-brand-50 hover:bg-brand-200 px-3 py-1.5 rounded-full transition-colors disabled:opacity-60">
                 <span x-show="! locating">📍 {{ __('location.use_my_location') }}</span>
                 <span x-show="locating" x-cloak>⏳ {{ __('location.locating') }}</span>
             </button>
