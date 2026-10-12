@@ -52,7 +52,7 @@
             <div class="absolute right-16 -bottom-12 w-28 h-28 rounded-full bg-white/10"></div>
             <div class="relative p-5 flex items-center gap-4">
                 @if($photo)
-                    <img src="{{ storage_url($photo) }}" alt="{{ $user->name }}"
+                    <img loading="lazy" decoding="async" src="{{ storage_url($photo) }}" alt="{{ $user->name }}"
                          class="w-16 h-16 rounded-full object-cover ring-4 ring-white/40 shrink-0">
                 @else
                     <div class="w-16 h-16 rounded-full bg-white/20 ring-4 ring-white/30 flex items-center justify-center text-2xl font-bold shrink-0">

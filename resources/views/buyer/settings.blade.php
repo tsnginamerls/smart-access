@@ -41,7 +41,7 @@
             <div class="absolute right-16 -bottom-12 w-28 h-28 rounded-full bg-white/10"></div>
             <div class="relative p-5 sm:p-6 flex items-center gap-4">
                 @if($user->avatar)
-                    <img src="{{ storage_url($user->avatar) }}" alt="{{ $user->name }}"
+                    <img loading="lazy" decoding="async" src="{{ storage_url($user->avatar) }}" alt="{{ $user->name }}"
                          class="w-16 h-16 sm:w-20 sm:h-20 rounded-full object-cover ring-4 ring-white/40 shrink-0">
                 @else
                     <div class="w-16 h-16 sm:w-20 sm:h-20 rounded-full bg-white/20 ring-4 ring-white/30 flex items-center justify-center text-2xl sm:text-3xl font-bold shrink-0">

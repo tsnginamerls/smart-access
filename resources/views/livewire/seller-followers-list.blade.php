@@ -18,7 +18,7 @@
             @foreach($followers as $follower)
                 <div class="flex items-center gap-3 px-6 py-3">
                     @if($follower->avatar)
-                        <img src="{{ storage_url($follower->avatar) }}" alt="{{ $follower->name }}"
+                        <img loading="lazy" decoding="async" src="{{ storage_url($follower->avatar) }}" alt="{{ $follower->name }}"
                              class="w-9 h-9 rounded-full object-cover shrink-0">
                     @else
                         <div class="w-9 h-9 rounded-full bg-orange-100 flex items-center justify-center text-orange-600 font-bold text-xs shrink-0">

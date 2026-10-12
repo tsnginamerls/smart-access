@@ -346,7 +346,7 @@
                                         @if($isImage)
                                             <a href="{{ $url }}" target="_blank" title="Open full size">
                                                 <img src="{{ $url }}" alt="{{ $doc['label'] }}"
-                                                     class="w-full max-h-64 object-contain bg-stone-50 hover:opacity-90 transition-opacity"
+                                                     class="w-full h-64 object-contain bg-stone-50 hover:opacity-90 transition-opacity"
                                                      loading="lazy" decoding="async">
                                             </a>
                                         @endif

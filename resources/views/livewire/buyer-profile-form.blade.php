@@ -23,9 +23,9 @@
             {{-- Avatar --}}
             <div class="flex items-center gap-4" wire:loading.class="opacity-50 pointer-events-none" wire:target="photo">
                 @if($photo)
-                    <img src="{{ $photo->temporaryUrl() }}" alt="Preview" class="w-16 h-16 rounded-full object-cover ring-2 ring-orange-400 shadow-md shrink-0">
+                    <img loading="lazy" decoding="async" src="{{ $photo->temporaryUrl() }}" alt="Preview" class="w-16 h-16 rounded-full object-cover ring-2 ring-orange-400 shadow-md shrink-0">
                 @elseif($currentAvatar)
-                    <img src="{{ storage_url($currentAvatar) }}" alt="{{ $name }}" class="w-16 h-16 rounded-full object-cover ring-2 ring-orange-500 shadow-md shrink-0">
+                    <img loading="lazy" decoding="async" src="{{ storage_url($currentAvatar) }}" alt="{{ $name }}" class="w-16 h-16 rounded-full object-cover ring-2 ring-orange-500 shadow-md shrink-0">
                 @else
                     <div class="w-16 h-16 rounded-full bg-stone-200 ring-2 ring-stone-300 flex items-center justify-center shadow-inner shrink-0">
                         <svg class="w-9 h-9 text-stone-400" viewBox="0 0 24 24" fill="currentColor">

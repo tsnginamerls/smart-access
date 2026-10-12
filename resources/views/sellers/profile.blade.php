@@ -26,7 +26,7 @@
                 <div class="flex flex-col sm:flex-row gap-5">
                     {{-- Avatar --}}
                     @if($seller->user->avatar)
-                        <img src="{{ storage_url($seller->user->avatar) }}"
+                        <img loading="lazy" decoding="async" src="{{ storage_url($seller->user->avatar) }}"
                              alt="{{ $seller->user->name }}"
                              class="w-24 h-24 rounded-2xl object-cover shrink-0 shadow-md ring-2 ring-orange-100">
                     @else

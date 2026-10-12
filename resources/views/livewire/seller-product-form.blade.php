@@ -330,7 +330,7 @@
                         <div class="grid grid-cols-3 sm:grid-cols-4 md:grid-cols-5 gap-3">
                             @foreach($images as $i => $image)
                                 <div class="relative group aspect-square">
-                                    <img src="{{ $image->temporaryUrl() }}" alt="New photo {{ $i + 1 }}"
+                                    <img loading="lazy" decoding="async" src="{{ $image->temporaryUrl() }}" alt="New photo {{ $i + 1 }}"
                                          class="w-full h-full object-cover rounded-xl border-2 border-orange-300">
                                     @if($i === 0 && empty($existingImages))
                                         <span class="absolute bottom-1.5 left-1.5 text-[10px] bg-orange-500 text-white px-1.5 py-0.5 rounded-full font-semibold leading-none">{{ __('seller.cover_badge') }}</span>

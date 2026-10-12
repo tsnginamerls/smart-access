@@ -18,7 +18,7 @@
             @foreach($sellers as $seller)
                 <div class="flex items-center gap-3 px-6 py-3.5" wire:key="followed-{{ $seller->id }}">
                     @if($seller->user->avatar)
-                        <img src="{{ storage_url($seller->user->avatar) }}" alt="{{ $seller->business_name ?? $seller->user->name }}"
+                        <img loading="lazy" decoding="async" src="{{ storage_url($seller->user->avatar) }}" alt="{{ $seller->business_name ?? $seller->user->name }}"
                              class="w-10 h-10 rounded-full object-cover shrink-0">
                     @else
                         <div class="w-10 h-10 rounded-full bg-stone-800 flex items-center justify-center text-white font-bold text-sm shrink-0">

@@ -6,6 +6,7 @@ import './growth-ring';
 import './count-up';
 import './scroll-reveal';
 import { Livewire, Alpine } from '../../vendor/livewire/livewire/dist/livewire.esm';
+import './request-feedback';
 
 window.Alpine = Alpine;
 

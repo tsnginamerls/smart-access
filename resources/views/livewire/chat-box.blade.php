@@ -51,7 +51,7 @@
                             <a href="{{ storage_url($message->file_path) }}" target="_blank">
                                 <img src="{{ storage_url($message->file_path) }}"
                                      alt="{{ $message->file_name }}"
-                                     class="max-w-full max-h-60 object-cover hover:opacity-90 transition-opacity"
+                                     class="h-48 sm:h-60 w-auto max-w-full object-cover hover:opacity-90 transition-opacity"
                                      loading="lazy" decoding="async">
                             </a>
                         </div>

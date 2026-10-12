@@ -5,7 +5,7 @@
 <html lang="{{ str_replace('_', '-', app()->getLocale()) }}" class="h-full">
 <head>
     <meta charset="utf-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
     <meta name="csrf-token" content="{{ csrf_token() }}">
     <title>{{ $title ?? config('app.name') }} — {{ $site->site_name }}</title>
     <meta name="description" content="Local delicacies and handicrafts from Surigao del Sur">
@@ -56,7 +56,7 @@
                 {{-- Logo --}}
                 <a href="{{ route('home') }}" class="flex items-center gap-2 min-w-0">
                     @if($site->logo_path)
-                        <img src="{{ $site->logoUrl() }}"
+                        <img loading="lazy" decoding="async" src="{{ $site->logoUrl() }}"
                              alt="{{ $site->site_name }}"
                              class="h-9 w-9 rounded-full object-cover shrink-0"
                              onerror="this.hidden=true; this.nextElementSibling.hidden=false;">
@@ -69,7 +69,7 @@
                         </div>
                     @else
                         @if(file_exists(public_path('images/logo.png')) || file_exists(public_path('images/logo.svg')))
-                            <img src="{{ asset(file_exists(public_path('images/logo.svg')) ? 'images/logo.svg' : 'images/logo.png') }}"
+                            <img loading="lazy" decoding="async" src="{{ asset(file_exists(public_path('images/logo.svg')) ? 'images/logo.svg' : 'images/logo.png') }}"
                                  alt="{{ $site->site_name }}"
                                  class="h-10 w-10 rounded-full object-cover shrink-0 border border-orange-200 bg-white">
                         @else
@@ -119,7 +119,7 @@
                             <button @click="open = !open"
                                     class="flex items-center gap-2 pl-2 pr-3 py-1.5 rounded-lg text-sm font-medium text-stone-700 hover:bg-stone-100 transition-colors">
                                 @if(auth()->user()->avatar)
-                                    <img src="{{ storage_url(auth()->user()->avatar) }}"
+                                    <img loading="lazy" decoding="async" src="{{ storage_url(auth()->user()->avatar) }}"
                                          alt="{{ auth()->user()->name }}"
                                          class="w-7 h-7 rounded-full object-cover shrink-0">
                                 @else
@@ -268,7 +268,7 @@
     {{-- Extra bottom padding only for buyers, who get the fixed bottom app
          nav below (mobile/tablet only — matches its lg:hidden) — otherwise
          that bar would sit on top of the last bit of page content. --}}
-    <main class="min-h-screen @auth @if(auth()->user()->isBuyer() && ! auth()->user()->isRider()) pb-20 lg:pb-0 @endif @endauth">
+    <main class="min-h-screen @auth @if(auth()->user()->isBuyer() && ! auth()->user()->isRider()) pb-[calc(5rem+env(safe-area-inset-bottom))] lg:pb-0 @endif @endauth">
         {{ $slot }}
     </main>
 
@@ -424,7 +424,7 @@
          @mouseenter="if (canHover) open = true"
          @mouseleave="if (canHover) open = false"
          @click.outside="open = false" @keydown.escape.window="open = false"
-         class="fixed bottom-20 sm:bottom-24 right-5 z-40 {{ request()->routeIs('buyer.cart') ? 'hidden lg:block' : '' }}">
+         class="fixed bottom-[calc(5rem+env(safe-area-inset-bottom))] sm:bottom-[calc(6rem+env(safe-area-inset-bottom))] right-5 z-40 {{ request()->routeIs('buyer.cart') ? 'hidden lg:block' : '' }}">
         <div x-show="open" x-cloak
              x-transition:enter="transition ease-out duration-200"
              x-transition:enter-start="opacity-0 scale-95 translate-y-4"

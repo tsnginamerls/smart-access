@@ -22,7 +22,7 @@
             @endphp
             <div class="relative overflow-hidden rounded-2xl bg-stone-100 aspect-square border border-stone-200 shadow-sm">
                 @if($primarySrc)
-                    <img src="{{ $primarySrc }}"
+                    <img loading="eager" fetchpriority="high" src="{{ $primarySrc }}"
                          :src="activeImg || '{{ $primarySrc }}'"
                          alt="{{ $product->localized_name }}"
                          style="view-transition-name: product-image-{{ $product->id }}"

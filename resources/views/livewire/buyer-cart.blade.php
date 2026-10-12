@@ -94,7 +94,7 @@
              bottom-16 clears the fixed bottom app nav (layouts.app, mobile/
              tablet only, buyers); lg:bottom-0 flush again once that nav
              disappears at the lg breakpoint. --}}
-        <div class="fixed bottom-16 lg:bottom-0 inset-x-0 bg-white border-t border-stone-200 shadow-[0_-4px_16px_rgba(0,0,0,0.06)] z-40">
+        <div class="fixed bottom-[calc(4rem+env(safe-area-inset-bottom))] lg:bottom-0 inset-x-0 bg-white border-t border-stone-200 shadow-[0_-4px_16px_rgba(0,0,0,0.06)] z-40">
             <div class="max-w-2xl mx-auto px-4 py-3 flex items-center gap-3">
                 <label class="flex items-center gap-2 cursor-pointer shrink-0">
                     <input type="checkbox" wire:click="toggleAll"

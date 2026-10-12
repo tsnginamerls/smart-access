@@ -59,7 +59,7 @@
                 <label style="display:block;width:88px;height:88px;cursor:pointer;">
                     <div id="bav-circle"
                          style="width:88px;height:88px;border-radius:50%;overflow:hidden;position:relative;border:2px dashed #d6d3d1;background:#fafaf9;transition:border 0.2s,box-shadow 0.2s;">
-                        <img id="bav-img" alt=""
+                        <img loading="lazy" decoding="async" id="bav-img" alt=""
                              style="display:none;position:absolute;inset:0;width:100%;height:100%;object-fit:cover;">
                         <div id="bav-placeholder"
                              style="width:100%;height:100%;display:flex;align-items:center;justify-content:center;">

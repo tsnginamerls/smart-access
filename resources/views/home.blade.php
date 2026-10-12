@@ -27,7 +27,7 @@
 
         {{-- Background photo --}}
         <div class="absolute inset-0">
-            <img src="{{ asset('images/hero-bg.png') }}"
+            <img loading="eager" fetchpriority="high" src="{{ asset('images/hero-bg.png') }}"
                  alt="Smart Market — {{ __('home.hero_headline_1') }} {{ __('home.hero_headline_2') }}"
                  class="w-full h-full object-cover object-center"
                  fetchpriority="high" decoding="async">

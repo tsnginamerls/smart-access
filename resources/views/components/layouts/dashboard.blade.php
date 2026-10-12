@@ -5,7 +5,7 @@
 <html lang="{{ str_replace('_', '-', app()->getLocale()) }}" class="h-full">
 <head>
     <meta charset="utf-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
     <meta name="csrf-token" content="{{ csrf_token() }}">
     <title>{{ $title ?? 'Dashboard' }} — {{ $site->site_name }}</title>
     @include('partials.app-icons')
@@ -78,7 +78,7 @@
         <div class="h-14 px-4 flex items-center justify-between border-b border-stone-800 shrink-0">
             <a href="{{ route('home') }}" class="flex items-center gap-2.5 min-w-0">
                 @if($site->logo_path)
-                    <img src="{{ $site->logoUrl() }}" alt="{{ $site->site_name }}" class="h-7 w-7 rounded-full object-cover shrink-0"
+                    <img loading="lazy" decoding="async" src="{{ $site->logoUrl() }}" alt="{{ $site->site_name }}" class="h-7 w-7 rounded-full object-cover shrink-0"
                          onerror="this.hidden=true; this.nextElementSibling.hidden=false;">
                     <div hidden class="w-7 h-7 bg-orange-500 rounded-lg flex items-center justify-center shrink-0">
                         <svg class="w-3.5 h-3.5 text-white" fill="none" stroke="currentColor" viewBox="0 0 24 24">
@@ -86,7 +86,7 @@
                         </svg>
                     </div>
                 @elseif(file_exists(public_path('images/logo.png')))
-                    <img src="{{ asset('images/logo.png') }}" alt="{{ $site->site_name }}" class="h-8 w-8 rounded-full object-cover shrink-0 border border-orange-200 bg-white">
+                    <img loading="lazy" decoding="async" src="{{ asset('images/logo.png') }}" alt="{{ $site->site_name }}" class="h-8 w-8 rounded-full object-cover shrink-0 border border-orange-200 bg-white">
                 @else
                     <div class="w-7 h-7 bg-orange-500 rounded-lg flex items-center justify-center shrink-0">
                         <svg class="w-3.5 h-3.5 text-white" fill="none" stroke="currentColor" viewBox="0 0 24 24">
@@ -115,7 +115,7 @@
             <div class="flex items-center gap-3">
                 {{-- Avatar --}}
                 @if($profilePhoto)
-                    <img src="{{ storage_url($profilePhoto) }}"
+                    <img loading="lazy" decoding="async" src="{{ storage_url($profilePhoto) }}"
                          alt="{{ $authUser->name }}"
                          class="w-12 h-12 rounded-full object-cover ring-2 ring-orange-500 shrink-0">
                 @else
@@ -160,7 +160,7 @@
         <div class="p-3 border-t border-stone-800 shrink-0">
             <div class="flex items-center gap-2.5 p-2 rounded-xl hover:bg-stone-800 transition-colors">
                 @if($profilePhoto)
-                    <img src="{{ storage_url($profilePhoto) }}"
+                    <img loading="lazy" decoding="async" src="{{ storage_url($profilePhoto) }}"
                          alt="{{ $authUser->name }}"
                          class="w-7 h-7 rounded-lg object-cover shrink-0">
                 @else
@@ -203,13 +203,13 @@
                      drawer). Desktop keeps the title bar below. --}}
                 <a href="{{ route('seller.dashboard') }}" class="lg:hidden flex items-center gap-2 min-w-0 flex-1">
                     @if($site->logo_path)
-                        <img src="{{ $site->logoUrl() }}" alt="" class="h-8 w-8 rounded-full object-cover shrink-0"
+                        <img loading="lazy" decoding="async" src="{{ $site->logoUrl() }}" alt="" class="h-8 w-8 rounded-full object-cover shrink-0"
                              onerror="this.hidden=true; this.nextElementSibling.hidden=false;">
                         <div hidden class="w-8 h-8 bg-orange-600 rounded-lg flex items-center justify-center shrink-0">
                             <svg class="w-5 h-5 text-white" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M16 11V7a4 4 0 00-8 0v4M5 9h14l1 12H4L5 9z"/></svg>
                         </div>
                     @elseif(file_exists(public_path('images/logo.png')))
-                        <img src="{{ asset('images/logo.png') }}" alt="" class="h-9 w-9 rounded-full object-cover shrink-0 border border-orange-200 bg-white">
+                        <img loading="lazy" decoding="async" src="{{ asset('images/logo.png') }}" alt="" class="h-9 w-9 rounded-full object-cover shrink-0 border border-orange-200 bg-white">
                     @else
                         <div class="w-8 h-8 bg-orange-600 rounded-lg flex items-center justify-center shrink-0">
                             <svg class="w-5 h-5 text-white" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M16 11V7a4 4 0 00-8 0v4M5 9h14l1 12H4L5 9z"/></svg>
@@ -260,7 +260,7 @@
             </div>
         </header>
 
-        <main class="flex-1 overflow-y-auto p-5 sm:p-6 @if($authUser->isSeller()) pb-24 lg:pb-6 @endif">
+        <main class="flex-1 overflow-y-auto p-5 sm:p-6 @if($authUser->isSeller()) pb-[calc(6rem+env(safe-area-inset-bottom))] lg:pb-6 @endif">
             {{-- Capped so stat grids/tables don't stretch into unreadably wide
                  columns on a 27"+ monitor — buyer-facing pages already do this
                  (max-w-7xl), the dashboard shell was the one place missing it. --}}
