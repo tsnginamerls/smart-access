@@ -28,19 +28,12 @@
             text-align: center;
             box-shadow: 0 24px 64px rgba(0, 0, 0, 0.4), 0 4px 16px rgba(0, 0, 0, 0.2);
         }
-        .badge {
-            width: 56px;
-            height: 56px;
+        .logo {
+            width: 64px;
+            height: 64px;
             margin: 0 auto 1.25rem;
-            border-radius: 14px;
-            background: linear-gradient(135deg, #9a3412, #ea580c);
-            display: flex;
-            align-items: center;
-            justify-content: center;
-            color: #fff;
-            font-weight: 800;
-            font-size: 1.1rem;
-            letter-spacing: -0.02em;
+            display: block;
+            border-radius: 50%;
         }
         h1 { font-size: 1.25rem; font-weight: 800; color: #1c1917; margin-bottom: 0.5rem; }
         p { font-size: 0.9rem; color: #78716c; line-height: 1.6; margin-bottom: 1.5rem; }
@@ -60,7 +53,9 @@
 </head>
 <body>
     <div class="card">
-        <div class="badge">SM</div>
+        {{-- The logo is embedded in the page itself: offline, a separate image file can't be fetched. --}}
+        <img class="logo" alt="Smart Market"
+             src="data:image/png;base64,{{ base64_encode(file_get_contents(public_path('images/icons/favicon-96x96.png'))) }}">
         <h1>You're offline</h1>
         <p>Smart Market can't reach the network right now. Check your connection and try again — any pages you've already visited may still be available.</p>
         <button onclick="window.location.reload()">Try Again</button>
