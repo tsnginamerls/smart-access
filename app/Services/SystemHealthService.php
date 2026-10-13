@@ -246,13 +246,16 @@ class SystemHealthService
     private static function smsService(): array
     {
         $configured = ! empty(config('services.semaphore.key'));
+        $sender = config('services.semaphore.sender') ?: 'SmartMkt';
 
         return [
             'label'  => 'SMS (Semaphore)',
             'status' => $configured ? 'ok' : 'warning',
             'detail' => $configured
-                ? 'API key configured — SMS sends live.'
-                : 'No SEMAPHORE_API_KEY set — OTP codes fall back to on-screen display instead of real SMS.',
+                ? "API key configured — SMS sends live as \"{$sender}\" (the sender name must be approved in Semaphore)."
+                : (app()->isProduction()
+                    ? 'No SEMAPHORE_API_KEY set — SMS sign-in and phone password resets cannot send codes.'
+                    : 'No SEMAPHORE_API_KEY set — local dev shows OTP codes on screen instead of texting them.'),
         ];
     }
 

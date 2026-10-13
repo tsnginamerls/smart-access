@@ -123,6 +123,25 @@ class PerformanceAndReliabilityFixesTest extends TestCase
         $response->assertSessionHas('otp_dev_code');
     }
 
+    public function test_otp_code_is_never_shown_on_screen_in_production_without_a_key(): void
+    {
+        // Without a key, dev mode flashes the code so it can be typed in. On
+        // the live site that would let anyone sign in to any account by
+        // phone number, so production must fail honestly instead.
+        config(['services.semaphore.key' => null]);
+        $this->app->detectEnvironment(fn () => 'production');
+        $buyer = User::factory()->create(['role' => 'buyer', 'phone' => '09171234504']);
+
+        // Production re-enables CSRF checks even in tests, so send a token
+        // the way a browser would.
+        $response = $this->withSession(['_token' => 'test-token'])
+            ->post(route('otp.send'), ['_token' => 'test-token', 'phone' => $buyer->phone]);
+
+        $response->assertSessionHasErrors('phone');
+        $response->assertSessionMissing('otp_dev_code');
+        $response->assertSessionMissing('otp_login');
+    }
+
     public function test_password_reset_otp_send_shows_an_error_when_the_gateway_fails(): void
     {
         config(['services.semaphore.key' => 'fake-key-for-test']);
