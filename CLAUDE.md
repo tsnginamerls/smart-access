@@ -69,6 +69,7 @@ php artisan storage:link
 | Livewire components | `app/Livewire/` |
 | Blade views | `resources/views/` |
 | Blade layouts | `resources/views/components/layouts/` |
+| Browser-tab icon | `public/favicon.svg` + `public/favicon.ico` — a simple white "SM" on brand orange (the full logo is unreadable at 16px); linked from `partials/app-icons`. Home-screen/app icons stay the full logo (`public/images/icons`) |
 | PWA manifest | `public/manifest.json` |
 | Service worker | `public/serviceworker.js` |
 
