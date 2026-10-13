@@ -23,6 +23,19 @@ class AppIconsTest extends TestCase
         $this->assertContains('maskable', array_column($manifest['icons'], 'purpose'));
     }
 
+    public function test_the_tab_icon_is_a_simple_sm_mark_linked_on_every_page(): void
+    {
+        $svg = file_get_contents(public_path('favicon.svg'));
+        $this->assertStringContainsString('>SM</text>', $svg);
+
+        $ico = file_get_contents(public_path('favicon.ico'));
+        $this->assertSame(3, unpack('v', substr($ico, 4, 2))[1], '16, 32 and 48 px');
+
+        $html = $this->get(route('login'))->getContent();
+        $this->assertStringContainsString('href="/favicon.svg"', $html);
+        $this->assertStringNotContainsString('rel="icon" type="image/png" sizes="192x192"', $html, 'the full logo is never the tab icon');
+    }
+
     public function test_the_favicon_is_a_real_icon_file(): void
     {
         $ico = file_get_contents(public_path('favicon.ico'));
