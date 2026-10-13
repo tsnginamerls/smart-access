@@ -400,12 +400,15 @@ class WebAuthController extends Controller
 
         try {
             $result = $this->otp->send($user->phone);
-            $devMode = empty(config('services.semaphore.key'));
+            // Dev mode shows the code on screen, so it must never happen in
+            // production: there, a missing SEMAPHORE_API_KEY would let anyone
+            // who knows a phone number sign in as that account. Same rule as
+            // PasswordResetController.
+            $devMode = empty(config('services.semaphore.key')) && ! app()->isProduction();
 
-            // A configured gateway that failed to deliver leaves the buyer
-            // waiting on a code that will never arrive — tell them instead
-            // of flashing a false "OTP sent". Dev mode is exempt: there's
-            // no real gateway to fail, and the code is shown on screen.
+            // A configured gateway that failed to deliver (or, in production,
+            // no gateway at all) leaves the buyer waiting on a code that will
+            // never arrive — tell them instead of flashing a false "OTP sent".
             if (! $devMode && ! $result['delivered']) {
                 return redirect()->route('login')->withInput()->with('otp_tab', true)
                     ->withErrors(['phone' => __('auth.otp_gateway_failed')]);
