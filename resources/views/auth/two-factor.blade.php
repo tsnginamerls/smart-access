@@ -1,11 +1,8 @@
 <x-layouts.guest :title="__('auth.twofa_page_title')">
 
-    {{-- SM badge + branding --}}
+    {{-- Logo + branding --}}
     <div class="flex items-center gap-3 mb-6">
-        <div class="w-9 h-9 rounded-xl flex items-center justify-center shrink-0 shadow-sm"
-             style="background:linear-gradient(135deg,#9a3412,#ea580c)">
-            <span class="text-white font-black text-sm tracking-tight">SM</span>
-        </div>
+        <x-brand-logo size="h-11 w-11" />
         <div>
             <p class="text-sm font-bold text-stone-900 leading-none">Smart Market</p>
             <p class="text-[11px] text-stone-400 mt-0.5">{{ __('auth.twofa_brand_sub') }}</p>

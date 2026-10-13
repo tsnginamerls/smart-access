@@ -56,4 +56,17 @@ class AppIconsTest extends TestCase
 
         $this->assertMatchesRegularExpression('/images\/logo\.png"[^>]*rounded-full/s', $this->get(route('home'))->getContent());
     }
+
+    public function test_auth_pages_and_the_offline_page_show_the_logo_not_an_sm_badge(): void
+    {
+        foreach ([route('login'), route('register')] as $url) {
+            $html = $this->get($url)->assertOk()->getContent();
+            $this->assertStringContainsString('images/logo.png', $html, $url);
+            $this->assertDoesNotMatchRegularExpression('/>\s*SM\s*</', $html, $url);
+        }
+
+        $offline = view('vendor.laravelpwa.offline')->render();
+        $this->assertStringContainsString('src="data:image/png;base64,', $offline);
+        $this->assertStringNotContainsString('>SM<', $offline);
+    }
 }
