@@ -69,7 +69,7 @@ php artisan storage:link
 | Livewire components | `app/Livewire/` |
 | Blade views | `resources/views/` |
 | Blade layouts | `resources/views/components/layouts/` |
-| Browser-tab icon | `public/favicon.svg` + `public/favicon.ico` — a simple white "SM" on brand orange (the full logo is unreadable at 16px); linked from `partials/app-icons`. Home-screen/app icons stay the full logo (`public/images/icons`) |
+| Browser-tab icon | the Smart Market logo in a circle, same as the header logo — `public/favicon.ico` (16/32/48 px) + `public/images/icons/favicon-32x32.png`/`-96x96.png`, built from `images/logo.png`; linked from `partials/app-icons` |
 | PWA manifest | `public/manifest.json` |
 | Service worker | `public/serviceworker.js` |
 
