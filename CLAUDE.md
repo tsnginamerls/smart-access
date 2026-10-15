@@ -74,7 +74,7 @@ php artisan storage:link
 | Service worker | `public/serviceworker.js` |
 
 ## Architecture Notes
-- **Three layouts:** `app` (public), `guest` (auth forms), `dashboard` (seller/admin panels)
+- **Three layouts:** `app` (public), `guest` (auth forms), `dashboard` (seller/admin panels). `guest` (sign in, register, forgot/reset password, admin 2FA, seller pending) is a split screen: the market photo `images/hero-bg.png` with the logo, headline, trust points and the five towns (`auth.hero_*`) — sticky on the left on desktop, a banner on phones with the form sliding up over it like an app sheet — and the form card on the right. Pages put only their heading and form in the slot (no logo row; the layout has it).
 - **API + web dual mode:** Sanctum protects API; web routes use standard `auth` middleware
 - **Livewire components** handle real-time product grid, seller dashboard, and admin seller verification
 - **Alpine.js** drives client-side UI state (form toggles, dropdowns); login/register are plain server-rendered forms POSTing to `WebAuthController` (not the JSON API — `Api\AuthController` is a separate token-based surface, e.g. for a future mobile client)
