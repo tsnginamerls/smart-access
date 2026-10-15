@@ -31,6 +31,14 @@ return [
     'register_as_buyer' => 'Register isip mamalitay',
     'are_you_seller' => 'Tigbaligya ka ba?',
     'register_business' => 'Irehistro ang imong negosyo',
+    // Sign-in pages' photo panel (layouts.guest) and password toggle
+    'hero_title' => "Lokal nga kalan-on ug hinimo sa kamot, diretso gikan sa Carcanmadcarlan",
+    'hero_sub' => "Pamalit direkta sa mga beripikadong tighimo sa Carrascal, Cantilan, Madrid, Carmen ug Lanuza.",
+    'hero_point_verified' => "Ang matag seller gisusi sa LGU",
+    'hero_point_towns' => "Kuhaa sa stall o ipadala sa imong balay",
+    'hero_point_secure' => "Luwas nga pag-sign in gamit ang code sa SMS ug email",
+    'show_password' => "Ipakita ang password",
+    'hide_password' => "Itago ang password",
 
     // ── Buyer register page ──
     'join_marketplace' => 'Apil sa imong lokal nga merkado',

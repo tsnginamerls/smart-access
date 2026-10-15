@@ -9,80 +9,75 @@
     @vite(['resources/css/app.css', 'resources/js/app.js'])
     @livewireStyles
     @livewireScriptConfig
-    <style>
-        [x-cloak] { display: none !important; }
-
-        body {
-            margin: 0;
-            min-height: 100vh;
-            background: linear-gradient(135deg, #6b1809 0%, #b83208 55%, #d97706 100%);
-            font-family: ui-sans-serif, system-ui, sans-serif;
-            -webkit-font-smoothing: antialiased;
-        }
-
-        .guest-wrap {
-            min-height: 100vh;
-            display: flex;
-            align-items: center;
-            justify-content: center;
-            padding: 2.5rem 1rem;
-        }
-
-        .guest-col {
-            width: 100%;
-            max-width: 440px;
-        }
-
-        .guest-card {
-            background: #ffffff;
-            border-radius: 1rem;
-            overflow: hidden;
-            box-shadow:
-                0 24px 64px rgba(0, 0, 0, 0.40),
-                0 4px 16px rgba(0, 0, 0, 0.20);
-        }
-
-        .guest-stripe {
-            height: 3px;
-            background: linear-gradient(90deg, #7f1d1d, #ea580c, #d97706, #0d9488);
-        }
-
-        .guest-body {
-            padding: 2rem;
-        }
-
-        .guest-back {
-            display: block;
-            text-align: center;
-            margin-top: 1.25rem;
-            font-size: 0.75rem;
-            color: rgba(255,255,255,0.45);
-            text-decoration: none;
-            transition: color 0.15s;
-        }
-        .guest-back:hover { color: rgba(255,255,255,0.8); }
-    </style>
+    <style>[x-cloak] { display: none !important; }</style>
 </head>
-<body>
+<body class="min-h-full bg-stone-50 text-stone-900 antialiased">
 
-    <div class="guest-wrap">
-        <div class="guest-col">
+    {{-- Sign in / register / password / 2FA pages. Phones: the market photo is
+         a banner with the logo and the form slides up over it like an app
+         sheet. Desktop: a split screen — the photo panel (headline, trust
+         points, towns) stays put on the left while the form scrolls on the
+         right. No language toggle here: the language is picked from the
+         storefront's ☰ menu (or Settings) and follows the visitor via SetLocale. --}}
+    <div class="min-h-screen lg:grid lg:grid-cols-[minmax(0,1fr)_minmax(0,1fr)]">
 
-            <div class="guest-card">
-                <div class="guest-stripe"></div>
-                <div class="guest-body">
-                    {{-- No language toggle here: the language is picked from the
-                         storefront's ☰ menu (or Settings) and follows the visitor
-                         onto these pages via SetLocale. --}}
-                    {{ $slot }}
+        <aside class="relative overflow-hidden h-56 sm:h-64 lg:h-screen lg:sticky lg:top-0">
+            <img src="{{ asset('images/hero-bg.png') }}" alt="" aria-hidden="true"
+                 class="absolute inset-0 h-full w-full object-cover" fetchpriority="high" decoding="async">
+            <div class="absolute inset-0" aria-hidden="true"
+                 style="background: linear-gradient(160deg, rgba(67,20,7,.55) 0%, rgba(67,20,7,.72) 45%, rgba(40,10,3,.92) 100%);"></div>
+
+            <div class="relative flex h-full flex-col justify-between p-5 sm:p-8 lg:p-12 text-white">
+                <a href="{{ route('home') }}" class="inline-flex items-center gap-3 self-start rounded-xl focus:outline-none focus-visible:ring-2 focus-visible:ring-white/70">
+                    <x-brand-logo size="h-11 w-11 lg:h-12 lg:w-12" class="ring-2 ring-white/70" />
+                    <span>
+                        <span class="block text-lg font-bold leading-tight">Smart Market</span>
+                        <span class="block text-xs text-white/75">Carcanmadcarlan · Surigao del Sur</span>
+                    </span>
+                </a>
+
+                {{-- Phones: one short line over the photo --}}
+                <p class="lg:hidden pb-6 text-sm font-medium leading-snug text-white/90 max-w-xs">{{ __('auth.hero_title') }}</p>
+
+                {{-- Desktop: headline, why trust us, the five towns --}}
+                <div class="hidden lg:block max-w-lg">
+                    <h2 class="text-4xl font-bold leading-tight tracking-tight">{{ __('auth.hero_title') }}</h2>
+                    <p class="mt-4 text-base leading-relaxed text-white/80">{{ __('auth.hero_sub') }}</p>
+
+                    <ul class="mt-8 space-y-3">
+                        @foreach(['hero_point_verified', 'hero_point_towns', 'hero_point_secure'] as $point)
+                            <li class="flex items-center gap-3 text-sm font-medium">
+                                <span class="flex h-7 w-7 shrink-0 items-center justify-center rounded-full bg-white/15 ring-1 ring-white/30" aria-hidden="true">
+                                    <svg class="h-4 w-4" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M5 13l4 4L19 7"/></svg>
+                                </span>
+                                {{ __('auth.' . $point) }}
+                            </li>
+                        @endforeach
+                    </ul>
+
+                    <div class="mt-10 flex flex-wrap gap-2">
+                        @foreach(\App\Models\Seller::MUNICIPALITIES as $town)
+                            <span class="rounded-full bg-white/10 px-3 py-1 text-xs font-medium text-white/90 ring-1 ring-white/25">📍 {{ $town }}</span>
+                        @endforeach
+                    </div>
                 </div>
             </div>
+        </aside>
 
-            <a href="{{ route('home') }}" class="guest-back">{{ __('nav.back_to_site') }}</a>
+        <main class="relative -mt-6 rounded-t-3xl bg-stone-50 px-4 pt-6 pb-10 sm:px-6 lg:mt-0 lg:flex lg:items-center lg:justify-center lg:rounded-none lg:px-12 lg:py-12"
+              style="padding-bottom: max(2.5rem, env(safe-area-inset-bottom));">
+            <div class="mx-auto w-full max-w-md">
+                <div class="rounded-2xl border border-stone-200 bg-white p-6 shadow-sm sm:p-8">
+                    {{ $slot }}
+                </div>
 
-        </div>
+                <a href="{{ route('home') }}" class="mt-5 flex min-h-[44px] items-center justify-center text-sm font-medium text-stone-500 transition-colors hover:text-brand-600">
+                    {{ __('nav.back_to_site') }}
+                </a>
+                <p class="mt-1 text-center text-[11px] text-stone-400">© {{ date('Y') }} Smart Market · Carcanmadcarlan, Surigao del Sur</p>
+            </div>
+        </main>
     </div>
-
 
     @include('partials.pin-map-script')
 </body>

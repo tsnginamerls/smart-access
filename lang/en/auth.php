@@ -31,6 +31,14 @@ return [
     'register_as_buyer' => 'Register as buyer',
     'are_you_seller' => 'Are you a seller?',
     'register_business' => 'Register your business',
+    // Sign-in pages' photo panel (layouts.guest) and password toggle
+    'hero_title' => "Local delicacies and handicrafts, straight from Carcanmadcarlan",
+    'hero_sub' => "Buy directly from verified makers in Carrascal, Cantilan, Madrid, Carmen and Lanuza.",
+    'hero_point_verified' => "Every seller is checked by the LGU",
+    'hero_point_towns' => "Pick up at the stall or have it delivered",
+    'hero_point_secure' => "Secure sign-in with SMS and email codes",
+    'show_password' => "Show password",
+    'hide_password' => "Hide password",
 
     // ── Buyer register page ──
     'join_marketplace' => 'Join your local marketplace',

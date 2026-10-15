@@ -1,17 +1,8 @@
 <x-layouts.guest :title="__('auth.page_title_create_account')">
 
-    {{-- Logo + branding --}}
-    <div class="flex items-center gap-3 mb-6">
-        <x-brand-logo size="h-11 w-11" />
-        <div>
-            <p class="text-sm font-bold text-stone-900 leading-none">Smart Market</p>
-            <p class="text-[11px] text-stone-400 mt-0.5">{{ __('auth.join_marketplace') }}</p>
-        </div>
-    </div>
-
     {{-- Heading --}}
-    <h1 class="text-[1.45rem] font-bold text-stone-900 tracking-tight mb-0.5">{{ __('auth.create_account_heading') }}</h1>
-    <p class="text-stone-500 text-[0.8125rem] mb-6">{{ __('auth.create_account_subtitle') }}</p>
+    <h1 class="text-2xl font-bold tracking-tight text-stone-900">{{ __('auth.create_account_heading') }}</h1>
+    <p class="mt-1 mb-6 text-sm text-stone-500">{{ __('auth.create_account_subtitle') }}</p>
 
     {{-- Errors --}}
     @if($errors->any())
