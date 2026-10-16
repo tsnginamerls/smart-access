@@ -23,7 +23,9 @@ use SimpleSoftwareIO\QrCode\Facades\QrCode;
  * Safe to run more than once (accounts by email, products by name + seller)
  * and safe on production: the accounts do NOT get the well-known `password`.
  * They share DEMO_SELLER_PASSWORD when that is set, otherwise one random
- * password, printed once when the accounts are first created. Phone numbers
+ * password, printed once when the accounts are first created. Setting
+ * DEMO_SELLER_PASSWORD and re-running also moves the existing demo accounts
+ * onto it, so a lost random password can be replaced. Phone numbers
  * use the unassigned 0900 prefix (like the seeded admin) so no order SMS
  * reaches a real person.
  *
@@ -47,6 +49,7 @@ class MunicipalSellersSeeder extends Seeder
         $password = env('DEMO_SELLER_PASSWORD') ?: 'Demo-' . Str::random(6) . '-' . random_int(10, 99);
         $hash = Hash::make($password);
         $created = 0;
+        $reset = 0;
         $perTown = [];
 
         foreach (self::SELLERS as $i => $data) {
@@ -72,6 +75,11 @@ class MunicipalSellersSeeder extends Seeder
                     'id_verified_by' => $admin?->id,
                 ])->save();
                 $created++;
+            } elseif (env('DEMO_SELLER_PASSWORD') && ! Hash::check($password, $user->password)) {
+                // Setting DEMO_SELLER_PASSWORD and re-running gives the existing
+                // demo accounts a known password (the random one is shown only once).
+                $user->forceFill(['password' => $hash])->save();
+                $reset++;
             }
 
             [$lat, $lng] = Locations::center($data['municipality']);
@@ -103,6 +111,15 @@ class MunicipalSellersSeeder extends Seeder
             $this->command?->warn("Created {$created} demo seller account(s). Their shared password is: {$password}");
             $this->command?->warn('Write it down now — it is not stored anywhere else. (Or set DEMO_SELLER_PASSWORD before seeding.)');
         }
+        if ($reset > 0) {
+            $this->command?->info("{$reset} existing demo seller account(s) now use DEMO_SELLER_PASSWORD.");
+        }
+    }
+
+    /** Empty, or one of the bundled demo photos (public/images/seed). */
+    private function isDemoPhoto(?string $path): bool
+    {
+        return blank($path) || str_starts_with($path, 'seed/');
     }
 
     /** 0900000-01NN (unassigned prefix); skips any number already taken, deleted accounts included. */
@@ -134,7 +151,6 @@ class MunicipalSellersSeeder extends Seeder
             'max_order' => 20,
             'active' => true,
             'seasonal' => false,
-            'thumbnail' => $image,
         ]);
         // Stock and the featured flag are only set the first time, so a
         // re-run never undoes sales or an admin's featuring choice.
@@ -142,10 +158,20 @@ class MunicipalSellersSeeder extends Seeder
             $product->stock = $stock;
             $product->featured = $featured;
         }
+        // A demo photo only fills an empty slot or replaces an older demo
+        // photo — never a picture the seller uploaded.
+        if ($image && $this->isDemoPhoto($product->thumbnail)) {
+            $product->thumbnail = $image;
+        }
         $product->save();
 
         if ($image) {
-            ProductImage::updateOrCreate(['product_id' => $product->id, 'sort_order' => 0], ['path' => $image]);
+            $first = $product->images()->orderBy('sort_order')->first();
+            if (! $first) {
+                ProductImage::create(['product_id' => $product->id, 'path' => $image, 'sort_order' => 0]);
+            } elseif ($first->path !== $image && $this->isDemoPhoto($first->path)) {
+                $first->update(['path' => $image]);
+            }
         }
 
         // Authenticity seal + QR, same as ProductSeeder.
