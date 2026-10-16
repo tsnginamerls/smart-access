@@ -7,6 +7,7 @@ use App\Models\AdminMfaBackupCode;
 use App\Models\AdminTwoFactorCode;
 use App\Models\User;
 use Illuminate\Support\Facades\Hash;
+use Illuminate\Support\Facades\Log;
 use Illuminate\Support\Str;
 
 /**
@@ -79,10 +80,20 @@ class AdminTwoFactorService
     /**
      * ADMIN_2FA_EMAIL (config services.admin_2fa.email) wins over the admin
      * account's own address, which for the seeded admin isn't a real inbox.
+     * Quotes or spaces pasted into the hosting dashboard along with it are
+     * stripped (a stray `"` once made every code email fail); a value that
+     * still isn't an email address is logged and ignored.
      */
     public static function deliveryAddress(User $user): ?string
     {
-        return config('services.admin_2fa.email') ?: $user->email;
+        $override = trim((string) config('services.admin_2fa.email'), " \t\n\r\0\x0B\"'");
+
+        if ($override !== '' && ! filter_var($override, FILTER_VALIDATE_EMAIL)) {
+            Log::warning("ADMIN_2FA_EMAIL is not a valid email address ({$override}); using the admin account's own email.");
+            $override = '';
+        }
+
+        return $override ?: $user->email;
     }
 
     public function verifyCode(User $user, string $code): bool
