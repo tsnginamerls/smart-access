@@ -108,6 +108,13 @@ input:-webkit-autofill {
     animation-name: autofill-detect;
 }
 
+/* Our password fields have their own show/hide eye button; Edge (and old IE)
+   add a second built-in one, so hide the browser's. */
+input::-ms-reveal,
+input::-ms-clear {
+    display: none;
+}
+
 /* Scroll-triggered reveals (landing page, product grids): opt in an element
    with .reveal, resources/js/scroll-reveal.js adds .reveal-visible once it
    scrolls into view. Uses the `animation` mechanism rather than `transition`
