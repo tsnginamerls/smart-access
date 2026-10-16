@@ -291,6 +291,26 @@ class AdminSecuritySettingsTest extends TestCase
         Mail::assertNotSent(AdminTwoFactorCodeMail::class, fn ($mail) => $mail->hasTo('admin@smartmarket.ph'));
     }
 
+    public function test_quotes_or_spaces_pasted_around_admin_2fa_email_are_ignored(): void
+    {
+        Mail::fake();
+        config(['services.admin_2fa.email' => ' "real-inbox@example.com" ']);
+        SiteSetting::current()->update(['admin_2fa_enabled' => true]);
+        $admin = User::factory()->create(['role' => 'admin', 'email' => 'admin@smartmarket.ph', 'password' => bcrypt('password')]);
+
+        $this->post(route('login.post'), ['login' => $admin->email, 'password' => 'password']);
+
+        Mail::assertSent(AdminTwoFactorCodeMail::class, fn ($mail) => $mail->hasTo('real-inbox@example.com'));
+    }
+
+    public function test_an_admin_2fa_email_that_is_not_an_address_falls_back_to_the_admins_own_email(): void
+    {
+        config(['services.admin_2fa.email' => 'not an email']);
+        $admin = User::factory()->create(['role' => 'admin', 'email' => 'admin@smartmarket.ph']);
+
+        $this->assertSame('admin@smartmarket.ph', AdminTwoFactorService::deliveryAddress($admin));
+    }
+
     public function test_the_correct_2fa_code_completes_login(): void
     {
         Mail::fake();
