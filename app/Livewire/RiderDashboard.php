@@ -110,7 +110,7 @@ class RiderDashboard extends Component
         ]);
 
         if ($order->payment_method === 'cod' && ! $this->codCollectedInput) {
-            $this->addError('codCollectedInput', 'Confirm the COD amount was collected before marking this delivered.');
+            $this->addError('codCollectedInput', __('delivery.cod_confirm_first'));
             return;
         }
 
@@ -123,6 +123,8 @@ class RiderDashboard extends Component
             'delivered_at' => now(),
             'delivery_proof_path' => $proofPath,
             'cod_collected' => $this->codCollectedInput,
+            // Cash on delivery is paid the moment the rider collects it.
+            ...($order->payment_method === 'cod' && $this->codCollectedInput ? ['payment_status' => 'paid'] : []),
         ]);
 
         AuditService::log('order.delivery_status_changed', "Order {$order->order_number} delivery status -> delivered.", $order, [

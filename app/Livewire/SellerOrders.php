@@ -89,6 +89,8 @@ class SellerOrders extends Component
             'completed_at'            => now(),
             'delivery_otp'            => null,
             'delivery_otp_expires_at' => null,
+            // Cash is handed over at pickup, so the order is paid now.
+            ...($order->payment_method === 'cod' ? ['payment_status' => 'paid'] : []),
         ]);
 
         AuditService::log('order.completed', "Order {$order->order_number} completed via OTP.", $order);
