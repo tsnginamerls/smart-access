@@ -118,7 +118,7 @@ return [
     'business_name_hint' => 'Kini ang makita nga ngalan sa imong tindahan sa merkado.',
     'about_products_label' => 'Bahin sa Imong mga Produkto',
     'about_products_hint' => 'Basahon kini sa mga mamalitay kon bisitahon nila ang imong profile.',
-    'popular_products' => 'Bantog nga mga produkto sa among merkado:',
+    'popular_products' => 'Kanunay ginapalit nga mga produkto sa among merkado:',
     'popular_product_list' => ['🌾 Humay & Lugas', '🐟 Presko nga Isda', '🥥 Produkto sa Lubi', '🍌 Prutas', '🥬 Utanon', '🫙 Giatay', '🍯 Lokal nga Dugos', '🧺 Mga Gawi-gawi'],
 
     // ── Seller register: Section 2b — Accreditation Documents ──
