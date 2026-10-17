@@ -3,7 +3,7 @@
         {{-- One clean row: title + a compact Shop button (settings live under My Profile) --}}
         <div class="mb-5 flex items-center justify-between gap-3">
             <div class="min-w-0">
-                <h1 class="text-xl sm:text-2xl font-bold text-stone-800 truncate">{{ __('buyer.my_orders_heading') }}</h1>
+                <h1 class="text-xl sm:text-2xl font-bold text-stone-800 leading-tight">{{ __('buyer.my_orders_heading') }}</h1>
                 <p class="text-stone-500 text-xs sm:text-sm mt-0.5">{{ __('buyer.my_orders_subtitle') }}</p>
             </div>
             <a href="{{ route('catalog') }}"

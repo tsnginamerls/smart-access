@@ -116,13 +116,14 @@
                             <svg class="w-4 h-4 text-stone-300 group-hover:text-brand-400 shrink-0 transition-colors" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5l7 7-7 7"/></svg>
                         </div>
 
-                        <div class="flex items-center justify-between gap-3 px-4 py-3 bg-stone-50/60 border-t border-stone-100">
-                            <p class="text-xs text-brand-700 font-medium truncate min-w-0">
-                                @if($eta)
+                        {{-- Wraps on narrow phones so the arrival estimate is never cut off by the total --}}
+                        <div class="flex flex-wrap items-center justify-between gap-2 px-4 py-3 bg-stone-50/60 border-t border-stone-100">
+                            @if($eta)
+                                <p class="text-xs text-brand-700 font-medium">
                                     {{ $eta['kind'] === 'delivery' ? '🚚' : '📦' }} {{ __($eta['kind'] === 'delivery' ? 'buyer.eta_short_delivery' : 'buyer.eta_short_pickup', ['range' => \App\Support\OrderEta::formatRange($eta['from'], $eta['to'])]) }}
-                                @endif
-                            </p>
-                            <p class="shrink-0 text-sm text-stone-600">
+                                </p>
+                            @endif
+                            <p class="ml-auto shrink-0 text-sm text-stone-600">
                                 {{ trans_choice('buyer.order_total_units', $units, ['count' => $units]) }}
                                 <span class="font-bold text-brand-600 text-base ml-1"><x-ui.price :amount="$order->total" /></span>
                             </p>
