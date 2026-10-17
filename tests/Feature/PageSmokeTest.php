@@ -60,7 +60,7 @@ class PageSmokeTest extends TestCase
             'pending' => ['status' => 'pending'],
             'confirmed' => ['status' => 'confirmed', 'seller_confirmed_at' => now()],
             'ready_pickup' => ['status' => 'ready', 'seller_confirmed_at' => now()],
-            'gcash_unpaid' => ['status' => 'pending', 'payment_method' => 'gcash', 'payment_status' => 'pending'],
+            'gcash_unpaid' => ['status' => 'pending', 'payment_method' => 'gcash', 'payment_status' => 'unpaid'],
             'delivery_assigned' => [
                 'status' => 'ready', 'fulfillment_method' => 'delivery', 'delivery_status' => 'assigned',
                 'rider_id' => $this->rider->id, 'delivery_address' => 'Purok 1, Magosilom, Cantilan',
@@ -88,9 +88,9 @@ class PageSmokeTest extends TestCase
             OrderItem::create([
                 'order_id' => $order->id, 'product_id' => $this->product->id, 'seller_id' => $seller->id,
                 'qty' => 2, 'unit_price' => 100, 'subtotal' => 200,
+                // order_items.seller_status is only pending/confirmed/ready (PostgreSQL enforces it).
                 'seller_status' => match ($attrs['status']) {
-                    'pending' => 'pending', 'confirmed' => 'confirmed', 'cancelled' => 'cancelled',
-                    'completed' => 'completed', default => 'ready',
+                    'pending' => 'pending', 'confirmed' => 'confirmed', default => 'ready',
                 },
             ]);
             $this->orders[$key] = $order;
