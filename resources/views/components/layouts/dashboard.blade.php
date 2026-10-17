@@ -238,7 +238,7 @@
             </div>
         </header>
 
-        <main class="flex-1 overflow-y-auto p-5 sm:p-6 @if($authUser->isSeller()) pb-[calc(6rem+env(safe-area-inset-bottom))] lg:pb-6 @endif">
+        <main class="relative flex-1 overflow-y-auto p-5 sm:p-6 @if($authUser->isSeller()) pb-[calc(5rem+env(safe-area-inset-bottom))] lg:pb-6 @endif">
             {{-- Capped so stat grids/tables don't stretch into unreadably wide
                  columns on a 27"+ monitor — buyer-facing pages already do this
                  (max-w-7xl), the dashboard shell was the one place missing it. --}}
