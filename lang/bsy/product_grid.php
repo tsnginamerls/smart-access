@@ -20,7 +20,7 @@ return [
     'no_match_for' => 'Walay produkto nga mohaum sa ":term"',
     'try_adjusting_filters' => 'Sulayi usba ang imong pagpangita o filter',
 
-    'badge_featured' => 'Bantog',
+    'badge_featured' => 'Pinili',
     'badge_seasonal' => 'Ting-ani',
     'badge_low_stock' => 'Diyutay Na',
     'badge_sold_out' => 'Nahurot Na',

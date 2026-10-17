@@ -12,7 +12,7 @@ return [
     'save_button' => 'I-save',
     'saving' => 'Gi-save…',
     'edit_button' => 'I-edit',
-    'delete_button' => 'Papasa',
+    'delete_button' => 'I-delete',
     'breadcrumb_dashboard' => 'Dashboard',
     'logout_button' => 'Logout',
     'table_actions' => 'Aksyon',

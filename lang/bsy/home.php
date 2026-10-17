@@ -20,7 +20,7 @@ return [
     'impact_verified' => 'Gi-verify sa LGU',
     'impact_sellers' => 'nga Tigbaligya',
 
-    'featured_products' => 'Bantog nga mga Produkto',
+    'featured_products' => 'Pinili nga mga Produkto',
     'featured_products_sub' => 'Pinili gikan sa lokal nga mga tighimo',
     'view_all' => 'Tan-awa Tanan',
 
