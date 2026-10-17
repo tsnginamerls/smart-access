@@ -147,4 +147,6 @@ return [
     'toast_reset' => 'Order #:order reset for another attempt.',
     'toast_availability' => 'You are now: :status.',
     'toast_not_yours' => 'That order is not assigned to you.',
+    'cod_confirm_first' => 'Confirm the cash was collected before marking this delivered.',
+    'proof_photo_pick' => 'Take or choose a photo',
 ];

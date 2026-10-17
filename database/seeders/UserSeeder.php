@@ -45,6 +45,8 @@ class UserSeeder extends Seeder
                 'latitude'        => 9.2372,
                 'longitude'       => 125.9753,
                 'address'         => 'Barangay Poblacion, Carrascal, Surigao del Sur',
+                'municipality'    => 'Carrascal',
+                'street'          => 'Barangay Poblacion',
             ]
         );
 
@@ -79,6 +81,8 @@ class UserSeeder extends Seeder
                 'latitude'        => 9.2500,
                 'longitude'       => 125.9800,
                 'address'         => 'Adlay, Carrascal, Surigao del Sur',
+                'municipality'    => 'Carrascal',
+                'barangay'        => 'Adlay',
             ]
         );
         if (! $violySeller->lgu_verified) {
@@ -107,6 +111,7 @@ class UserSeeder extends Seeder
                 'latitude'        => 9.2450,
                 'longitude'       => 125.9700,
                 'address'         => 'Carrascal, Surigao del Sur',
+                'municipality'    => 'Carrascal',
             ]
         );
         if (! $jovieSeller->lgu_verified) {

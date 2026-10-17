@@ -147,4 +147,6 @@ return [
     'toast_reset' => 'Order #:order andam na usab sa laing pagsulay.',
     'toast_availability' => 'Ikaw karon: :status.',
     'toast_not_yours' => 'Dili ikaw ang naka-asayn niini nga order.',
+    'cod_confirm_first' => 'Kumpirmaha una nga nakolekta na ang bayad sa wala pa markahi nga nahatod.',
+    'proof_photo_pick' => 'Pag-picture o pagpili og litrato',
 ];
