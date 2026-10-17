@@ -5,6 +5,7 @@ namespace App\Services;
 use App\Mail\UserNotificationMail;
 use App\Models\User;
 use Closure;
+use Illuminate\Support\Str;
 
 /**
  * Order-tracking and harvest-alert messages: **email first, SMS as backup.**
@@ -64,7 +65,7 @@ class UserNotifier
                 ctaText: isset($options['url']) ? $t($options['cta'] ?? 'cta_view_order') : null,
             );
 
-            if (CodeMailer::send($user->email, $mail, "notify.{$event}")) {
+            if (CodeMailer::send($user->email, $mail, Str::headline($event) . ' notification')) {
                 return self::CHANNEL_EMAIL;
             }
         }

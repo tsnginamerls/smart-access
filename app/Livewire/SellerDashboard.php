@@ -19,7 +19,7 @@ class SellerDashboard extends Component
     public function updateCapacity(): void
     {
         Auth::user()->seller->update(['capacity_status' => $this->capacityStatus]);
-        $this->dispatch('toast', message: 'Capacity status updated!', type: 'success');
+        $this->dispatch('toast', message: __('seller.capacity_updated_toast'), type: 'success');
     }
 
     /**
@@ -38,7 +38,7 @@ class SellerDashboard extends Component
             ->firstOrFail();
 
         app(SellerOrderFulfillmentService::class)->confirmOrder($item->order_id, Auth::user()->seller);
-        $this->dispatch('toast', message: 'Order confirmed.', type: 'success');
+        $this->dispatch('toast', message: __('seller.order_confirmed_toast'), type: 'success');
     }
 
     public function markReady(int $itemId): void

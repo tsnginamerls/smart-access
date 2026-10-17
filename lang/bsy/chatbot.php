@@ -27,7 +27,7 @@ return [
         'delivery_areas' => 'Nag-serbisyo kami sa lima ka munisipyo sa Surigao del Sur: Carrascal, Cantilan, Madrid, Carmen, ug Lanuza.',
         'payment_methods' => 'Cash on Delivery/Pick-up, GCash (online), o direkta nga Bank Transfer sa seller.',
         'track_order' => 'Ablihi ang "Akong mga Order" sa imong dashboard aron makita ang kasamtangang status — makadawat pud ka og SMS update sa matag stage.',
-        'pickup_process' => 'Kon andam na ang imong order, padad-an ka namo og 6-digit nga pickup code pinaagi sa SMS. Ipakita kini sa seller sa pickup point aron makumpirma nga nadawat na nimo ang order.',
+        'pickup_process' => 'Kon andam na ang imong order, padad-an ka namo og 6-digit nga pickup code (email o SMS). Ipakita kini sa tigbaligya inig-kuha nimo sa iyang lugar aron makumpirma nga nadawat na nimo ang order.',
         'is_data_safe' => 'Oo. Ang imong government ID gitipigan nga pribado ug tan-awon lang sa verified nga mga admin para sa identity check — dili gyud kini ipagawas sa publiko.',
         'harvest_calendar' => 'Gipakita niini kon unsang mga lokal nga produkto ang in-season matag bulan, aron masayran nimo kon kanus-a pinaka-presko ug pinaka-available ang imong paborito.',
         'cancel_order' => 'Oo, basta wala pa kini gimarkahan nga "Andam Na" (Ready). Ablihi ang detalye sa order ug i-klik ang "Kanselahon ang Order."',

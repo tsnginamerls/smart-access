@@ -199,8 +199,7 @@
 
         {{-- Section: Harvest Calendar --}}
         @php
-            $hMonths = [1=>'Jan',2=>'Feb',3=>'Mar',4=>'Apr',5=>'May',6=>'Jun',
-                        7=>'Jul',8=>'Aug',9=>'Sep',10=>'Oct',11=>'Nov',12=>'Dec'];
+            $hMonths = __('harvest.months_short');
             $hSetCount = collect($harvestSchedule)->filter(fn($v) => ($v['availability'] ?? 'none') !== 'none')->count();
         @endphp
         <div class="bg-white rounded-2xl border border-stone-200 shadow-sm overflow-hidden">

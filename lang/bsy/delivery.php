@@ -68,7 +68,7 @@ return [
     // Checkout: fulfillment method
     'fulfillment_method_label' => 'Unsaon nimo pagdawat sa imong order?',
     'fulfillment_pickup' => 'Kuhaon Mismo',
-    'fulfillment_pickup_sub' => 'Kuhaa mismo sa pickup point',
+    'fulfillment_pickup_sub' => 'Kuhaa sa lugar sa tigbaligya',
     'fulfillment_delivery' => 'Ipadala',
     'fulfillment_delivery_sub' => 'Ihatod sa rider sa imong address',
     'delivery_address_label' => 'Address nga Padad-an',
@@ -139,4 +139,12 @@ return [
     'guideline_no_smoking' => 'Bawal ang pagpanigarilyo ug pag-inom og alak samtang naa sa duty.',
     'guideline_exact_cash' => 'Kolektaha ang eksaktong kantidad sa cash nga order, hatagi og saktong sukli, ug ayaw gayud pangayo og sobra.',
     'location_sharing' => 'Gipaambit ang imong lokasyon aron ang mga order duol nimo moabot una kanimo.',
+
+    'toast_no_next_stage' => 'Wala nay sunod nga lakang ang pag-hatod niini nga order.',
+    'toast_advanced' => 'Order #:order karon: :stage.',
+    'toast_delivered' => 'Order #:order nahatod na.',
+    'toast_failed' => 'Order #:order gimarkahan nga napakyas.',
+    'toast_reset' => 'Order #:order andam na usab sa laing pagsulay.',
+    'toast_availability' => 'Ikaw karon: :status.',
+    'toast_not_yours' => 'Dili ikaw ang naka-asayn niini nga order.',
 ];

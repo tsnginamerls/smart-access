@@ -171,7 +171,7 @@ return [
     // ── Profile form ──
     'profile_page_title' => 'Akong Profile',
     'personal_info_heading' => 'Personal nga Impormasyon',
-    'personal_info_sub' => 'Imong ngalan, contact details, ug password',
+    'personal_info_sub' => 'Imong ngalan ug contact details',
     'full_name_label' => 'Bug-os nga Ngalan',
     'full_name_placeholder' => 'Imong bug-os nga ngalan',
     'email_label' => 'Email Address',
@@ -335,7 +335,7 @@ return [
     'hub_approved_seller' => 'Aprobado nga Tigbaligya',
     'hub_selling_since' => 'Nagbaligya sukad :date',
     'hub_settings_heading' => 'Mga Setting sa Tindahan',
-    'hub_settings_sub' => 'Detalye sa imong tindahan, lokasyon, litrato ug password.',
+    'hub_settings_sub' => 'Detalye sa imong tindahan, lokasyon ug litrato.',
     'hub_logout' => 'Mogawas',
 
     // ── Sales Analytics (/seller/trends, App\Services\SellerAnalytics) ──
@@ -406,4 +406,7 @@ return [
     'an_how_4' => 'Ang rate sa pagkahuman nagkumpara sa nahuman ug gikansela nga order. Ang bukas pa nga order dili makadaot kanimo.',
 
     'password_via_reset' => 'Aron usbon ang imong password, mag-log out ug pinduta ang "Nalimtan ang password?" sa log-in nga panid — padad-an ka namo og code sa imong phone o email.',
+
+    'capacity_updated_toast' => 'Na-update na ang imong kapasidad!',
+    'order_confirmed_toast' => 'Nakumpirma na ang order.',
 ];

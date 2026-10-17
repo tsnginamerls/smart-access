@@ -23,4 +23,5 @@ return [
     'type_message' => "Type a message…",
     'recording_placeholder' => "Recording voice…",
     'send' => "Send",
+    'mic_blocked' => "Allow microphone access in your browser settings to send voice messages.",
 ];

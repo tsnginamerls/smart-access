@@ -68,7 +68,7 @@ return [
     // Checkout: fulfillment method
     'fulfillment_method_label' => 'How would you like to receive your order?',
     'fulfillment_pickup' => 'Pick-up',
-    'fulfillment_pickup_sub' => 'Collect it yourself from a pick-up point',
+    'fulfillment_pickup_sub' => "Collect it yourself at the seller's place",
     'fulfillment_delivery' => 'Delivery',
     'fulfillment_delivery_sub' => 'A rider brings it to your address',
     'delivery_address_label' => 'Delivery Address',
@@ -139,4 +139,12 @@ return [
     'guideline_no_smoking' => 'No smoking or alcohol while on duty.',
     'guideline_exact_cash' => 'Collect the exact amount on cash orders, give correct change, and never ask for extra.',
     'location_sharing' => 'Sharing your location so orders near you come to you first.',
+
+    'toast_no_next_stage' => 'This order has no further delivery stage.',
+    'toast_advanced' => 'Order #:order is now: :stage.',
+    'toast_delivered' => 'Order #:order marked delivered.',
+    'toast_failed' => 'Order #:order marked as failed.',
+    'toast_reset' => 'Order #:order reset for another attempt.',
+    'toast_availability' => 'You are now: :status.',
+    'toast_not_yours' => 'That order is not assigned to you.',
 ];

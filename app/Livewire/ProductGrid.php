@@ -63,7 +63,7 @@ class ProductGrid extends Component
         }
 
         if ($product->stock < 1) {
-            $this->dispatch('toast', message: 'This product is out of stock.', type: 'error');
+            $this->dispatch('toast', message: __('product.toast_out_of_stock'), type: 'error');
             return;
         }
 
@@ -84,7 +84,7 @@ class ProductGrid extends Component
             ]);
         }
 
-        $this->dispatch('toast', message: 'Added to cart!', type: 'success');
+        $this->dispatch('toast', message: __('product.toast_added'), type: 'success');
         $this->dispatch('cart-updated');
     }
 

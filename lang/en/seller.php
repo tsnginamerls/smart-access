@@ -171,7 +171,7 @@ return [
     // ── Profile form ──
     'profile_page_title' => 'My Profile',
     'personal_info_heading' => 'Personal Information',
-    'personal_info_sub' => 'Your name, contact details, and password',
+    'personal_info_sub' => 'Your name and contact details',
     'full_name_label' => 'Full Name',
     'full_name_placeholder' => 'Your full name',
     'email_label' => 'Email Address',
@@ -336,7 +336,7 @@ return [
     'hub_approved_seller' => 'Approved Seller',
     'hub_selling_since' => 'Selling since :date',
     'hub_settings_heading' => 'Shop Settings',
-    'hub_settings_sub' => 'Your shop details, location, photo and password.',
+    'hub_settings_sub' => 'Your shop details, location and photo.',
     'hub_logout' => 'Log Out',
 
     // ── Sales Analytics (/seller/trends, App\Services\SellerAnalytics) ──
@@ -407,4 +407,7 @@ return [
     'an_how_4' => 'Completion rate compares completed and cancelled orders. Orders still open do not count against you.',
 
     'password_via_reset' => 'To change your password, log out and tap "Forgot password?" on the log-in page — we\'ll send a code to your phone or email.',
+
+    'capacity_updated_toast' => 'Capacity status updated!',
+    'order_confirmed_toast' => 'Order confirmed.',
 ];

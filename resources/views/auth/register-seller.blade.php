@@ -754,8 +754,18 @@ function sellerLocateMe() {
     var txt  = document.getElementById('locate-text');
     if (!btn || btn.disabled) return;
 
+    // Errors show in place of the button text for a moment (no browser pop-up).
+    function showLocateError(msg) {
+        txt.textContent = msg;
+        btn.classList.add('text-danger-600');
+        setTimeout(function () {
+            txt.textContent = '{{ __('auth.use_current_location') }}';
+            btn.classList.remove('text-danger-600');
+        }, 6000);
+    }
+
     if (!window._sellerMap) {
-        alert('{{ __('auth.map_still_loading') }}');
+        showLocateError('{{ __('auth.map_still_loading') }}');
         return;
     }
 
@@ -790,12 +800,12 @@ function sellerLocateMe() {
                         '📍 {{ __('auth.approx_location') }}<br><span style="font-size:11px;color:#b45309;font-weight:500;">{{ __('auth.drag_to_exact') }}</span>');
                 } else {
                     done();
-                    alert('{{ __('auth.could_not_detect_1') }}\n{{ __('auth.could_not_detect_2') }}');
+                    showLocateError('{{ __('auth.could_not_detect_1') }} {{ __('auth.could_not_detect_2') }}');
                 }
             })
             .catch(function () {
                 done();
-                alert('{{ __('auth.could_not_detect_1') }}\n{{ __('auth.could_not_detect_2') }}');
+                showLocateError('{{ __('auth.could_not_detect_1') }} {{ __('auth.could_not_detect_2') }}');
             });
     }
 
