@@ -1,4 +1,4 @@
-<div x-data="{ showPaymentModal: false, showVoucherModal: false }">
+<div x-data="{ showPaymentModal: false }">
     @if($items->isEmpty())
         <x-ui.empty-state icon="🛒" :title="__('buyer.cart_empty_heading')" :body="__('buyer.cart_empty_sub')">
             <x-ui.button :href="route('catalog')">{{ __('buyer.browse_products') }}</x-ui.button>
@@ -235,16 +235,6 @@
                 </div>
             @endforeach
 
-            {{-- ============ VOUCHERS (UI stub) ============ --}}
-            <div class="bg-white rounded-2xl shadow-sm">
-                <button type="button" @click="showVoucherModal = true" class="w-full flex items-center gap-3 px-4 py-3.5 text-left hover:bg-stone-50 transition-colors rounded-xl">
-                    <svg class="w-5 h-5 text-brand-500 shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 5v2m0 4v2m0 4v2M5 5a2 2 0 00-2 2v3a2 2 0 110 4v3a2 2 0 002 2h14a2 2 0 002-2v-3a2 2 0 110-4V7a2 2 0 00-2-2H5z"/></svg>
-                    <span class="flex-1 text-sm font-medium text-stone-700">{{ __('buyer.vouchers') }}</span>
-                    <span class="text-xs text-stone-400">{{ __('buyer.select_voucher') }}</span>
-                    <svg class="w-4 h-4 text-stone-300 shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5l7 7-7 7"/></svg>
-                </button>
-            </div>
-
             {{-- ============ PAYMENT METHOD ============ --}}
             <div class="bg-white rounded-2xl shadow-sm">
                 <button type="button" @click="showPaymentModal = true" class="w-full flex items-center gap-3 px-4 py-3.5 text-left hover:bg-stone-50 transition-colors rounded-xl">
@@ -334,10 +324,6 @@
                             <span class="text-success-600 font-medium">{{ __('buyer.free') }}</span>
                         </div>
                     @endif
-                    <div class="flex justify-between text-stone-400">
-                        <span>{{ __('buyer.voucher_discount') }}</span>
-                        <x-ui.price :amount="0" />
-                    </div>
                 </div>
                 <div class="border-t border-stone-100 my-3"></div>
                 <div class="flex justify-between font-bold text-stone-800">
@@ -424,30 +410,6 @@
                 </div>
                 <div class="p-4">
                     <button type="button" @click="showPaymentModal = false" class="w-full min-h-[44px] py-3 rounded-xl bg-stone-100 text-stone-600 font-medium text-sm hover:bg-stone-200 transition-colors">{{ __('buyer.done') }}</button>
-                </div>
-            </div>
-        </div>
-
-        {{-- ============ MODAL: Vouchers (stub) ============ --}}
-        <div x-show="showVoucherModal" x-cloak
-             class="fixed inset-0 z-50 flex items-end sm:items-center justify-center"
-             x-transition:enter="transition ease-out duration-200" x-transition:enter-start="opacity-0" x-transition:enter-end="opacity-100"
-             x-transition:leave="transition ease-in duration-150" x-transition:leave-start="opacity-100" x-transition:leave-end="opacity-0">
-            <div class="absolute inset-0 bg-black/40" @click="showVoucherModal = false"></div>
-            <div class="relative bg-white w-full sm:max-w-md sm:rounded-2xl rounded-t-2xl max-h-[80vh] overflow-y-auto pb-[env(safe-area-inset-bottom)]"
-                 x-transition:enter="transition ease-out duration-200" x-transition:enter-start="translate-y-4 opacity-0" x-transition:enter-end="translate-y-0 opacity-100">
-                <div class="flex items-center justify-between px-5 py-4 border-b border-stone-100">
-                    <p class="font-bold text-stone-800">{{ __('buyer.vouchers') }}</p>
-                    <button type="button" @click="showVoucherModal = false" aria-label="{{ __('ui.close') }}" class="-m-2 w-11 h-11 flex items-center justify-center rounded-xl text-stone-400 hover:text-stone-600 hover:bg-stone-100 transition-colors">
-                        <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"/></svg>
-                    </button>
-                </div>
-                <div class="px-5 py-12 text-center">
-                    <div class="w-14 h-14 rounded-full bg-stone-100 flex items-center justify-center mx-auto mb-3">
-                        <svg class="w-7 h-7 text-stone-300" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5" d="M15 5v2m0 4v2m0 4v2M5 5a2 2 0 00-2 2v3a2 2 0 110 4v3a2 2 0 002 2h14a2 2 0 002-2v-3a2 2 0 110-4V7a2 2 0 00-2-2H5z"/></svg>
-                    </div>
-                    <p class="text-sm font-semibold text-stone-600">{{ __('buyer.no_vouchers_yet') }}</p>
-                    <p class="text-xs text-stone-400 mt-1">{{ __('buyer.vouchers_check_back') }}</p>
                 </div>
             </div>
         </div>
