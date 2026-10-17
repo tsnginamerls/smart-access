@@ -61,7 +61,7 @@ class RiderDashboard extends Component
 
         $next = $order->nextDeliveryStage();
         if (! $next) {
-            $this->dispatch('toast', message: 'This order has no further delivery stage.', type: 'error');
+            $this->dispatch('toast', message: __('delivery.toast_no_next_stage'), type: 'error');
             return;
         }
 
@@ -81,7 +81,7 @@ class RiderDashboard extends Component
 
         $order->update($updates);
         $this->notifyStage($order, $next);
-        $this->dispatch('toast', message: "Order #{$order->order_number} advanced to " . str_replace('_', ' ', $next) . '.', type: 'success');
+        $this->dispatch('toast', message: __('delivery.toast_advanced', ['order' => $order->order_number, 'stage' => __('delivery.stage_' . $next)]), type: 'success');
     }
 
     public function openDeliverModal(int $orderId): void
@@ -132,7 +132,7 @@ class RiderDashboard extends Component
 
         $this->notifyStage($order, 'delivered');
         $this->closeDeliverModal();
-        $this->dispatch('toast', message: "Order #{$order->order_number} marked delivered.", type: 'success');
+        $this->dispatch('toast', message: __('delivery.toast_delivered', ['order' => $order->order_number]), type: 'success');
     }
 
     public function openFailModal(int $orderId): void
@@ -165,7 +165,7 @@ class RiderDashboard extends Component
         app(\App\Services\OrderNotifier::class)->deliveryFailed($order, $this->failReason);
 
         $this->closeFailModal();
-        $this->dispatch('toast', message: "Order #{$order->order_number} marked as failed.", type: 'warning');
+        $this->dispatch('toast', message: __('delivery.toast_failed', ['order' => $order->order_number]), type: 'warning');
     }
 
     /** A rider retries after a failed attempt by re-assigning themselves back to 'assigned'. */
@@ -176,7 +176,7 @@ class RiderDashboard extends Component
 
         $order->update(['delivery_status' => 'assigned', 'delivery_failed_reason' => null]);
         AuditService::log('order.delivery_retry', "Order {$order->order_number} delivery re-attempted.", $order);
-        $this->dispatch('toast', message: "Order #{$order->order_number} reset for another attempt.", type: 'success');
+        $this->dispatch('toast', message: __('delivery.toast_reset', ['order' => $order->order_number]), type: 'success');
     }
 
     /**
@@ -231,7 +231,7 @@ class RiderDashboard extends Component
         }
 
         Auth::user()->update(['rider_status' => $status]);
-        $this->dispatch('toast', message: 'Availability set to ' . str_replace('_', ' ', $status) . '.', type: 'success');
+        $this->dispatch('toast', message: __('delivery.toast_availability', ['status' => __('delivery.status_' . $status)]), type: 'success');
 
         // Coming online picks up any delivery that was waiting for a rider,
         // and starts sharing the phone's position (rider-dashboard view).
@@ -246,7 +246,7 @@ class RiderDashboard extends Component
         $order = $orderId ? Order::where('id', $orderId)->where('rider_id', Auth::id())->first() : null;
 
         if (! $order) {
-            $this->dispatch('toast', message: 'That order is not assigned to you.', type: 'error');
+            $this->dispatch('toast', message: __('delivery.toast_not_yours'), type: 'error');
         }
 
         return $order;

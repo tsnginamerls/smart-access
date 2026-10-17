@@ -27,7 +27,7 @@ return [
         'delivery_areas' => "We currently serve five municipalities in Surigao del Sur: Carrascal, Cantilan, Madrid, Carmen, and Lanuza.",
         'payment_methods' => "Cash on Delivery/Pick-up, GCash (paid online), or direct Bank Transfer to the seller.",
         'track_order' => "Open \"My Orders\" from your dashboard to see its current status — you'll also get an SMS update at each stage.",
-        'pickup_process' => "Once your order is marked ready, we'll text you a 6-digit pickup code. Show it to the seller at the pickup point to confirm you received your order.",
+        'pickup_process' => "Once your order is marked ready, we'll send you a 6-digit pickup code by email or SMS. Show it to the seller when you collect at their stall to confirm you received your order.",
         'is_data_safe' => "Yes. Your government ID is stored privately and is only ever viewed by verified admins for identity checks — it's never made public.",
         'harvest_calendar' => "It shows which local products are in season each month, so you know when your favorite items are freshest and most available.",
         'cancel_order' => "Yes, as long as it hasn't been marked \"Ready\" yet. Open the order's detail page and click \"Cancel Order.\"",

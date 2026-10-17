@@ -457,7 +457,7 @@
             <h2 class="text-xl font-bold text-stone-800 mb-5">{{ __('product.harvest_calendar') }}</h2>
             <div class="bg-white border border-stone-200 rounded-2xl p-5">
                 <div class="grid grid-cols-6 sm:grid-cols-12 gap-2">
-                    @php $months = ['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec']; @endphp
+                    @php $months = array_values(__('harvest.months_short')); @endphp
                     @foreach($months as $i => $month)
                         @php $entry = $product->harvestCalendar->firstWhere('month', $i + 1); @endphp
                         <div class="rounded-lg py-2 text-center text-xs font-medium

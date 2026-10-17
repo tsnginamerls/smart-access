@@ -255,21 +255,8 @@
                 {{-- Brand --}}
                 <div class="sm:col-span-2 lg:col-span-1">
                     <div class="flex items-center gap-2.5 mb-3">
-                        @if($site->logo_path)
-                            <img src="{{ $site->logoUrl() }}" alt="{{ $site->site_name }}" class="h-8 w-8 rounded-full object-cover shrink-0" loading="lazy" decoding="async"
-                                 onerror="this.hidden=true; this.nextElementSibling.hidden=false;">
-                            <div hidden class="flex items-center gap-2.5">
-                                <div class="w-8 h-8 bg-brand-600 rounded-lg flex items-center justify-center shrink-0">
-                                    <svg class="w-4 h-4 text-white" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M16 11V7a4 4 0 00-8 0v4M5 9h14l1 12H4L5 9z"/></svg>
-                                </div>
-                                <p class="text-base font-bold text-white">{{ $site->site_name }}</p>
-                            </div>
-                        @else
-                            <div class="w-8 h-8 bg-brand-600 rounded-lg flex items-center justify-center shrink-0">
-                                <svg class="w-4 h-4 text-white" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M16 11V7a4 4 0 00-8 0v4M5 9h14l1 12H4L5 9z"/></svg>
-                            </div>
-                            <p class="text-base font-bold text-white">{{ $site->site_name }}</p>
-                        @endif
+                        <x-brand-logo size="h-9 w-9" loading="lazy" decoding="async" />
+                        <p class="text-base font-bold text-white">{{ $site->site_name }}</p>
                     </div>
                     <p class="text-sm text-stone-500 leading-relaxed">{{ __('nav.footer_tagline') }}</p>
                 </div>
@@ -279,7 +266,7 @@
                     <p class="text-stone-300 text-xs uppercase font-bold tracking-widest mb-4">{{ __('nav.footer_marketplace') }}</p>
                     <ul class="space-y-2.5 text-sm">
                         <li><a href="{{ route('catalog') }}" class="hover:text-brand-400 transition-colors">{{ __('nav.footer_browse_products') }}</a></li>
-                        <li><a href="{{ route('marketplace.map') }}" class="hover:text-brand-400 transition-colors">{{ __('nav.footer_barangay_map') }}</a></li>
+                        <li><a href="{{ route('marketplace.map') }}" class="hover:text-brand-400 transition-colors">{{ __('nav.footer_market_map') }}</a></li>
                         <li><a href="{{ route('harvest.calendar') }}" class="hover:text-brand-400 transition-colors">{{ __('nav.footer_harvest_calendar') }}</a></li>
                     </ul>
                 </div>

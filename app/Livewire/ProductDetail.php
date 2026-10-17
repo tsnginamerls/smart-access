@@ -107,13 +107,13 @@ class ProductDetail extends Component
         }
 
         if ($this->product->variants->isNotEmpty() && ! $this->selectedVariantId) {
-            $this->dispatch('toast', message: 'Please select a variant first.', type: 'error');
+            $this->dispatch('toast', message: __('product.toast_select_variant'), type: 'error');
             return;
         }
 
         $minOrder = $this->product->min_order ?? 1;
         if ($this->qty < $minOrder) {
-            $this->dispatch('toast', message: "Minimum order for this product is {$minOrder}.", type: 'error');
+            $this->dispatch('toast', message: __('product.toast_min_order', ['min' => $minOrder]), type: 'error');
             return;
         }
 
@@ -135,8 +135,8 @@ class ProductDetail extends Component
         if ($alreadyInCart + $this->qty > $stock) {
             $room = max(0, $stock - $alreadyInCart);
             $this->dispatch('toast', message: $room > 0
-                ? "Only {$room} more available — you already have {$alreadyInCart} in your cart."
-                : "You already have all {$stock} available in your cart.", type: 'error');
+                ? __('product.toast_only_more', ['room' => $room, 'in_cart' => $alreadyInCart])
+                : __('product.toast_all_in_cart', ['stock' => $stock]), type: 'error');
             return;
         }
 
@@ -151,7 +151,7 @@ class ProductDetail extends Component
             ]);
         }
 
-        $this->dispatch('toast', message: 'Added to cart!', type: 'success');
+        $this->dispatch('toast', message: __('product.toast_added'), type: 'success');
         $this->dispatch('cart-updated');
     }
 
@@ -175,23 +175,23 @@ class ProductDetail extends Component
         }
 
         if ($this->product->variants->isNotEmpty() && ! $this->selectedVariantId) {
-            $this->dispatch('toast', message: 'Please select a variant first.', type: 'error');
+            $this->dispatch('toast', message: __('product.toast_select_variant'), type: 'error');
             return;
         }
 
         $minOrder = $this->product->min_order ?? 1;
         if ($this->qty < $minOrder) {
-            $this->dispatch('toast', message: "Minimum order for this product is {$minOrder}.", type: 'error');
+            $this->dispatch('toast', message: __('product.toast_min_order', ['min' => $minOrder]), type: 'error');
             return;
         }
 
         if (! $this->isAvailable()) {
-            $this->dispatch('toast', message: 'This product is out of stock.', type: 'error');
+            $this->dispatch('toast', message: __('product.toast_out_of_stock'), type: 'error');
             return;
         }
 
         if ($this->qty > $this->displayStock()) {
-            $this->dispatch('toast', message: "Only {$this->displayStock()} available right now.", type: 'error');
+            $this->dispatch('toast', message: __('product.toast_only_available', ['count' => $this->displayStock()]), type: 'error');
             return;
         }
 

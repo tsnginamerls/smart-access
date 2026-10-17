@@ -230,7 +230,7 @@ function chatInput($wire) {
                 this.mediaRecorder.start();
                 this.recording = true;
             } catch (err) {
-                alert('Microphone access is required for voice messages. Please allow it in your browser settings.');
+                window.dispatchEvent(new CustomEvent('toast', { detail: { message: @js(__('chat.mic_blocked')), type: 'error' } }));
             }
         },
 

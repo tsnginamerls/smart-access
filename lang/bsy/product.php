@@ -15,7 +15,7 @@ return [
     // Product page labels
     'breadcrumb_home' => 'Home',
     'breadcrumb_products' => 'Mga Produkto',
-    'featured' => '⭐ Gipili',
+    'featured' => '⭐ Pinili',
     'out_of_stock' => 'Wala nay stock',
     'per_unit' => 'matag usa',
     'view_map' => 'Tan-awa ang Mapa',
@@ -48,4 +48,12 @@ return [
     'off_season' => 'Dili panahon',
     'authenticity_seal' => 'Selyo sa Pagkatinuod',
     'authenticity_hint' => 'I-scan kining QR code aron masiguro nga tinuod kining produkto.',
+
+    'toast_select_variant' => 'Pilia una ang klase.',
+    'toast_min_order' => 'Ang minimum nga order niini nga produkto kay :min.',
+    'toast_added' => 'Nadugang sa cart!',
+    'toast_out_of_stock' => 'Wala nay stock kini nga produkto.',
+    'toast_only_available' => ':count na lang ang nabilin karon.',
+    'toast_only_more' => ':room na lang ang madugang — naa nay :in_cart sa imong cart.',
+    'toast_all_in_cart' => 'Naa na sa imong cart ang tanang :stock nga nabilin.',
 ];

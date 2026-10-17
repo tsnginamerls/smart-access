@@ -199,7 +199,7 @@ return [
     'settings_page_subtitle' => 'Manage your account, ID verification, and language.',
     'settings_saved_toast' => 'Settings saved successfully.',
     'settings_account_heading' => 'Account & Security',
-    'settings_account_sub' => 'Update your personal details and password.',
+    'settings_account_sub' => 'Update your name, email, phone and photo.',
     'settings_change_photo' => 'Change photo',
     'settings_upload_photo' => 'Upload photo',
     'settings_remove_photo' => 'Remove photo',

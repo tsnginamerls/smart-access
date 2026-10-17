@@ -12,6 +12,7 @@ return [
     'footer_marketplace' => 'Marketplace',
     'footer_browse_products' => 'Browse Products',
     'footer_harvest_calendar' => 'Harvest Calendar',
+    'footer_market_map' => 'Marketplace Map',
     'footer_barangay_map' => 'Barangay Map',
     'footer_barangays' => 'Barangays',
     'footer_impact_tracker' => 'Impact Tracker',

@@ -48,4 +48,12 @@ return [
     'off_season' => 'Off season',
     'authenticity_seal' => 'Authenticity Seal',
     'authenticity_hint' => 'Scan this QR code to verify the authenticity of this product.',
+
+    'toast_select_variant' => 'Please choose an option first.',
+    'toast_min_order' => 'The minimum order for this product is :min.',
+    'toast_added' => 'Added to cart!',
+    'toast_out_of_stock' => 'This product is out of stock.',
+    'toast_only_available' => 'Only :count available right now.',
+    'toast_only_more' => 'Only :room more available — you already have :in_cart in your cart.',
+    'toast_all_in_cart' => 'You already have all :stock available in your cart.',
 ];

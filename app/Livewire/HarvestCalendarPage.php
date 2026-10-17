@@ -31,28 +31,25 @@ class HarvestCalendarPage extends Component
 
         if ($existing) {
             $existing->delete();
-            $this->dispatch('toast', message: 'Harvest alert removed.', type: 'info');
+            $this->dispatch('toast', message: __('harvest.toast_removed'), type: 'info');
         } else {
             HarvestAlert::create([
                 'product_id' => $productId,
                 'user_id'    => Auth::id(),
             ]);
-            $this->dispatch('toast', message: 'Alert set! We\'ll notify you when this product is in season. 🧺', type: 'success', icon: 'bell');
+            $this->dispatch('toast', message: __('harvest.toast_added'), type: 'success', icon: 'bell');
         }
     }
 
     public function render()
     {
-        $months = [
-            1 => 'Jan', 2 => 'Feb', 3 => 'Mar', 4 => 'Apr',
-            5 => 'May', 6 => 'Jun', 7 => 'Jul', 8 => 'Aug',
-            9 => 'Sep', 10 => 'Oct', 11 => 'Nov', 12 => 'Dec',
-        ];
+        $months = __('harvest.months_short');
 
         $products = Product::with(['harvestCalendar', 'seller.user', 'images', 'category'])
             ->whereHas('harvestCalendar')
             ->where('active', true)
-            ->when($this->search, fn ($q) => $q->where('name_en', 'like', "%{$this->search}%"))
+            // Same search as the catalog: Bisaya/English/Filipino names, stall, category.
+            ->when(trim($this->search) !== '', fn ($q) => $q->search($this->search))
             ->get();
 
         // Filter to products that have in_season or limited in selected month

@@ -421,12 +421,12 @@ function profileLocateMe() {
                         '<span style="font-size:11px;color:#b45309;font-weight:500;">{{ __('seller.ip_based_hint_popup') }}</span>');
                 } else {
                     reset();
-                    alert('{{ __('seller.could_not_detect_auto') }}\n{{ __('seller.please_tap_map') }}');
+                    window.dispatchEvent(new CustomEvent('toast', { detail: { message: @js(__('seller.could_not_detect_auto') . ' ' . __('seller.please_tap_map')), type: 'error' } }));
                 }
             })
             .catch(function () {
                 reset();
-                alert('{{ __('seller.could_not_detect') }}\n{{ __('seller.please_tap_map') }}');
+                window.dispatchEvent(new CustomEvent('toast', { detail: { message: @js(__('seller.could_not_detect') . ' ' . __('seller.please_tap_map')), type: 'error' } }));
             });
     }
 

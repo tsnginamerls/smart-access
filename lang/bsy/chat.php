@@ -23,4 +23,5 @@ return [
     'type_message' => "Pagsulat og mensahe…",
     'recording_placeholder' => "Nag-record og tingog…",
     'send' => "Ipadala",
+    'mic_blocked' => "Tugoti ang microphone sa settings sa imong browser aron makapadala og voice message.",
 ];
