@@ -236,56 +236,6 @@
         </div>
     @endif
 
-    {{-- Order status timeline --}}
-    <div class="bg-white rounded-2xl border border-stone-200 p-5 mt-4">
-        <h3 class="font-semibold text-stone-800 mb-4 text-sm">{{ __('buyer.order_progress_heading') }}</h3>
-        <div class="overflow-x-auto">
-        <div class="flex items-center gap-0 min-w-[280px]">
-            @php
-                $steps = ['pending' => __('buyer.progress_placed'), 'confirmed' => __('buyer.progress_confirmed'), 'ready' => __('buyer.progress_ready'), 'completed' => __('buyer.progress_completed')];
-                $statusOrder = array_keys($steps);
-                $currentIndex = array_search($order->status, $statusOrder);
-                $isCancelled = $order->status === 'cancelled';
-            @endphp
-            @if($isCancelled)
-                <div class="flex items-center gap-2 text-danger-500 text-sm">
-                    <div class="w-8 h-8 rounded-full bg-danger-100 flex items-center justify-center">
-                        <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"/></svg>
-                    </div>
-                    <span class="font-medium">{{ __('buyer.order_cancelled_label') }}</span>
-                </div>
-            @else
-                @foreach($steps as $key => $label)
-                    @php $idx = array_search($key, $statusOrder); @endphp
-                    <div class="flex items-center {{ $loop->last ? '' : 'flex-1' }}" wire:key="step-{{ $key }}">
-                        <div class="flex flex-col items-center gap-1">
-                            <div class="relative w-8 h-8">
-                                @if($idx === $currentIndex)
-                                    <span class="absolute inset-0 rounded-full bg-brand-400 animate-ping opacity-75"></span>
-                                @endif
-                                <div class="relative w-8 h-8 rounded-full flex items-center justify-center text-xs font-bold transition-colors duration-200
-                                    {{ $idx <= $currentIndex ? 'bg-brand-600 text-white' : 'bg-stone-100 text-stone-400' }}">
-                                    @if($idx < $currentIndex)
-                                        <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M5 13l4 4L19 7"/></svg>
-                                    @else
-                                        {{ $idx + 1 }}
-                                    @endif
-                                </div>
-                            </div>
-                            <span class="text-[11px] whitespace-nowrap transition-colors duration-200 {{ $idx === $currentIndex ? 'text-brand-600 font-semibold' : 'text-stone-500' }}">{{ $label }}</span>
-                        </div>
-                        @if(!$loop->last)
-                            <div class="flex-1 h-0.5 mx-1 mb-4 bg-stone-200 rounded-full overflow-hidden">
-                                <div class="h-full bg-brand-600 rounded-full transition-all duration-200 ease-out" style="width: {{ $idx < $currentIndex ? '100%' : '0%' }}"></div>
-                            </div>
-                        @endif
-                    </div>
-                @endforeach
-            @endif
-        </div>
-        </div>
-    </div>
-
     {{-- Dispute / report an issue --}}
     @if($order->dispute)
         @php
