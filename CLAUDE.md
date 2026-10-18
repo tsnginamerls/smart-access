@@ -153,7 +153,14 @@ php artisan storage:link
 Manila time (idempotent per product per month, so an irregular trigger is
 fine), and `r2:check-usage` hourly — the last only when uploads live on R2
 (`config('filesystems.public_disk') === 'r2'`); it self-throttles its alert
-via `Cache` (one per crossed 80/90/100% threshold per 30 days).
+via `Cache` (one per crossed 80/90/100% threshold per 30 days). Also
+`deliveries:assign-riders` every minute, and **`backup:run` nightly at 2am
+Manila** — the same data-only SQL backup as Admin → Backups' "Create Backup
+Now" (`DatabaseBackupService`), keeping the newest `AdminBackups::KEEP_AUTOMATIC`
+(7). Admin → Backups only warns "lost on the next restart" when
+`DatabaseBackupService::storageIsPersistent()` is false: private disk is
+`local` in production with no Railway volume over `storage/app`
+(`RAILWAY_VOLUME_MOUNT_PATH`, set by Railway) and no `STORAGE_PERSISTENT=true`.
 
 **In the Docker image the scheduler runs inside the container**: supervisord
 starts `php artisan schedule:work` next to PHP-FPM and nginx

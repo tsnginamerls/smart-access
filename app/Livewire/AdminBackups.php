@@ -8,6 +8,9 @@ use Livewire\Component;
 
 class AdminBackups extends Component
 {
+    /** Must match the --keep of the nightly backup:run in routes/console.php. */
+    public const KEEP_AUTOMATIC = 7;
+
     public function createBackup(): void
     {
         $filename = app(DatabaseBackupService::class)->create();
@@ -28,9 +31,13 @@ class AdminBackups extends Component
 
     public function render()
     {
+        $service = app(DatabaseBackupService::class);
+
         return view('livewire.admin-backups', [
-            'backups'   => app(DatabaseBackupService::class)->list(),
-            'diskLabel' => config('filesystems.private_disk'),
+            'backups'    => $service->list(),
+            'diskLabel'  => config('filesystems.private_disk'),
+            'persistent' => $service->storageIsPersistent(),
+            'keep'       => self::KEEP_AUTOMATIC,
         ]);
     }
 }

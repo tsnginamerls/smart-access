@@ -122,4 +122,46 @@ class AdminBackupsTest extends TestCase
 
         $response->assertNotFound();
     }
+
+    public function test_the_lost_on_restart_warning_only_shows_when_storage_is_not_persistent(): void
+    {
+        $admin = User::factory()->create(['role' => 'admin']);
+        $this->app['env'] = 'production';
+        config(['filesystems.private_disk' => 'local', 'filesystems.local_is_persistent' => false, 'filesystems.railway_volume_path' => null]);
+
+        Livewire::actingAs($admin)->test(AdminBackups::class)
+            ->assertSee('will be lost on the next restart')
+            ->assertDontSee('Backups are kept safely');
+
+        // Railway volume mounted over storage/app (what docs/deploy-railway.md sets up).
+        config(['filesystems.railway_volume_path' => storage_path('app')]);
+        Livewire::actingAs($admin)->test(AdminBackups::class)
+            ->assertDontSee('will be lost on the next restart')
+            ->assertSee('Backups are kept safely');
+
+        // A volume somewhere else doesn't protect storage/app.
+        config(['filesystems.railway_volume_path' => '/data']);
+        $this->assertFalse(app(DatabaseBackupService::class)->storageIsPersistent());
+
+        config(['filesystems.railway_volume_path' => null, 'filesystems.local_is_persistent' => true]);
+        $this->assertTrue(app(DatabaseBackupService::class)->storageIsPersistent());
+    }
+
+    public function test_the_nightly_backup_creates_one_and_keeps_only_the_newest(): void
+    {
+        $disk = Storage::disk('local');
+        foreach (range(1, 8) as $day) {
+            $path = sprintf('backups/smart-market-2026-10-%02d_020000.sql', $day);
+            $disk->put($path, '-- old');
+            touch($disk->path($path), now()->subDays(20 - $day)->getTimestamp());
+        }
+
+        $this->artisan('backup:run', ['--keep' => 7])->assertSuccessful();
+
+        $left = app(DatabaseBackupService::class)->list()->pluck('filename');
+        $this->assertCount(7, $left);
+        $this->assertStringStartsWith('smart-market-' . now()->format('Y-m-d'), $left->first(), 'the new backup is kept');
+        $this->assertNotContains('smart-market-2026-10-01_020000.sql', $left->all());
+        $this->assertNotContains('smart-market-2026-10-02_020000.sql', $left->all());
+    }
 }

@@ -187,4 +187,36 @@ class DatabaseBackupService
     {
         return self::BACKUP_DIR . '/' . basename($filename);
     }
+
+    /**
+     * Whether backups survive a restart/redeploy. True for R2 (any
+     * non-local private disk), outside production, and on Railway when a
+     * volume is mounted over storage/app — Railway sets
+     * RAILWAY_VOLUME_MOUNT_PATH (filesystems.railway_volume_path) for an
+     * attached volume. STORAGE_PERSISTENT (filesystems.local_is_persistent)
+     * covers any other host with persistent local storage.
+     */
+    public function storageIsPersistent(): bool
+    {
+        if (config('filesystems.private_disk') !== 'local' || ! app()->environment('production')) {
+            return true;
+        }
+        if (config('filesystems.local_is_persistent')) {
+            return true;
+        }
+
+        $mount = rtrim(str_replace('\\', '/', (string) config('filesystems.railway_volume_path')), '/');
+        $storage = rtrim(str_replace('\\', '/', storage_path('app')), '/');
+
+        return $mount !== '' && ($storage === $mount || str_starts_with($storage, $mount . '/'));
+    }
+
+    /** Deletes all but the $keep newest backups; returns how many were removed. */
+    public function prune(int $keep): int
+    {
+        $old = $this->list()->slice(max(0, $keep));
+        $old->each(fn ($b) => $this->disk()->delete($b['path']));
+
+        return $old->count();
+    }
 }
