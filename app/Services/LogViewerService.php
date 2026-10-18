@@ -17,7 +17,9 @@ class LogViewerService
 
     public static function sizeBytes(): int
     {
-        return self::exists() ? filesize(self::path()) : 0;
+        clearstatcache(true, self::path());
+
+        return self::exists() ? (int) filesize(self::path()) : 0;
     }
 
     /**
@@ -32,7 +34,13 @@ class LogViewerService
             return [];
         }
 
-        $size = filesize($path);
+        clearstatcache(true, $path);
+        $size = (int) filesize($path);
+        // An empty log (e.g. right after "Clear log") has nothing to read —
+        // fread() with a length of 0 throws in PHP 8.
+        if ($size === 0) {
+            return [];
+        }
         $start = max(0, $size - $maxBytes);
 
         $handle = fopen($path, 'r');
@@ -40,7 +48,7 @@ class LogViewerService
             return [];
         }
         fseek($handle, $start);
-        $chunk = fread($handle, max(0, $size - $start));
+        $chunk = (string) fread($handle, $size - $start);
         fclose($handle);
 
         // If we didn't start at the very beginning of the file, the first
