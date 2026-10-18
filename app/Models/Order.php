@@ -73,6 +73,23 @@ class Order extends Model
         return $this->hasMany(OrderItem::class);
     }
 
+    /**
+     * What was ordered, in words people recognise instead of the order code:
+     * "Bibingka ×2, Puto ×1 +2 pa". Only one seller's lines when $sellerId is
+     * given (a seller never sees another stall's items). Bisaya-first names,
+     * like everywhere else (Product::localized_name).
+     */
+    public function itemsSummary(?int $sellerId = null, int $show = 2): string
+    {
+        $items = $this->relationLoaded('items') ? $this->items : $this->items()->with('product')->get();
+        $items = $items->when($sellerId !== null, fn ($c) => $c->where('seller_id', $sellerId))->values();
+
+        $names = $items->take($show)->map(fn (OrderItem $i) => ($i->product?->localized_name ?? __('ui.item_removed')) . ' ×' . $i->qty);
+        $more = $items->count() - $show;
+
+        return $names->implode(', ') . ($more > 0 ? ' ' . __('ui.items_more', ['count' => $more]) : '');
+    }
+
     public function groupOrder(): BelongsTo
     {
         return $this->belongsTo(Order::class, 'group_order_id');

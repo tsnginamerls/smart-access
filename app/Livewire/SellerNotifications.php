@@ -32,7 +32,7 @@ class SellerNotifications extends Component
             // Skip items whose order no longer exists (would crash the page)
             // or was cancelled (no longer waiting for this seller).
             ->whereHas('order', fn ($q) => $q->where('status', '!=', 'cancelled'))
-            ->with('order.buyer')
+            ->with(['order.buyer', 'order.items.product'])
             ->latest()
             ->get()
             ->unique('order_id')

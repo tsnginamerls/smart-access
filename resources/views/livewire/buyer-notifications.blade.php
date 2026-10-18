@@ -46,7 +46,7 @@
                         <p class="text-sm font-bold text-stone-900 truncate">{{ __('buyer.notif_order_confirmed_title') }}</p>
                         <span class="text-[11px] text-stone-400 shrink-0 tabular-nums">{{ $row['at']?->diffForHumans(short: true) }}</span>
                     </div>
-                    <p class="text-xs text-stone-600 truncate">{{ __('buyer.notif_order_confirmed_body', ['order' => $order->order_number]) }}</p>
+                    <p class="text-xs text-stone-600 line-clamp-2">{{ __('buyer.notif_order_confirmed_body', ['items' => $order->itemsSummary()]) }}</p>
                 </div>
             </a>
         @endif

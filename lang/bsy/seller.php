@@ -318,7 +318,7 @@ return [
     'notif_page_title' => 'Mga Pahibalo',
     'notif_page_subtitle' => 'Bag-ong order, mensahe sa mamalitay, ug stock alert, diri lang tanan.',
     'notif_new_order_title' => 'Bag-ong order',
-    'notif_new_order_body' => 'Ang order #:order gikan ni :buyer nagkinahanglan sa imong kumpirmasyon.',
+    'notif_new_order_body' => ':buyer nag-order og :items — palihug kumpirmaha.',
     'notif_low_stock_title' => 'Gamay na ang stock',
     'notif_low_stock_body' => ':product kay :stock ka piraso na lang.',
     'notif_empty_title' => 'Wala nay bag-o',

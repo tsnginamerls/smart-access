@@ -75,10 +75,15 @@ class BuyerNotificationsTest extends TestCase
             'buyer_id' => $buyer->id, 'status' => 'confirmed',
             'subtotal' => 100, 'total' => 100,
         ]);
+        $sellerUser = User::factory()->create(['role' => 'seller']);
+        $seller = Seller::create(['user_id' => $sellerUser->id, 'business_name' => 'Stall']);
+        $category = \App\Models\Category::create(['name_en' => 'Cat', 'slug' => 'cat-' . uniqid(), 'active' => true]);
+        $product = \App\Models\Product::create(['seller_id' => $seller->id, 'category_id' => $category->id, 'name_en' => 'Puto', 'price' => 50, 'stock' => 9, 'active' => true]);
+        \App\Models\OrderItem::create(['order_id' => $order->id, 'product_id' => $product->id, 'seller_id' => $seller->id, 'qty' => 2, 'unit_price' => 50, 'subtotal' => 100, 'seller_status' => 'confirmed']);
 
         $component = Livewire::actingAs($buyer)->test(BuyerNotifications::class);
 
-        $component->assertSee($order->order_number);
+        $component->assertSee('Puto ×2')->assertDontSee($order->order_number);
     }
 
     public function test_does_not_show_a_still_pending_order(): void
