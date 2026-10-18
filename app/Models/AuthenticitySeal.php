@@ -30,4 +30,16 @@ class AuthenticitySeal extends Model
     {
         return $this->verified_by !== null && $this->verified_at !== null;
     }
+
+    /** A seal for a product that has none yet (same QR as SellerProductForm makes). */
+    public static function issueFor(Product $product): self
+    {
+        $qrCode = \Illuminate\Support\Str::uuid()->toString();
+        \Illuminate\Support\Facades\Storage::disk(config('filesystems.public_disk'))->put(
+            "qrcodes/{$qrCode}.svg",
+            \SimpleSoftwareIO\QrCode\Facades\QrCode::format('svg')->size(300)->generate(url("/verify/{$qrCode}"))
+        );
+
+        return self::create(['product_id' => $product->id, 'qr_code' => $qrCode]);
+    }
 }

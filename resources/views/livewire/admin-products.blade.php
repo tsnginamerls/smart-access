@@ -1,4 +1,32 @@
 <div>
+    {{-- Authenticity seals: what buyers see when they scan a product's QR code --}}
+    <div class="bg-white rounded-2xl border border-stone-200 shadow-sm p-4 mb-5 flex flex-col sm:flex-row sm:items-center gap-3">
+        <div class="flex items-start gap-3 flex-1 min-w-0">
+            <div class="w-9 h-9 rounded-xl bg-success-50 flex items-center justify-center shrink-0">
+                <svg class="w-4 h-4 text-success-600" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12l2 2 4-4m5.618-4.016A11.955 11.955 0 0112 2.944a11.955 11.955 0 01-8.618 3.04A12.02 12.02 0 003 9c0 5.591 3.824 10.29 9 11.622 5.176-1.332 9-6.03 9-11.622 0-1.042-.133-2.052-.382-3.016z"/></svg>
+            </div>
+            <div class="min-w-0">
+                <p class="text-sm font-semibold text-stone-800">Authenticity seals</p>
+                <p class="text-xs text-stone-500">
+                    @if($pendingSeals > 0)
+                        {{ $pendingSeals }} {{ Str::plural('product', $pendingSeals) }} still show <strong>Verification Pending</strong> when their QR code is scanned.
+                    @else
+                        Every product's QR code shows <strong>Authenticity Verified</strong>.
+                    @endif
+                </p>
+            </div>
+        </div>
+        @if($bulkReady > 0)
+            <button wire:click="verifyAllFromVerifiedSellers"
+                    wire:confirm="Verify the authenticity seal of {{ $bulkReady }} {{ Str::plural('product', $bulkReady) }} from LGU-verified sellers?"
+                    wire:loading.attr="disabled" wire:target="verifyAllFromVerifiedSellers"
+                    class="shrink-0 inline-flex items-center justify-center gap-1.5 min-h-[44px] px-4 rounded-xl bg-success-600 text-white text-sm font-semibold hover:bg-success-700 transition-colors disabled:opacity-60">
+                <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M5 13l4 4L19 7"/></svg>
+                Verify all from LGU-verified sellers ({{ $bulkReady }})
+            </button>
+        @endif
+    </div>
+
     {{-- Search bar --}}
     <div class="flex flex-col sm:flex-row items-start sm:items-center gap-3 mb-5">
         <div class="relative w-full sm:max-w-xs">
@@ -14,6 +42,12 @@
                 </svg>
             </div>
         </div>
+        <select wire:model.live="sealFilter" aria-label="Filter by seal"
+                class="bg-white border border-stone-200 rounded-xl px-3 py-2.5 text-sm shadow-sm focus:outline-none focus:ring-2 focus:ring-brand-400">
+            <option value="">All seals</option>
+            <option value="pending">Seal pending</option>
+            <option value="verified">Seal verified</option>
+        </select>
         @if($search)
             <p class="text-xs text-stone-400">
                 Results for <span class="font-semibold text-stone-600">"{{ $search }}"</span>
@@ -53,6 +87,14 @@
                                     class="text-[11px] font-semibold px-1.5 py-0.5 rounded-xl border transition-all
                                            {{ $product->featured ? 'bg-warning-50 border-warning-200 text-warning-700' : 'border-stone-200 text-stone-400 hover:border-stone-300' }}">
                                 ★ {{ $product->featured ? 'Featured' : 'Feature' }}
+                            </button>
+                            @php $sealed = $product->authenticitySeal?->isVerified(); @endphp
+                            <button wire:click="toggleSeal({{ $product->id }})"
+                                    @if($sealed) wire:confirm="Revoke the authenticity seal of &quot;{{ $product->name_en }}&quot;?" @endif
+                                    wire:loading.attr="disabled" wire:target="toggleSeal({{ $product->id }})"
+                                    class="text-[11px] font-semibold px-1.5 py-0.5 rounded-xl border transition-all disabled:opacity-60
+                                           {{ $sealed ? 'bg-success-50 border-success-200 text-success-700' : 'border-stone-200 text-stone-500 hover:border-success-300 hover:text-success-700' }}">
+                                {{ $sealed ? '✓ Seal verified' : 'Verify seal' }}
                             </button>
                             <button wire:click="delete({{ $product->id }})"
                                     wire:confirm="Remove &quot;{{ $product->name_en }}&quot; from the marketplace?"
@@ -117,14 +159,18 @@
                                 <span class="text-xs font-bold px-2.5 py-1 rounded-full {{ $stockStyle }}">{{ $stock }}</span>
                             </td>
                             <td class="px-5 py-3.5 text-center">
-                                @if($product->authenticitySeal?->isVerified())
-                                    <span class="inline-flex items-center gap-1 text-xs font-semibold text-success-700 bg-success-50 border border-success-100 px-2.5 py-1 rounded-full">
-                                        <svg class="w-3 h-3" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M5 13l4 4L19 7"/></svg>
-                                        Sealed
-                                    </span>
-                                @else
-                                    <span class="text-stone-300 text-xs">—</span>
-                                @endif
+                                @php $sealed = $product->authenticitySeal?->isVerified(); @endphp
+                                <button wire:click="toggleSeal({{ $product->id }})"
+                                        @if($sealed) wire:confirm="Revoke the authenticity seal of &quot;{{ $product->name_en }}&quot;? Scanning its QR code will show Verification Pending again." @endif
+                                        wire:loading.attr="disabled" wire:target="toggleSeal({{ $product->id }})"
+                                        title="{{ $sealed ? 'Verified ' . $product->authenticitySeal->verified_at->format('M d, Y') . ' — click to revoke' : 'Not verified yet — scanning the QR shows Verification Pending' }}"
+                                        class="inline-flex items-center gap-1 text-xs px-3 py-1.5 rounded-xl border font-medium transition-all disabled:opacity-60
+                                               {{ $sealed
+                                                   ? 'bg-success-50 text-success-700 border-success-200 hover:bg-success-100'
+                                                   : 'border-stone-200 text-stone-500 hover:text-success-700 hover:border-success-300 hover:bg-success-50' }}">
+                                    <svg class="w-3 h-3" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M5 13l4 4L19 7"/></svg>
+                                    {{ $sealed ? 'Verified' : 'Verify' }}
+                                </button>
                             </td>
                             <td class="px-5 py-3.5 text-center">
                                 <button wire:click="toggleFeatured({{ $product->id }})"
