@@ -133,7 +133,7 @@ php artisan storage:link
 ## Unique Features
 | Feature | Implementation |
 |---|---|
-| Authenticity Seal | `AuthenticitySeal` model + QR via `simplesoftwareio` |
+| Authenticity Seal | `AuthenticitySeal` model + QR via `simplesoftwareio`; scanning `/verify/{qr}` shows **Authenticity Verified** only after an admin verifies the seal on Admin → Products (`AdminProducts::toggleSeal()`, or "Verify all from LGU-verified sellers" = `verifyAllFromVerifiedSellers()`; seal filter; audit-logged) — until then it reads "Verification Pending". The token API `PUT /api/admin/products/{product}/verify-seal` does the same for a mobile client |
 | Harvest Calendar | `harvest_calendar` table + `HarvestAlert` subscriptions |
 | Co-op Group Orders | `is_group_order` + `group_order_id` on `orders` table |
 | Government ID Verification | `id_*` columns on `users` + admin review at `/admin/buyers` and `/admin/sellers` |

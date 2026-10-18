@@ -2,7 +2,9 @@
 
 namespace App\Livewire;
 
+use App\Models\AuthenticitySeal;
 use App\Models\Product;
+use Illuminate\Support\Facades\Auth;
 use App\Services\AuditService;
 use Livewire\Component;
 use Livewire\WithPagination;
@@ -12,6 +14,51 @@ class AdminProducts extends Component
     use WithPagination;
 
     public string $search = '';
+
+    /** '' = all, 'pending' = seal not yet verified, 'verified'. */
+    public string $sealFilter = '';
+
+    public function updatedSearch(): void { $this->resetPage(); }
+    public function updatedSealFilter(): void { $this->resetPage(); }
+
+    /**
+     * The Authenticity Seal shown when a buyer scans a product's QR code
+     * (/verify/{qr}) reads "Verified" only once an admin verifies it here —
+     * before this the website had no way to do it (only the mobile API).
+     * Clicking again revokes it.
+     */
+    public function toggleSeal(int $productId): void
+    {
+        $product = Product::with('authenticitySeal')->findOrFail($productId);
+        $seal = $product->authenticitySeal ?? AuthenticitySeal::issueFor($product);
+
+        if ($seal->isVerified()) {
+            $seal->update(['verified_by' => null, 'verified_at' => null]);
+            AuditService::log('product.seal_revoked', "Revoked the authenticity seal of: {$product->name_en}", $product);
+            $this->dispatch('toast', message: "Seal revoked for \"{$product->name_en}\".", type: 'warning');
+
+            return;
+        }
+
+        $seal->update(['verified_by' => Auth::id(), 'verified_at' => now()]);
+        AuditService::log('product.seal_verified', "Verified the authenticity seal of: {$product->name_en}", $product);
+        $this->dispatch('toast', message: "Seal verified for \"{$product->name_en}\" — scanning its QR now shows Authenticity Verified.", type: 'success');
+    }
+
+    /**
+     * Verifies every pending seal whose seller is already LGU-verified — the
+     * seller's documents were checked when they were approved, so this saves
+     * the admin clicking through each of their products one by one.
+     */
+    public function verifyAllFromVerifiedSellers(): void
+    {
+        $count = AuthenticitySeal::whereNull('verified_at')
+            ->whereHas('product', fn ($q) => $q->where('active', true)->whereHas('seller', fn ($s) => $s->where('lgu_verified', true)))
+            ->update(['verified_by' => Auth::id(), 'verified_at' => now()]);
+
+        AuditService::log('product.seals_bulk_verified', "Verified {$count} authenticity seal(s) of LGU-verified sellers' products");
+        $this->dispatch('toast', message: $count ? "Verified {$count} seal(s)." : 'No pending seals from LGU-verified sellers.', type: $count ? 'success' : 'info');
+    }
 
     public function toggleFeatured(int $productId): void
     {
@@ -52,10 +99,18 @@ class AdminProducts extends Component
     public function render()
     {
         $products = Product::with(['seller.user', 'category', 'authenticitySeal'])
-            ->when($this->search, fn ($q) => $q->where('name_en', 'like', "%{$this->search}%"))
+            // Same case-insensitive, any-language search as the storefront.
+            ->when(trim($this->search) !== '', fn ($q) => $q->search($this->search))
+            ->when($this->sealFilter === 'verified', fn ($q) => $q->whereHas('authenticitySeal', fn ($s) => $s->whereNotNull('verified_at')))
+            ->when($this->sealFilter === 'pending', fn ($q) => $q->whereDoesntHave('authenticitySeal', fn ($s) => $s->whereNotNull('verified_at')))
             ->latest()
             ->paginate(20);
 
-        return view('livewire.admin-products', compact('products'));
+        $pendingSeals = Product::whereDoesntHave('authenticitySeal', fn ($s) => $s->whereNotNull('verified_at'))->count();
+        $bulkReady = AuthenticitySeal::whereNull('verified_at')
+            ->whereHas('product', fn ($q) => $q->where('active', true)->whereHas('seller', fn ($s) => $s->where('lgu_verified', true)))
+            ->count();
+
+        return view('livewire.admin-products', compact('products', 'pendingSeals', 'bulkReady'));
     }
 }
