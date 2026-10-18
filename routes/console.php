@@ -34,3 +34,7 @@ Schedule::command('deliveries:assign-riders')->everyMinute()->withoutOverlapping
 // Railway volume) there's no bucket to measure.
 Schedule::command('r2:check-usage')->hourly()
     ->when(fn () => config('filesystems.public_disk') === 'r2');
+
+// Nightly 2 AM (Philippine time): automatic database backup, keeping the 7
+// newest (RunDatabaseBackup). Admin → Backups lists them for download.
+Schedule::command('backup:run --keep=' . \App\Livewire\AdminBackups::KEEP_AUTOMATIC)->dailyAt('02:00')->timezone('Asia/Manila')->withoutOverlapping();

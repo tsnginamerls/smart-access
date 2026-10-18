@@ -32,6 +32,13 @@ return [
     'public_disk' => env('PUBLIC_UPLOAD_DISK', 'public'),
     'private_disk' => env('PRIVATE_UPLOAD_DISK', 'local'),
 
+    // Set STORAGE_PERSISTENT=true on a host whose local storage survives
+    // restarts (other than Railway with a volume, which is detected
+    // automatically — see DatabaseBackupService::storageIsPersistent()).
+    'local_is_persistent' => (bool) env('STORAGE_PERSISTENT', false),
+    // Railway sets this when a volume is attached to the service.
+    'railway_volume_path' => env('RAILWAY_VOLUME_MOUNT_PATH'),
+
     /*
     |--------------------------------------------------------------------------
     | Filesystem Disks
