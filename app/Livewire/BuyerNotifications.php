@@ -41,6 +41,7 @@ class BuyerNotifications extends Component
         // updated_at is when that status change actually happened.
         $confirmedOrders = Order::where('buyer_id', $user->id)
             ->where('status', 'confirmed')
+            ->with('items.product')
             ->latest('updated_at')
             ->limit(15)
             ->get()

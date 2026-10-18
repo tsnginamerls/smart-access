@@ -12,7 +12,7 @@
                         <p class="text-sm font-bold text-stone-900 truncate">{{ __('seller.notif_new_order_title') }}</p>
                         <span class="text-[11px] text-stone-400 shrink-0 tabular-nums">{{ $row['at']?->diffForHumans(short: true) }}</span>
                     </div>
-                    <p class="text-xs text-stone-600 truncate">{{ __('seller.notif_new_order_body', ['order' => $order->order_number, 'buyer' => $order->buyer?->name ?? '—']) }}</p>
+                    <p class="text-xs text-stone-600 line-clamp-2">{{ __('seller.notif_new_order_body', ['items' => $order->itemsSummary(auth()->user()->seller?->id), 'buyer' => $order->buyer?->name ?? '—']) }}</p>
                 </div>
             </a>
         @elseif($row['type'] === 'message')

@@ -15,4 +15,6 @@ return [
     'back_online' => "You're back online.",
     'required' => 'required',
     'optional' => 'optional',
+    'items_more' => '+:count more',
+    'item_removed' => 'Removed product',
 ];

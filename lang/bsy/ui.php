@@ -15,4 +15,6 @@ return [
     'back_online' => 'Naa na pud kay internet.',
     'required' => 'kinahanglan',
     'optional' => 'opsyonal',
+    'items_more' => '+:count pa',
+    'item_removed' => 'Natangtang nga produkto',
 ];

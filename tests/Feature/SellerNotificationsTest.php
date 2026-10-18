@@ -46,16 +46,17 @@ class SellerNotificationsTest extends TestCase
     {
         [$sellerUser, $seller] = $this->makeSeller();
         $buyer = User::factory()->create(['role' => 'buyer', 'name' => 'Maria Santos']);
-        $product = $this->makeProduct($seller);
+        $product = $this->makeProduct($seller, 'Bibingka');
         $order = Order::create(['buyer_id' => $buyer->id, 'status' => 'pending', 'subtotal' => 100, 'total' => 100]);
         OrderItem::create([
             'order_id' => $order->id, 'product_id' => $product->id, 'seller_id' => $seller->id,
-            'qty' => 1, 'unit_price' => 100, 'subtotal' => 100, 'seller_status' => 'pending',
+            'qty' => 2, 'unit_price' => 50, 'subtotal' => 100, 'seller_status' => 'pending',
         ]);
 
         $component = Livewire::actingAs($sellerUser)->test(SellerNotifications::class);
 
-        $component->assertSee($order->order_number)->assertSee('Maria Santos');
+        // What was ordered, by name — not the order code.
+        $component->assertSee('Bibingka ×2')->assertSee('Maria Santos')->assertDontSee($order->order_number);
     }
 
     public function test_a_cancelled_order_is_not_shown_and_does_not_break_the_page(): void

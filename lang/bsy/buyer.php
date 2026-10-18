@@ -170,7 +170,7 @@ return [
     'notif_photo' => 'Litrato',
     'notif_voice_message' => 'Voice message',
     'notif_order_confirmed_title' => 'Nakumpirma ang order',
-    'notif_order_confirmed_body' => 'Gikumpirma sa tigbaligya ang order #:order — gina-andam na kini.',
+    'notif_order_confirmed_body' => 'Gikumpirma sa tigbaligya ang :items — gina-andam na.',
     'notif_empty_title' => 'Wala nay bag-o',
     'notif_empty_body' => 'Ang bag-ong mensahe sa tigbaligya ug update sa order makita diri.',
 

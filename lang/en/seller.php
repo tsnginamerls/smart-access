@@ -319,7 +319,7 @@ return [
     'notif_page_title' => 'Notifications',
     'notif_page_subtitle' => 'New orders, buyer messages, and stock alerts, in one place.',
     'notif_new_order_title' => 'New order',
-    'notif_new_order_body' => 'Order #:order from :buyer needs your confirmation.',
+    'notif_new_order_body' => ':buyer ordered :items — please confirm.',
     'notif_low_stock_title' => 'Running low on stock',
     'notif_low_stock_body' => ':product has only :stock unit(s) left.',
     'notif_empty_title' => 'You\'re all caught up',

@@ -170,7 +170,7 @@ return [
     'notif_photo' => 'Photo',
     'notif_voice_message' => 'Voice message',
     'notif_order_confirmed_title' => 'Order confirmed',
-    'notif_order_confirmed_body' => 'The seller confirmed order #:order — it\'s being prepared.',
+    'notif_order_confirmed_body' => ":items confirmed by the seller — it's being prepared.",
     'notif_empty_title' => 'You\'re all caught up',
     'notif_empty_body' => 'New seller messages and order updates will show up here.',
 
