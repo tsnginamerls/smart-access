@@ -37,7 +37,10 @@ return [
 
     'semaphore' => [
         'key' => env('SEMAPHORE_API_KEY'),
-        'sender' => env('SEMAPHORE_SENDER_NAME', 'SmartMkt'),
+        // Only set once Semaphore has APPROVED the name. Left empty, texts go
+        // out under Semaphore's default sender ("SEMAPHORE") — an unapproved
+        // name makes Semaphore reject every message.
+        'sender' => env('SEMAPHORE_SENDER_NAME'),
     ],
 
     'paymongo' => [
