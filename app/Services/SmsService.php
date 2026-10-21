@@ -8,13 +8,14 @@ use Illuminate\Support\Facades\Log;
 class SmsService
 {
     private string $apiKey;
-    private string $senderName;
+    /** Null = Semaphore's default sender; see config/services.php. */
+    private ?string $senderName;
     private string $baseUrl = 'https://api.semaphore.co/api/v4';
 
     public function __construct()
     {
         $this->apiKey = config('services.semaphore.key') ?? '';
-        $this->senderName = config('services.semaphore.sender') ?? 'SmartMkt';
+        $this->senderName = trim((string) config('services.semaphore.sender'), " \"'") ?: null;
     }
 
     public function send(string $phone, string $message): bool
@@ -29,12 +30,13 @@ class SmsService
         }
 
         try {
-            $response = Http::timeout(15)->post("{$this->baseUrl}/messages", [
+            $response = Http::timeout(15)->post("{$this->baseUrl}/messages", array_filter([
                 'apikey'     => $this->apiKey,
                 'number'     => $this->normalizePhone($phone),
                 'message'    => $message,
+                // Omitted when unset, so Semaphore uses its default sender.
                 'sendername' => $this->senderName,
-            ]);
+            ], fn ($v) => $v !== null));
 
             // e.g. no credits left, or an unapproved sender name — Semaphore
             // answers with an error status instead of throwing.
