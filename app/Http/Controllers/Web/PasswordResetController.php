@@ -69,7 +69,7 @@ class PasswordResetController extends Controller
             // Without an SMS key, local development continues (the code is in the
             // otp_codes table); in production the user is told honestly instead
             // of waiting for a text that will never arrive.
-            $devMode = empty(config('services.semaphore.key')) && ! app()->isProduction();
+            $devMode = ! \App\Services\SmsService::isConfigured() && ! app()->isProduction();
 
             if (! $devMode && ! $result['delivered']) {
                 return back()->withInput()->withErrors(['identifier' => __('auth.reset_sms_failed')]);

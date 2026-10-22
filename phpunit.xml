@@ -33,6 +33,14 @@
              explicitly via config() within the test itself. -->
         <env name="PAYMONGO_SECRET_KEY" value=""/>
         <env name="PAYMONGO_WEBHOOK_SECRET" value=""/>
+        <!-- Same for SMS and email: a real key in a developer's .env must
+             never make the tests send real texts or emails (or spend
+             credits). Tests that need a gateway set it via config(). -->
+        <env name="SMS_DRIVER" value="semaphore"/>
+        <env name="SEMAPHORE_API_KEY" value=""/>
+        <env name="SEMAPHORE_SENDER_NAME" value=""/>
+        <env name="TEXTBEE_API_KEY" value=""/>
+        <env name="RESEND_API_KEY" value=""/>
         <env name="SESSION_DRIVER" value="array"/>
         <env name="PULSE_ENABLED" value="false"/>
         <env name="TELESCOPE_ENABLED" value="false"/>

@@ -245,19 +245,25 @@ class SystemHealthService
 
     private static function smsService(): array
     {
-        $configured = ! empty(config('services.semaphore.key'));
+        $driver = \App\Services\SmsService::driver();
+        $configured = \App\Services\SmsService::isConfigured();
         $sender = trim((string) config('services.semaphore.sender'), " \"'");
 
+        $ok = $driver === \App\Services\SmsService::DRIVER_TEXTBEE
+            ? 'textbee key configured — texts are sent by the linked Android phone, from its own number (keep it on, online and loaded).'
+            : ($sender !== ''
+                ? "API key configured — SMS sends as \"{$sender}\" (this sender name must be approved in Semaphore, or every text is rejected)."
+                : "API key configured — no SEMAPHORE_SENDER_NAME set; Semaphore only sends once your account has an approved sender name.");
+        $missing = $driver === \App\Services\SmsService::DRIVER_TEXTBEE ? 'TEXTBEE_API_KEY' : 'SEMAPHORE_API_KEY';
+
         return [
-            'label'  => 'SMS (Semaphore)',
+            'label'  => $driver === \App\Services\SmsService::DRIVER_TEXTBEE ? 'SMS (textbee)' : 'SMS (Semaphore)',
             'status' => $configured ? 'ok' : 'warning',
             'detail' => $configured
-                ? ($sender !== ''
-                    ? "API key configured — SMS sends as \"{$sender}\" (this sender name must be approved in Semaphore, or every text is rejected)."
-                    : "API key configured — SMS sends under Semaphore's default sender name (\"SEMAPHORE\"). Set SEMAPHORE_SENDER_NAME once your own name is approved.")
+                ? $ok
                 : (app()->isProduction()
-                    ? 'No SEMAPHORE_API_KEY set — SMS sign-in and phone password resets cannot send codes.'
-                    : 'No SEMAPHORE_API_KEY set — local dev shows OTP codes on screen instead of texting them.'),
+                    ? "No {$missing} set — SMS sign-in and phone password resets cannot send codes."
+                    : "No {$missing} set — local dev shows OTP codes on screen instead of texting them."),
         ];
     }
 

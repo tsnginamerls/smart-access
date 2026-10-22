@@ -401,10 +401,10 @@ class WebAuthController extends Controller
         try {
             $result = $this->otp->send($user->phone);
             // Dev mode shows the code on screen, so it must never happen in
-            // production: there, a missing SEMAPHORE_API_KEY would let anyone
+            // production: there, a missing SMS gateway key would let anyone
             // who knows a phone number sign in as that account. Same rule as
             // PasswordResetController.
-            $devMode = empty(config('services.semaphore.key')) && ! app()->isProduction();
+            $devMode = ! \App\Services\SmsService::isConfigured() && ! app()->isProduction();
 
             // A configured gateway that failed to deliver (or, in production,
             // no gateway at all) leaves the buyer waiting on a code that will

@@ -90,7 +90,7 @@ class AuthController extends Controller
     {
         $data = $request->validate(['phone' => 'required|string']);
         $result = $this->otp->send($data['phone']);
-        $devMode = empty(config('services.semaphore.key'));
+        $devMode = ! \App\Services\SmsService::isConfigured();
 
         if (! $devMode && ! $result['delivered']) {
             return response()->json(['message' => 'Could not send OTP. Please try again.'], 503);
