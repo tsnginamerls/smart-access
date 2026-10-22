@@ -120,6 +120,7 @@ return [
 
     // Order tracking (TikTok-style tabs, estimated arrival)
     'finding_rider' => 'Finding a rider (assigned automatically)',
+    'no_rider_online' => 'No rider online yet — assigned automatically as soon as a rider goes online',
 
     // Rider guidelines (accepted once before going online)
     'guidelines_title' => 'Rider Guidelines',

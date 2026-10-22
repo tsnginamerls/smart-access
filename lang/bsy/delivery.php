@@ -120,6 +120,7 @@ return [
 
     // Order tracking (TikTok-style tabs, estimated arrival)
     'finding_rider' => 'Nangita og rider (awtomatikong i-assign)',
+    'no_rider_online' => 'Wala pay rider nga online — awtomatikong i-assign dayon inig online sa usa ka rider',
 
     // Rider guidelines (accepted once before going online)
     'guidelines_title' => 'Mga Lagda sa Rider',

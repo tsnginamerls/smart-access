@@ -1,4 +1,4 @@
-<div>
+<div @if($waitingForRider) wire:poll.15s.visible @endif>
 
     {{-- OTP Confirm Modal --}}
     @if($confirmingOrderId)
@@ -150,7 +150,7 @@
                                     @if($group->seller_status === 'ready' && $group->order->status === 'ready' && $group->order->isDelivery())
                                         @if(! $group->order->rider_id)
                                             {{-- The system picks the rider (RiderAssignmentService::assignWaitingOrders()) --}}
-                                            <x-ui.badge tone="warning">{{ __('delivery.finding_rider') }}</x-ui.badge>
+                                            <x-ui.badge tone="warning">{{ $riderOnline ? __('delivery.finding_rider') : __('delivery.no_rider_online') }}</x-ui.badge>
                                         @else
                                             <x-ui.badge kind="delivery" :status="$group->order->delivery_status" />
                                         @endif
@@ -234,7 +234,7 @@
                             @if($group->seller_status === 'ready' && $group->order->status === 'ready' && $group->order->isDelivery())
                                 @if(! $group->order->rider_id)
                                     {{-- The system picks the rider (RiderAssignmentService::assignWaitingOrders()) --}}
-                                    <x-ui.badge tone="warning">{{ __('delivery.finding_rider') }}</x-ui.badge>
+                                    <x-ui.badge tone="warning">{{ $riderOnline ? __('delivery.finding_rider') : __('delivery.no_rider_online') }}</x-ui.badge>
                                 @else
                                     <x-ui.badge kind="delivery" :status="$group->order->delivery_status" />
                                 @endif

@@ -4,7 +4,9 @@ namespace App\Livewire;
 
 use App\Models\Order;
 use App\Models\OrderItem;
+use App\Models\User;
 use App\Services\AuditService;
+use App\Services\RiderAssignmentService;
 use App\Services\SellerOrderFulfillmentService;
 use Illuminate\Pagination\LengthAwarePaginator;
 use Illuminate\Support\Facades\Auth;
@@ -108,6 +110,20 @@ class SellerOrders extends Component
 
     public function render()
     {
+        // A delivery order marked ready while no rider was online waits for
+        // one. Assign it here too (not only when a rider goes online or the
+        // scheduler ticks), so it can't sit waiting while a rider is free —
+        // the page polls while anything waits, so this also updates live.
+        $waitingForRider = $this->waitingForRider()->exists();
+
+        if ($waitingForRider && User::where('is_rider', true)->where('rider_status', 'available')->exists()) {
+            app(RiderAssignmentService::class)->assignWaitingOrders();
+            $waitingForRider = $this->waitingForRider()->exists();
+        }
+
+        $riderOnline = $waitingForRider
+            && User::where('is_rider', true)->where('rider_status', 'available')->exists();
+
         // whereHas('order') excludes items whose parent order no longer exists
         // (e.g. soft-deleted) — the view accesses $group->order->... directly
         // and would crash on a null relation otherwise.
@@ -160,6 +176,15 @@ class SellerOrders extends Component
             ['path' => request()->url(), 'pageName' => 'page']
         );
 
-        return view('livewire.seller-orders', compact('groups'));
+        return view('livewire.seller-orders', compact('groups', 'waitingForRider', 'riderOnline'));
+    }
+
+    /** This seller's delivery orders that are ready but have no rider yet. */
+    private function waitingForRider()
+    {
+        return Order::where('fulfillment_method', 'delivery')
+            ->where('status', 'ready')
+            ->whereNull('rider_id')
+            ->whereHas('items', fn ($q) => $q->where('seller_id', Auth::user()->seller->id));
     }
 }
