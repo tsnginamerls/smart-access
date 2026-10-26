@@ -104,4 +104,66 @@ return [
         'line2' => 'You can resubmit a clearer copy of your ID from your account settings whenever you\'re ready.',
         'sms' => 'Smart Market: We could not verify your ID. Reason: :reason You can still shop; resubmit a clearer ID from your account settings.',
     ],
+
+    // Account management, seller reputation and listing review
+    // (App\Services\AccountModeration, SellerReputation, ListingReview).
+    'cta_read_terms' => 'Read the Terms and Conditions',
+    'cta_my_reviews' => 'See my reviews',
+    'cta_my_products' => 'Open My Products',
+    'account_warning' => [
+        'subject' => 'Warning about your Smart Market account',
+        'line' => 'Your account received a warning for :violation. Please follow the Terms and Conditions to avoid a suspension. Reason: :reason',
+    ],
+    'account_suspended' => [
+        'subject' => 'Your Smart Market account is suspended',
+        'line' => 'Your account has been suspended for :violation. You cannot sign in until an admin lifts the suspension. Reason: :reason',
+    ],
+    'account_suspended_until' => [
+        'subject' => 'Your Smart Market account is suspended',
+        'line' => 'Your account has been suspended until :date for :violation. Reason: :reason',
+    ],
+    'account_banned' => [
+        'subject' => 'Your Smart Market account is banned',
+        'line' => 'Your account has been permanently banned for :violation. Reason: :reason',
+    ],
+    'account_removed' => [
+        'subject' => 'Your Smart Market account was removed',
+        'line' => 'Your account has been removed for :violation. Reason: :reason',
+    ],
+    'account_reinstated' => [
+        'subject' => 'Your Smart Market account is active again',
+        'line' => 'Your account is active again and you can sign in. Note from the admin: :reason',
+    ],
+    'selling_restricted' => [
+        'subject' => 'Your products are hidden from buyers',
+        'line' => 'Your products are hidden from buyers because of :violation. You can still finish your open orders. Reason: :reason',
+    ],
+    'selling_restored' => [
+        'subject' => 'Your products are visible again',
+        'line' => 'Your products are visible to buyers again. Note: :reason',
+    ],
+    'reputation_strike' => [
+        'subject' => 'You received a negative review',
+        'line' => 'A buyer rated :product :stars star(s). You now have :strikes of :limit strikes. :needed more positive reviews (4-5 stars) will clear one strike.',
+    ],
+    'listing_approved' => [
+        'subject' => 'Your listing is live: :product',
+        'line' => 'Your listing :product was approved and buyers can see it now.',
+    ],
+    'listing_rejected' => [
+        'subject' => 'Your listing was not approved: :product',
+        'line' => 'Your listing :product was not approved. Edit it to fix the problem and it will be reviewed again. Reason: :reason',
+    ],
+
+    'violation_product_quality' => 'poor or unsafe product quality',
+    'violation_misrepresentation' => 'misleading or fake product listings',
+    'violation_seller_misconduct' => 'seller misconduct',
+    'violation_fraud' => 'fraud or scam',
+    'violation_prohibited_items' => 'selling prohibited items',
+    'violation_fake_reviews' => 'fake or manipulated reviews',
+    'violation_harassment' => 'harassment or abusive messages',
+    'violation_duplicate_account' => 'a duplicate or fake account',
+    'violation_order_abuse' => 'repeated fake, unpaid or cancelled orders',
+    'violation_negative_reviews' => 'too many negative reviews',
+    'violation_other' => 'breaking the Terms and Conditions',
 ];

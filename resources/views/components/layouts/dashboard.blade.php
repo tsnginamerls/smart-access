@@ -16,6 +16,7 @@
     @stack('head')
 </head>
 <body class="h-full bg-stone-50 font-sans antialiased">
+<x-offline-banner />
 
 {{-- Page-navigation loading overlay — admin pages are plain full page loads
      (not wire:navigate SPA-style), so without this a slow response just
@@ -243,6 +244,18 @@
                  columns on a 27"+ monitor — buyer-facing pages already do this
                  (max-w-7xl), the dashboard shell was the one place missing it. --}}
             <div class="max-w-[1600px] mx-auto">
+                {{-- Selling restricted (seller reputation / admin) — shown on every seller page --}}
+                @if($authUser->isSeller() && $authUser->seller?->isSellingRestricted())
+                    <div class="mb-5 rounded-2xl border border-danger-200 bg-danger-50 p-4 flex flex-col sm:flex-row sm:items-center gap-3" role="alert">
+                        <div class="flex-1 min-w-0">
+                            <p class="text-sm font-bold text-danger-800">{{ __('account.restricted_title') }}</p>
+                            <p class="text-sm text-danger-700 mt-0.5">{{ __('account.restricted_body', ['reason' => $authUser->seller->selling_restriction_reason]) }}</p>
+                        </div>
+                        @unless(request()->routeIs('seller.reviews'))
+                            <x-ui.button size="sm" variant="danger-soft" :href="route('seller.reviews')" class="shrink-0">{{ __('account.restricted_cta') }}</x-ui.button>
+                        @endunless
+                    </div>
+                @endif
                 {{ $slot }}
             </div>
         </main>

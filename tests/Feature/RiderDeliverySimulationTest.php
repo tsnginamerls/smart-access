@@ -201,8 +201,49 @@ class RiderDeliverySimulationTest extends TestCase
         Livewire::actingAs($sellerUser)
             ->test(SellerOrders::class)
             ->set('filter', 'ready')
-            ->assertSee(__('delivery.finding_rider'))
+            ->assertSee(__('delivery.no_rider_online'))
             ->assertDontSee(__('delivery.assign_rider_button'));
+
+        $this->assertNull($order->fresh()->rider_id, 'an offline rider is never given a delivery');
+    }
+
+    public function test_the_rider_sees_each_delivery_by_its_product_names(): void
+    {
+        [, $seller] = $this->makeProduct();
+        $rider = User::factory()->create(['role' => 'buyer', 'is_rider' => true]);
+        $order = $this->makeDeliveryOrder($seller, $rider);
+
+        Livewire::actingAs($rider)
+            ->test(RiderDashboard::class)
+            ->assertSee('Test Product ×1')
+            ->assertSee('#' . $order->order_number);
+    }
+
+    public function test_the_sellers_orders_page_gives_a_waiting_delivery_to_a_rider_who_is_now_online(): void
+    {
+        $this->mock(UserNotifier::class)->shouldReceive('notify');
+
+        [$product, $seller, $sellerUser] = $this->makeProduct();
+        $order = Order::create([
+            'buyer_id' => User::factory()->create(['role' => 'buyer'])->id,
+            'status' => 'ready', 'subtotal' => 100, 'total' => 100,
+            'fulfillment_method' => 'delivery', 'delivery_address' => 'Test Address',
+        ]);
+        OrderItem::create([
+            'order_id' => $order->id, 'product_id' => $product->id, 'seller_id' => $seller->id,
+            'qty' => 1, 'unit_price' => 100, 'subtotal' => 100, 'seller_status' => 'ready',
+        ]);
+        // Came online without the order being picked up (e.g. no scheduler running).
+        $rider = User::factory()->create(['role' => 'buyer', 'is_rider' => true, 'rider_status' => 'available']);
+
+        Livewire::actingAs($sellerUser)
+            ->test(SellerOrders::class)
+            ->set('filter', 'ready')
+            ->assertDontSee(__('delivery.no_rider_online'))
+            ->assertDontSee(__('delivery.finding_rider'));
+
+        $this->assertSame($rider->id, $order->fresh()->rider_id);
+        $this->assertSame('assigned', $order->fresh()->delivery_status);
     }
 
     // ---- Auto-assign the best available rider (municipality match, then least-busy) ----

@@ -114,7 +114,7 @@ class PageSmokeTest extends TestCase
         $public = [
             '/', '/products', '/products?municipality=Cantilan', '/products?search=kakanin',
             "/products/{$this->product->id}", "/sellers/{$sellerId}", '/harvest-calendar', '/marketplace/map',
-            '/login', '/register', '/register/seller', '/forgot-password',
+            '/login', '/register', '/register/seller', '/forgot-password', '/terms', '/help',
         ];
 
         $pages = [
@@ -130,11 +130,22 @@ class PageSmokeTest extends TestCase
                 "/seller/products/{$this->product->id}/edit", '/seller/orders', '/seller/notifications',
                 '/seller/profile', '/seller/trends', '/seller/trends?range=12m', '/messages',
                 "/messages/{$this->conversation->id}", "/products/{$this->product->id}", '/',
+                // Panel revision pages
+                '/seller/reviews', '/seller/reviews?range=all', '/seller/reports', '/seller/reports?type=earnings',
+                '/seller/reports?type=products', '/seller/reports?type=orders&period=all', '/seller/reports/print?type=sales',
+                '/seller/terms', '/help',
             ]],
             'admin' => [$this->admin, [
                 '/admin/dashboard', '/admin/analytics', '/admin/audit-log', '/admin/backups', '/admin/buyers',
                 '/admin/disputes', '/admin/error-logs', '/admin/products', '/admin/riders', '/admin/sellers',
                 '/admin/settings', '/admin/system-health', '/', "/products/{$this->product->id}",
+                // Panel revision pages
+                '/admin/accounts', '/admin/accounts?tab=duplicates', '/admin/accounts?tab=history',
+                '/admin/reviews', '/admin/reviews?range=all', '/admin/commission', '/admin/commission?period=all',
+                '/admin/inventory', '/admin/inventory?status=incomplete', '/admin/inventory/print',
+                '/admin/reports', '/admin/reports?type=sellers&period=all', '/admin/reports?type=orders',
+                '/admin/reports?type=products&period=custom&from=2020-01-01&to=2030-01-01', '/admin/reports/print?type=earnings&period=all',
+                '/admin/products?listing=flagged', '/admin/products?listing=pending&stock=low', '/admin/manual',
             ]],
             'rider' => [$this->rider, ['/rider/dashboard', '/']],
         ];

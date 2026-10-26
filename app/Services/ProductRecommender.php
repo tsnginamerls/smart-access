@@ -204,7 +204,7 @@ class ProductRecommender
     private function available()
     {
         return Product::with(['seller.user', 'images', 'category'])
-            ->where('active', true)
+            ->listed()
             ->where('stock', '>', 0);
     }
 }

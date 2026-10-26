@@ -1,8 +1,10 @@
 {
+    "id": "/",
     "name": "Smart Market Surigao del Sur",
     "short_name": "Smart Market",
-    "description": "Local delicacies and handicrafts from Surigao del Sur smallholder entrepreneurs.",
+    "description": "Buy local delicacies and handicrafts from smallholder sellers of Carrascal, Cantilan, Madrid, Carmen and Lanuza - works offline for pages you have visited.",
     "start_url": "/",
+    "scope": "/",
     "display": "standalone",
     "background_color": "#fef9f0",
     "theme_color": "#f4891a",
@@ -82,8 +84,30 @@
             ]
         },
         {
+            "name": "My Orders",
+            "url": "/orders",
+            "icons": [
+                {
+                    "src": "/images/icons/icon-96x96.png",
+                    "sizes": "96x96",
+                    "type": "image/png"
+                }
+            ]
+        },
+        {
             "name": "My Cart",
             "url": "/cart",
+            "icons": [
+                {
+                    "src": "/images/icons/icon-96x96.png",
+                    "sizes": "96x96",
+                    "type": "image/png"
+                }
+            ]
+        },
+        {
+            "name": "Seller Dashboard",
+            "url": "/seller/dashboard",
             "icons": [
                 {
                     "src": "/images/icons/icon-96x96.png",

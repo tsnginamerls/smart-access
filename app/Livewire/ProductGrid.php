@@ -55,7 +55,7 @@ class ProductGrid extends Component
             return;
         }
 
-        $product = Product::withCount('variants')->findOrFail($productId);
+        $product = Product::withCount('variants')->listed()->findOrFail($productId);
 
         if ($product->variants_count > 0) {
             $this->redirect(route('products.show', $product));
@@ -105,7 +105,7 @@ class ProductGrid extends Component
     {
         $query = Product::with(['seller.user', 'category', 'images'])
             ->withCount('variants')
-            ->where('active', true)
+            ->listed()
             ->search($this->search)
             ->inMunicipality($this->municipality)
             ->when($this->categoryId, fn ($q) => $q->where('category_id', $this->categoryId))

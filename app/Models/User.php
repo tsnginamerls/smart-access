@@ -93,6 +93,11 @@ class User extends Authenticatable
             'is_rider' => 'boolean',
             'rider_guidelines_accepted_at' => 'datetime',
             'location_updated_at' => 'datetime',
+            'suspended_until' => 'datetime',
+            'account_status_changed_at' => 'datetime',
+            'terms_accepted_at' => 'datetime',
+            'face_checked_at' => 'datetime',
+            'face_match_score' => 'decimal:2',
         ];
     }
 
@@ -101,6 +106,66 @@ class User extends Authenticatable
     public function isAdmin(): bool { return $this->role === 'admin'; }
     public function isIdVerified(): bool { return $this->id_verification_status === 'verified'; }
     public function isRider(): bool { return (bool) $this->is_rider; }
+
+    /**
+     * Suspended right now — a suspension with an end date stops counting the
+     * moment it passes (AccountModeration::expireIfDue() then tidies the row).
+     */
+    public function isSuspended(): bool
+    {
+        return $this->account_status === 'suspended'
+            && ($this->suspended_until === null || $this->suspended_until->isFuture());
+    }
+
+    public function isBanned(): bool { return $this->account_status === 'banned'; }
+
+    /** Can't sign in or use the site (suspended or banned). */
+    public function isBlocked(): bool { return $this->isBanned() || $this->isSuspended(); }
+
+    /** Why this account can't sign in, in the visitor's language. */
+    public function blockedMessage(): string
+    {
+        if ($this->isBanned()) {
+            return __('account.banned_message');
+        }
+
+        return $this->suspended_until
+            ? __('account.suspended_until_message', ['date' => $this->suspended_until->timezone(config('app.timezone'))->format('M j, Y g:i A')])
+            : __('account.suspended_message');
+    }
+
+    /** Moderation history, newest first. */
+    public function sanctions(): HasMany
+    {
+        return $this->hasMany(AccountSanction::class)->latest();
+    }
+
+    /**
+     * Why an admin should look twice before approving this account: a face
+     * check that didn't match, or possible duplicate accounts. Null when the
+     * identity checks found nothing (AdminIdentityCheck).
+     */
+    public function identityWarning(): ?string
+    {
+        $reasons = [];
+        if ($this->face_match_status === 'mismatch') {
+            $reasons[] = 'the selfie does not match the ID photo';
+        } elseif ($this->face_match_status === 'no_face') {
+            $reasons[] = 'no face was found in the ID or selfie';
+        }
+        $flags = AccountDuplicateFlag::open()->where('user_id', $this->id)->count();
+        if ($flags) {
+            $reasons[] = "{$flags} possible duplicate account(s)";
+        }
+
+        return $reasons ? 'Identity check: ' . implode(' and ', $reasons) . '. Approve anyway?' : null;
+    }
+
+    /** Accepted the current Seller Terms and Conditions (config('terms.version')). */
+    public function hasAcceptedCurrentTerms(): bool
+    {
+        return $this->terms_accepted_at !== null && $this->terms_version === config('terms.version');
+    }
 
     /** Rider has accepted the rider guidelines (required before going online). */
     public function hasAcceptedRiderGuidelines(): bool { return $this->rider_guidelines_accepted_at !== null; }

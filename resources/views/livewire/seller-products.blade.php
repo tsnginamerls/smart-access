@@ -48,6 +48,12 @@
                                     @endif
                                     <div class="min-w-0">
                                         <p class="font-semibold text-stone-800 truncate max-w-[180px]">{{ $product->localized_name }}</p>
+                                        @if($product->listing_status !== 'approved')
+                                            <span class="inline-flex mt-0.5 text-[11px] font-semibold px-2 py-0.5 rounded-full {{ $product->listing_status === 'rejected' ? 'bg-danger-100 text-danger-700' : 'bg-warning-100 text-warning-800' }}">{{ __('listing.status_' . $product->listing_status) }}</span>
+                                            @if($product->listing_status === 'rejected' && $product->listing_note)
+                                                <p class="text-[11px] text-danger-700 leading-snug mt-0.5 whitespace-normal">{{ $product->listing_note }}</p>
+                                            @endif
+                                        @endif
                                         @if($product->featured)
                                             <span class="text-[11px] text-brand-600 font-medium">{{ __('seller.featured_badge') }}</span>
                                         @endif
@@ -109,6 +115,12 @@
                         <div class="flex-1 min-w-0">
                             <p class="font-semibold text-stone-800 truncate">{{ $product->localized_name }}</p>
                             <p class="text-xs text-stone-400">{{ $product->category->localized_name }}</p>
+                            @if($product->listing_status !== 'approved')
+                                <span class="inline-flex mt-0.5 text-[11px] font-semibold px-2 py-0.5 rounded-full {{ $product->listing_status === 'rejected' ? 'bg-danger-100 text-danger-700' : 'bg-warning-100 text-warning-800' }}">{{ __('listing.status_' . $product->listing_status) }}</span>
+                                @if($product->listing_status === 'rejected' && $product->listing_note)
+                                    <p class="text-[11px] text-danger-700 leading-snug mt-0.5 whitespace-normal">{{ $product->listing_note }}</p>
+                                @endif
+                            @endif
                         </div>
                         <button wire:click="toggleActive({{ $product->id }})"
                                 class="min-h-[44px] px-3 py-1 rounded-full text-xs font-semibold shrink-0

@@ -128,6 +128,13 @@
             <livewire:buyer-followed-sellers />
         </div>
 
+        {{-- Install the app (PWA) + user manual --}}
+        <x-install-app />
+        <a href="{{ route('help') }}" class="flex items-center justify-between gap-3 px-5 py-3.5 bg-white border border-stone-200 rounded-xl text-sm font-semibold text-stone-700 hover:bg-stone-50 shadow-sm min-h-[44px]">
+            <span>📘 {{ __('manual.link') }}</span>
+            <span aria-hidden="true">›</span>
+        </a>
+
         {{-- Logout --}}
         <form method="POST" action="{{ route('logout') }}">
             @csrf

@@ -17,7 +17,22 @@ class OrderItem extends Model
         return [
             'unit_price' => 'decimal:2',
             'subtotal' => 'decimal:2',
+            'commission_rate' => 'decimal:2',
+            'commission_amount' => 'decimal:2',
         ];
+    }
+
+    protected static function booted(): void
+    {
+        // Commission management: the rate in force when the order is placed
+        // is copied onto the item, so later rate changes never rewrite it.
+        static::creating(fn (OrderItem $item) => \App\Services\Commission::snapshot($item));
+    }
+
+    /** What the seller keeps from this line (item price minus commission). */
+    public function netAmount(): float
+    {
+        return round((float) $this->subtotal - (float) $this->commission_amount, 2);
     }
 
     public function order(): BelongsTo

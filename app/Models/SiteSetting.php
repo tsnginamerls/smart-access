@@ -13,12 +13,18 @@ class SiteSetting extends Model
         'maintenance_mode', 'maintenance_message',
         'login_max_attempts', 'login_lockout_minutes',
         'admin_2fa_enabled',
+        // Marketplace rules (panel revision): commission, seller reputation, listing review.
+        'commission_rate', 'reputation_offset_reviews', 'reputation_strike_limit', 'listing_review_enabled',
     ];
 
     protected $casts = [
         'show_version'      => 'boolean',
         'maintenance_mode'  => 'boolean',
         'admin_2fa_enabled' => 'boolean',
+        'commission_rate'   => 'decimal:2',
+        'reputation_offset_reviews' => 'integer',
+        'reputation_strike_limit'   => 'integer',
+        'listing_review_enabled'    => 'boolean',
     ];
 
     private const CACHE_KEY = 'site_settings';

@@ -16,3 +16,5 @@ storage/*.key
 *.md
 Homestead.*
 setup.ps1
+# The in-app system manual (/help, /admin/manual) is read from these.
+!docs/manual/*.md

@@ -122,8 +122,8 @@ return [
     'popular_product_list' => ['🌾 Humay & Lugas', '🐟 Presko nga Isda', '🥥 Produkto sa Lubi', '🍌 Prutas', '🥬 Utanon', '🫙 Giatay', '🍯 Lokal nga Dugos', '🧺 Mga Gawi-gawi'],
 
     // ── Seller register: Section 2b — Accreditation Documents ──
-    'section2b_title' => 'Mga Dokumento sa Akreditasyon',
-    'section2b_sub' => 'I-upload ang imong mga dokumento sa negosyo alang sa LGU verification (kinahanglanon aron ma-apruba)',
+    'section2b_title' => 'Mga Dokumento sa Inventory',
+    'section2b_sub' => 'I-upload ang imong mga dokumento sa negosyo para sa imong Inventory record — DTI certificate, sanitary permit ug barangay clearance (kinahanglanon aron ma-apruba)',
     'optional_badge' => 'Opsyonal',
     'doc_upload_hint' => 'Kinahanglanon ang tulo ka dokumento — susihon kini sa admin sa dili pa i-apruba ang imong stall. Gidawat nga format: JPG, PNG, o PDF, hangtod 5 MB matag usa.',
     'doc_dti' => 'DTI Business Registration / Certificate',

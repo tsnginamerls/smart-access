@@ -118,6 +118,14 @@ class UserSeeder extends Seeder
             $jovieSeller->update(['lgu_verified' => true, 'verified_by' => $admin->id, 'verified_at' => now()->subMonths(2)]);
         }
 
+        // Demo sellers start with the current Seller Terms accepted (real
+        // sellers accept them at registration or on /seller/terms).
+        User::where('role', 'seller')
+            ->whereIn('id', [$sellerUser->id, $demoSeller->user_id, $violySeller->user_id, $jovieSeller->user_id])
+            ->whereNull('terms_accepted_at')
+            ->get()
+            ->each(fn (User $u) => $u->forceFill(['terms_accepted_at' => now(), 'terms_version' => config('terms.version')])->save());
+
         // Demo buyer
         User::firstOrCreate(
             ['email' => 'buyer@smartmarket.ph'],

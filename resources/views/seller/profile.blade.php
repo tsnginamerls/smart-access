@@ -134,6 +134,7 @@
 
     {{-- Language lives here, not in the dashboard top bar --}}
     <x-language-card class="mt-5 lg:max-w-md" />
+    <x-install-app class="mt-5 lg:max-w-md" />
 
     {{-- Logout (phones; the desktop sidebar has its own) --}}
     <form method="POST" action="{{ route('logout') }}" class="lg:hidden mt-5">

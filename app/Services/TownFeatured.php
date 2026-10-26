@@ -38,7 +38,9 @@ class TownFeatured
             return [];
         }
 
-        $products = Product::with(['seller.user', 'category'])->whereIn('id', $all)->get()->keyBy('id');
+        // listed() again here: the ranking is cached, but a seller suspended
+        // since then must drop out right away.
+        $products = Product::with(['seller.user', 'category'])->listed()->whereIn('id', $all)->get()->keyBy('id');
         $sold = $this->soldCounts($all);
         $ratings = $this->ratings($all);
 
@@ -60,7 +62,7 @@ class TownFeatured
     private function rankedIds(int $perTown): array
     {
         $products = Product::query()
-            ->where('active', true)
+            ->listed()
             ->where('stock', '>', 0)
             ->whereHas('seller', fn ($s) => $s->where('lgu_verified', true)->whereIn('municipality', Seller::MUNICIPALITIES))
             ->with('seller:id,municipality')

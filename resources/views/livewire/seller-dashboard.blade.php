@@ -105,6 +105,11 @@
         </div>
     </div>
 
+    {{-- Seller reputation (negative-review strikes) — details on /seller/reviews --}}
+    <a href="{{ route('seller.reviews') }}" class="block rounded-2xl focus:outline-none focus:ring-2 focus:ring-brand-400">
+        <x-seller.reputation-card :seller="$seller" compact />
+    </a>
+
     {{-- Earnings — SellerAnalytics::earningsSummary(): completed orders only,
          dated by completion, no delivery fee (same rules as /seller/trends). --}}
     <div>

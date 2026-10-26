@@ -5,6 +5,7 @@ namespace App\Livewire;
 use App\Models\Category;
 use App\Models\Product;
 use App\Models\ProductVariant;
+use App\Services\ListingReview;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\Storage;
 use Illuminate\Support\Str;
@@ -163,27 +164,57 @@ class SellerProductForm extends Component
 
     public function save(): void
     {
+        // A seller whose selling is restricted (reputation strikes or an
+        // admin) can't publish anything new until it's lifted.
+        if (Auth::user()->seller->isSellingRestricted()) {
+            $this->addError('name_en', __('listing.restricted'));
+            $this->dispatch('toast', message: __('listing.restricted'), type: 'error');
+            return;
+        }
+
+        // Listing rules (panel revision: realistic, valid, relevant products) —
+        // see ListingReview.
+        $price = 'required|numeric|min:' . ListingReview::MIN_PRICE . '|max:' . ListingReview::MAX_PRICE;
+        $stock = 'required|integer|min:0|max:' . ListingReview::MAX_STOCK;
         $rules = [
-            'name_en'     => 'required|string|max:255',
-            'category_id' => 'required|exists:categories,id',
-            'color'       => 'nullable|string|max:100',
-            'size'        => 'nullable|string|max:100',
-            'images.*'    => 'nullable|image|max:5120', // 5 MB, matches the upload hint
+            'name_en'        => ['required', 'string', 'min:3', 'max:255', 'regex:/\p{L}.*\p{L}/u'],
+            'description_en' => 'required|string|min:' . ListingReview::MIN_DESCRIPTION . '|max:5000',
+            'category_id'    => 'required|exists:categories,id',
+            'color'          => 'nullable|string|max:100',
+            'size'           => 'nullable|string|max:100',
+            'images.*'       => 'nullable|image|max:5120', // 5 MB, matches the upload hint
         ];
 
         if (! $this->hasVariants) {
-            $rules['price'] = 'required|numeric|min:0';
-            $rules['stock'] = 'required|integer|min:0';
+            $rules['price'] = $price;
+            $rules['stock'] = $stock;
         } else {
             $rules['variants']             = 'required|array|min:1';
             $rules['variants.*.label']     = 'required|string|max:100';
-            $rules['variants.*.price']     = 'required|numeric|min:0';
-            $rules['variants.*.stock']     = 'required|integer|min:0';
+            $rules['variants.*.price']     = $price;
+            $rules['variants.*.stock']     = $stock;
         }
 
+        $priceMessage = __('listing.price_range', ['min' => ListingReview::MIN_PRICE, 'max' => number_format(ListingReview::MAX_PRICE)]);
+        $stockMessage = __('listing.stock_range', ['max' => number_format(ListingReview::MAX_STOCK)]);
         $this->validate($rules, [
             'images.*.max' => __('seller.photo_too_large', ['max' => '5 MB']),
+            'name_en.min' => __('listing.name_invalid'),
+            'name_en.regex' => __('listing.name_invalid'),
+            'description_en.required' => __('listing.description_required', ['min' => ListingReview::MIN_DESCRIPTION]),
+            'description_en.min' => __('listing.description_required', ['min' => ListingReview::MIN_DESCRIPTION]),
+            'price.min' => $priceMessage, 'price.max' => $priceMessage,
+            'variants.*.price.min' => $priceMessage, 'variants.*.price.max' => $priceMessage,
+            'stock.max' => $stockMessage, 'variants.*.stock.max' => $stockMessage,
         ]);
+
+        // At least one real photo: a new upload, or one already saved.
+        $hasSavedPhoto = ! empty($this->existingImages)
+            || ($this->productId && Product::whereKey($this->productId)->whereNotNull('thumbnail')->exists());
+        if (empty($this->images) && ! $hasSavedPhoto) {
+            $this->addError('images', __('listing.photo_required'));
+            return;
+        }
 
         $data = [
             'name_en'        => $this->name_en,
@@ -206,9 +237,12 @@ class SellerProductForm extends Component
             $product = Product::where('id', $this->productId)
                 ->where('seller_id', Auth::user()->seller->id)
                 ->firstOrFail();
+            // A rejected listing that's been fixed goes back for review.
+            $product->forceFill(['listing_status' => ListingReview::statusForSubmission($product)]);
             $product->update($data);
         } else {
-            $product = Product::create([...$data, 'seller_id' => Auth::user()->seller->id]);
+            $product = new Product([...$data, 'seller_id' => Auth::user()->seller->id]);
+            $product->forceFill(['listing_status' => ListingReview::statusForSubmission(null)])->save();
 
             $qrCode = Str::uuid()->toString();
             $qrPath = "qrcodes/{$qrCode}.svg";
@@ -299,14 +333,26 @@ class SellerProductForm extends Component
         // Auto-flag as seasonal when harvest months are configured
         $product->update(['seasonal' => $harvestMonthsSet > 0]);
 
-        $this->successMessage = __('seller.product_saved_toast');
+        $this->successMessage = $product->listing_status === 'pending'
+            ? __('listing.saved_pending')
+            : __('seller.product_saved_toast');
+        session()->flash('status', $this->successMessage);
         $this->redirect(route('seller.products'));
     }
 
     public function render()
     {
+        $current = $this->productId
+            ? Product::whereKey($this->productId)->where('seller_id', Auth::user()->seller->id)->first(['id', 'listing_status', 'listing_note'])
+            : null;
+
         return view('livewire.seller-product-form', [
             'categories' => Category::where('active', true)->ordered()->get(),
+            'listing' => [
+                'exists' => $current !== null,
+                'status' => $current?->listing_status ?? (ListingReview::reviewEnabled() ? 'pending' : 'approved'),
+                'note' => $current?->listing_note,
+            ],
         ]);
     }
 }

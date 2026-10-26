@@ -104,4 +104,66 @@ return [
         'line2' => 'Mahimo kang mopasa og mas klaro nga kopya sa imong ID gikan sa imong account settings bisan kanus-a.',
         'sms' => 'Smart Market: Wala ma-verify ang imong ID. Rason: :reason Makapamalit ka gihapon; ipasa ang mas klaro nga ID gikan sa imong account settings.',
     ],
+
+    // Account management, seller reputation and listing review
+    // (App\Services\AccountModeration, SellerReputation, ListingReview).
+    'cta_read_terms' => 'Basaha ang Mga Termino ug Kondisyon',
+    'cta_my_reviews' => 'Tan-awa ang akong mga review',
+    'cta_my_products' => 'Ablihi ang Akong mga Produkto',
+    'account_warning' => [
+        'subject' => 'Pahimangno bahin sa imong Smart Market account',
+        'line' => 'Nakadawat og pahimangno ang imong account tungod sa :violation. Palihug sunda ang Mga Termino ug Kondisyon aron dili ma-suspend. Rason: :reason',
+    ],
+    'account_suspended' => [
+        'subject' => 'Gi-suspend ang imong Smart Market account',
+        'line' => 'Gi-suspend ang imong account tungod sa :violation. Dili ka maka-sign in hangtod tangtangon sa admin ang suspensyon. Rason: :reason',
+    ],
+    'account_suspended_until' => [
+        'subject' => 'Gi-suspend ang imong Smart Market account',
+        'line' => 'Gi-suspend ang imong account hangtod :date tungod sa :violation. Rason: :reason',
+    ],
+    'account_banned' => [
+        'subject' => 'Gi-ban ang imong Smart Market account',
+        'line' => 'Permanente nga gi-ban ang imong account tungod sa :violation. Rason: :reason',
+    ],
+    'account_removed' => [
+        'subject' => 'Gitangtang ang imong Smart Market account',
+        'line' => 'Gitangtang ang imong account tungod sa :violation. Rason: :reason',
+    ],
+    'account_reinstated' => [
+        'subject' => 'Aktibo na usab ang imong Smart Market account',
+        'line' => 'Aktibo na usab ang imong account ug maka-sign in na ka. Mensahe gikan sa admin: :reason',
+    ],
+    'selling_restricted' => [
+        'subject' => 'Gitago sa mga mamalitay ang imong mga produkto',
+        'line' => 'Gitago sa mga mamalitay ang imong mga produkto tungod sa :violation. Mahuman gihapon nimo ang imong bukas nga mga order. Rason: :reason',
+    ],
+    'selling_restored' => [
+        'subject' => 'Makita na usab ang imong mga produkto',
+        'line' => 'Makita na usab sa mga mamalitay ang imong mga produkto. Mensahe: :reason',
+    ],
+    'reputation_strike' => [
+        'subject' => 'Nakadawat ka og negatibo nga review',
+        'line' => 'Usa ka mamalitay mihatag og :stars ka bitoon sa :product. Naa na kay :strikes sa :limit ka strike. :needed pa ka positibo nga review (4-5 ka bitoon) aron mawala ang usa ka strike.',
+    ],
+    'listing_approved' => [
+        'subject' => 'Live na ang imong produkto: :product',
+        'line' => 'Gi-aprobahan ang imong produkto nga :product ug makita na kini sa mga mamalitay.',
+    ],
+    'listing_rejected' => [
+        'subject' => 'Wala ma-aprobahan ang imong produkto: :product',
+        'line' => 'Wala ma-aprobahan ang imong produkto nga :product. Usba kini aron matul-id ang problema ug susihon kini pag-usab. Rason: :reason',
+    ],
+
+    'violation_product_quality' => 'dili maayo o delikado nga kalidad sa produkto',
+    'violation_misrepresentation' => 'sayop o peke nga paghulagway sa produkto',
+    'violation_seller_misconduct' => 'dili maayong binuhatan isip tigbaligya',
+    'violation_fraud' => 'pagpanglimbong o scam',
+    'violation_prohibited_items' => 'pagbaligya og gidili nga produkto',
+    'violation_fake_reviews' => 'peke o gimaniobra nga mga review',
+    'violation_harassment' => 'pagpanghasi o bastos nga mga mensahe',
+    'violation_duplicate_account' => 'doble o peke nga account',
+    'violation_order_abuse' => 'balik-balik nga peke, wala gibayri o gikanselar nga mga order',
+    'violation_negative_reviews' => 'daghan kaayong negatibo nga review',
+    'violation_other' => 'paglapas sa Mga Termino ug Kondisyon',
 ];

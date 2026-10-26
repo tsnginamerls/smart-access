@@ -34,7 +34,46 @@ class Product extends Model
             'featured' => 'boolean',
             'season_start' => 'date',
             'season_end' => 'date',
+            'listing_reviewed_at' => 'datetime',
         ];
+    }
+
+    /** listing_status values — new listings wait for an admin while listing review is on (ListingReview). */
+    public const LISTING_STATUSES = ['approved', 'pending', 'rejected'];
+
+    /**
+     * What buyers may see and buy: an active, admin-approved listing whose
+     * seller may sell — selling not restricted (SellerReputation / admin),
+     * account not suspended, banned or removed (AccountModeration). A
+     * suspension whose end date has passed already counts as active. Every
+     * storefront query (catalog, product page, recommendations, harvest
+     * calendar, map, API) goes through this one rule.
+     */
+    public function scopeListed($query)
+    {
+        return $query->where('products.active', true)
+            ->where('products.listing_status', 'approved')
+            ->whereHas('seller', fn ($s) => $s->sellingAllowed());
+    }
+
+    /** Same rule as scopeListed() for a product already loaded. */
+    public function isListed(): bool
+    {
+        return $this->active && $this->listing_status === 'approved' && (bool) $this->seller?->canSell();
+    }
+
+    /**
+     * The product page is open to buyers only while the listing is approved
+     * and the seller may sell; the seller who owns it and admins can always
+     * preview it (e.g. a listing still waiting for review).
+     */
+    public function isViewableBy(?User $user): bool
+    {
+        if ($this->listing_status === 'approved' && $this->seller?->canSell()) {
+            return true;
+        }
+
+        return $user !== null && ($user->isAdmin() || ($user->isSeller() && $user->seller?->id === $this->seller_id));
     }
 
     public function seller(): BelongsTo
@@ -166,7 +205,7 @@ class Product extends Model
 
     public function isInStock(): bool
     {
-        return $this->stock > 0 && $this->active;
+        return $this->stock > 0 && $this->isListed();
     }
 
     public function isCurrentlySeasonal(): bool
@@ -203,7 +242,7 @@ class Product extends Model
         }
 
         return static::with(['seller.user', 'images'])
-            ->where('active', true)
+            ->listed()
             ->whereIn('id', $productIds)
             ->get()
             ->sortBy(fn ($p) => $productIds->search($p->id))
@@ -266,7 +305,7 @@ class Product extends Model
         $productIds = collect($productIds);
 
         return static::with(['seller.user', 'images'])
-            ->where('active', true)
+            ->listed()
             ->whereIn('id', $productIds)
             ->get()
             ->sortBy(fn ($p) => $productIds->search($p->id))

@@ -58,9 +58,11 @@ class Order extends Model
         });
     }
 
+    // withTrashed(): a removed account (AccountModeration::remove) keeps
+    // its order history readable for the other party and the admin.
     public function buyer(): BelongsTo
     {
-        return $this->belongsTo(User::class, 'buyer_id');
+        return $this->belongsTo(User::class, 'buyer_id')->withTrashed();
     }
 
     public function pickupPoint(): BelongsTo
@@ -107,7 +109,7 @@ class Order extends Model
 
     public function rider(): BelongsTo
     {
-        return $this->belongsTo(User::class, 'rider_id');
+        return $this->belongsTo(User::class, 'rider_id')->withTrashed();
     }
 
     public function isDelivery(): bool

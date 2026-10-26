@@ -235,9 +235,9 @@
                 <div class="bg-white rounded-2xl border {{ $order->delivery_status === 'failed' ? 'border-danger-200' : 'border-stone-200' }} p-5">
                     <div class="flex flex-wrap items-start justify-between gap-3 mb-3">
                         <div>
-                            <p class="font-semibold text-stone-800">#{{ $order->order_number }}</p>
+                            <p class="font-semibold text-stone-800">{{ $order->itemsSummary() }}</p>
                             <p class="text-xs text-stone-400 mt-0.5">
-                                {{ $order->buyer->name }}
+                                #{{ $order->order_number }} · {{ $order->buyer->name }}
                                 @if($order->buyer->phone)
                                     · <a href="tel:{{ $order->buyer->phone }}" class="text-brand-600 font-semibold hover:underline">{{ $order->buyer->phone }}</a>
                                 @endif
@@ -370,7 +370,8 @@
              x-transition:enter="transition ease-out duration-200" x-transition:enter-start="opacity-0" x-transition:enter-end="opacity-100">
             <div class="bg-white rounded-2xl shadow-2xl p-6 max-w-sm w-full" @click.stop>
                 <h3 class="text-lg font-bold text-stone-800 mb-1">{{ __('delivery.deliver_modal_title') }}</h3>
-                <p class="text-sm text-stone-500 mb-4">#{{ $deliveringOrder?->order_number }}</p>
+                <p class="text-sm font-semibold text-stone-700">{{ $deliveringOrder?->itemsSummary() }}</p>
+                <p class="text-xs text-stone-400 mb-4">#{{ $deliveringOrder?->order_number }}</p>
 
                 @if($deliveringOrder?->payment_method === 'cod')
                     <div class="bg-brand-50 border border-brand-200 rounded-xl p-3 mb-4">

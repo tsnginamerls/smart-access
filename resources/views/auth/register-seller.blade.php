@@ -355,7 +355,7 @@
         </div>
 
         {{-- ─────────────────────────────────────
-             SECTION 2b · Accreditation Documents
+             SECTION 2b · Inventory Documents (DTI, sanitary permit, barangay clearance)
         ───────────────────────────────────── --}}
         <div class="bg-white rounded-2xl border border-stone-200 shadow-sm mb-4 overflow-hidden">
 
@@ -525,6 +525,7 @@
                     </label>
                     <p class="text-[11px] text-stone-400 mt-1">{{ __('auth.selfie_hint') }}</p>
                     @error('selfie') <p class="mt-1 text-xs text-danger-600">{{ $message }}</p> @enderror
+                    <x-face-check class="mt-3" />
                 </div>
 
             </div>
@@ -656,6 +657,19 @@
                     <p class="text-sm text-stone-300">{{ __('auth.next_3') }} <span class="text-white font-semibold">{{ __('auth.next_3_bold') }}</span></p>
                 </div>
             </div>
+        </div>
+
+        {{-- Seller Terms and Conditions — required (panel revision) --}}
+        <div class="mb-4 rounded-xl border {{ $errors->has('accept_terms') ? 'border-danger-400 bg-danger-50' : 'border-stone-200 bg-stone-50' }} p-4">
+            <label class="flex items-start gap-3 cursor-pointer">
+                <input type="checkbox" name="accept_terms" value="1" required {{ old('accept_terms') ? 'checked' : '' }}
+                       class="mt-0.5 w-5 h-5 rounded border-stone-300 text-brand-600 focus:ring-brand-400 shrink-0">
+                <span class="text-sm text-stone-700 leading-snug">
+                    {{ __('terms.register_checkbox') }}
+                    <a href="{{ route('terms') }}" target="_blank" rel="noopener" class="font-semibold text-brand-700 underline">{{ __('terms.register_link') }}</a>.
+                </span>
+            </label>
+            @error('accept_terms') <p class="text-xs font-medium text-danger-600 mt-2" role="alert">{{ $message }}</p> @enderror
         </div>
 
         {{-- Submit --}}

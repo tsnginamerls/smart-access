@@ -104,12 +104,17 @@
                                 @endif
                             </div>
                             <p class="text-xs text-stone-400 mt-1">{{ \App\Models\User::ID_TYPES[$buyer->id_type] ?? 'No ID type on file' }} · {{ $buyer->created_at->format('M d, Y') }}</p>
+                            <x-admin.account-state :user="$buyer" class="mt-1.5" />
                         </div>
                     </div>
                     <div class="flex items-center gap-2 mt-3">
                         <button wire:click="viewBuyer({{ $buyer->id }})"
                                 class="flex-1 inline-flex items-center justify-center gap-1.5 px-3 py-2 min-h-[40px] bg-white border border-stone-200 text-stone-600 text-xs font-semibold rounded-xl active:scale-95 transition-all">
                             Review
+                        </button>
+                        <button type="button" wire:click="$dispatch('moderate-account', { userId: {{ $buyer->id }} })"
+                                class="inline-flex items-center justify-center px-3 py-2 min-h-[40px] bg-white border border-stone-200 text-stone-600 text-xs font-semibold rounded-xl active:scale-95 transition-all">
+                            Moderate
                         </button>
                         @if($buyer->id_verification_status !== 'verified' && $buyer->id_document_path)
                             <button wire:click="verify({{ $buyer->id }})" wire:loading.attr="disabled" wire:target="verify({{ $buyer->id }})"
@@ -154,6 +159,7 @@
                                     <div class="min-w-0">
                                         <p class="font-semibold text-stone-800 leading-snug">{{ $buyer->name }}</p>
                                         <p class="text-xs text-stone-400 truncate max-w-[160px]">{{ $buyer->email ?? $buyer->phone }}</p>
+                                        <x-admin.account-state :user="$buyer" class="mt-1" />
                                     </div>
                                 </div>
                             </td>
@@ -191,6 +197,10 @@
                                             class="inline-flex items-center gap-1.5 px-3 py-1.5 bg-white border border-stone-200 text-stone-600 text-xs font-semibold rounded-xl hover:bg-stone-50 hover:border-stone-300 transition-all">
                                         <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z"/><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M2.458 12C3.732 7.943 7.523 5 12 5c4.478 0 8.268 2.943 9.542 7-1.274 4.057-5.064 7-9.542 7-4.477 0-8.268-2.943-9.542-7z"/></svg>
                                         Review
+                                    </button>
+                                    <button type="button" wire:click="$dispatch('moderate-account', { userId: {{ $buyer->id }} })"
+                                            class="inline-flex items-center gap-1.5 px-3 py-1.5 bg-white border border-stone-200 text-stone-600 text-xs font-semibold rounded-xl hover:bg-stone-50 hover:border-stone-300 transition-all">
+                                        Moderate
                                     </button>
                                     @if($buyer->id_verification_status !== 'verified' && $buyer->id_document_path)
                                         <button wire:click="verify({{ $buyer->id }})" wire:loading.attr="disabled" wire:target="verify({{ $buyer->id }})"
@@ -242,6 +252,7 @@
             ['path' => $b->selfie_path,           'label' => 'Selfie / Live Photo',   'icon' => '🤳', 'url' => $b->selfie_path ? route('admin.users.selfie', $b) : null],
         ];
         $hasAnyDoc = collect($docs)->contains(fn ($d) => !empty($d['path']));
+        $identityWarning = $b->identityWarning();
     @endphp
 
     {{-- Backdrop --}}
@@ -360,6 +371,10 @@
                     @endif
                 </div>
 
+                {{-- ── Identity check: face recognition + duplicate accounts ── --}}
+                <div class="border-t border-stone-50"></div>
+                <livewire:admin-identity-check :user-id="$b->id" :key="'identity-' . $b->id" />
+
                 {{-- ── Rejection reason (if previously rejected) ── --}}
                 @if($b->id_verification_status === 'rejected' && $b->id_rejection_reason)
                     <div class="mx-6 mb-4 bg-danger-50 border border-danger-200 rounded-xl p-4">
@@ -433,6 +448,7 @@
                             Reject
                         </button>
                         <button wire:click="verify({{ $b->id }})"
+                                @if($identityWarning) wire:confirm="{{ $identityWarning }}" @endif
                                 wire:loading.attr="disabled" wire:target="verify({{ $b->id }})"
                                 class="flex items-center gap-2 px-5 py-2.5 bg-success-600 text-white text-sm font-bold rounded-xl hover:bg-success-700 transition-colors disabled:opacity-60">
                             <span wire:loading.remove wire:target="verify({{ $b->id }})">
@@ -450,4 +466,6 @@
         </div>
     </div>
     @endif
+
+    <livewire:admin-moderate-account />
 </div>

@@ -35,6 +35,17 @@ return [
         ],
     ],
 
+    // Which gateway sends texts: 'semaphore' (default) or 'textbee' (an
+    // Android phone running the textbee.dev app — see App\Services\SmsService).
+    'sms' => [
+        'driver' => env('SMS_DRIVER', 'semaphore'),
+    ],
+
+    'textbee' => [
+        'key' => env('TEXTBEE_API_KEY'),
+        'url' => env('TEXTBEE_API_URL', 'https://api.textbee.dev/api/v1/gateway/send-sms'),
+    ],
+
     'semaphore' => [
         'key' => env('SEMAPHORE_API_KEY'),
         // Only set once Semaphore has APPROVED the name. Left empty, texts go

@@ -132,6 +132,7 @@
                                 @endif
                             </div>
                             <p class="text-sm text-stone-600 mt-1">{{ $seller->business_name ?? '—' }}</p>
+                            <x-admin.account-state :user="$seller->user" :seller="$seller" class="mt-1.5" />
                             <div class="flex items-center gap-2 mt-1.5 flex-wrap">
                                 <span class="text-[11px] font-semibold px-1.5 py-0.5 rounded-full {{ $docCount === \App\Models\Seller::VERIFICATION_DOCUMENT_TOTAL ? 'bg-success-50 text-success-700' : 'bg-warning-50 text-warning-700' }}">
                                     {{ $docCount }}/{{ \App\Models\Seller::VERIFICATION_DOCUMENT_TOTAL }} docs
@@ -146,6 +147,10 @@
                         <button wire:click="viewSeller({{ $seller->id }})"
                                 class="flex-1 inline-flex items-center justify-center gap-1.5 px-3 py-2 min-h-[40px] bg-white border border-stone-200 text-stone-600 text-xs font-semibold rounded-xl active:scale-95 transition-all">
                             Review
+                        </button>
+                        <button type="button" wire:click="$dispatch('moderate-account', { userId: {{ $seller->user_id }} })"
+                                class="inline-flex items-center justify-center px-3 py-2 min-h-[40px] bg-white border border-stone-200 text-stone-600 text-xs font-semibold rounded-xl active:scale-95 transition-all">
+                            Moderate
                         </button>
                         @if(!$seller->lgu_verified)
                             <button wire:click="verify({{ $seller->id }})" wire:loading.attr="disabled" wire:target="verify({{ $seller->id }})"
@@ -212,6 +217,7 @@
                             </td>
                             <td class="px-5 py-4">
                                 <p class="font-medium text-stone-700">{{ $seller->business_name ?? '—' }}</p>
+                                <x-admin.account-state :user="$seller->user" :seller="$seller" class="mt-1" />
                                 @if(!$seller->lgu_verified && !$seller->rejection_reason)
                                     <p class="text-[11px] text-stone-400 mt-0.5">Waiting {{ $seller->created_at->diffInDays(now()) }}d</p>
                                 @endif
@@ -249,6 +255,10 @@
                                             class="inline-flex items-center gap-1.5 px-3 py-1.5 bg-white border border-stone-200 text-stone-600 text-xs font-semibold rounded-xl hover:bg-stone-50 hover:border-stone-300 transition-all">
                                         <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z"/><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M2.458 12C3.732 7.943 7.523 5 12 5c4.478 0 8.268 2.943 9.542 7-1.274 4.057-5.064 7-9.542 7-4.477 0-8.268-2.943-9.542-7z"/></svg>
                                         Review
+                                    </button>
+                                    <button type="button" wire:click="$dispatch('moderate-account', { userId: {{ $seller->user_id }} })"
+                                            class="inline-flex items-center gap-1.5 px-3 py-1.5 bg-white border border-stone-200 text-stone-600 text-xs font-semibold rounded-xl hover:bg-stone-50 hover:border-stone-300 transition-all">
+                                        Moderate
                                     </button>
                                     @if(!$seller->lgu_verified)
                                         <button wire:click="verify({{ $seller->id }})" wire:loading.attr="disabled" wire:target="verify({{ $seller->id }})"
@@ -302,6 +312,7 @@
             ['path' => $s->user->selfie_path,           'label' => 'Selfie / Live Photo',   'icon' => '🤳', 'url' => $s->user->selfie_path ? route('admin.users.selfie', $s->user) : null],
         ];
         $imageExts = ['jpg','jpeg','png','gif','webp'];
+        $identityWarning = $s->user->identityWarning();
     @endphp
 
     {{-- Backdrop --}}
@@ -471,7 +482,7 @@
                 {{-- ── Section 4: Documents ── --}}
                 <div class="px-6 pt-5 pb-4">
                     <div class="flex items-center justify-between mb-3">
-                        <p class="text-[11px] font-bold text-stone-400 uppercase tracking-widest">Accreditation Documents</p>
+                        <p class="text-[11px] font-bold text-stone-400 uppercase tracking-widest">Inventory Records (accreditation)</p>
                         @php $docCount = $s->verificationDocumentsSubmittedCount(); @endphp
                         <span class="text-[11px] font-semibold px-2 py-0.5 rounded-full
                                      {{ $docCount === \App\Models\Seller::VERIFICATION_DOCUMENT_TOTAL ? 'bg-success-50 text-success-700' : 'bg-warning-50 text-warning-700' }}">
@@ -536,6 +547,10 @@
                         </div>
                     @endif
                 </div>
+
+                {{-- ── Identity check: face recognition + duplicate accounts ── --}}
+                <div class="border-t border-stone-50"></div>
+                <livewire:admin-identity-check :user-id="$s->user_id" :key="'identity-' . $s->user_id" />
 
                 {{-- ── Rejection reason (if previously rejected) ── --}}
                 @if(!$s->lgu_verified && $s->rejection_reason)
@@ -613,6 +628,7 @@
                             Reject
                         </button>
                         <button wire:click="verify({{ $s->id }})"
+                                @if($identityWarning) wire:confirm="{{ $identityWarning }}" @endif
                                 wire:loading.attr="disabled" wire:target="verify({{ $s->id }})"
                                 class="flex items-center gap-2 px-5 py-2.5 bg-success-600 text-white text-sm font-bold rounded-xl hover:bg-success-700 transition-colors disabled:opacity-60">
                             <span wire:loading.remove wire:target="verify({{ $s->id }})">
@@ -639,4 +655,5 @@
     </div>{{-- /backdrop --}}
     @endif
 
+    <livewire:admin-moderate-account />
 </div>

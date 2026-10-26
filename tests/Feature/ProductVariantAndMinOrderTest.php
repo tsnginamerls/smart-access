@@ -32,6 +32,8 @@ class ProductVariantAndMinOrderTest extends TestCase
 
     private function makeSeller(): array
     {
+        // Listing rules (ListingReview) need a photo; keep uploads off the real disk.
+        Storage::fake(config('filesystems.public_disk'));
         $sellerUser = User::factory()->create(['role' => 'seller']);
         $seller = Seller::create(['user_id' => $sellerUser->id, 'business_name' => 'Test Seller Co']);
         return [$sellerUser, $seller];
@@ -51,6 +53,8 @@ class ProductVariantAndMinOrderTest extends TestCase
             ->test(SellerProductForm::class)
             ->set('name_en', 'Rice')
             ->set('category_id', $category->id)
+            ->set('description_en', 'Made by hand in Cantilan and sold fresh every week.')
+            ->set('images', [UploadedFile::fake()->image('photo.jpg')])
             ->set('hasVariants', true)
             ->set('variants', [
                 ['id' => null, 'label' => '5kg', 'price' => '250', 'stock' => '10', 'active' => true],
@@ -73,6 +77,8 @@ class ProductVariantAndMinOrderTest extends TestCase
             ->test(SellerProductForm::class)
             ->set('name_en', 'Mangoes')
             ->set('category_id', $category->id)
+            ->set('description_en', 'Made by hand in Cantilan and sold fresh every week.')
+            ->set('images', [UploadedFile::fake()->image('photo.jpg')])
             ->set('hasVariants', true)
             ->set('variants', [
                 ['id' => null, 'label' => 'Small (cheap, discontinued)', 'price' => '50', 'stock' => '0', 'active' => false],
@@ -94,6 +100,8 @@ class ProductVariantAndMinOrderTest extends TestCase
             ->test(SellerProductForm::class)
             ->set('name_en', 'Woven Basket')
             ->set('category_id', $category->id)
+            ->set('description_en', 'Made by hand in Cantilan and sold fresh every week.')
+            ->set('images', [UploadedFile::fake()->image('photo.jpg')])
             ->set('price', '250')
             ->set('stock', '10')
             ->set('color', 'Natural')
@@ -116,6 +124,7 @@ class ProductVariantAndMinOrderTest extends TestCase
             ->test(SellerProductForm::class)
             ->set('name_en', 'Big Photo Rice')
             ->set('category_id', $category->id)
+            ->set('description_en', 'Made by hand in Cantilan and sold fresh every week.')
             ->set('price', '100')
             ->set('stock', '5')
             ->set('images', [UploadedFile::fake()->image('rice.jpg')->size(5120)])
@@ -137,6 +146,7 @@ class ProductVariantAndMinOrderTest extends TestCase
             ->test(SellerProductForm::class)
             ->set('name_en', 'Too Big Photo')
             ->set('category_id', $category->id)
+            ->set('description_en', 'Made by hand in Cantilan and sold fresh every week.')
             ->set('price', '100')
             ->set('stock', '5')
             ->set('images', [UploadedFile::fake()->image('rice.jpg')->size(5121)])
@@ -161,6 +171,8 @@ class ProductVariantAndMinOrderTest extends TestCase
             ->test(SellerProductForm::class)
             ->set('name_en', 'Dried Fish')
             ->set('category_id', $category->id)
+            ->set('description_en', 'Made by hand in Cantilan and sold fresh every week.')
+            ->set('images', [UploadedFile::fake()->image('photo.jpg')])
             ->set('price', '80')
             ->set('stock', '20')
             ->call('save');

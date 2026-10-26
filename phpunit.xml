@@ -18,6 +18,8 @@
         </include>
     </source>
     <php>
+        <!-- PageSmokeTest opens every page as every role in both languages in one process. -->
+        <ini name="memory_limit" value="512M"/>
         <env name="APP_ENV" value="testing"/>
         <env name="APP_MAINTENANCE_DRIVER" value="file"/>
         <env name="BCRYPT_ROUNDS" value="4"/>
@@ -33,6 +35,16 @@
              explicitly via config() within the test itself. -->
         <env name="PAYMONGO_SECRET_KEY" value=""/>
         <env name="PAYMONGO_WEBHOOK_SECRET" value=""/>
+        <!-- Same for SMS and email: a real key in a developer's .env must
+             never make the tests send real texts or emails (or spend
+             credits). Tests that need a gateway set it via config(). -->
+        <env name="SMS_DRIVER" value="semaphore"/>
+        <env name="SEMAPHORE_API_KEY" value=""/>
+        <env name="SEMAPHORE_SENDER_NAME" value=""/>
+        <env name="TEXTBEE_API_KEY" value=""/>
+        <env name="RESEND_API_KEY" value=""/>
+        <env name="ADMIN_2FA_EMAIL" value=""/>
+        <env name="ADMIN_RECOVERY_CODE" value=""/>
         <env name="SESSION_DRIVER" value="array"/>
         <env name="PULSE_ENABLED" value="false"/>
         <env name="TELESCOPE_ENABLED" value="false"/>
