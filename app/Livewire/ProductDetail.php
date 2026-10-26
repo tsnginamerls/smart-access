@@ -29,6 +29,10 @@ class ProductDetail extends Component
             'authenticitySeal.verifier', 'harvestCalendar', 'variants',
         ])->findOrFail($product?->id ?? request()->route('product'));
 
+        // A listing waiting for review, rejected, or from a suspended /
+        // restricted seller is hidden from buyers (Product::scopeListed()).
+        abort_unless($this->product->isViewableBy(Auth::user()), 404);
+
         if (Auth::check()) {
             $this->alertSet = HarvestAlert::where('product_id', $this->product->id)
                 ->where('user_id', Auth::id())
@@ -86,6 +90,9 @@ class ProductDetail extends Component
 
     public function isAvailable(): bool
     {
+        if (! $this->product->isListed()) {
+            return false;
+        }
         if ($this->product->variants->isNotEmpty()) {
             return ($this->selectedVariant()?->stock ?? 0) > 0;
         }
@@ -96,6 +103,11 @@ class ProductDetail extends Component
     {
         if (! Auth::check()) {
             $this->redirect(route('login'));
+            return;
+        }
+
+        if (! $this->product->isListed()) {
+            $this->dispatch('toast', message: __('account.product_unavailable', ['product' => $this->product->localized_name]), type: 'error');
             return;
         }
 
@@ -164,6 +176,11 @@ class ProductDetail extends Component
     {
         if (! Auth::check()) {
             $this->redirect(route('login'));
+            return;
+        }
+
+        if (! $this->product->isListed()) {
+            $this->dispatch('toast', message: __('account.product_unavailable', ['product' => $this->product->localized_name]), type: 'error');
             return;
         }
 

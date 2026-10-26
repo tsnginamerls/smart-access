@@ -75,10 +75,24 @@ class SellerResubmitDocuments extends Component
         }
 
         $user->update($userUpdates);
-        $user->forceFill([
+        $identity = [
             'id_verification_status' => 'pending',
             'id_rejection_reason' => null,
-        ])->save();
+            'id_number_normalized' => \App\Services\DuplicateAccountDetector::normalizeIdNumber($this->id_number),
+        ];
+        // New ID front or selfie → the old face check no longer applies; the
+        // admin re-runs it on the new photos during review.
+        if ($this->id_document || $this->selfie) {
+            $identity += ['face_match_status' => null, 'face_match_score' => null, 'face_match_source' => null, 'face_checked_at' => null];
+            if ($this->selfie) {
+                $identity['face_descriptor'] = null;
+                $identity['selfie_hash'] = hash('sha256', (string) $this->selfie->get());
+            }
+            if ($this->id_document) {
+                $identity['id_document_hash'] = hash('sha256', (string) $this->id_document->get());
+            }
+        }
+        $user->forceFill($identity)->save();
 
         $sellerUpdates = ['rejection_reason' => null];
 

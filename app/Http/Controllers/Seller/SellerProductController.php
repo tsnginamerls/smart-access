@@ -50,10 +50,16 @@ class SellerProductController extends Controller
             'images.*.max' => __('seller.photo_too_large', ['max' => '5 MB']),
         ]);
 
-        $product = Product::create([
+        if ($request->user()->seller->isSellingRestricted()) {
+            return response()->json(['message' => __('listing.restricted')], 403);
+        }
+
+        $product = new Product([
             ...$data,
             'seller_id' => $request->user()->seller->id,
         ]);
+        // New listings wait for admin review while it's on (ListingReview).
+        $product->forceFill(['listing_status' => \App\Services\ListingReview::statusForSubmission(null)])->save();
 
         if ($request->hasFile('images')) {
             foreach ($request->file('images') as $index => $image) {

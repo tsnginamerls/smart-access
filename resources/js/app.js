@@ -8,6 +8,8 @@ import './scroll-reveal';
 import { Livewire, Alpine } from '../../vendor/livewire/livewire/dist/livewire.esm';
 import './request-feedback';
 import './fab-guard';
+import './face-match';
+import './pwa';
 
 window.Alpine = Alpine;
 

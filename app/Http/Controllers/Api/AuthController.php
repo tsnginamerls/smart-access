@@ -33,6 +33,12 @@ class AuthController extends Controller
             'selfie'           => 'required|image|mimes:jpeg,png,jpg|max:5120',
         ]);
 
+        // Same duplicate-account rules as the website (DuplicateAccountDetector).
+        $duplicates = \App\Services\DuplicateAccountDetector::registrationErrors($data, $data['role'], $request->file('id_document'), $request->file('selfie'));
+        if ($duplicates) {
+            throw ValidationException::withMessages($duplicates);
+        }
+
         $user = User::create([
             'name'             => $data['name'],
             'email'            => trim($data['email']),
@@ -51,6 +57,8 @@ class AuthController extends Controller
         if ($user->isSeller()) {
             Seller::create(['user_id' => $user->id]);
         }
+
+        \App\Services\DuplicateAccountDetector::recordRegistration($user, $request->file('id_document'), $request->file('selfie'));
 
         $token = $user->createToken('api-token')->plainTextToken;
 
@@ -75,6 +83,11 @@ class AuthController extends Controller
             throw ValidationException::withMessages([
                 'login' => ['Invalid credentials.'],
             ]);
+        }
+
+        \App\Services\AccountModeration::expireIfDue($user);
+        if ($user->isBlocked()) {
+            return response()->json(['message' => $user->blockedMessage()], 403);
         }
 
         $user->tokens()->delete();

@@ -1,4 +1,29 @@
 <div>
+    {{-- Listing review (ListingReview): realistic, valid, relevant products --}}
+    <div class="bg-white rounded-2xl border {{ $pendingListings ? 'border-warning-300' : 'border-stone-200' }} shadow-sm p-4 mb-5 flex flex-col sm:flex-row sm:items-center gap-3">
+        <div class="flex-1 min-w-0">
+            <p class="text-sm font-semibold text-stone-800">Listing review</p>
+            <p class="text-xs text-stone-500">
+                @if($reviewEnabled)
+                    New listings wait for your approval before buyers can see them.
+                @else
+                    New listings go live right away — turn review on to check them first.
+                @endif
+                @if($pendingListings) <strong class="text-warning-700">{{ $pendingListings }} waiting.</strong> @endif
+                Use <em>Needs attention</em> to find listings that break the listing rules (no photo, no description, unrealistic price…).
+            </p>
+        </div>
+        <div class="flex flex-wrap gap-2 shrink-0">
+            @if($pendingListings)
+                <button type="button" wire:click="$set('listing', 'pending')" class="min-h-[44px] px-4 rounded-xl bg-warning-500 text-white text-sm font-semibold hover:bg-warning-600">Review {{ $pendingListings }}</button>
+            @endif
+            <button type="button" wire:click="toggleListingReview" role="switch" aria-checked="{{ $reviewEnabled ? 'true' : 'false' }}"
+                    class="min-h-[44px] px-4 rounded-xl border text-sm font-semibold {{ $reviewEnabled ? 'border-success-200 bg-success-50 text-success-700' : 'border-stone-200 text-stone-600' }}">
+                Review new listings: {{ $reviewEnabled ? 'On' : 'Off' }}
+            </button>
+        </div>
+    </div>
+
     {{-- Authenticity seals: what buyers see when they scan a product's QR code --}}
     <div class="bg-white rounded-2xl border border-stone-200 shadow-sm p-4 mb-5 flex flex-col sm:flex-row sm:items-center gap-3">
         <div class="flex items-start gap-3 flex-1 min-w-0">
@@ -48,6 +73,19 @@
             <option value="pending">Seal pending</option>
             <option value="verified">Seal verified</option>
         </select>
+        <select wire:model.live="listing" aria-label="Filter by listing review"
+                class="bg-white border border-stone-200 rounded-xl px-3 py-2.5 text-sm shadow-sm focus:outline-none focus:ring-2 focus:ring-brand-400">
+            <option value="">All listings</option>
+            <option value="pending">Waiting for review</option>
+            <option value="rejected">Not approved</option>
+            <option value="flagged">Needs attention</option>
+        </select>
+        <select wire:model.live="stock" aria-label="Filter by stock"
+                class="bg-white border border-stone-200 rounded-xl px-3 py-2.5 text-sm shadow-sm focus:outline-none focus:ring-2 focus:ring-brand-400">
+            <option value="">All stock levels</option>
+            <option value="low">Low stock (1–{{ \App\Services\Inventory::LOW_STOCK }})</option>
+            <option value="out">Out of stock</option>
+        </select>
         @if($search)
             <p class="text-xs text-stone-400">
                 Results for <span class="font-semibold text-stone-600">"{{ $search }}"</span>
@@ -59,7 +97,7 @@
     <div class="bg-white rounded-2xl border border-stone-200 shadow-sm overflow-hidden">
 
         {{-- Mobile cards --}}
-        <div class="md:hidden divide-y divide-stone-100 transition-opacity duration-150" wire:loading.class="opacity-50 pointer-events-none" wire:target="search,gotoPage,nextPage,previousPage">
+        <div class="md:hidden divide-y divide-stone-100 transition-opacity duration-150" wire:loading.class="opacity-50 pointer-events-none" wire:target="search,listing,stock,sealFilter,gotoPage,nextPage,previousPage">
             @forelse($products as $product)
                 @php
                     $stock = $product->stock ?? 0;
@@ -80,7 +118,8 @@
                             <p class="font-semibold text-stone-800 text-sm truncate">{{ $product->name_en }}</p>
                             <p class="font-bold text-brand-600 text-sm shrink-0"><x-ui.price :amount="$product->price" /></p>
                         </div>
-                        <p class="text-xs text-stone-400 mt-0.5">{{ $product->seller->user->name }}</p>
+                        <p class="text-xs text-stone-400 mt-0.5">{{ $product->seller->business_name ?? $product->seller->user->name }}</p>
+                        <x-admin.listing-controls :product="$product" :duplicates="$duplicates" :rejecting-id="$rejectingId" />
                         <div class="flex items-center gap-2 mt-1.5 flex-wrap">
                             <span class="text-[11px] font-semibold border {{ $stockStyle }} px-1.5 py-0.5 rounded-full">{{ $stock }} in stock</span>
                             <button wire:click="toggleFeatured({{ $product->id }})"
@@ -111,7 +150,7 @@
         </div>
 
         {{-- Desktop table --}}
-        <div class="hidden md:block overflow-x-auto transition-opacity duration-150" wire:loading.class="opacity-50 pointer-events-none" wire:target="search,gotoPage,nextPage,previousPage">
+        <div class="hidden md:block overflow-x-auto transition-opacity duration-150" wire:loading.class="opacity-50 pointer-events-none" wire:target="search,listing,stock,sealFilter,gotoPage,nextPage,previousPage">
             <table class="w-full text-sm">
                 <thead>
                     <tr class="border-b border-stone-100 bg-stone-50/60">
@@ -148,12 +187,13 @@
                                     <div class="min-w-0">
                                         <p class="font-semibold text-stone-800 truncate max-w-[180px] text-sm">{{ $product->name_en }}</p>
                                         @if($product->category)
-                                            <p class="text-[11px] text-stone-400">{{ $product->category->name }}</p>
+                                            <p class="text-[11px] text-stone-400">{{ $product->category->name_en }}</p>
                                         @endif
+                                        <x-admin.listing-controls :product="$product" :duplicates="$duplicates" :rejecting-id="$rejectingId" />
                                     </div>
                                 </div>
                             </td>
-                            <td class="px-5 py-3.5 text-stone-700 text-xs font-medium">{{ $product->seller->user->name }}</td>
+                            <td class="px-5 py-3.5 text-stone-700 text-xs font-medium">{{ $product->seller->business_name ?? $product->seller->user->name }}<br><span class="text-stone-400 font-normal">{{ $product->seller->user->name }}</span></td>
                             <td class="px-5 py-3.5 text-right font-bold text-stone-900 text-sm"><x-ui.price :amount="$product->price" /></td>
                             <td class="px-5 py-3.5 text-center">
                                 <span class="text-xs font-bold px-2.5 py-1 rounded-full {{ $stockStyle }}">{{ $stock }}</span>

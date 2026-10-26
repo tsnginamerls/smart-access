@@ -30,7 +30,18 @@ class UserFactory extends Factory
             'email_verified_at' => now(),
             'password' => static::$password ??= Hash::make('password'),
             'remember_token' => Str::random(10),
+            'terms_accepted_at' => now(),
+            'terms_version' => config('terms.version'),
         ];
+    }
+
+    /** A seller who hasn't accepted the current Seller Terms and Conditions yet. */
+    public function withoutAcceptedTerms(): static
+    {
+        return $this->state(fn (array $attributes) => [
+            'terms_accepted_at' => null,
+            'terms_version' => null,
+        ]);
     }
 
     /**

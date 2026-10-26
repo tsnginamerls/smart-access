@@ -1,0 +1,217 @@
+{{-- Admin Review Analytics. $r = ReviewAnalytics::report() (all sellers, or $seller). --}}
+<div class="space-y-5">
+    <div class="flex flex-wrap items-center gap-3">
+        <div role="tablist" class="flex bg-white border border-stone-200 rounded-xl p-1 shadow-sm">
+            @foreach(['30d' => '30 days', '90d' => '90 days', '12m' => '12 months', 'all' => 'All time'] as $value => $label)
+                <button type="button" role="tab" wire:click="setRange('{{ $value }}')" aria-selected="{{ $r['range'] === $value ? 'true' : 'false' }}"
+                        class="min-h-[44px] px-3 sm:px-4 rounded-xl text-sm font-semibold whitespace-nowrap transition-colors {{ $r['range'] === $value ? 'bg-stone-900 text-white shadow-sm' : 'text-stone-500 hover:text-stone-800' }}">
+                    {{ $label }}
+                </button>
+            @endforeach
+        </div>
+        <select wire:model.live="sellerId" aria-label="Seller"
+                class="min-h-[44px] rounded-xl border border-stone-200 bg-white px-3 text-sm shadow-sm focus:outline-none focus:ring-2 focus:ring-brand-400 max-w-full">
+            <option value="0">All sellers</option>
+            @foreach($sellerOptions as $opt)
+                <option value="{{ $opt->id }}">{{ $opt->business_name }}</option>
+            @endforeach
+        </select>
+        @if($r['hidden'])
+            <span class="text-xs text-stone-500">{{ $r['hidden'] }} hidden review(s) not counted</span>
+        @endif
+    </div>
+
+    <div wire:loading.class="opacity-60" wire:target="setRange,sellerId" class="space-y-5 transition-opacity">
+        {{-- KPIs --}}
+        <div class="grid grid-cols-2 lg:grid-cols-5 gap-3">
+            <x-ui.card padding="sm">
+                <p class="text-[11px] font-semibold uppercase tracking-wide text-stone-400">Average rating</p>
+                <p class="mt-1 text-2xl font-bold text-stone-800 tabular-nums">{{ $r['average'] !== null ? number_format($r['average'], 2) : '—' }}</p>
+                <x-reviews.stars :rating="$r['average'] ?? 0" class="mt-1" />
+                @if($r['average_change'] !== null)
+                    <p class="text-[11px] mt-1 {{ $r['average_change'] >= 0 ? 'text-success-700' : 'text-danger-700' }}">{{ $r['average_change'] >= 0 ? '+' : '−' }}{{ number_format(abs($r['average_change']), 2) }} vs previous period</p>
+                @endif
+            </x-ui.card>
+            <x-ui.card padding="sm">
+                <p class="text-[11px] font-semibold uppercase tracking-wide text-stone-400">Reviews</p>
+                <p class="mt-1 text-2xl font-bold text-stone-800 tabular-nums">{{ number_format($r['count']) }}</p>
+                <p class="text-[11px] text-stone-500 mt-1">{{ $r['count_change'] === null ? 'No earlier period to compare' : ($r['count_change'] >= 0 ? '+' : '') . $r['count_change'] . '% vs previous period' }}</p>
+            </x-ui.card>
+            <x-ui.card padding="sm">
+                <p class="text-[11px] font-semibold uppercase tracking-wide text-stone-400">Positive (4–5★)</p>
+                <p class="mt-1 text-2xl font-bold text-success-700 tabular-nums">{{ $r['sentiment']['positive_pct'] }}%</p>
+                <p class="text-[11px] text-stone-500 mt-1">{{ $r['sentiment']['positive'] }} reviews</p>
+            </x-ui.card>
+            <x-ui.card padding="sm">
+                <p class="text-[11px] font-semibold uppercase tracking-wide text-stone-400">Negative (1–2★)</p>
+                <p class="mt-1 text-2xl font-bold {{ $r['sentiment']['negative'] ? 'text-danger-700' : 'text-stone-800' }} tabular-nums">{{ $r['sentiment']['negative_pct'] }}%</p>
+                <p class="text-[11px] text-stone-500 mt-1">{{ $r['sentiment']['negative'] }} reviews</p>
+            </x-ui.card>
+            <x-ui.card padding="sm" class="col-span-2 lg:col-span-1">
+                <p class="text-[11px] font-semibold uppercase tracking-wide text-stone-400">Review rate</p>
+                <p class="mt-1 text-2xl font-bold text-stone-800 tabular-nums">{{ $r['review_rate'] !== null ? $r['review_rate'] . '%' : '—' }}</p>
+                <p class="text-[11px] text-stone-500 mt-1">of items sold got a review · {{ $r['with_text'] }} with text</p>
+            </x-ui.card>
+        </div>
+
+        <div class="grid lg:grid-cols-2 gap-5">
+            <x-ui.card title="Rating breakdown">
+                <x-reviews.distribution :distribution="$r['distribution']" />
+            </x-ui.card>
+            <x-ui.card title="Review trend">
+                <x-reviews.trend :trend="$r['trend']" />
+                <p class="text-[11px] text-stone-400 mt-2">Bars = reviews (red part = 1–2★); number under each bar = average rating.</p>
+            </x-ui.card>
+        </div>
+
+        @if($r['sellers'] !== null)
+            <x-ui.card padding="none" class="overflow-hidden">
+                <div class="flex items-center justify-between gap-3 px-5 py-3 border-b border-stone-100">
+                    <h2 class="text-base font-bold text-stone-800">Seller reputation</h2>
+                    <span class="text-xs text-stone-400">most strikes first</span>
+                </div>
+                <div class="overflow-x-auto">
+                    <table class="w-full text-sm min-w-[560px]">
+                        <thead>
+                            <tr class="border-b border-stone-100 bg-stone-50/80 text-left text-[11px] font-bold text-stone-400 uppercase tracking-wider">
+                                <th class="px-5 py-3">Seller</th><th class="px-3 py-3">Reviews</th><th class="px-3 py-3">Average</th>
+                                <th class="px-3 py-3">Negative</th><th class="px-3 py-3">Strikes</th><th class="px-5 py-3 text-right">Action</th>
+                            </tr>
+                        </thead>
+                        <tbody class="divide-y divide-stone-50">
+                            @forelse($r['sellers'] as $row)
+                                @php $rep = $row['reputation']; @endphp
+                                <tr>
+                                    <td class="px-5 py-3">
+                                        <p class="font-semibold text-stone-800">{{ $row['seller']->business_name ?? $row['seller']->user?->name }}</p>
+                                        <p class="text-xs text-stone-400">{{ $row['seller']->municipality }}</p>
+                                    </td>
+                                    <td class="px-3 py-3 tabular-nums">{{ $row['count'] }}</td>
+                                    <td class="px-3 py-3 tabular-nums">{{ number_format($row['average'], 1) }}★</td>
+                                    <td class="px-3 py-3 tabular-nums {{ $row['negative'] ? 'text-danger-700 font-semibold' : '' }}">{{ $row['negative'] }}</td>
+                                    <td class="px-3 py-3">
+                                        <x-ui.badge size="xs" :tone="$rep['restricted'] ? 'danger' : ($rep['strikes'] ? 'warning' : 'success')">
+                                            {{ $rep['strikes'] }}/{{ $rep['limit'] }}{{ $rep['restricted'] ? ' · restricted' : '' }}
+                                        </x-ui.badge>
+                                        @if($rep['strikes'])
+                                            <p class="text-[11px] text-stone-400 mt-1">{{ $rep['progress'] }}/{{ $rep['offset'] }} positive toward clearing</p>
+                                        @endif
+                                    </td>
+                                    <td class="px-5 py-3 text-right">
+                                        <x-ui.button size="sm" variant="neutral" wire:click="$dispatch('moderate-account', { userId: {{ $row['seller']->user_id }}, action: '{{ $rep['restricted'] ? 'lift_selling_restriction' : 'warning' }}' })">
+                                            {{ $rep['restricted'] ? 'Lift…' : 'Moderate' }}
+                                        </x-ui.button>
+                                    </td>
+                                </tr>
+                            @empty
+                                <tr><td colspan="6" class="px-5 py-6 text-center text-sm text-stone-400">No reviews in this period.</td></tr>
+                            @endforelse
+                        </tbody>
+                    </table>
+                </div>
+            </x-ui.card>
+        @endif
+
+        <div class="grid lg:grid-cols-2 gap-5">
+            @foreach(['top_products' => ['Best-rated products', 'success'], 'low_products' => ['Products that need attention', 'danger']] as $key => [$title, $tone])
+                <x-ui.card :title="$title">
+                    @forelse($r[$key] as $row)
+                        <div class="flex items-center gap-3 py-2 {{ ! $loop->first ? 'border-t border-stone-100' : '' }}">
+                            <div class="flex-1 min-w-0">
+                                <p class="text-sm font-semibold text-stone-800 truncate">{{ $row['product']->localized_name }}</p>
+                                <p class="text-xs text-stone-500">{{ $row['product']->seller?->business_name }} · {{ $row['count'] }} review(s)</p>
+                            </div>
+                            <x-reviews.stars :rating="$row['average']" />
+                            <span class="w-8 text-right text-sm font-bold tabular-nums {{ $tone === 'success' ? 'text-success-700' : 'text-danger-700' }}">{{ number_format($row['average'], 1) }}</span>
+                        </div>
+                    @empty
+                        <p class="text-sm text-stone-400">Nothing to show yet.</p>
+                    @endforelse
+                </x-ui.card>
+            @endforeach
+        </div>
+
+        <div class="grid lg:grid-cols-2 gap-5">
+            @foreach(['positive' => ['What buyers praise', 'success'], 'negative' => ['What buyers complain about', 'danger']] as $key => [$title, $tone])
+                <x-ui.card :title="$title">
+                    @if($r['keywords'][$key])
+                        <div class="flex flex-wrap gap-2">
+                            @foreach($r['keywords'][$key] as $kw)
+                                <x-ui.badge :tone="$tone">{{ $kw['word'] }} · {{ $kw['count'] }}</x-ui.badge>
+                            @endforeach
+                        </div>
+                    @else
+                        <p class="text-sm text-stone-400">Not enough written reviews yet (a word must appear in 2+ reviews).</p>
+                    @endif
+                </x-ui.card>
+            @endforeach
+        </div>
+    </div>
+
+    {{-- Moderation --}}
+    <x-ui.card padding="none" class="overflow-hidden">
+        <div class="flex flex-wrap items-center gap-2 px-5 py-3 border-b border-stone-100">
+            <h2 class="text-base font-bold text-stone-800 mr-auto">All reviews</h2>
+            @foreach(['all' => 'All', 'negative' => 'Negative', 'hidden' => 'Hidden'] as $value => $label)
+                <button type="button" wire:click="$set('listFilter', '{{ $value }}')"
+                        class="min-h-[44px] px-3.5 rounded-xl text-sm font-semibold transition-colors {{ $listFilter === $value ? 'bg-stone-900 text-white' : 'bg-stone-100 text-stone-600 hover:bg-stone-200' }}">{{ $label }}</button>
+            @endforeach
+            <input wire:model.live.debounce.300ms="search" type="search" placeholder="Search text or product…" aria-label="Search reviews"
+                   class="w-full sm:w-56 min-h-[44px] rounded-xl border border-stone-200 px-3 text-sm focus:outline-none focus:ring-2 focus:ring-brand-400">
+        </div>
+        <div class="divide-y divide-stone-100" wire:loading.class="opacity-50" wire:target="listFilter,search,sellerId,gotoPage,nextPage,previousPage">
+            @forelse($reviews as $review)
+                <div class="px-5 py-4 {{ ! $review->approved ? 'bg-stone-50' : ($review->isNegative() ? 'bg-danger-50/40' : '') }}">
+                    <div class="flex flex-wrap items-center gap-2">
+                        <x-reviews.stars :rating="$review->rating" />
+                        <span class="text-sm font-semibold text-stone-800">{{ $review->product?->localized_name ?? 'Deleted product' }}</span>
+                        <span class="text-xs text-stone-500">· {{ $review->product?->seller?->business_name }}</span>
+                        @unless($review->approved)<x-ui.badge size="xs" tone="neutral">Hidden</x-ui.badge>@endunless
+                        <span class="text-xs text-stone-400 ml-auto">{{ $review->created_at->format('M j, Y') }}</span>
+                    </div>
+                    @if($review->body)<p class="text-sm text-stone-700 mt-1.5">{{ $review->body }}</p>@endif
+                    <div class="flex flex-wrap items-center gap-2 mt-2">
+                        <span class="text-xs text-stone-400">by {{ $review->user?->name ?? 'deleted account' }} · order #{{ $review->order_id }}</span>
+                        @if(! $review->approved && $review->moderation_note)
+                            <span class="text-xs text-stone-500">· hidden by {{ $review->moderator?->name ?? 'admin' }}: “{{ $review->moderation_note }}”</span>
+                        @endif
+                        <span class="ml-auto"></span>
+                        @if($review->approved)
+                            <x-ui.button size="sm" variant="ghost" wire:click="startHide({{ $review->id }})">Hide…</x-ui.button>
+                        @else
+                            <x-ui.button size="sm" variant="ghost" wire:click="unhide({{ $review->id }})">Show again</x-ui.button>
+                        @endif
+                    </div>
+                    @if($hidingId === $review->id)
+                        <form wire:submit="hide" class="mt-3 flex flex-col sm:flex-row gap-2">
+                            <x-ui.input wire:model="hideNote" placeholder="Why hide it? e.g. Fake review — buyer is the seller's relative" class="flex-1" />
+                            <div class="flex gap-2">
+                                <x-ui.button type="submit" target="hide" variant="danger" size="sm">Hide review</x-ui.button>
+                                <x-ui.button variant="neutral" size="sm" wire:click="$set('hidingId', null)">Cancel</x-ui.button>
+                            </div>
+                        </form>
+                    @endif
+                </div>
+            @empty
+                <p class="px-5 py-8 text-center text-sm text-stone-400">No reviews match.</p>
+            @endforelse
+        </div>
+        @if($reviews->hasPages())
+            <div class="px-5 py-3 border-t border-stone-100">{{ $reviews->links() }}</div>
+        @endif
+    </x-ui.card>
+
+    {{-- Reputation rules --}}
+    <x-ui.card title="Seller reputation rules">
+        <form wire:submit="saveRules" class="space-y-4">
+            <p class="text-sm text-stone-600">A 1–2★ review is a strike. Positive (4–5★) reviews received after it clear strikes. At the limit, the seller's products are hidden automatically (selling restricted) until you lift it or positive reviews bring the strikes back down. These numbers also appear in the Seller Terms and Conditions.</p>
+            <div class="grid sm:grid-cols-2 gap-4">
+                <x-ui.input type="number" min="5" max="10" wire:model="offsetReviews" label="Positive reviews that clear one strike" hint="5 to 10" />
+                <x-ui.input type="number" min="1" max="10" wire:model="strikeLimit" label="Strikes that restrict selling" hint="Panel rule: 3" />
+            </div>
+            <x-ui.button type="submit" target="saveRules">Save rules</x-ui.button>
+        </form>
+    </x-ui.card>
+
+    <livewire:admin-moderate-account />
+</div>

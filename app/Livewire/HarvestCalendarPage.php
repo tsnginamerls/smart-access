@@ -47,7 +47,7 @@ class HarvestCalendarPage extends Component
 
         $products = Product::with(['harvestCalendar', 'seller.user', 'images', 'category'])
             ->whereHas('harvestCalendar')
-            ->where('active', true)
+            ->listed()
             // Same search as the catalog: Bisaya/English/Filipino names, stall, category.
             ->when(trim($this->search) !== '', fn ($q) => $q->search($this->search))
             ->get();

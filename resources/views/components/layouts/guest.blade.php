@@ -12,6 +12,7 @@
     <style>[x-cloak] { display: none !important; }</style>
 </head>
 <body class="min-h-full bg-stone-50 text-stone-900 antialiased">
+<x-offline-banner />
 
     {{-- Sign in / register / password / 2FA pages. Phones: the market photo is
          a banner with the logo and the form slides up over it like an app

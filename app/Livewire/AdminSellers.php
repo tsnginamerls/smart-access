@@ -11,6 +11,8 @@ use App\Services\SmsService;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\Response;
 use Illuminate\Support\Str;
+use Livewire\Attributes\On;
+use Livewire\Attributes\Url;
 use Livewire\Component;
 use Livewire\WithPagination;
 
@@ -19,6 +21,8 @@ class AdminSellers extends Component
     use WithPagination;
 
     public string $filter    = 'all';
+    // URL-bound so Account Actions can link straight to someone's review.
+    #[Url(except: '')]
     public string $search    = '';
     public ?int   $viewingId = null;
 
@@ -31,6 +35,10 @@ class AdminSellers extends Component
 
     public function updatedFilter(): void { $this->resetPage(); $this->selected = []; }
     public function updatedSearch(): void { $this->resetPage(); $this->selected = []; }
+
+    /** Refresh badges after the shared Moderate dialog acts on someone. */
+    #[On('account-moderated')]
+    public function refreshAfterModeration(): void {}
 
     public function viewSeller(int $id): void
     {
@@ -231,6 +239,8 @@ class AdminSellers extends Component
     private function baseQuery()
     {
         return Seller::with(['user', 'verifier'])
+            // Removed accounts live on Account Actions, not in this list.
+            ->whereHas('user', fn ($u) => $u->whereNull('users.deleted_at'))
             ->when($this->filter === 'verified', fn ($q) => $q->where('lgu_verified', true))
             ->when($this->filter === 'pending',  fn ($q) => $q->where('lgu_verified', false)->whereNull('rejection_reason'))
             ->when($this->search, function ($q) {

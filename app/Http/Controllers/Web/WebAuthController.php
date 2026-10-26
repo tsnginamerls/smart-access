@@ -8,8 +8,10 @@ use App\Mail\SellerRegistrationReceived;
 use App\Models\Seller;
 use App\Models\SiteSetting;
 use App\Models\User;
+use App\Services\AccountModeration;
 use App\Services\AdminTwoFactorService;
 use App\Services\AuditService;
+use App\Services\DuplicateAccountDetector;
 use App\Services\LoginLockoutService;
 use App\Services\MailNotifier;
 use App\Services\OtpService;
@@ -56,6 +58,13 @@ class WebAuthController extends Controller
             }
 
             $this->lockout->clear($data['login'], $ip);
+
+            // Suspended/banned accounts can't sign in (account management);
+            // a suspension that has run out is lifted here instead.
+            AccountModeration::expireIfDue($user);
+            if ($user->isBlocked()) {
+                throw ValidationException::withMessages(['login' => $user->blockedMessage()]);
+            }
 
             $settings = SiteSetting::current();
 
@@ -216,9 +225,14 @@ class WebAuthController extends Controller
                 'landmark'    => 'nullable|string|max:255',
                 // Optional map pin — pre-fills checkout, gives riders an exact spot.
                 ...Locations::coordinateRules(),
+                // A seller signing up through this form accepts the Seller Terms too.
+                'accept_terms' => 'accepted_if:role,seller',
             ], [
                 'barangay.in' => __('location.barangay_invalid', ['municipality' => $request->input('municipality')]),
+                'accept_terms.accepted_if' => __('terms.register_required'),
             ]);
+
+            $this->guardAgainstDuplicates($request, $data, $data['role']);
 
             $user = User::create([
                 'name'             => $data['name'],
@@ -249,11 +263,20 @@ class WebAuthController extends Controller
                 'id_verification_status' => 'pending',
                 'latitude'  => $data['latitude'] ?? null,
                 'longitude' => $data['longitude'] ?? null,
+                'terms_accepted_at' => $user->isSeller() ? now() : null,
+                'terms_version' => $user->isSeller() ? config('terms.version') : null,
             ])->save();
 
             if ($user->isSeller()) {
                 Seller::create(['user_id' => $user->id]);
             }
+
+            // Identity fingerprints + face check result, then duplicate flags.
+            DuplicateAccountDetector::recordRegistration($user, $request->file('id_document'), $request->file('selfie'), [
+                'status' => $request->input('face_match_status'),
+                'score' => $request->input('face_match_score'),
+                'descriptor' => $request->input('face_descriptor'),
+            ]);
 
             AuditService::log('auth.register', "New {$user->role} registered: {$user->name} (phone: {$user->phone})", $user);
 
@@ -312,9 +335,14 @@ class WebAuthController extends Controller
                 'id_document'        => 'required|file|mimes:jpeg,png,jpg,pdf|max:5120',
                 'id_document_back'   => 'required|file|mimes:jpeg,png,jpg,pdf|max:5120',
                 'selfie'             => 'required|image|mimes:jpeg,png,jpg|max:5120',
+                // Seller Terms and Conditions (panel revision).
+                'accept_terms'       => 'accepted',
             ], [
                 'barangay.in' => __('location.barangay_invalid', ['municipality' => $request->input('municipality')]),
+                'accept_terms.accepted' => __('terms.register_required'),
             ]);
+
+            $this->guardAgainstDuplicates($request, $data, 'seller');
 
             $user = User::create([
                 'name'             => $data['name'],
@@ -331,7 +359,11 @@ class WebAuthController extends Controller
                 'id_document_back_path' => $request->file('id_document_back')->store('id-documents', config('filesystems.private_disk')),
                 'selfie_path'           => $request->file('selfie')->store('selfies', config('filesystems.private_disk')),
             ]);
-            $user->forceFill(['id_verification_status' => 'pending'])->save();
+            $user->forceFill([
+                'id_verification_status' => 'pending',
+                'terms_accepted_at' => now(),
+                'terms_version' => config('terms.version'),
+            ])->save();
 
             Seller::create([
                 'user_id'                 => $user->id,
@@ -357,6 +389,13 @@ class WebAuthController extends Controller
                                                 : null,
             ]);
 
+            // Identity fingerprints + face check result, then duplicate flags.
+            DuplicateAccountDetector::recordRegistration($user, $request->file('id_document'), $request->file('selfie'), [
+                'status' => $request->input('face_match_status'),
+                'score' => $request->input('face_match_score'),
+                'descriptor' => $request->input('face_descriptor'),
+            ]);
+
             AuditService::log('auth.register', "New seller registered: {$user->name} (phone: {$user->phone})", $user);
 
             MailNotifier::send($user->email, new SellerRegistrationReceived($user));
@@ -380,6 +419,25 @@ class WebAuthController extends Controller
     }
 
     /**
+     * Duplicate accounts and the face check (panel revision): stops a second
+     * account for the same role (same phone, inbox, ID number, ID photo or
+     * selfie — DuplicateAccountDetector), and asks for the "it's really me"
+     * box when the selfie didn't match the ID on the registration page.
+     */
+    private function guardAgainstDuplicates(Request $request, array $data, string $role): void
+    {
+        $errors = DuplicateAccountDetector::registrationErrors($data, $role, $request->file('id_document'), $request->file('selfie'));
+
+        if ($request->input('face_match_status') === 'mismatch' && ! $request->boolean('face_override')) {
+            $errors['face_override'] = __('identity.face_override_required');
+        }
+
+        if ($errors) {
+            throw ValidationException::withMessages($errors);
+        }
+    }
+
+    /**
      * OTP sign-in, step 1: text a 6-digit code to the account's phone.
      *
      * The number is matched however it's typed (User::findByPhone()), and no
@@ -396,6 +454,12 @@ class WebAuthController extends Controller
         if (! $user) {
             return redirect()->route('login')->withInput()->with('otp_tab', true)
                 ->withErrors(['phone' => __('auth.otp_no_account')]);
+        }
+
+        AccountModeration::expireIfDue($user);
+        if ($user->isBlocked()) {
+            return redirect()->route('login')->withInput()->with('otp_tab', true)
+                ->withErrors(['phone' => $user->blockedMessage()]);
         }
 
         try {
@@ -462,6 +526,10 @@ class WebAuthController extends Controller
             if (! $user) {
                 return redirect()->route('login')->with('otp_tab', true)
                     ->withErrors(['phone' => __('auth.otp_no_account')]);
+            }
+
+            if ($user->isBlocked()) {
+                return redirect()->route('login')->withErrors(['login' => $user->blockedMessage()]);
             }
 
             $user->update(['phone_verified_at' => now()]);

@@ -1,6 +1,17 @@
 <div>
     <x-ui.flash type="success" :message="$successMessage" dismissible class="mb-5" />
 
+    {{-- Listing review status + rules (ListingReview) --}}
+    @if($listing['status'] === 'rejected')
+        <x-ui.flash type="error" class="mb-5" :message="__('listing.rejected_notice', ['reason' => $listing['note']])" />
+    @elseif($listing['status'] === 'pending')
+        <x-ui.flash type="info" class="mb-5" :message="$listing['exists'] ? __('listing.status_pending') . ' — ' . __('listing.pending_notice') : __('listing.pending_notice')" />
+    @endif
+    <details class="mb-5 bg-white border border-stone-200 rounded-2xl px-4 py-3 text-sm text-stone-600">
+        <summary class="font-semibold text-stone-800 cursor-pointer">{{ __('listing.guidelines_title') }}</summary>
+        <p class="mt-2 leading-relaxed">{{ __('listing.guidelines') }}</p>
+    </details>
+
     <form wire:submit="save">
     <div class="grid grid-cols-1 lg:grid-cols-3 gap-5 lg:gap-6 items-start">
 
@@ -185,9 +196,10 @@
                 @endif
 
                 <div class="pt-1">
-                    <label class="block text-sm font-medium text-stone-700 mb-1.5">{{ __('seller.description_label') }}</label>
+                    <label class="block text-sm font-medium text-stone-700 mb-1.5">{{ __('seller.description_label') }} <span class="text-brand-500">*</span></label>
                     <textarea wire:model="description_en" rows="3" placeholder="{{ __('seller.description_placeholder') }}"
                               class="w-full border border-stone-300 rounded-xl px-4 py-2.5 text-sm focus:outline-none focus:ring-2 focus:ring-brand-400 focus:border-transparent resize-none"></textarea>
+                    @error('description_en')<p class="text-danger-500 text-xs mt-1">{{ $message }}</p>@enderror
                 </div>
                 <div>
                     <label class="block text-sm font-medium text-stone-700 mb-1.5">{{ __('seller.makers_story_label') }}</label>
@@ -367,6 +379,7 @@
                 </div>
 
                 @error('images.*')<p class="text-danger-500 text-xs">{{ $message }}</p>@enderror
+                @error('images')<p class="text-danger-500 text-xs" role="alert">{{ $message }}</p>@enderror
             </div>
         </div>
 

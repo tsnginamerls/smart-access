@@ -9,6 +9,8 @@ use App\Services\AuditService;
 use App\Services\MailNotifier;
 use App\Services\SmsService;
 use Illuminate\Support\Facades\Auth;
+use Livewire\Attributes\On;
+use Livewire\Attributes\Url;
 use Livewire\Component;
 use Livewire\WithPagination;
 
@@ -17,6 +19,8 @@ class AdminBuyers extends Component
     use WithPagination;
 
     public string $filter    = 'all';
+    // URL-bound so Account Actions can link straight to someone's review.
+    #[Url(except: '')]
     public string $search    = '';
     public ?int   $viewingId = null;
 
@@ -26,6 +30,10 @@ class AdminBuyers extends Component
 
     public function updatedFilter(): void { $this->resetPage(); }
     public function updatedSearch(): void { $this->resetPage(); }
+
+    /** Refresh badges after the shared Moderate dialog acts on someone. */
+    #[On('account-moderated')]
+    public function refreshAfterModeration(): void {}
 
     public function viewBuyer(int $id): void
     {

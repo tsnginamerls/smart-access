@@ -1,5 +1,7 @@
 <?php
 
+use App\Http\Middleware\EnsureAccountIsActive;
+use App\Http\Middleware\EnsureSellerAcceptedTerms;
 use App\Http\Middleware\MaintenanceModeMiddleware;
 use App\Http\Middleware\NotRiderMiddleware;
 use App\Http\Middleware\RiderMiddleware;
@@ -29,6 +31,7 @@ return Application::configure(basePath: dirname(__DIR__))
             'seller.approved'  => SellerApprovedMiddleware::class,
             'rider'            => RiderMiddleware::class,
             'not_rider'        => NotRiderMiddleware::class,
+            'seller.terms'     => EnsureSellerAcceptedTerms::class,
         ]);
 
         $middleware->statefulApi();
@@ -37,7 +40,9 @@ return Application::configure(basePath: dirname(__DIR__))
         // Maintenance mode runs after locale so its page still respects the
         // buyer's chosen language, and web-only for the same reason as
         // above: the API is a separate token-based surface.
-        $middleware->web(append: [SetLocale::class, MaintenanceModeMiddleware::class]);
+        // EnsureAccountIsActive signs a suspended/banned account out on its
+        // next page load (account management, see AccountModeration).
+        $middleware->web(append: [SetLocale::class, MaintenanceModeMiddleware::class, EnsureAccountIsActive::class]);
 
         $middleware->append(SecurityHeaders::class);
 

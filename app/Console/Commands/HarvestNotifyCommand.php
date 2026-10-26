@@ -26,7 +26,7 @@ class HarvestNotifyCommand extends Command
         $startOfMonth = now()->startOfMonth();
         $alerts = HarvestAlert::with(['product.seller', 'product.harvestCalendar', 'user'])
             ->where(fn ($q) => $q->whereNull('notified_at')->orWhere('notified_at', '<', $startOfMonth))
-            ->whereHas('product', fn ($q) => $q->where('active', true))
+            ->whereHas('product', fn ($q) => $q->listed())
             ->whereHas('product.harvestCalendar', function ($q) use ($month) {
                 $q->where('month', $month)
                   ->whereIn('availability', ['in_season', 'limited']);

@@ -122,8 +122,8 @@ return [
     'popular_product_list' => ['🌾 Rice & Grains', '🐟 Fresh Seafood', '🥥 Coconut Products', '🍌 Fruits', '🥬 Vegetables', '🫙 Preserved Foods', '🍯 Local Honey', '🧺 Handicrafts'],
 
     // ── Seller register: Section 2b — Accreditation Documents ──
-    'section2b_title' => 'Accreditation Documents',
-    'section2b_sub' => 'Upload your business documents for LGU verification (required for approval)',
+    'section2b_title' => 'Inventory Documents',
+    'section2b_sub' => 'Upload your business documents for your Inventory record — DTI certificate, sanitary permit and barangay clearance (required for approval)',
     'optional_badge' => 'Optional',
     'doc_upload_hint' => 'All three documents are required — the admin checks them before approving your stall. Accepted formats: JPG, PNG, or PDF up to 5 MB each.',
     'doc_dti' => 'DTI Business Registration / Certificate',

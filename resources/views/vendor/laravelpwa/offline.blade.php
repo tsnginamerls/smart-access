@@ -49,6 +49,12 @@
             cursor: pointer;
         }
         button:active { opacity: 0.9; }
+        .saved { margin-top: 1.5rem; text-align: left; }
+        .saved h2 { font-size: 0.85rem; font-weight: 700; color: #44403c; margin-bottom: 0.5rem; }
+        .saved ul { list-style: none; max-height: 40vh; overflow-y: auto; }
+        .saved a { display: block; padding: 0.7rem 0.85rem; margin-bottom: 0.4rem; border: 1px solid #e7e5e4; border-radius: 0.75rem;
+                   color: #9a3412; font-size: 0.875rem; font-weight: 600; text-decoration: none; min-height: 44px; }
+        .saved a small { display: block; color: #a8a29e; font-weight: 400; font-size: 0.75rem; }
     </style>
 </head>
 <body>
@@ -59,6 +65,37 @@
         <h1>You're offline</h1>
         <p>Smart Market can't reach the network right now. Check your connection and try again — any pages you've already visited may still be available.</p>
         <button onclick="window.location.reload()">Try Again</button>
+
+        {{-- Pages saved for offline reading (public/serviceworker.js, "pages" cache) --}}
+        <div class="saved" id="saved" hidden>
+            <h2>Saved pages you can open now / Mga page nga maablihan karon</h2>
+            <ul id="saved-list"></ul>
+        </div>
     </div>
+    <script>
+        (async function () {
+            if (!('caches' in window)) return;
+            try {
+                const cache = await caches.open('smart-market-pages-v1');
+                const requests = (await cache.keys()).reverse().slice(0, 20);
+                const list = document.getElementById('saved-list');
+                for (const req of requests) {
+                    const res = await cache.match(req);
+                    const html = res ? await res.text() : '';
+                    const title = (html.match(/<title>([^<]*)<\/title>/i) || [])[1] || new URL(req.url).pathname;
+                    const li = document.createElement('li');
+                    const a = document.createElement('a');
+                    a.href = req.url;
+                    a.textContent = title.replace(/&amp;/g, '&').replace(/&#039;/g, "'").trim();
+                    const small = document.createElement('small');
+                    small.textContent = new URL(req.url).pathname;
+                    a.appendChild(small);
+                    li.appendChild(a);
+                    list.appendChild(li);
+                }
+                if (requests.length) document.getElementById('saved').hidden = false;
+            } catch (e) { /* nothing saved yet */ }
+        })();
+    </script>
 </body>
 </html>

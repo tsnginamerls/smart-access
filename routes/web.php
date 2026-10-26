@@ -5,9 +5,12 @@ use App\Http\Controllers\Admin\AdminDocumentController;
 use App\Http\Controllers\Api\ProductController;
 use App\Http\Controllers\Web\AdminSettingsController;
 use App\Http\Controllers\Web\LocaleController;
+use App\Http\Controllers\Web\ManualController;
 use App\Http\Controllers\Web\MessageController;
 use App\Http\Controllers\Web\PasswordResetController;
 use App\Http\Controllers\Web\PaymentController;
+use App\Http\Controllers\Web\ReportController;
+use App\Http\Controllers\Web\SellerTermsController;
 use App\Http\Controllers\Web\WebAuthController;
 use Illuminate\Support\Facades\Route;
 
@@ -24,7 +27,15 @@ Route::get('/products', fn () => view('catalog.index'))->name('catalog');
 Route::get('/products/{product}', fn () => view('catalog.show'))->name('products.show');
 Route::get('/verify/{qrCode}', [ProductController::class, 'verifyQr'])->name('products.verify-qr');
 Route::get('/harvest-calendar', fn () => view('harvest.index'))->name('harvest.calendar');
-Route::get('/sellers/{seller}', fn (\App\Models\Seller $seller) => view('sellers.profile', compact('seller')))->name('sellers.profile');
+Route::get('/terms', fn () => view('terms'))->name('terms');
+// System manual (panel revision) — the user guide is public; the admin guide is under /admin.
+Route::get('/help', [ManualController::class, 'user'])->name('help');
+Route::get('/sellers/{seller}', function (\App\Models\Seller $seller) {
+    // A suspended, banned or removed seller's page is gone with their listings.
+    abort_unless($seller->user && ! $seller->user->trashed() && ! $seller->user->isBlocked(), 404);
+
+    return view('sellers.profile', compact('seller'));
+})->name('sellers.profile');
 
 // Auth pages
 Route::middleware('guest')->group(function () {
@@ -96,8 +107,12 @@ Route::middleware('auth')->group(function () {
         // Pending approval page — accessible before approval
         Route::get('/pending', fn () => view('seller.pending', ['seller' => auth()->user()->seller]))->name('pending');
 
-        // All other seller pages require approval
-        Route::middleware('seller.approved')->group(function () {
+        // Seller Terms and Conditions — read/accept (outside seller.terms, which sends sellers here)
+        Route::get('/terms', fn () => view('seller.terms'))->name('terms')->middleware('seller.approved');
+        Route::post('/terms', [SellerTermsController::class, 'accept'])->name('terms.accept')->middleware('seller.approved');
+
+        // All other seller pages require approval and the current terms accepted
+        Route::middleware(['seller.approved', 'seller.terms'])->group(function () {
             Route::get('/dashboard', fn () => view('seller.dashboard'))->name('dashboard');
             Route::get('/notifications', fn () => view('seller.notifications'))->name('notifications');
             Route::get('/products', fn () => view('seller.products.index'))->name('products');
@@ -105,6 +120,10 @@ Route::middleware('auth')->group(function () {
             Route::get('/products/{product}/edit', fn () => view('seller.products.edit'))->name('products.edit');
             Route::get('/orders', fn () => view('seller.orders'))->name('orders');
             Route::get('/trends', fn () => view('seller.trends'))->name('trends');
+            Route::get('/reviews', fn () => view('seller.reviews'))->name('reviews');
+            Route::get('/reports', fn () => view('seller.reports'))->name('reports');
+            Route::get('/reports/print', [ReportController::class, 'sellerPrint'])->name('reports.print');
+            Route::get('/reports/export', [ReportController::class, 'sellerExport'])->name('reports.export');
             Route::get('/profile', fn () => view('seller.profile'))->name('profile');
         });
     });
@@ -116,6 +135,15 @@ Route::middleware('auth')->group(function () {
         Route::get('/buyers', fn () => view('admin.buyers'))->name('buyers');
         Route::get('/riders', fn () => view('admin.riders'))->name('riders');
         Route::get('/disputes', fn () => view('admin.disputes'))->name('disputes');
+        Route::get('/accounts', fn () => view('admin.accounts'))->name('accounts');
+        Route::get('/reviews', fn () => view('admin.reviews'))->name('reviews');
+        Route::get('/commission', fn () => view('admin.commission'))->name('commission');
+        Route::get('/inventory', fn () => view('admin.inventory'))->name('inventory');
+        Route::get('/inventory/print', [ReportController::class, 'inventoryPrint'])->name('inventory.print');
+        Route::get('/reports', fn () => view('admin.reports'))->name('reports');
+        Route::get('/reports/print', [ReportController::class, 'adminPrint'])->name('reports.print');
+        Route::get('/reports/export', [ReportController::class, 'adminExport'])->name('reports.export');
+        Route::get('/manual', [ManualController::class, 'admin'])->name('manual');
         Route::get('/users/{user}/id-document', [AdminDocumentController::class, 'idDocument'])->name('users.id-document');
         Route::get('/users/{user}/id-document-back', [AdminDocumentController::class, 'idDocumentBack'])->name('users.id-document-back');
         Route::get('/users/{user}/selfie', [AdminDocumentController::class, 'selfie'])->name('users.selfie');

@@ -11,7 +11,29 @@ class Review extends Model
 
     protected function casts(): array
     {
-        return ['approved' => 'boolean'];
+        return ['approved' => 'boolean', 'moderated_at' => 'datetime'];
+    }
+
+    protected static function booted(): void
+    {
+        // Seller reputation (panel revision): a new negative review is a
+        // strike; positive reviews offset strikes. See SellerReputation.
+        static::saved(fn (Review $review) => \App\Services\SellerReputation::reviewSaved($review));
+    }
+
+    public function isNegative(): bool
+    {
+        return $this->rating <= \App\Services\SellerReputation::NEGATIVE_MAX_STARS;
+    }
+
+    public function isPositive(): bool
+    {
+        return $this->rating >= \App\Services\SellerReputation::POSITIVE_MIN_STARS;
+    }
+
+    public function moderator(): BelongsTo
+    {
+        return $this->belongsTo(User::class, 'moderated_by');
     }
 
     public function product(): BelongsTo
@@ -21,7 +43,7 @@ class Review extends Model
 
     public function user(): BelongsTo
     {
-        return $this->belongsTo(User::class);
+        return $this->belongsTo(User::class)->withTrashed();
     }
 
     public function order(): BelongsTo

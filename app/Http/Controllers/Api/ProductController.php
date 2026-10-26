@@ -16,7 +16,7 @@ class ProductController extends Controller
     public function index(Request $request): JsonResponse
     {
         $products = Product::with(['seller.user', 'category', 'images', 'authenticitySeal'])
-            ->where('active', true)
+            ->listed()
             ->when($request->category_id, fn ($q) => $q->where('category_id', $request->category_id))
             ->when($request->seasonal, fn ($q) => $q->where('seasonal', true))
             ->when($request->featured, fn ($q) => $q->where('featured', true))
@@ -31,6 +31,7 @@ class ProductController extends Controller
     public function show(Product $product): JsonResponse
     {
         $product->load(['seller.user', 'category', 'images', 'authenticitySeal.verifier', 'harvestCalendar']);
+        abort_unless($product->isViewableBy(Auth::user()), 404);
 
         // Recently Viewed / Trending (panel feedback items 7 & 9)
         ProductView::record($product->id, Auth::id(), session()->getId());
@@ -64,7 +65,7 @@ class ProductController extends Controller
             ->pluck('buyer_id');
 
         $recommendations = Product::with(['seller.user', 'images'])
-            ->where('active', true)
+            ->listed()
             ->whereNotIn('id', $exclude)
             ->whereHas('orderItems.order', fn ($q) => $q->whereIn('buyer_id', $cobuyers))
             ->limit(6)
@@ -73,7 +74,7 @@ class ProductController extends Controller
         // Fallback: same category products
         if ($recommendations->isEmpty()) {
             $recommendations = Product::with(['seller.user', 'images'])
-                ->where('active', true)
+                ->listed()
                 ->whereNotIn('id', $exclude)
                 ->where('category_id', $product->category_id)
                 ->inRandomOrder()

@@ -185,6 +185,7 @@
                    class="w-full text-xs text-stone-600 file:mr-3 file:py-1.5 file:px-3 file:rounded-lg file:border-0 file:text-xs file:font-semibold file:bg-brand-100 file:text-brand-700 hover:file:bg-brand-200 border {{ $errors->has('selfie') ? 'border-danger-400 bg-danger-50' : 'border-stone-200 bg-white' }} rounded-xl py-1.5">
             <p class="text-[11px] text-stone-400 mt-1">{{ __('auth.selfie_hint') }}</p>
             @error('selfie') <p class="text-[11px] text-danger-600 mt-1">{{ $message }}</p> @enderror
+            <x-face-check class="mt-3" />
         </div>
 
         {{-- Delivery Address --}}

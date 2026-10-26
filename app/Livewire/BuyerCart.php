@@ -242,6 +242,12 @@ class BuyerCart extends Component
             $orders = DB::transaction(function () use ($items, $composedDeliveryAddress, $pin) {
                 // Guard stock under concurrency — lock rows before checking
                 foreach ($items as $item) {
+                    // A listing hidden since it was added to the cart (seller
+                    // suspended, listing rejected…) can't be bought.
+                    if (! $item->product->isListed()) {
+                        throw new \RuntimeException(__('account.product_unavailable', ['product' => $item->product->localized_name]));
+                    }
+
                     if ($item->variant_id) {
                         $stock = ProductVariant::lockForUpdate()->find($item->variant_id)?->stock ?? 0;
                     } else {

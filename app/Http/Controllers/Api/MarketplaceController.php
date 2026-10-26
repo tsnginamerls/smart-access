@@ -13,9 +13,10 @@ class MarketplaceController extends Controller
         $currentMonth = now()->month;
 
         $sellers = Seller::with([
-                'products' => fn ($q) => $q->where('active', true)->with(['reviews', 'harvestCalendar']),
+                'products' => fn ($q) => $q->listed()->with(['reviews', 'harvestCalendar']),
             ])
             ->where('lgu_verified', true)
+            ->sellingAllowed()
             ->whereNotNull('latitude')
             ->whereNotNull('longitude')
             ->get()
@@ -45,7 +46,7 @@ class MarketplaceController extends Controller
 
     public function sellerProfile(Seller $seller): JsonResponse
     {
-        $seller->load(['user', 'products' => fn ($q) => $q->where('active', true)->with(['images', 'category'])]);
+        $seller->load(['user', 'products' => fn ($q) => $q->listed()->with(['images', 'category'])]);
 
         return response()->json([
             'seller'       => $seller,

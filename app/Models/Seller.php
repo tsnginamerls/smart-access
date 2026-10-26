@@ -32,7 +32,33 @@ class Seller extends Model
         return [
             'lgu_verified' => 'boolean',
             'verified_at' => 'datetime',
+            'selling_restricted_at' => 'datetime',
+            'commission_rate' => 'decimal:2',
         ];
+    }
+
+    /**
+     * Sellers whose listings may be shown: selling not restricted and the
+     * owner's account active (a suspension past its end date counts as
+     * active; a removed — soft-deleted — account never matches).
+     */
+    public function scopeSellingAllowed($query)
+    {
+        return $query->whereNull('sellers.selling_restricted_at')
+            ->whereHas('user', fn ($u) => $u->whereNull('users.deleted_at')->where(fn ($q) => $q
+                ->where('account_status', 'active')
+                ->orWhere(fn ($s) => $s->where('account_status', 'suspended')->whereNotNull('suspended_until')->where('suspended_until', '<', now()))));
+    }
+
+    public function isSellingRestricted(): bool
+    {
+        return $this->selling_restricted_at !== null;
+    }
+
+    /** Same rule as scopeSellingAllowed() for a seller already loaded. */
+    public function canSell(): bool
+    {
+        return ! $this->isSellingRestricted() && $this->user !== null && ! $this->user->isBlocked() && ! $this->user->trashed();
     }
 
     protected static function booted(): void
@@ -85,9 +111,14 @@ class Seller extends Model
         return $query ? 'https://www.google.com/maps/search/?api=1&query=' . rawurlencode($query) : null;
     }
 
+    /**
+     * withTrashed(): a removed seller's account (AccountModeration::remove)
+     * still names the stall on past orders and reviews. Anything that should
+     * only see live sellers uses scopeSellingAllowed() / canSell().
+     */
     public function user(): BelongsTo
     {
-        return $this->belongsTo(User::class);
+        return $this->belongsTo(User::class)->withTrashed();
     }
 
     public function verifier(): BelongsTo
