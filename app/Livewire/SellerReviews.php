@@ -46,8 +46,15 @@ class SellerReviews extends Component
             ->latest()
             ->paginate(10);
 
+        $hidden = \App\Models\Product::where('seller_id', $seller->id)
+            ->whereNotNull('feedback_hidden_at')
+            ->orderByDesc('feedback_hidden_at')
+            ->get()
+            ->map(fn ($p) => ['product' => $p, 'feedback' => \App\Services\ProductFeedback::summary($p)]);
+
         return view('livewire.seller-reviews', [
             'seller' => $seller,
+            'hidden' => $hidden,
             'r' => (new ReviewAnalytics($seller, $this->range))->report(),
             'reviews' => $reviews,
         ]);

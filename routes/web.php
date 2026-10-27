@@ -124,6 +124,7 @@ Route::middleware('auth')->group(function () {
             Route::get('/reports', fn () => view('seller.reports'))->name('reports');
             Route::get('/reports/print', [ReportController::class, 'sellerPrint'])->name('reports.print');
             Route::get('/reports/export', [ReportController::class, 'sellerExport'])->name('reports.export');
+            Route::get('/reports/monthly', [ReportController::class, 'sellerMonthly'])->name('reports.monthly');
             Route::get('/profile', fn () => view('seller.profile'))->name('profile');
         });
     });

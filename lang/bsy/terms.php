@@ -43,6 +43,7 @@ return [
             'heading' => '4. Mga review ug reputasyon sa tigbaligya',
             'items' => [
                 'Ang mamalitay ra nga nakadawat sa order ang maka-review niini, busa ang matag review gikan sa tinuod nga pagpalit.',
+                'Ang produkto nga makadawat og review nga 1 o 2 ka bitoon itago dayon sa mga mamalitay. Mobalik ra kini kon makadawat og :restore ka maayo nga review (4 o 5 ka bitoon) matag usa ka dili maayo — dili kini mobalik pinaagi sa pag-usab sa listing. Kontaka ang mamalitay ug ayoha ang problema; mahimo usab nilang usbon ang ilang review.',
                 'Ang review nga 1 o 2 ka bitoon isip negatibo nga review (usa ka strike). Matag :offset ka positibo nga review (4 o 5 ka bitoon) nga madawat human niini motangtang og usa ka strike.',
                 'Kon makaabot ka og :limit ka aktibong strike, awtomatikong pugngan ang pagbaligya: itago sa mga mamalitay ang imong mga produkto hangtod masusi sa admin ang imong account. Mahuman gihapon nimo ang bukas nga mga order.',
                 'Mahimong itago sa admin ang mga review nga peke, bastos o walay kalabotan sa produkto.',

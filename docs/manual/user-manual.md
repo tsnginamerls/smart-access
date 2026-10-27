@@ -120,6 +120,15 @@ New listings are checked by the admin before buyers can see them (**Waiting for 
 ### Reports
 **Reports** (menu → Insights) shows your **Sales**, **Earnings** (per day), **Products** and **Order status** reports for any period (today, this week, this month, last month, this year, or your own dates). Each report can be **printed** (or saved as PDF) and **downloaded as CSV** to open in Excel. The Reports page also shows your **commission**: the rate, how much is due, how much you have settled, and the balance.
 
+### Monthly report (print)
+On your **Dashboard**, **Analytics** or **Reports** page, choose a month and tap **Print monthly report**. A printable page opens with that month's:
+- summary — gross sales, commission, net earnings, orders, items sold, average order, customers and completion rate, compared with the month before;
+- daily sales;
+- **every product** — status, price, stock, units sold, sales, views and rating;
+- orders by status, reviews received, your reputation and commission balance;
+- "Prepared by / Noted by" lines for signing.
+Print it, or choose **Save as PDF** in the print window.
+
 ### Commission
 {{site}} keeps a commission (a percentage of each item's price) on **completed** orders. The delivery fee is never included and never counts as your earnings. The rate is the one in force when the order was placed. Settle the balance with the admin by cash, GCash, bank transfer or payout deduction.
 
@@ -136,6 +145,8 @@ New listings are checked by the admin before buyers can see them (**Waiting for 
 - At **3 strikes, selling is restricted automatically**: your products are hidden from buyers until the admin reviews your account. You can still finish open orders and reply to buyers. If enough positive reviews bring you back under the limit, the restriction lifts by itself.
 
 The reputation card on your dashboard shows your strikes and your progress toward clearing one.
+
+**A bad review removes the product.** When one of your products gets a **1–2★ review**, it is hidden from buyers right away (it shows **Hidden: bad review** on My Products and Reviews). Only good feedback brings it back: it returns automatically after **one good review (4–5★)** for each bad one — the admin may set this up to 10. Editing the product does not bring it back. Contact the buyer, fix the problem (replacement or refund), and ask them to update their review — a bad review changed to a good one restores the product too. Buyers who already received the product can still review it from their orders.
 
 ## 7. Delivering (riders)
 

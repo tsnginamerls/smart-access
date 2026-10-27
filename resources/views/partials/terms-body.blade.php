@@ -7,6 +7,7 @@
         ':rate' => rtrim(rtrim(number_format((float) $site->commission_rate, 2), '0'), '.'),
         ':offset' => (string) $site->reputation_offset_reviews,
         ':limit' => (string) $site->reputation_strike_limit,
+        ':restore' => (string) \App\Services\ProductFeedback::restoreCount(),
     ];
     $effective = \Illuminate\Support\Carbon::parse(config('terms.version'));
 @endphp

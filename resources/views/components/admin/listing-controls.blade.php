@@ -12,6 +12,9 @@
         @if($status !== 'approved')
             <x-ui.badge size="xs" :tone="$status === 'rejected' ? 'danger' : 'warning'">{{ $status === 'rejected' ? 'Not approved' : 'Waiting for review' }}</x-ui.badge>
         @endif
+        @if($product->isHiddenByFeedback())
+            <x-ui.badge size="xs" tone="danger">Hidden: bad review</x-ui.badge>
+        @endif
         @foreach($issues as $issue)
             <x-ui.badge size="xs" tone="danger">{{ \App\Services\ListingReview::ISSUES[$issue] }}</x-ui.badge>
         @endforeach

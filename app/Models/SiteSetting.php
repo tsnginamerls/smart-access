@@ -15,6 +15,7 @@ class SiteSetting extends Model
         'admin_2fa_enabled',
         // Marketplace rules (panel revision): commission, seller reputation, listing review.
         'commission_rate', 'reputation_offset_reviews', 'reputation_strike_limit', 'listing_review_enabled',
+        'feedback_restore_reviews',
     ];
 
     protected $casts = [
@@ -25,6 +26,7 @@ class SiteSetting extends Model
         'reputation_offset_reviews' => 'integer',
         'reputation_strike_limit'   => 'integer',
         'listing_review_enabled'    => 'boolean',
+        'feedback_restore_reviews'  => 'integer',
     ];
 
     private const CACHE_KEY = 'site_settings';

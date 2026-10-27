@@ -43,6 +43,7 @@ return [
             'heading' => '4. Reviews and seller reputation',
             'items' => [
                 'Only buyers who received an order can review it, so every review is from a verified purchase.',
+                'A product that receives a 1- or 2-star review is hidden from buyers right away. It comes back automatically only after :restore good review(s) (4 or 5 stars) for each bad one — editing the listing does not bring it back. Contact the buyer and fix the problem; they may also update their review.',
                 'A 1- or 2-star review counts as a negative review (a strike). Every :offset verified positive reviews (4 or 5 stars) received after it clear one strike.',
                 'When you reach :limit active strikes, selling is restricted automatically: your products are hidden from buyers until the admin reviews your account. You can still finish open orders.',
                 'Admins may hide reviews that are fake, abusive or unrelated to the product.',

@@ -18,7 +18,13 @@ class Review extends Model
     {
         // Seller reputation (panel revision): a new negative review is a
         // strike; positive reviews offset strikes. See SellerReputation.
-        static::saved(fn (Review $review) => \App\Services\SellerReputation::reviewSaved($review));
+        // A bad review hides the product until good feedback outweighs it
+        // (ProductFeedback); the same reviews feed the seller's strikes.
+        static::saved(function (Review $review) {
+            \App\Services\ProductFeedback::reviewChanged($review);
+            \App\Services\SellerReputation::reviewSaved($review);
+        });
+        static::deleted(fn (Review $review) => \App\Services\ProductFeedback::reviewChanged($review));
     }
 
     public function isNegative(): bool

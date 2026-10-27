@@ -51,4 +51,13 @@ return [
     'anonymous' => 'Mamalitay',
     'none' => 'Wala pay ipakita.',
     'all_ratings' => 'Tanan',
+
+    // Products hidden by a bad review (App\Services\ProductFeedback)
+    'hidden_badge' => 'Gitago: dili maayo nga review',
+    'hidden_needs' => '{1} Mobalik kon makadawat pa og :count ka maayo nga review (4–5★).|[2,*] Mobalik kon makadawat pa og :count ka maayo nga review (4–5★).',
+    'hidden_title' => 'Mga produkto nga gitago tungod sa dili maayo nga review',
+    'hidden_body' => 'Dili kini makita o ma-order sa mga mamalitay hangtod mas daghan na ang maayo nga review kaysa sa dili maayo. Dili kini mobalik pinaagi sa pag-usab sa produkto — kontaka ang mamalitay, ayoha ang problema, ug hangyoa sila nga usbon ang ilang review.',
+    'hidden_since' => 'Gitago sukad :date',
+    'hidden_last_review' => 'Dili maayo nga review',
+    'how_hidden' => 'Ang produkto nga naay review nga 1–2★ itago dayon; :restore ka maayo nga review human sa matag dili maayo ang mobalik niini.',
 ];

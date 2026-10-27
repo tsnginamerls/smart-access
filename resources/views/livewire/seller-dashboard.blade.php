@@ -110,6 +110,9 @@
         <x-seller.reputation-card :seller="$seller" compact />
     </a>
 
+    {{-- Printable monthly report (SellerMonthlyReport) --}}
+    <x-seller.monthly-report-card :seller="$seller" />
+
     {{-- Earnings — SellerAnalytics::earningsSummary(): completed orders only,
          dated by completion, no delivery fee (same rules as /seller/trends). --}}
     <div>

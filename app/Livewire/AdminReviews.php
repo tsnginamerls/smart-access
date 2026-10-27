@@ -39,12 +39,14 @@ class AdminReviews extends Component
 
     public int $offsetReviews = 5;
     public int $strikeLimit = 3;
+    public int $restoreReviews = 1;
 
     public function mount(): void
     {
         $settings = SiteSetting::current();
         $this->offsetReviews = (int) ($settings->reputation_offset_reviews ?: 5);
         $this->strikeLimit = (int) ($settings->reputation_strike_limit ?: 3);
+        $this->restoreReviews = \App\Services\ProductFeedback::restoreCount();
     }
 
     public function setRange(string $range): void
@@ -64,6 +66,7 @@ class AdminReviews extends Component
         $this->validate([
             'offsetReviews' => 'required|integer|between:5,10',
             'strikeLimit' => 'required|integer|between:1,10',
+            'restoreReviews' => 'required|integer|between:1,10',
         ], [
             'offsetReviews.between' => 'Choose between 5 and 10 positive reviews per strike.',
         ]);
@@ -71,9 +74,10 @@ class AdminReviews extends Component
         SiteSetting::current()->update([
             'reputation_offset_reviews' => $this->offsetReviews,
             'reputation_strike_limit' => $this->strikeLimit,
+            'feedback_restore_reviews' => $this->restoreReviews,
         ]);
 
-        AuditService::log('settings.reputation', "Seller reputation rule set: {$this->offsetReviews} positive reviews clear a strike; selling restricted at {$this->strikeLimit} strikes");
+        AuditService::log('settings.reputation', "Seller reputation rule set: {$this->offsetReviews} positive reviews clear a strike; selling restricted at {$this->strikeLimit} strikes; a product hidden by a bad review needs {$this->restoreReviews} good review(s) per bad one");
         $this->dispatch('toast', message: 'Reputation rules saved. They apply from the next review.', type: 'success');
     }
 

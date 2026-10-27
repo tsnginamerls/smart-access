@@ -38,6 +38,7 @@
                         <li>{{ __('reputation.how_negative') }}</li>
                         <li>{{ __('reputation.how_positive', ['offset' => $rep['offset']]) }}</li>
                         <li>{{ __('reputation.how_limit', ['limit' => $rep['limit']]) }}</li>
+                        <li>{{ __('reputation.how_hidden', ['restore' => \App\Services\ProductFeedback::restoreCount()]) }}</li>
                     </ul>
                     <p class="text-xs text-stone-500 mt-2">{{ __('reputation.totals', ['positive' => $rep['positives'], 'neutral' => $rep['neutral'], 'negative' => $rep['negatives'], 'cleared' => $rep['cleared']]) }}</p>
                     <a href="{{ route('terms') }}" target="_blank" class="inline-block mt-2 text-xs font-semibold text-brand-700 underline">{{ __('reputation.read_terms') }}</a>

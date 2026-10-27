@@ -146,6 +146,14 @@ return [
         'subject' => 'Nakadawat ka og negatibo nga review',
         'line' => 'Usa ka mamalitay mihatag og :stars ka bitoon sa :product. Naa na kay :strikes sa :limit ka strike. :needed pa ka positibo nga review (4-5 ka bitoon) aron mawala ang usa ka strike.',
     ],
+    'product_hidden_bad_review' => [
+        'subject' => 'Gitago ang imong produkto tungod sa dili maayo nga review: :product',
+        'line' => 'Usa ka mamalitay mihatag og :stars ka bitoon sa :product, busa gitago kini sa mga mamalitay karon. Mobalik kini kon makadawat og :needed ka maayo nga review (4-5 ka bitoon). Kontaka ang mamalitay ug ayoha ang problema.',
+    ],
+    'product_restored_good_review' => [
+        'subject' => 'Makita na usab ang imong produkto: :product',
+        'line' => 'Mas daghan na ang maayo nga review kaysa sa dili maayo, busa makita na usab sa mga mamalitay ang :product.',
+    ],
     'listing_approved' => [
         'subject' => 'Live na ang imong produkto: :product',
         'line' => 'Gi-aprobahan ang imong produkto nga :product ug makita na kini sa mga mamalitay.',

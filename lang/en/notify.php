@@ -146,6 +146,14 @@ return [
         'subject' => 'You received a negative review',
         'line' => 'A buyer rated :product :stars star(s). You now have :strikes of :limit strikes. :needed more positive reviews (4-5 stars) will clear one strike.',
     ],
+    'product_hidden_bad_review' => [
+        'subject' => 'Your product is hidden after a bad review: :product',
+        'line' => 'A buyer gave :product :stars star(s), so it is hidden from buyers for now. It comes back by itself after :needed good review(s) (4-5 stars). Contact the buyer and fix the problem.',
+    ],
+    'product_restored_good_review' => [
+        'subject' => 'Your product is visible again: :product',
+        'line' => 'Good reviews outweighed the bad one, so :product is visible to buyers again.',
+    ],
     'listing_approved' => [
         'subject' => 'Your listing is live: :product',
         'line' => 'Your listing :product was approved and buyers can see it now.',
