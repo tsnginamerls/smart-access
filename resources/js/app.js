@@ -9,6 +9,7 @@ import { Livewire, Alpine } from '../../vendor/livewire/livewire/dist/livewire.e
 import './request-feedback';
 import './fab-guard';
 import './face-match';
+import './face-scan';
 import './pwa';
 
 window.Alpine = Alpine;

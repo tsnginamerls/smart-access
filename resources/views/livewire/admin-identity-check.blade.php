@@ -61,6 +61,18 @@
                 <p x-show="error" x-cloak x-text="error" class="text-xs text-danger-700 mt-1"></p>
             </div>
         </div>
+        <div class="mt-2 flex items-center gap-2 text-xs">
+            @if($user->liveness_status === 'passed')
+                <x-ui.badge tone="success" size="xs">Live face scan passed</x-ui.badge>
+                <span class="text-stone-500">blinked and turned both ways on camera at sign-up · {{ $user->liveness_checked_at?->format('M j, Y g:i A') }}</span>
+            @elseif($user->liveness_status === 'not_done')
+                <x-ui.badge tone="warning" size="xs">No live face scan</x-ui.badge>
+                <span class="text-stone-500">the selfie was uploaded, not taken by the live scan — make sure it isn't a photo of a photo</span>
+            @else
+                <x-ui.badge tone="neutral" size="xs">Live scan: n/a</x-ui.badge>
+                <span class="text-stone-500">registered before the live face scan existed</span>
+            @endif
+        </div>
         <p class="text-[11px] text-stone-400 mt-1.5">face-api.js compares the face on the ID (front) with the selfie (same person if the faces' distance ≤ 0.6). It's evidence for your review — always look at the photos yourself.</p>
     </div>
 

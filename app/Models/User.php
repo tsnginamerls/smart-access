@@ -98,6 +98,7 @@ class User extends Authenticatable
             'terms_accepted_at' => 'datetime',
             'face_checked_at' => 'datetime',
             'face_match_score' => 'decimal:2',
+            'liveness_checked_at' => 'datetime',
         ];
     }
 
@@ -152,6 +153,9 @@ class User extends Authenticatable
             $reasons[] = 'the selfie does not match the ID photo';
         } elseif ($this->face_match_status === 'no_face') {
             $reasons[] = 'no face was found in the ID or selfie';
+        }
+        if ($this->liveness_status === 'not_done') {
+            $reasons[] = 'no live face scan (the selfie was uploaded)';
         }
         $flags = AccountDuplicateFlag::open()->where('user_id', $this->id)->count();
         if ($flags) {

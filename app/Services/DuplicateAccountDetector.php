@@ -89,6 +89,9 @@ class DuplicateAccountDetector
                 'face_match_source' => $status ? 'registration' : null,
                 'face_checked_at' => $status ? now() : null,
                 'face_descriptor' => $descriptor ? json_encode($descriptor) : null,
+                // Live face scan (face-scan.js): "passed", else the selfie was uploaded.
+                'liveness_status' => array_key_exists('liveness', $face) ? ($face['liveness'] === 'passed' ? 'passed' : 'not_done') : null,
+                'liveness_checked_at' => array_key_exists('liveness', $face) ? now() : null,
             ])->saveQuietly();
 
             self::scan($user);

@@ -31,14 +31,15 @@ If the text is too small, choose **Large** text in the menu. Everything on the s
 4. **Identity:** choose your ID type, type the ID number exactly as printed, then upload:
    - the **front** of the ID,
    - the **back** of the ID,
-   - a **selfie** (your face, looking at the camera, in good light).
-5. **Face check:** as soon as the ID front and selfie are added, the site compares the two faces on your phone:
+   - a **selfie** — best taken with **Scan my face** (see below), or uploaded as a photo.
+5. **Live face scan (recommended):** tap **Scan my face** and allow the camera. Fit your face in the oval, then follow the instructions: **blink**, **turn your head to one side and then the other**, and **look straight at the camera**. Your selfie is taken automatically and you'll see "Live face scan passed". This proves a real person is in front of the camera, not a photo. If your camera can't start, upload a selfie instead — the admin will check it by eye.
+6. **Face check:** as soon as the ID front and selfie are added, the site compares the two faces on your phone:
    - ✅ *matches* — you can continue;
    - ⚠️ *doesn't match* — retake the selfie (face the camera, good light, no mask or sunglasses) or use a clearer ID photo. If you are sure it is you, tick **"This is really me — send my account for manual review"**;
    - *no face found in the selfie* — you must retake it.
    The admin always checks your ID again before verifying you.
-6. Choose your **municipality** and **barangay**, add your purok/street, and optionally **pin your location** on the map (riders use it to find you).
-7. Tap **Create account**.
+7. Choose your **municipality** and **barangay**, add your purok/street, and optionally **pin your location** on the map (riders use it to find you).
+8. Tap **Create account**.
 
 **One account per person.** The system refuses a second account with the same phone number, email inbox, government ID number, ID photo or selfie. If you already have an account, log in or use **Forgot password**.
 

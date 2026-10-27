@@ -502,6 +502,8 @@
                 </div>
                 <p class="text-[11px] text-stone-400 -mt-2">{{ __('auth.id_files_hint') }}</p>
 
+                <x-face-scan />
+
                 <div>
                     <label class="block text-[0.8125rem] font-semibold text-stone-700 mb-1">
                         {{ __('auth.selfie_label') }} <span class="text-brand-500">*</span>
