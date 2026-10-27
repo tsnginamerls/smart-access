@@ -86,6 +86,8 @@ class SellerResubmitDocuments extends Component
             $identity += ['face_match_status' => null, 'face_match_score' => null, 'face_match_source' => null, 'face_checked_at' => null];
             if ($this->selfie) {
                 $identity['face_descriptor'] = null;
+                $identity['liveness_status'] = 'not_done';
+                $identity['liveness_checked_at'] = now();
                 $identity['selfie_hash'] = hash('sha256', (string) $this->selfie->get());
             }
             if ($this->id_document) {

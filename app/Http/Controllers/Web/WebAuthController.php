@@ -276,6 +276,7 @@ class WebAuthController extends Controller
                 'status' => $request->input('face_match_status'),
                 'score' => $request->input('face_match_score'),
                 'descriptor' => $request->input('face_descriptor'),
+                'liveness' => $request->input('liveness_status'),
             ]);
 
             AuditService::log('auth.register', "New {$user->role} registered: {$user->name} (phone: {$user->phone})", $user);
@@ -394,6 +395,7 @@ class WebAuthController extends Controller
                 'status' => $request->input('face_match_status'),
                 'score' => $request->input('face_match_score'),
                 'descriptor' => $request->input('face_descriptor'),
+                'liveness' => $request->input('liveness_status'),
             ]);
 
             AuditService::log('auth.register', "New seller registered: {$user->name} (phone: {$user->phone})", $user);

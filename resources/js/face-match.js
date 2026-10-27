@@ -60,12 +60,14 @@ async function pickBackend(faceapi) {
     throw new Error('No face recognition backend available');
 }
 
-async function loadModels() {
+export async function loadModels() {
     const faceapi = await loadLibrary();
     modelsPromise ??= pickBackend(faceapi).then(() => Promise.all([
         faceapi.nets.ssdMobilenetv1.loadFromUri(MODELS_URL),
         faceapi.nets.faceLandmark68Net.loadFromUri(MODELS_URL),
         faceapi.nets.faceRecognitionNet.loadFromUri(MODELS_URL),
+        // Small, fast detector for the live face scan (face-scan.js).
+        faceapi.nets.tinyFaceDetector.loadFromUri(MODELS_URL),
     ])).catch((e) => { modelsPromise = null; throw e; });
     await modelsPromise;
     return faceapi;

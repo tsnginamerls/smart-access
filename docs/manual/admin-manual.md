@@ -28,6 +28,7 @@ The **Pending** tab is the review queue (oldest first). Open **Review** on a sel
    - **Does NOT look like the same person** — look carefully, ask for a new selfie, or reject;
    - **No face found** — one photo is unusable (blurry, dark, PDF); compare by eye.
    The result registered on the sign-up page is shown too, but only the check run here counts. It is evidence — the decision is yours.
+   Below it, the **live face scan** result: **Live face scan passed** (the person blinked and turned their head on camera when the selfie was taken), or **No live face scan** (the selfie was uploaded — check it isn't a photo of a photo or of a screen).
 4. **Possible duplicate accounts** — listed if the applicant matches another account of the same role (same ID number, identical ID photo or selfie, the same face, the same name in the same town, or the same stall name in the same town). Choose **Not a duplicate** if they are different people, or **Moderate…** to act.
 5. **Approve** (if the identity check found a problem you are asked to confirm) or **Reject** with a reason the seller will read. A rejected seller can resubmit documents on the same account.
 
