@@ -10,6 +10,32 @@
         @endforeach
     </div>
 
+    {{-- Products hidden by a bad review (ProductFeedback) --}}
+    @if($hidden->isNotEmpty())
+        <x-ui.card class="border-danger-200 bg-danger-50">
+            <h2 class="text-base font-bold text-danger-800">{{ __('reputation.hidden_title') }}</h2>
+            <p class="text-sm text-danger-700 mt-1">{{ __('reputation.hidden_body') }}</p>
+            <ul class="mt-3 space-y-2">
+                @foreach($hidden as $row)
+                    @php $f = $row['feedback']; @endphp
+                    <li class="bg-white rounded-xl border border-danger-100 p-3">
+                        <div class="flex flex-wrap items-center gap-2">
+                            <span class="text-sm font-semibold text-stone-800">{{ $row['product']->localized_name }}</span>
+                            <span class="text-xs text-stone-500">{{ __('reputation.hidden_since', ['date' => $row['product']->feedback_hidden_at->translatedFormat('M j, Y')]) }}</span>
+                        </div>
+                        <p class="text-xs font-semibold text-danger-700 mt-1">{{ trans_choice('reputation.hidden_needs', $f['needed'], ['count' => $f['needed']]) }}</p>
+                        @if($f['last_bad'])
+                            <p class="text-xs text-stone-600 mt-1">
+                                {{ __('reputation.hidden_last_review') }}: <x-reviews.stars :rating="$f['last_bad']->rating" class="align-[-2px]" />
+                                @if($f['last_bad']->body) “{{ \Illuminate\Support\Str::limit($f['last_bad']->body, 140) }}” @endif
+                            </p>
+                        @endif
+                    </li>
+                @endforeach
+            </ul>
+        </x-ui.card>
+    @endif
+
     <div wire:loading.class="opacity-60" wire:target="setRange" class="space-y-5 transition-opacity">
         <div class="grid lg:grid-cols-3 gap-5">
             <x-seller.reputation-card :seller="$seller" class="lg:col-span-1" />

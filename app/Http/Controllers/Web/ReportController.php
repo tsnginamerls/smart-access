@@ -8,6 +8,7 @@ use App\Models\SiteSetting;
 use App\Services\AuditService;
 use App\Services\Inventory;
 use App\Services\SalesReport;
+use App\Services\SellerMonthlyReport;
 use App\Support\ReportPeriod;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Response;
@@ -64,6 +65,23 @@ class ReportController extends Controller
         [, $table, $label] = $this->sellerReport($request);
 
         return $this->csv($table, __('reports.title_' . $table['type']), $label, null);
+    }
+
+    /**
+     * The seller's printable monthly report: that month's analytics, every
+     * product, orders, reviews and commission (SellerMonthlyReport). Sellers
+     * only — the route sits in the seller group.
+     */
+    public function sellerMonthly(Request $request)
+    {
+        $seller = $request->user()->seller;
+        $month = (string) $request->query('month', now()->format('Y-m'));
+
+        if (! SellerMonthlyReport::parseMonth($month)) {
+            return redirect()->route('seller.reports.monthly', ['month' => now()->format('Y-m')]);
+        }
+
+        return view('reports.seller-monthly', ['r' => (new SellerMonthlyReport($seller, $month))->build()]);
     }
 
     /** Admin → Inventory (seller verification & accreditation records), printable. */

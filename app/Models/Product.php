@@ -35,6 +35,7 @@ class Product extends Model
             'season_start' => 'date',
             'season_end' => 'date',
             'listing_reviewed_at' => 'datetime',
+            'feedback_hidden_at' => 'datetime',
         ];
     }
 
@@ -42,8 +43,8 @@ class Product extends Model
     public const LISTING_STATUSES = ['approved', 'pending', 'rejected'];
 
     /**
-     * What buyers may see and buy: an active, admin-approved listing whose
-     * seller may sell — selling not restricted (SellerReputation / admin),
+     * What buyers may see and buy: an active, admin-approved listing not
+     * hidden by a bad review (ProductFeedback), whose seller may sell — selling not restricted (SellerReputation / admin),
      * account not suspended, banned or removed (AccountModeration). A
      * suspension whose end date has passed already counts as active. Every
      * storefront query (catalog, product page, recommendations, harvest
@@ -53,13 +54,20 @@ class Product extends Model
     {
         return $query->where('products.active', true)
             ->where('products.listing_status', 'approved')
+            ->whereNull('products.feedback_hidden_at')
             ->whereHas('seller', fn ($s) => $s->sellingAllowed());
     }
 
     /** Same rule as scopeListed() for a product already loaded. */
     public function isListed(): bool
     {
-        return $this->active && $this->listing_status === 'approved' && (bool) $this->seller?->canSell();
+        return $this->active && $this->listing_status === 'approved' && ! $this->isHiddenByFeedback() && (bool) $this->seller?->canSell();
+    }
+
+    /** Hidden because of a bad review until good feedback outweighs it (ProductFeedback). */
+    public function isHiddenByFeedback(): bool
+    {
+        return $this->feedback_hidden_at !== null;
     }
 
     /**
@@ -69,7 +77,7 @@ class Product extends Model
      */
     public function isViewableBy(?User $user): bool
     {
-        if ($this->listing_status === 'approved' && $this->seller?->canSell()) {
+        if ($this->listing_status === 'approved' && ! $this->isHiddenByFeedback() && $this->seller?->canSell()) {
             return true;
         }
 

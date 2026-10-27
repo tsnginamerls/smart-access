@@ -9,5 +9,7 @@
         <span class="text-stone-700 font-semibold">{{ __('seller.trends_breadcrumb_heading') }}</span>
     </nav>
 
+    <x-seller.monthly-report-card :seller="auth()->user()->seller" class="mb-5" />
+
     <livewire:seller-trends />
 </x-layouts.dashboard>

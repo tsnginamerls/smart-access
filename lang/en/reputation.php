@@ -51,4 +51,13 @@ return [
     'anonymous' => 'Buyer',
     'none' => 'Nothing to show yet.',
     'all_ratings' => 'All',
+
+    // Products hidden by a bad review (App\Services\ProductFeedback)
+    'hidden_badge' => 'Hidden: bad review',
+    'hidden_needs' => '{1} Comes back after :count more good review (4–5★).|[2,*] Comes back after :count more good reviews (4–5★).',
+    'hidden_title' => 'Products hidden because of a bad review',
+    'hidden_body' => 'Buyers can’t see or order these until good reviews outweigh the bad one. Editing the product won’t bring it back — contact the buyer, fix the problem, and ask them to update their review.',
+    'hidden_since' => 'Hidden since :date',
+    'hidden_last_review' => 'Bad review',
+    'how_hidden' => 'A product with a 1–2★ review is hidden right away; :restore good review(s) after each bad one bring it back.',
 ];

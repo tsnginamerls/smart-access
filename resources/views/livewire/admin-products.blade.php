@@ -79,6 +79,7 @@
             <option value="pending">Waiting for review</option>
             <option value="rejected">Not approved</option>
             <option value="flagged">Needs attention</option>
+            <option value="feedback">Hidden by a bad review</option>
         </select>
         <select wire:model.live="stock" aria-label="Filter by stock"
                 class="bg-white border border-stone-200 rounded-xl px-3 py-2.5 text-sm shadow-sm focus:outline-none focus:ring-2 focus:ring-brand-400">

@@ -205,10 +205,12 @@
     <x-ui.card title="Seller reputation rules">
         <form wire:submit="saveRules" class="space-y-4">
             <p class="text-sm text-stone-600">A 1–2★ review is a strike. Positive (4–5★) reviews received after it clear strikes. At the limit, the seller's products are hidden automatically (selling restricted) until you lift it or positive reviews bring the strikes back down. These numbers also appear in the Seller Terms and Conditions.</p>
-            <div class="grid sm:grid-cols-2 gap-4">
+            <div class="grid sm:grid-cols-3 gap-4">
                 <x-ui.input type="number" min="5" max="10" wire:model="offsetReviews" label="Positive reviews that clear one strike" hint="5 to 10" />
                 <x-ui.input type="number" min="1" max="10" wire:model="strikeLimit" label="Strikes that restrict selling" hint="Panel rule: 3" />
+                <x-ui.input type="number" min="1" max="10" wire:model="restoreReviews" label="Good reviews that bring back a product hidden by one bad review" hint="1 to 10" />
             </div>
+            <p class="text-xs text-stone-500">A product with a 1–2★ review is hidden from buyers right away and comes back only through good reviews (or the buyer editing their review). Neither the seller nor an admin can switch it back on — but you can hide a fake or abusive review, which then stops counting.</p>
             <x-ui.button type="submit" target="saveRules">Save rules</x-ui.button>
         </form>
     </x-ui.card>

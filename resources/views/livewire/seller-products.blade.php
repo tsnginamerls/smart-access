@@ -48,6 +48,10 @@
                                     @endif
                                     <div class="min-w-0">
                                         <p class="font-semibold text-stone-800 truncate max-w-[180px]">{{ $product->localized_name }}</p>
+                                        @if($product->isHiddenByFeedback())
+                                            <span class="inline-flex mt-0.5 text-[11px] font-semibold px-2 py-0.5 rounded-full bg-danger-100 text-danger-700">{{ __('reputation.hidden_badge') }}</span>
+                                            <p class="text-[11px] text-danger-700 leading-snug mt-0.5 whitespace-normal">{{ trans_choice('reputation.hidden_needs', $needed = \App\Services\ProductFeedback::summary($product)['needed'], ['count' => $needed]) }}</p>
+                                        @endif
                                         @if($product->listing_status !== 'approved')
                                             <span class="inline-flex mt-0.5 text-[11px] font-semibold px-2 py-0.5 rounded-full {{ $product->listing_status === 'rejected' ? 'bg-danger-100 text-danger-700' : 'bg-warning-100 text-warning-800' }}">{{ __('listing.status_' . $product->listing_status) }}</span>
                                             @if($product->listing_status === 'rejected' && $product->listing_note)
@@ -115,6 +119,10 @@
                         <div class="flex-1 min-w-0">
                             <p class="font-semibold text-stone-800 truncate">{{ $product->localized_name }}</p>
                             <p class="text-xs text-stone-400">{{ $product->category->localized_name }}</p>
+                            @if($product->isHiddenByFeedback())
+                                <span class="inline-flex mt-0.5 text-[11px] font-semibold px-2 py-0.5 rounded-full bg-danger-100 text-danger-700">{{ __('reputation.hidden_badge') }}</span>
+                                <p class="text-[11px] text-danger-700 leading-snug mt-0.5 whitespace-normal">{{ trans_choice('reputation.hidden_needs', $needed = \App\Services\ProductFeedback::summary($product)['needed'], ['count' => $needed]) }}</p>
+                            @endif
                             @if($product->listing_status !== 'approved')
                                 <span class="inline-flex mt-0.5 text-[11px] font-semibold px-2 py-0.5 rounded-full {{ $product->listing_status === 'rejected' ? 'bg-danger-100 text-danger-700' : 'bg-warning-100 text-warning-800' }}">{{ __('listing.status_' . $product->listing_status) }}</span>
                                 @if($product->listing_status === 'rejected' && $product->listing_note)

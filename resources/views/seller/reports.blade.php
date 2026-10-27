@@ -7,5 +7,7 @@
         </div>
     </x-slot:heading>
 
+    <x-seller.monthly-report-card :seller="auth()->user()->seller" class="mb-5" />
+
     <livewire:seller-reports />
 </x-layouts.dashboard>

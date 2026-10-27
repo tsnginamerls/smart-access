@@ -96,7 +96,9 @@ The **Review Analytics** dashboard, for all sellers or one seller, over 30 days,
 - what buyers praise and complain about (most-mentioned words);
 - **All reviews** — filter negative or hidden reviews, search, and **Hide…** a fake or abusive review (with a note). Hidden reviews no longer count toward ratings or strikes; **Show again** restores them.
 
-**Seller reputation rules** (bottom of the page): positive reviews needed to clear one strike (5–10) and the strike limit (3). A 1–2★ review is a strike; at the limit the seller's selling is restricted automatically and they are notified. If positive reviews bring them back under the limit, an automatic restriction lifts by itself; a restriction you set yourself is never lifted automatically.
+**Products hidden by a bad review.** A product that gets a 1–2★ review is hidden from buyers automatically and comes back only when good reviews (4–5★) outweigh it, or the buyer edits the review. Neither the seller nor you can switch it back on; if the bad review is fake or abusive, **Hide…** it and the product returns. Find these products on Products & Stock with the filter **Hidden by a bad review**.
+
+**Seller reputation rules** (bottom of the page): positive reviews needed to clear one strike (5–10), the strike limit (3), and how many good reviews bring back a product hidden by one bad review (1–10). A 1–2★ review is a strike; at the limit the seller's selling is restricted automatically and they are notified. If positive reviews bring them back under the limit, an automatic restriction lifts by itself; a restriction you set yourself is never lifted automatically.
 
 ## 9. Commission (Marketplace → Commission)
 

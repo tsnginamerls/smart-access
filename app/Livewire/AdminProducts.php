@@ -23,7 +23,7 @@ class AdminProducts extends Component
     /** '' = all, 'pending' = seal not yet verified, 'verified'. */
     public string $sealFilter = '';
 
-    /** Listing review: '' = all, 'pending', 'rejected', 'flagged' (breaks a listing rule). */
+    /** Listing review: '' = all, 'pending', 'rejected', 'flagged' (breaks a listing rule), 'feedback' (hidden by a bad review). */
     #[Url(except: '')]
     public string $listing = '';
 
@@ -164,6 +164,7 @@ class AdminProducts extends Component
             // Same case-insensitive, any-language search as the storefront.
             ->when(trim($this->search) !== '', fn ($q) => $q->search($this->search))
             ->when(in_array($this->listing, ['pending', 'rejected'], true), fn ($q) => $q->where('listing_status', $this->listing))
+            ->when($this->listing === 'feedback', fn ($q) => $q->whereNotNull('feedback_hidden_at'))
             ->when($flaggedIds !== null, fn ($q) => $q->whereIn('id', $flaggedIds))
             ->when($this->stock === 'low', fn ($q) => $q->whereBetween('stock', [1, Inventory::LOW_STOCK]))
             ->when($this->stock === 'out', fn ($q) => $q->where('stock', '<=', 0))

@@ -133,7 +133,8 @@ class PageSmokeTest extends TestCase
                 // Panel revision pages
                 '/seller/reviews', '/seller/reviews?range=all', '/seller/reports', '/seller/reports?type=earnings',
                 '/seller/reports?type=products', '/seller/reports?type=orders&period=all', '/seller/reports/print?type=sales',
-                '/seller/terms', '/help',
+                '/seller/terms', '/help', '/seller/reports/monthly',
+                '/seller/reports/monthly?month=' . now()->subMonth()->format('Y-m'),
             ]],
             'admin' => [$this->admin, [
                 '/admin/dashboard', '/admin/analytics', '/admin/audit-log', '/admin/backups', '/admin/buyers',
