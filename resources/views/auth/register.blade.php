@@ -167,7 +167,7 @@
             <div class="grid grid-cols-1 sm:grid-cols-2 gap-3 mb-3">
                 <div>
                     <label class="block text-[0.75rem] font-medium text-stone-600 mb-1">{{ __('auth.id_front_label') }}</label>
-                    <input name="id_document" type="file" accept="image/*,application/pdf" data-compress required
+                    <input name="id_document" type="file" accept="image/*" data-compress required
                            class="w-full text-xs text-stone-600 file:mr-3 file:py-1.5 file:px-3 file:rounded-lg file:border-0 file:text-xs file:font-semibold file:bg-brand-100 file:text-brand-700 hover:file:bg-brand-200 border {{ $errors->has('id_document') ? 'border-danger-400 bg-danger-50' : 'border-stone-200 bg-white' }} rounded-xl py-1.5">
                     @error('id_document') <p class="text-[11px] text-danger-600 mt-1">{{ $message }}</p> @enderror
                 </div>
@@ -180,13 +180,14 @@
             </div>
             <p class="text-[11px] text-stone-400 mb-3">{{ __('auth.id_files_hint') }}</p>
 
+            {{-- GCash-style ID check: the typed ID number and name against the ID photo --}}
+            <x-id-check class="mb-3" />
+
             <x-face-scan class="mb-3" />
-            <label class="block text-[0.75rem] font-medium text-stone-600 mb-1">{{ __('auth.selfie_label') }}</label>
-            <input name="selfie" type="file" accept="image/*" capture="user" data-compress required
-                   class="w-full text-xs text-stone-600 file:mr-3 file:py-1.5 file:px-3 file:rounded-lg file:border-0 file:text-xs file:font-semibold file:bg-brand-100 file:text-brand-700 hover:file:bg-brand-200 border {{ $errors->has('selfie') ? 'border-danger-400 bg-danger-50' : 'border-stone-200 bg-white' }} rounded-xl py-1.5">
-            <p class="text-[11px] text-stone-400 mt-1">{{ __('auth.selfie_hint') }}</p>
-            @error('selfie') <p class="text-[11px] text-danger-600 mt-1">{{ $message }}</p> @enderror
-            <x-face-check class="mt-3" />
+            {{-- The selfie comes only from the live face scan above (no manual upload). --}}
+            <input type="file" name="selfie" accept="image/*" class="hidden" tabindex="-1" aria-hidden="true">
+            @error('selfie') <p class="text-[11px] text-danger-600 mb-2">{{ $message }}</p> @enderror
+            <x-face-check />
         </div>
 
         {{-- Delivery Address --}}

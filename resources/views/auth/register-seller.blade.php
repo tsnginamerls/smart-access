@@ -470,7 +470,7 @@
                                     {{ __('auth.click_to_upload') }}
                                 </p>
                             </div>
-                            <input type="file" name="id_document" accept="image/*,application/pdf"
+                            <input type="file" name="id_document" accept="image/*"
                                    data-compress data-name-target="doc-name-id_document" required
                                    class="sr-only"
                                    onchange="document.getElementById('doc-name-id_document').textContent = this.files[0]?.name || {{ Js::from(__('auth.click_to_upload')) }}">
@@ -502,33 +502,14 @@
                 </div>
                 <p class="text-[11px] text-stone-400 -mt-2">{{ __('auth.id_files_hint') }}</p>
 
-                <x-face-scan />
+                {{-- GCash-style ID check: the typed ID number and name against the ID photo --}}
+                <x-id-check />
 
-                <div>
-                    <label class="block text-[0.8125rem] font-semibold text-stone-700 mb-1">
-                        {{ __('auth.selfie_label') }} <span class="text-brand-500">*</span>
-                    </label>
-                    <label class="flex items-center gap-3 border-2 border-dashed border-stone-300 bg-stone-50 hover:border-brand-400 hover:bg-brand-50 rounded-xl px-4 py-3 cursor-pointer transition-all group">
-                        <div class="w-8 h-8 bg-white rounded-lg border border-stone-200 flex items-center justify-center shrink-0 group-hover:border-brand-300">
-                            <svg class="w-4 h-4 text-stone-400 group-hover:text-brand-500" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z"/>
-                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M2.458 12C3.732 7.943 7.523 5 12 5c4.478 0 8.268 2.943 9.542 7-1.274 4.057-5.064 7-9.542 7-4.477 0-8.268-2.943-9.542-7z"/>
-                            </svg>
-                        </div>
-                        <div class="flex-1 min-w-0">
-                            <p id="doc-name-selfie" class="text-sm text-stone-400 group-hover:text-brand-600 truncate">
-                                {{ __('auth.click_to_upload') }}
-                            </p>
-                        </div>
-                        <input type="file" name="selfie" accept="image/*" capture="user"
-                               data-compress data-name-target="doc-name-selfie" required
-                               class="sr-only"
-                               onchange="document.getElementById('doc-name-selfie').textContent = this.files[0]?.name || {{ Js::from(__('auth.click_to_upload')) }}">
-                    </label>
-                    <p class="text-[11px] text-stone-400 mt-1">{{ __('auth.selfie_hint') }}</p>
-                    @error('selfie') <p class="mt-1 text-xs text-danger-600">{{ $message }}</p> @enderror
-                    <x-face-check class="mt-3" />
-                </div>
+                <x-face-scan />
+                {{-- The selfie comes only from the live face scan above (no manual upload). --}}
+                <input type="file" name="selfie" accept="image/*" class="hidden" tabindex="-1" aria-hidden="true">
+                @error('selfie') <p class="-mt-2 text-xs text-danger-600">{{ $message }}</p> @enderror
+                <x-face-check />
 
             </div>
         </div>

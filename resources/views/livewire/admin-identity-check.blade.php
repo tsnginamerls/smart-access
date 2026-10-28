@@ -7,10 +7,33 @@
         'unchecked' => 'Could not be checked automatically',
     ][$user->face_match_status] ?? 'Not checked yet';
     $autoRun = $canCompare && $user->face_match_source !== 'admin';
+    $idReadable = $idUrl && in_array(strtolower(pathinfo((string) $user->id_document_path, PATHINFO_EXTENSION)), ['jpg', 'jpeg', 'png', 'webp'], true);
+    $idAutoRun = $idReadable && $user->id_ocr_source !== 'admin';
+    $idLabels = [
+        'match' => ['matches the ID', 'success'],
+        'mismatch' => ['does NOT match the ID', 'danger'],
+        'unreadable' => ['could not be read from the photo', 'warning'],
+        'unchecked' => ['not checked automatically', 'neutral'],
+    ];
 @endphp
 
 <div class="px-6 pt-5 pb-4 space-y-4"
      x-data="{
+        idRunning: false, idError: '', idSeen: [],
+        async runId() {
+            if (this.idRunning) return;
+            this.idRunning = true; this.idError = '';
+            try {
+                const { text } = await window.smIdCheck.readIdText(@js($idUrl));
+                const n = window.smIdCheck.checkIdNumber(@js((string) $user->id_number), text);
+                const m = window.smIdCheck.checkName(@js((string) $user->name), text);
+                this.idSeen = n.candidates;
+                await $wire.saveIdResult(n.status === 'too_short' ? 'unchecked' : n.status, m.status);
+            } catch (e) {
+                this.idError = 'Automatic ID reading unavailable (' + (e?.message || 'error') + '). Compare the number and name by eye.';
+            }
+            this.idRunning = false;
+        },
         running: false, error: '',
         async run() {
             if (this.running) return;
@@ -24,7 +47,47 @@
             this.running = false;
         }
      }"
-     @if($autoRun) x-init="$nextTick(() => run())" @endif>
+     x-init="$nextTick(() => { {{ $autoRun ? 'run();' : '' }} {{ $idAutoRun ? 'runId();' : '' }} })">
+
+    {{-- ID details check: the typed ID number and name against the ID photo --}}
+    <div>
+        <div class="flex items-center justify-between gap-3 mb-2">
+            <p class="text-[11px] font-bold text-stone-400 uppercase tracking-widest">Identity check · ID details (number &amp; name)</p>
+            @if($idReadable)
+                <button type="button" @click="runId()" :disabled="idRunning"
+                        class="min-h-[36px] px-3 rounded-xl border border-stone-200 text-xs font-semibold text-stone-600 hover:bg-stone-50 disabled:opacity-60">
+                    <span x-show="!idRunning">{{ $user->id_ocr_source === 'admin' ? 'Read again' : 'Read ID' }}</span>
+                    <span x-show="idRunning" x-cloak>Reading…</span>
+                </button>
+            @endif
+        </div>
+        @php
+            $numberRow = $idLabels[$user->id_ocr_status] ?? ['not checked yet', 'neutral'];
+            $nameRow = $idLabels[$user->id_name_status] ?? ['not checked yet', 'neutral'];
+        @endphp
+        <div class="rounded-xl border p-3 space-y-1.5 text-xs {{ in_array('danger', [$numberRow[1], $nameRow[1]], true) ? 'border-danger-200 bg-danger-50' : ($numberRow[1] === 'success' ? 'border-success-200 bg-success-50' : 'border-stone-200 bg-stone-50') }}">
+            <p class="flex flex-wrap items-center gap-2">
+                <x-ui.badge :tone="$numberRow[1]" size="xs">ID number {{ $numberRow[0] }}</x-ui.badge>
+                <span class="font-mono text-stone-700">{{ $user->id_number ?? '—' }}</span>
+            </p>
+            <p class="flex flex-wrap items-center gap-2">
+                <x-ui.badge :tone="$nameRow[1]" size="xs">Name {{ $nameRow[0] }}</x-ui.badge>
+                <span class="text-stone-700">{{ $user->name }}</span>
+            </p>
+            <p x-show="idSeen.length" x-cloak class="text-stone-600">Number(s) read on the ID: <span class="font-mono" x-text="idSeen.join(' / ')"></span></p>
+            <p class="text-stone-500">
+                @if($user->id_ocr_checked_at)
+                    {{ $user->id_ocr_source === 'admin' ? 'Read from the stored ID photo' : 'Result from the registration page (not trusted until you read it here)' }} · {{ $user->id_ocr_checked_at->format('M j, Y g:i A') }}
+                @elseif(! $idReadable)
+                    The ID front isn't a photo (e.g. a PDF) — compare the number and name by eye.
+                @else
+                    Reads automatically when you open this review.
+                @endif
+            </p>
+            <p x-show="idRunning" x-cloak class="text-stone-600">Reading the ID… <span class="inline-block w-3 h-3 border-2 border-current border-t-transparent rounded-full animate-spin align-[-2px]"></span></p>
+            <p x-show="idError" x-cloak x-text="idError" class="text-danger-700"></p>
+        </div>
+    </div>
 
     <div>
         <div class="flex items-center justify-between gap-3 mb-2">

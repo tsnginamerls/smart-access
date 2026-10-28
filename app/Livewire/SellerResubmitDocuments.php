@@ -91,6 +91,10 @@ class SellerResubmitDocuments extends Component
                 $identity['selfie_hash'] = hash('sha256', (string) $this->selfie->get());
             }
             if ($this->id_document) {
+                $identity['id_ocr_status'] = null; // re-checked by the admin on the new photo
+                $identity['id_name_status'] = null;
+                $identity['id_ocr_source'] = null;
+                $identity['id_ocr_checked_at'] = null;
                 $identity['id_document_hash'] = hash('sha256', (string) $this->id_document->get());
             }
         }

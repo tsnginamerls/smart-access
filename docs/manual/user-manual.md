@@ -28,18 +28,20 @@ If the text is too small, choose **Large** text in the menu. Everything on the s
 1. Tap **Register** and stay on the **Buyer** tab.
 2. Fill in your name, mobile number and email. The site warns you about common email typos (for example `gmail.con`).
 3. Choose a password with at least 8 characters, one letter, one number and one symbol.
-4. **Identity:** choose your ID type, type the ID number exactly as printed, then upload:
-   - the **front** of the ID,
-   - the **back** of the ID,
-   - a **selfie** — best taken with **Scan my face** (see below), or uploaded as a photo.
-5. **Live face scan (recommended):** tap **Scan my face** and allow the camera. Fit your face in the oval, then follow the instructions: **blink**, **turn your head to one side and then the other**, and **look straight at the camera**. Your selfie is taken automatically and you'll see "Live face scan passed". This proves a real person is in front of the camera, not a photo. If your camera can't start, upload a selfie instead — the admin will check it by eye.
-6. **Face check:** as soon as the ID front and selfie are added, the site compares the two faces on your phone:
+4. **Identity:** choose your ID type, type the ID number **exactly as printed**, and upload a clear **photo** (not a PDF) of the **front** and the **back** of the ID.
+5. **ID details check:** like GCash, the site reads your ID photo and checks that the **ID number** and **name** you typed match what's printed on it:
+   - ✅ the ID number field turns **green** when it matches;
+   - ❌ it turns **red** and you can't continue when the number doesn't match — the panel shows the number it read so you can fix a typo;
+   - ⚠️ if the photo can't be read, retake it (flat, good light, no glare, all four corners visible), or tick "send it for manual review";
+   - if your name doesn't match, type your full name exactly as on the ID.
+6. **Live face scan (required):** tap **Scan my face** and allow the camera. Fit your face in the oval, then follow the instructions: **blink**, **turn your head to one side and then the other**, and **look straight at the camera**. Your selfie is taken automatically and you'll see "Live face scan passed". This is the only way to give your selfie — it proves a real person is in front of the camera, not a photo. You need a phone or computer with a working front camera.
+7. **Face check:** as soon as the ID front and selfie are added, the site compares the two faces on your phone:
    - ✅ *matches* — you can continue;
    - ⚠️ *doesn't match* — retake the selfie (face the camera, good light, no mask or sunglasses) or use a clearer ID photo. If you are sure it is you, tick **"This is really me — send my account for manual review"**;
    - *no face found in the selfie* — you must retake it.
    The admin always checks your ID again before verifying you.
-7. Choose your **municipality** and **barangay**, add your purok/street, and optionally **pin your location** on the map (riders use it to find you).
-8. Tap **Create account**.
+8. Choose your **municipality** and **barangay**, add your purok/street, and optionally **pin your location** on the map (riders use it to find you).
+9. Tap **Create account**.
 
 **One account per person.** The system refuses a second account with the same phone number, email inbox, government ID number, ID photo or selfie. If you already have an account, log in or use **Forgot password**.
 
@@ -187,6 +189,8 @@ You are always told the reason. To appeal, contact the admin within 7 days.
 |---|---|
 | No SMS code | Wait a minute and tap Resend; check that the number is right; try the email option on Forgot password. |
 | "This phone number is already registered" | You already have an account — log in or use Forgot password. |
-| Face check says it doesn't match | Retake the selfie facing the camera in good light; use a sharp photo of the ID front; or tick the manual-review box. |
+| Face check says it doesn't match | Scan your face again facing the camera in good light; use a sharp photo of the ID front; or tick the manual-review box. |
+| ID number field is red | Type the number exactly as printed on your ID (the panel shows the number it read), or retake a clearer ID photo. |
+| Camera won't open for the face scan | Allow the camera for the site in your browser settings, or use a phone with a front camera. |
 | Page won't load | Check your signal. Pages you opened before still work offline; try again when you're online. |
 | Account suspended | Read the reason on the log-in page or in your email/SMS, and contact the admin to appeal. |

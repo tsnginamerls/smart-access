@@ -92,12 +92,30 @@ class DuplicateAccountDetector
                 // Live face scan (face-scan.js): "passed", else the selfie was uploaded.
                 'liveness_status' => array_key_exists('liveness', $face) ? ($face['liveness'] === 'passed' ? 'passed' : 'not_done') : null,
                 'liveness_checked_at' => array_key_exists('liveness', $face) ? now() : null,
+                // ID details check (id-check.js) from the registration page.
+                ...self::idCheckFields($face),
             ])->saveQuietly();
 
             self::scan($user);
         } catch (\Throwable $e) {
             report($e);
         }
+    }
+
+    /** @return array<string, mixed> the id_ocr_* columns for a registration-page ID check, if one ran */
+    private static function idCheckFields(array $face): array
+    {
+        $valid = ['match', 'mismatch', 'unreadable', 'unchecked'];
+        if (! array_key_exists('id_ocr', $face)) {
+            return [];
+        }
+
+        return [
+            'id_ocr_status' => in_array($face['id_ocr'], $valid, true) ? $face['id_ocr'] : 'unchecked',
+            'id_name_status' => in_array($face['id_name'] ?? null, $valid, true) ? $face['id_name'] : 'unchecked',
+            'id_ocr_source' => 'registration',
+            'id_ocr_checked_at' => now(),
+        ];
     }
 
     /** Raises flags for $user against every other account of the same role. Returns how many are new. */

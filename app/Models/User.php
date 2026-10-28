@@ -99,6 +99,7 @@ class User extends Authenticatable
             'face_checked_at' => 'datetime',
             'face_match_score' => 'decimal:2',
             'liveness_checked_at' => 'datetime',
+            'id_ocr_checked_at' => 'datetime',
         ];
     }
 
@@ -153,6 +154,14 @@ class User extends Authenticatable
             $reasons[] = 'the selfie does not match the ID photo';
         } elseif ($this->face_match_status === 'no_face') {
             $reasons[] = 'no face was found in the ID or selfie';
+        }
+        if ($this->id_ocr_status === 'mismatch') {
+            $reasons[] = 'the typed ID number does not match the number on the ID photo';
+        } elseif ($this->id_ocr_status === 'unreadable') {
+            $reasons[] = 'the ID number could not be read from the ID photo';
+        }
+        if ($this->id_name_status === 'mismatch') {
+            $reasons[] = 'the name does not match the name on the ID';
         }
         if ($this->liveness_status === 'not_done') {
             $reasons[] = 'no live face scan (the selfie was uploaded)';

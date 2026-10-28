@@ -208,7 +208,12 @@ class WebAuthController extends Controller
                 'avatar'      => 'nullable|image|mimes:jpeg,png,jpg,webp|max:2048',
                 'id_type'          => 'required|in:' . implode(',', array_keys(User::ID_TYPES)),
                 'id_number'        => 'required|string|max:50',
-                'id_document'      => 'required|file|mimes:jpeg,png,jpg,pdf|max:5120',
+                // A photo, not a PDF: the ID details check reads it.
+                'id_document'      => 'required|file|mimes:jpeg,png,jpg|max:5120',
+                // The selfie comes only from the live face scan (face-scan.js).
+                'liveness_status'  => 'required|in:passed',
+                'id_ocr_status'    => 'nullable|in:match,mismatch,unreadable,unchecked',
+                'id_name_status'   => 'nullable|in:match,mismatch,unreadable,unchecked',
                 'id_document_back' => 'required|file|mimes:jpeg,png,jpg,pdf|max:5120',
                 'selfie'           => 'required|image|mimes:jpeg,png,jpg|max:5120',
                 // Delivery address — every account gets a saved default,
@@ -230,6 +235,9 @@ class WebAuthController extends Controller
             ], [
                 'barangay.in' => __('location.barangay_invalid', ['municipality' => $request->input('municipality')]),
                 'accept_terms.accepted_if' => __('terms.register_required'),
+                'id_document.mimes' => __('identity.id_front_image'),
+                'liveness_status.required' => __('identity.scan_required'),
+                'liveness_status.in' => __('identity.scan_required'),
             ]);
 
             $this->guardAgainstDuplicates($request, $data, $data['role']);
@@ -277,6 +285,8 @@ class WebAuthController extends Controller
                 'score' => $request->input('face_match_score'),
                 'descriptor' => $request->input('face_descriptor'),
                 'liveness' => $request->input('liveness_status'),
+                'id_ocr' => $request->input('id_ocr_status'),
+                'id_name' => $request->input('id_name_status'),
             ]);
 
             AuditService::log('auth.register', "New {$user->role} registered: {$user->name} (phone: {$user->phone})", $user);
@@ -333,7 +343,12 @@ class WebAuthController extends Controller
                 'barangay_clearance' => 'required|file|mimes:jpeg,png,jpg,pdf|max:5120',
                 'id_type'            => 'required|in:' . implode(',', array_keys(User::ID_TYPES)),
                 'id_number'          => 'required|string|max:50',
-                'id_document'        => 'required|file|mimes:jpeg,png,jpg,pdf|max:5120',
+                // A photo, not a PDF: the ID details check reads it.
+                'id_document'        => 'required|file|mimes:jpeg,png,jpg|max:5120',
+                // The selfie comes only from the live face scan (face-scan.js).
+                'liveness_status'    => 'required|in:passed',
+                'id_ocr_status'      => 'nullable|in:match,mismatch,unreadable,unchecked',
+                'id_name_status'     => 'nullable|in:match,mismatch,unreadable,unchecked',
                 'id_document_back'   => 'required|file|mimes:jpeg,png,jpg,pdf|max:5120',
                 'selfie'             => 'required|image|mimes:jpeg,png,jpg|max:5120',
                 // Seller Terms and Conditions (panel revision).
@@ -341,6 +356,9 @@ class WebAuthController extends Controller
             ], [
                 'barangay.in' => __('location.barangay_invalid', ['municipality' => $request->input('municipality')]),
                 'accept_terms.accepted' => __('terms.register_required'),
+                'id_document.mimes' => __('identity.id_front_image'),
+                'liveness_status.required' => __('identity.scan_required'),
+                'liveness_status.in' => __('identity.scan_required'),
             ]);
 
             $this->guardAgainstDuplicates($request, $data, 'seller');
@@ -396,6 +414,8 @@ class WebAuthController extends Controller
                 'score' => $request->input('face_match_score'),
                 'descriptor' => $request->input('face_descriptor'),
                 'liveness' => $request->input('liveness_status'),
+                'id_ocr' => $request->input('id_ocr_status'),
+                'id_name' => $request->input('id_name_status'),
             ]);
 
             AuditService::log('auth.register', "New seller registered: {$user->name} (phone: {$user->phone})", $user);
@@ -421,10 +441,12 @@ class WebAuthController extends Controller
     }
 
     /**
-     * Duplicate accounts and the face check (panel revision): stops a second
-     * account for the same role (same phone, inbox, ID number, ID photo or
-     * selfie — DuplicateAccountDetector), and asks for the "it's really me"
-     * box when the selfie didn't match the ID on the registration page.
+     * Duplicate accounts and the identity checks (panel revision): stops a
+     * second account for the same role (same phone, inbox, ID number, ID
+     * photo or selfie — DuplicateAccountDetector), asks for the "it's really
+     * me" box when the selfie didn't match the ID, and refuses an ID number
+     * that doesn't match the number read from the ID photo (or an unreadable
+     * photo without the manual-review box).
      */
     private function guardAgainstDuplicates(Request $request, array $data, string $role): void
     {
@@ -432,6 +454,13 @@ class WebAuthController extends Controller
 
         if ($request->input('face_match_status') === 'mismatch' && ! $request->boolean('face_override')) {
             $errors['face_override'] = __('identity.face_override_required');
+        }
+
+        // ID details check (id-check.js): the typed number must be the one on the ID.
+        if ($request->input('id_ocr_status') === 'mismatch') {
+            $errors['id_number'] = __('identity.idc_error_mismatch');
+        } elseif ($request->input('id_ocr_status') === 'unreadable' && ! $request->boolean('id_ocr_override')) {
+            $errors['id_ocr_status'] = __('identity.idc_error_unreadable');
         }
 
         if ($errors) {

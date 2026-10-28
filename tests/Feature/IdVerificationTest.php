@@ -45,6 +45,7 @@ class IdVerificationTest extends TestCase
             'id_document'           => UploadedFile::fake()->image('id.jpg'),
             'id_document_back'      => UploadedFile::fake()->image('id-back.jpg'),
             'selfie'                => UploadedFile::fake()->image('selfie.jpg'),
+            'liveness_status' => 'passed',
             'purok'                 => 'Purok 3',
             'barangay'              => 'Magosilom (Pob.)',
             'municipality'          => 'Cantilan',

@@ -66,6 +66,7 @@ class StructuredAddressTest extends TestCase
             'id_document'           => UploadedFile::fake()->image('id.jpg'),
             'id_document_back'      => UploadedFile::fake()->image('id-back.jpg'),
             'selfie'                => UploadedFile::fake()->image('selfie.jpg'),
+            'liveness_status' => 'passed',
         ]);
 
         $response->assertSessionHasErrors(['purok', 'barangay', 'municipality']);
@@ -84,6 +85,7 @@ class StructuredAddressTest extends TestCase
             'id_document'           => UploadedFile::fake()->image('id.jpg'),
             'id_document_back'      => UploadedFile::fake()->image('id-back.jpg'),
             'selfie'                => UploadedFile::fake()->image('selfie.jpg'),
+            'liveness_status' => 'passed',
             'purok'                 => 'Purok 1',
             'barangay'              => 'Somewhere',
             'municipality'          => 'Manila',
@@ -119,6 +121,7 @@ class StructuredAddressTest extends TestCase
             'id_document'           => UploadedFile::fake()->image('id.jpg'),
             'id_document_back'      => UploadedFile::fake()->image('id-back.jpg'),
             'selfie'                => UploadedFile::fake()->image('selfie.jpg'),
+            'liveness_status' => 'passed',
             'dti_cert'              => UploadedFile::fake()->create('dti.pdf', 100, 'application/pdf'),
             'accept_terms' => '1',
             'sanitary_permit'       => UploadedFile::fake()->create('sanitary.pdf', 100, 'application/pdf'),

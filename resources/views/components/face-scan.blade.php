@@ -1,8 +1,9 @@
 {{-- Live face scan (identity verification): the camera opens in the page,
      the person blinks and turns their head both ways, and the selfie is
-     taken automatically into the form's `selfie` input
-     (resources/js/face-scan.js + liveness.js). Place it in the same <form>,
-     just above the selfie input. Posts liveness_status = passed | not_done. --}}
+     taken automatically into the form's (hidden) `selfie` input — the only
+     way to give a selfie (resources/js/face-scan.js + liveness.js). Place it
+     in the same <form>. Posts liveness_status; the form can't be sent until
+     the scan has passed. --}}
 @php
     $messages = collect(['position', 'no_face', 'closer', 'center_face', 'hold', 'one_face', 'lost', 'blink', 'turn', 'turn_other', 'look_straight', 'done'])
         ->mapWithKeys(fn ($k) => [$k => __('identity.scan_msg_' . $k)]);
@@ -29,7 +30,8 @@
             :class="status === 'passed' ? 'bg-white border border-stone-200 text-stone-700' : 'bg-brand-600 text-white hover:bg-brand-700'">
         <span x-text="status === 'passed' ? @js(__('identity.scan_again')) : @js(__('identity.scan_button'))"></span>
     </button>
-    <p x-show="status !== 'passed'" class="text-[11px] text-stone-500 mt-2">{{ __('identity.scan_or_upload') }}</p>
+    <p x-show="missing && status !== 'passed'" x-cloak class="mt-2 text-xs font-semibold text-danger-700" role="alert">{{ __('identity.scan_required') }}</p>
+    @error('liveness_status') <p x-show="status !== 'passed'" class="mt-2 text-xs font-semibold text-danger-700" role="alert">{{ $message }}</p> @enderror
 
     {{-- Full-screen camera --}}
     <template x-teleport="body">

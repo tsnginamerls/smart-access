@@ -161,7 +161,7 @@ class AuthBisayaAndOtpTest extends TestCase
             ->assertDontSee('Delivery address');
 
         $this->get(route('register.seller'))->assertOk()
-            ->assertSee(__('auth.selfie_label', [], 'bsy'))
+            ->assertSee(__('identity.scan_title', [], 'bsy')) // the selfie comes from the live face scan
             ->assertDontSee('Identity Verification')
             ->assertDontSee('Click to upload file');
     }
