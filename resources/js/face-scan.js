@@ -3,9 +3,8 @@
 // and the selfie is taken automatically while they look straight at the
 // camera. The photo goes into the form's normal `selfie` file input, so the
 // face-vs-ID check (face-match.js → <x-face-check>) and the upload work as
-// before. `liveness_status` tells the server whether the scan was passed;
-// the admin's review shows it. A person whose camera can't start can still
-// upload a selfie — the account is then marked "no live scan".
+// before. It's the only way to give the selfie: the form isn't sent until
+// the scan has passed, and the server requires liveness_status = passed.
 
 import { loadModels } from './face-match';
 import { createLiveness, measure } from './liveness';
@@ -21,12 +20,21 @@ window.faceScan = function () {
         error: '',           // denied | no_camera | timeout
         status: 'not_done',  // posted as liveness_status
         preview: null,
+        missing: false,      // tried to submit without a passed scan
         stream: null,
         frame: null,
         settingFile: false,
 
         init() {
-            this.input = this.$el.closest('form')?.querySelector('input[name="selfie"]');
+            const form = this.$el.closest('form');
+            this.input = form?.querySelector('input[name="selfie"]');
+            form?.addEventListener('submit', (e) => {
+                if (this.status !== 'passed') {
+                    e.preventDefault();
+                    this.missing = true;
+                    this.$el.scrollIntoView({ behavior: 'smooth', block: 'center' });
+                }
+            });
             // A selfie picked by hand after a scan replaces the scanned one.
             this.input?.addEventListener('change', () => {
                 if (!this.settingFile) {
@@ -121,6 +129,7 @@ window.faceScan = function () {
             }
 
             this.status = 'passed';
+            this.missing = false;
             this.phase = 'done';
             this.stop();
             setTimeout(() => { this.open = false; }, 1200);

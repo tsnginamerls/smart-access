@@ -56,6 +56,29 @@ class AdminIdentityCheck extends Component
         }
     }
 
+    /**
+     * Result of reading the stored ID front (OCR, id-check.js) and comparing
+     * the account's ID number and name with it — replaces the result from the
+     * registration page, like the face check.
+     */
+    public function saveIdResult(string $number, string $name): void
+    {
+        $valid = ['match', 'mismatch', 'unreadable', 'unchecked'];
+        if (! in_array($number, $valid, true) || ! in_array($name, $valid, true)) {
+            return;
+        }
+
+        $user = User::findOrFail($this->userId);
+        $user->forceFill([
+            'id_ocr_status' => $number,
+            'id_name_status' => $name,
+            'id_ocr_source' => 'admin',
+            'id_ocr_checked_at' => now(),
+        ])->save();
+
+        AuditService::log('identity.id_details_checked', "ID details check for {$user->name} (#{$user->id}): number {$number}, name {$name}", $user);
+    }
+
     public function rescan(): void
     {
         $new = DuplicateAccountDetector::scan(User::findOrFail($this->userId));
