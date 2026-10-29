@@ -4,6 +4,7 @@ namespace App\Http\Controllers\Web;
 
 use App\Http\Controllers\Controller;
 use App\Models\SiteSetting;
+use Illuminate\Support\Facades\Cache;
 use Illuminate\Support\Str;
 
 /**
@@ -29,7 +30,20 @@ class ManualController extends Controller
     {
         $path = base_path("docs/manual/{$file}");
         abort_unless(is_file($path), 404);
-        $markdown = str_replace('{{site}}', SiteSetting::current()->site_name, file_get_contents($path));
+        $site = (string) SiteSetting::current()->site_name;
+
+        // Rendering the Markdown takes longer than the rest of the page; the
+        // result only changes when the file or the site name does.
+        return Cache::remember(
+            'manual:' . $file . ':' . filemtime($path) . ':' . md5($site),
+            now()->addDay(),
+            fn () => $this->renderFile($path, $site),
+        );
+    }
+
+    private function renderFile(string $path, string $site): array
+    {
+        $markdown = str_replace('{{site}}', $site, file_get_contents($path));
         $html = Str::markdown($markdown, ['html_input' => 'strip', 'allow_unsafe_links' => false]);
 
         $toc = [];

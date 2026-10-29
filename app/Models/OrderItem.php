@@ -4,6 +4,7 @@ namespace App\Models;
 
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
+use Illuminate\Support\Carbon;
 
 class OrderItem extends Model
 {
@@ -27,6 +28,23 @@ class OrderItem extends Model
         // Commission management: the rate in force when the order is placed
         // is copied onto the item, so later rate changes never rewrite it.
         static::creating(fn (OrderItem $item) => \App\Services\Commission::snapshot($item));
+    }
+
+    /**
+     * Items of completed orders, optionally completed within [$from, $to].
+     * A sale is dated by its completion (completed_at, else updated_at for
+     * older orders) — the rule Reports, Commission and Analytics share. The
+     * range is checked by the database, so a report for one month no longer
+     * loads every sale ever made.
+     */
+    public function scopeCompletedBetween($query, ?Carbon $from = null, ?Carbon $to = null)
+    {
+        // Stored times are in the app timezone; compare in that zone.
+        $db = fn (Carbon $at) => $at->copy()->setTimezone(config('app.timezone'))->format('Y-m-d H:i:s');
+
+        return $query->whereHas('order', fn ($o) => $o->where('status', 'completed')
+            ->when($from, fn ($w) => $w->whereRaw('COALESCE(orders.completed_at, orders.updated_at) >= ?', [$db($from)]))
+            ->when($to, fn ($w) => $w->whereRaw('COALESCE(orders.completed_at, orders.updated_at) <= ?', [$db($to)])));
     }
 
     /** What the seller keeps from this line (item price minus commission). */

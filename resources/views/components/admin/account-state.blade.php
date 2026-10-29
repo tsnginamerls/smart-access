@@ -4,7 +4,7 @@
 @props(['user', 'seller' => null])
 
 @php
-    $seller ??= $user?->seller;
+    $seller ??= $user?->isSeller() ? $user->seller : null;
     $badges = [];
     if ($user) {
         if ($user->isBanned()) {
@@ -20,7 +20,9 @@
         } elseif ($user->face_match_status === 'no_face') {
             $badges[] = ['No face found', 'warning'];
         }
-        $dupes = \App\Models\AccountDuplicateFlag::open()->where('user_id', $user->id)->count();
+        // Lists preload this with withCount() — one query for the page, not one per row.
+        $dupes = $user->open_duplicate_flags_count
+            ?? \App\Models\AccountDuplicateFlag::open()->where('user_id', $user->id)->count();
         if ($dupes) {
             $badges[] = ['Possible duplicate', 'warning'];
         }

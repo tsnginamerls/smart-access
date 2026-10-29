@@ -99,7 +99,7 @@ class SalesReport
             ->whereNotNull('seller_id')
             ->when($this->seller, fn ($q) => $q->where('seller_id', $this->seller->id))
             ->when($this->municipality, fn ($q) => $q->whereHas('seller', fn ($s) => $s->where('municipality', $this->municipality)))
-            ->whereHas('order', fn ($o) => $o->where('status', 'completed'))
+            ->completedBetween($this->start, $this->end)
             ->with([
                 'order:id,order_number,buyer_id,status,payment_method,fulfillment_method,delivery_fee,completed_at,updated_at,created_at',
                 'order.buyer:id,name',
@@ -109,7 +109,6 @@ class SalesReport
             ])
             ->get()
             ->each(fn ($i) => $i->completedOn = $i->order->completed_at ?? $i->order->updated_at)
-            ->filter(fn ($i) => (! $this->start || $i->completedOn >= $this->start) && $i->completedOn <= $this->end)
             ->sortByDesc('completedOn')
             ->values();
     }
@@ -229,26 +228,26 @@ class SalesReport
      */
     public function orderStatusRows(): Collection
     {
-        $items = OrderItem::query()
-            ->whereNotNull('seller_id')
-            ->when($this->seller, fn ($q) => $q->where('seller_id', $this->seller->id))
+        // Totals per status straight from the database (one grouped query).
+        $totals = OrderItem::query()
+            ->join('orders', 'orders.id', '=', 'order_items.order_id')
+            ->whereNull('orders.deleted_at')
+            ->whereNotNull('order_items.seller_id')
+            ->when($this->seller, fn ($q) => $q->where('order_items.seller_id', $this->seller->id))
             ->when($this->municipality, fn ($q) => $q->whereHas('seller', fn ($s) => $s->where('municipality', $this->municipality)))
-            ->whereHas('order', fn ($o) => $o
-                ->when($this->start, fn ($w) => $w->where('created_at', '>=', $this->start))
-                ->where('created_at', '<=', $this->end))
-            ->with('order:id,status')
-            ->get(['id', 'order_id', 'subtotal', 'qty']);
+            ->when($this->start, fn ($w) => $w->where('orders.created_at', '>=', $this->start))
+            ->where('orders.created_at', '<=', $this->end)
+            ->groupBy('orders.status')
+            ->selectRaw('orders.status as status, COUNT(DISTINCT order_items.order_id) as orders, SUM(order_items.qty) as units, SUM(order_items.subtotal) as value')
+            ->get()
+            ->keyBy('status');
 
-        return collect(['pending', 'confirmed', 'ready', 'completed', 'cancelled'])->map(function ($status) use ($items) {
-            $rows = $items->filter(fn ($i) => $i->order?->status === $status);
-
-            return [
-                'status' => $status,
-                'orders' => $rows->pluck('order_id')->unique()->count(),
-                'units' => (int) $rows->sum('qty'),
-                'value' => round((float) $rows->sum('subtotal'), 2),
-            ];
-        });
+        return collect(['pending', 'confirmed', 'ready', 'completed', 'cancelled'])->map(fn ($status) => [
+            'status' => $status,
+            'orders' => (int) ($totals[$status]->orders ?? 0),
+            'units' => (int) ($totals[$status]->units ?? 0),
+            'value' => round((float) ($totals[$status]->value ?? 0), 2),
+        ]);
     }
 
     /** Admin "orders" report extra: cancellation rate of orders placed in the period. */

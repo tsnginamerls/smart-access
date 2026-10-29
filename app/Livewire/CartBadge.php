@@ -32,10 +32,14 @@ class CartBadge extends Component
         $total = 0.0;
 
         if (Auth::check()) {
-            $items = CartItem::with(['product', 'variant'])
+            // Both badges (nav icon + floating button) render in the same
+            // request — load the cart once and share it via the request.
+            $key = 'cart-badge.items.' . Auth::id();
+            $items = request()->attributes->get($key) ?? CartItem::with(['product', 'variant'])
                 ->where('user_id', Auth::id())
                 ->latest()
                 ->get();
+            request()->attributes->set($key, $items);
             $count = $items->sum('qty');
             $total = $items->sum(fn ($item) => $item->effectivePrice() * $item->qty);
         }

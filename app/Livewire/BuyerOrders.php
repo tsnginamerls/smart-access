@@ -4,6 +4,7 @@ namespace App\Livewire;
 
 use App\Models\Order;
 use Illuminate\Support\Facades\Auth;
+use Illuminate\Support\Facades\DB;
 use Livewire\Attributes\On;
 use Livewire\Attributes\Url;
 use Livewire\Component;
@@ -45,11 +46,13 @@ class BuyerOrders extends Component
 
     public function render()
     {
-        $orders = Order::with(['items.product', 'items.seller.user', 'buyer'])
+        $orders = Order::with(['items.product', 'items.seller.user'])
             ->where('buyer_id', Auth::id())
             ->inBuyerTab($this->filter)
             ->latest()
             ->paginate(10);
+        // Every order here is the signed-in buyer's own — no query needed.
+        $orders->getCollection()->each->setRelation('buyer', Auth::user());
 
         $counts = self::tabCounts(Auth::id());
 
@@ -64,10 +67,14 @@ class BuyerOrders extends Component
      */
     public static function tabCounts(int $buyerId): array
     {
-        return collect(Order::BUYER_TABS)
-            ->mapWithKeys(fn (string $tab) => [
-                $tab => Order::where('buyer_id', $buyerId)->inBuyerTab($tab)->count(),
-            ])
-            ->all();
+        // One query: each tab's count is a sub-select built from the same
+        // inBuyerTab() scope the list uses (was one query per tab).
+        $query = DB::query();
+        foreach (Order::BUYER_TABS as $tab) {
+            $query->selectSub(Order::where('buyer_id', $buyerId)->inBuyerTab($tab)->selectRaw('count(*)'), $tab);
+        }
+        $row = (array) $query->first();
+
+        return collect(Order::BUYER_TABS)->mapWithKeys(fn (string $tab) => [$tab => (int) ($row[$tab] ?? 0)])->all();
     }
 }

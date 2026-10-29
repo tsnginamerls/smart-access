@@ -94,13 +94,21 @@ class Commission
      */
     public static function ledger(?Carbon $from = null, ?Carbon $to = null, ?Seller $only = null): Collection
     {
-        $items = OrderItem::query()
+        // Two grouped queries (all time, and the period) instead of loading
+        // every completed order item ever sold.
+        $sales = fn () => OrderItem::query()
             ->whereNotNull('seller_id')
             ->when($only, fn ($q) => $q->where('seller_id', $only->id))
-            ->whereHas('order', fn ($o) => $o->where('status', 'completed'))
-            ->with('order:id,status,completed_at,updated_at')
-            ->get(['id', 'order_id', 'seller_id', 'subtotal', 'commission_amount'])
-            ->each(fn ($i) => $i->completedOn = $i->order->completed_at ?? $i->order->updated_at);
+            ->groupBy('seller_id');
+
+        $earnedAllBySeller = $sales()->completedBetween()
+            ->selectRaw('seller_id, SUM(commission_amount) as earned')
+            ->pluck('earned', 'seller_id');
+
+        $periodBySeller = $sales()->completedBetween($from, $to)
+            ->selectRaw('seller_id, COUNT(DISTINCT order_id) as orders, SUM(subtotal) as gross, SUM(commission_amount) as commission')
+            ->get()
+            ->keyBy('seller_id');
 
         $settlements = CommissionSettlement::query()
             ->when($only, fn ($q) => $q->where('seller_id', $only->id))
@@ -108,27 +116,26 @@ class Commission
 
         $inPeriod = fn ($date) => (! $from || $date >= $from) && (! $to || $date <= $to);
 
-        $sellerIds = $items->pluck('seller_id')->merge($settlements->pluck('seller_id'))->unique();
+        $sellerIds = $earnedAllBySeller->keys()->merge($settlements->pluck('seller_id'))->map(fn ($id) => (int) $id)->unique();
         $sellers = Seller::with('user')->whereIn('id', $sellerIds)->get()->keyBy('id');
 
-        return $sellerIds->map(function ($sellerId) use ($items, $settlements, $sellers, $inPeriod) {
+        return $sellerIds->map(function ($sellerId) use ($earnedAllBySeller, $periodBySeller, $settlements, $sellers, $inPeriod) {
             $seller = $sellers[$sellerId] ?? null;
             if (! $seller) {
                 return null;
             }
 
-            $mine = $items->where('seller_id', $sellerId);
-            $period = $mine->filter(fn ($i) => $inPeriod($i->completedOn));
+            $period = $periodBySeller[$sellerId] ?? null;
             $paid = $settlements->where('seller_id', $sellerId);
 
-            $gross = round((float) $period->sum('subtotal'), 2);
-            $commission = round((float) $period->sum('commission_amount'), 2);
-            $earnedAll = round((float) $mine->sum('commission_amount'), 2);
+            $gross = round((float) ($period->gross ?? 0), 2);
+            $commission = round((float) ($period->commission ?? 0), 2);
+            $earnedAll = round((float) ($earnedAllBySeller[$sellerId] ?? 0), 2);
             $settledAll = round((float) $paid->sum('amount'), 2);
 
             return [
                 'seller' => $seller,
-                'orders' => $period->pluck('order_id')->unique()->count(),
+                'orders' => (int) ($period->orders ?? 0),
                 'gross' => $gross,
                 'commission' => $commission,
                 'net' => round($gross - $commission, 2),

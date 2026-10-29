@@ -136,6 +136,12 @@ class User extends Authenticatable
             : __('account.suspended_message');
     }
 
+    /** Possible-duplicate flags raised for this account (DuplicateAccountDetector). */
+    public function duplicateFlags(): HasMany
+    {
+        return $this->hasMany(AccountDuplicateFlag::class);
+    }
+
     /** Moderation history, newest first. */
     public function sanctions(): HasMany
     {
@@ -266,7 +272,15 @@ class User extends Authenticatable
         return $this->followedSellers()->where('sellers.id', $seller->id)->exists();
     }
 
+    /** Asked for by several parts of every page (top bar, bottom nav, badges) — counted once. */
+    private ?int $unreadMessageCountMemo = null;
+
     public function unreadMessageCount(): int
+    {
+        return $this->unreadMessageCountMemo ??= $this->countUnreadMessages();
+    }
+
+    private function countUnreadMessages(): int
     {
         if ($this->isBuyer()) {
             return \App\Models\Message::whereHas('conversation', fn ($q) => $q->where('buyer_id', $this->id))

@@ -31,8 +31,24 @@ class SiteSetting extends Model
 
     private const CACHE_KEY = 'site_settings';
 
+    /**
+     * Read once per request: layouts, middleware and views ask for the
+     * settings dozens of times, and in production every cache read is a
+     * database query (CACHE_STORE=database) — this kept that to one. A
+     * long-running process (queue worker) re-reads after MEMO_SECONDS.
+     */
+    private const MEMO_SECONDS = 30;
+
+    private static ?array $memo = null;
+
+    private static float $memoAt = 0;
+
     public static function current(): self
     {
+        if (self::$memo !== null && microtime(true) - self::$memoAt < self::MEMO_SECONDS) {
+            return self::hydrate(self::$memo);
+        }
+
         // Cache only the plain attribute array (not the Eloquent object itself) —
         // caching model instances directly is fragile across cache serializers.
         //
@@ -65,11 +81,26 @@ class SiteSetting extends Model
             ])->fresh()->getAttributes();
         });
 
+        self::$memo = $attributes;
+        self::$memoAt = microtime(true);
+
+        return self::hydrate($attributes);
+    }
+
+    /** A fresh instance each time, so a caller changing it never affects the next caller. */
+    private static function hydrate(array $attributes): self
+    {
         $model = new static();
         $model->setRawAttributes($attributes, true);
         $model->exists = true;
 
         return $model;
+    }
+
+    /** Forget the per-request copy (after a save, or between tests). */
+    public static function flushMemo(): void
+    {
+        self::$memo = null;
     }
 
     public function logoUrl(): ?string
@@ -79,6 +110,9 @@ class SiteSetting extends Model
 
     protected static function booted(): void
     {
-        static::saved(fn () => Cache::forget(self::CACHE_KEY));
+        static::saved(function () {
+            Cache::forget(self::CACHE_KEY);
+            self::flushMemo();
+        });
     }
 }

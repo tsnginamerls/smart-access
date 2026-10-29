@@ -4,6 +4,10 @@
      turns red on a mismatch, and the form won't submit until it's fixed.
      Place it in the same <form> as the id_document, id_number and name inputs.
      Posts id_ocr_status / id_name_status (+ id_ocr_override). --}}
+@once
+    {{-- The OCR and face models come from jsDelivr: open the connection early. --}}
+    <link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin>
+@endonce
 <div x-data="idCheck()" {{ $attributes->class('rounded-xl border p-3 text-xs leading-relaxed transition-colors') }}
      :class="{
         'border-stone-200 bg-stone-50 text-stone-600': phase !== 'done' || number.status === 'too_short',
