@@ -10,6 +10,7 @@ use Illuminate\Support\Facades\Mail;
 use Illuminate\Support\Facades\Storage;
 use Livewire\Livewire;
 use Tests\Feature\Concerns\MarketplaceFixtures;
+use Tests\Feature\Concerns\LiveScan;
 use Tests\TestCase;
 
 /**
@@ -40,7 +41,7 @@ class LiveFaceScanTest extends TestCase
             'id_document' => UploadedFile::fake()->image('id.jpg'), 'id_document_back' => UploadedFile::fake()->image('back.jpg'),
             'selfie' => UploadedFile::fake()->image('live-selfie.jpg'),
             'purok' => 'Purok 1', 'barangay' => 'Magosilom (Pob.)', 'municipality' => 'Cantilan',
-            'liveness_status' => 'passed', 'id_ocr_status' => 'match', 'id_name_status' => 'match',
+            ...LiveScan::fields(), 'id_ocr_status' => 'match', 'id_name_status' => 'match',
             ...$extra,
         ];
     }
@@ -79,7 +80,7 @@ class LiveFaceScanTest extends TestCase
         foreach (['register', 'register.seller'] as $route) {
             $html = $this->get(route($route))
                 ->assertOk()
-                ->assertSee('faceScan()', false)
+                ->assertSee('faceScan({', false)
                 ->assertSee('idCheck()', false)
                 ->assertSee('name="id_ocr_status"', false)
                 ->assertHeader('Permissions-Policy', 'geolocation=(self), camera=(self), microphone=(), payment=(), usb=(), interest-cohort=()')

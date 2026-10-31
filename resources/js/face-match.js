@@ -73,6 +73,17 @@ export async function loadModels() {
     return faceapi;
 }
 
+let expressionPromise = null;
+
+/** The expression model (≈330 KB) — only the live scan's smile step needs it. */
+export async function loadExpressionModel() {
+    const faceapi = await loadModels();
+    expressionPromise ??= faceapi.nets.faceExpressionNet.loadFromUri(MODELS_URL)
+        .catch((e) => { expressionPromise = null; throw e; });
+    await expressionPromise;
+    return faceapi;
+}
+
 /** File | Blob | same-origin URL → a canvas no larger than MAX_SIDE (faster, same accuracy). */
 async function toCanvas(source) {
     let blob = source;
@@ -164,6 +175,9 @@ window.faceCheck = function () {
         descriptor: '',
         override: false,
         run: 0,
+        // Declared so they stay on this component (see face-scan.js).
+        idInput: null,
+        selfieInput: null,
         init() {
             const form = this.$el.closest('form');
             if (!form) return;

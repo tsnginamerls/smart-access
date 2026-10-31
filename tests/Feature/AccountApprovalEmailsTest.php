@@ -16,6 +16,7 @@ use Illuminate\Http\UploadedFile;
 use Illuminate\Support\Facades\Mail;
 use Illuminate\Support\Facades\Storage;
 use Livewire\Livewire;
+use Tests\Feature\Concerns\LiveScan;
 use Tests\TestCase;
 
 /**
@@ -48,7 +49,7 @@ class AccountApprovalEmailsTest extends TestCase
             'id_document'           => UploadedFile::fake()->image('id.jpg'),
             'id_document_back'      => UploadedFile::fake()->image('id-back.jpg'),
             'selfie'                => UploadedFile::fake()->image('selfie.jpg'),
-            'liveness_status' => 'passed',
+            ...LiveScan::fields(),
             'purok'                 => 'Purok 3',
             'barangay'              => 'Magosilom (Pob.)',
             'municipality'          => 'Cantilan',
@@ -65,7 +66,7 @@ class AccountApprovalEmailsTest extends TestCase
             'name' => 'Juan Buyer', 'phone' => '09111110777', 'password' => 'Password123!', 'password_confirmation' => 'Password123!',
             'role' => 'buyer', 'id_type' => 'national_id', 'id_number' => '1234-5678-9012',
             'id_document' => UploadedFile::fake()->image('id.jpg'), 'id_document_back' => UploadedFile::fake()->image('b.jpg'),
-            'selfie' => UploadedFile::fake()->image('s.jpg'), 'liveness_status' => 'passed', 'purok' => 'Purok 3', 'barangay' => 'Magosilom (Pob.)', 'municipality' => 'Cantilan',
+            'selfie' => UploadedFile::fake()->image('s.jpg'), ...LiveScan::fields(), 'purok' => 'Purok 3', 'barangay' => 'Magosilom (Pob.)', 'municipality' => 'Cantilan',
         ];
 
         $this->post(route('register.post'), $base)->assertSessionHasErrors('email');
@@ -96,7 +97,7 @@ class AccountApprovalEmailsTest extends TestCase
             'id_document'        => UploadedFile::fake()->image('id.jpg'),
             'id_document_back'      => UploadedFile::fake()->image('id-back.jpg'),
             'selfie'                => UploadedFile::fake()->image('selfie.jpg'),
-            'liveness_status' => 'passed',
+            ...LiveScan::fields(),
             'dti_cert'              => UploadedFile::fake()->create('dti.pdf', 100, 'application/pdf'),
             'accept_terms' => '1',
             'sanitary_permit'       => UploadedFile::fake()->create('sanitary.pdf', 100, 'application/pdf'),

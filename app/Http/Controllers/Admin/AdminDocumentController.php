@@ -48,6 +48,18 @@ class AdminDocumentController extends Controller
         return $disk->response($user->selfie_path);
     }
 
+    /** One of the live face scan's step photos (LivenessEvidence) — same private, admin-only pattern. */
+    public function livenessFrame(User $user, int $index): StreamedResponse
+    {
+        $path = ($user->selfie_liveness_frames ?? [])[$index] ?? null;
+        abort_unless(is_string($path) && $path !== '', 404);
+
+        $disk = Storage::disk(config('filesystems.private_disk'));
+        abort_unless($disk->exists($path), 404);
+
+        return $disk->response($path);
+    }
+
     /**
      * Streams a rider applicant's driver's license or vehicle OR/CR — same
      * private-disk, admin-only pattern as idDocument() above.

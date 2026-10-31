@@ -38,3 +38,7 @@ Schedule::command('r2:check-usage')->hourly()
 // Nightly 2 AM (Philippine time): automatic database backup, keeping the 7
 // newest (RunDatabaseBackup). Admin → Backups lists them for download.
 Schedule::command('backup:run --keep=' . \App\Livewire\AdminBackups::KEEP_AUTOMATIC)->dailyAt('02:00')->timezone('Asia/Manila')->withoutOverlapping();
+
+// Nightly 3 AM: delete live face scan step photos 90 days after the ID was
+// approved, or once the account was removed (PurgeLivenessFrames).
+Schedule::command('identity:purge-liveness-frames')->dailyAt('03:00')->timezone('Asia/Manila')->withoutOverlapping();

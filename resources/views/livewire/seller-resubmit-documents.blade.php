@@ -31,7 +31,6 @@
         @foreach([
             ['name' => 'id_document', 'label' => __('seller.resubmit_id_document'), 'required' => true],
             ['name' => 'id_document_back', 'label' => __('seller.resubmit_id_document_back'), 'required' => true],
-            ['name' => 'selfie', 'label' => __('seller.resubmit_selfie'), 'required' => true],
             ['name' => 'dti_cert', 'label' => __('seller.resubmit_dti'), 'required' => true],
             ['name' => 'sanitary_permit', 'label' => __('seller.resubmit_sanitary'), 'required' => true],
             ['name' => 'barangay_clearance', 'label' => __('seller.resubmit_barangay'), 'required' => true],
@@ -61,6 +60,15 @@
                 @error($doc['name']) <p class="mt-1 text-xs text-danger-600">{{ $message }}</p> @enderror
             </div>
         @endforeach
+
+        {{-- New selfie: only through the live face scan (leave it to keep the one on file). --}}
+        <div>
+            <p class="block text-xs font-bold text-stone-700 mb-1.5 uppercase tracking-wide">
+                {{ __('seller.resubmit_selfie') }} @unless(auth()->user()->selfie_path)<span class="text-brand-500">*</span>@endunless
+            </p>
+            <x-face-scan :required="false" :wire="['selfie' => 'selfie', 'frames' => 'liveness_frames', 'result' => 'liveness_result', 'consent' => 'face_scan_consent']" />
+            @error('selfie') <p class="mt-1 text-xs text-danger-600">{{ $message }}</p> @enderror
+        </div>
 
         <button type="submit" wire:loading.attr="disabled" wire:target="resubmit"
                 class="w-full bg-brand-600 text-white font-semibold py-2.5 rounded-xl text-sm hover:bg-brand-700 active:scale-[0.98] transition-all disabled:opacity-60">

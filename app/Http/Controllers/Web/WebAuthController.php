@@ -12,6 +12,7 @@ use App\Services\AccountModeration;
 use App\Services\AdminTwoFactorService;
 use App\Services\AuditService;
 use App\Services\DuplicateAccountDetector;
+use App\Services\LivenessEvidence;
 use App\Services\LoginLockoutService;
 use App\Services\MailNotifier;
 use App\Services\OtpService;
@@ -216,6 +217,8 @@ class WebAuthController extends Controller
                 'id_name_status'   => 'nullable|in:match,mismatch,unreadable,unchecked',
                 'id_document_back' => 'required|file|mimes:jpeg,png,jpg,pdf|max:5120',
                 'selfie'           => 'required|image|mimes:jpeg,png,jpg|max:5120',
+                // One photo per random step + the scan summary + privacy consent.
+                ...LivenessEvidence::rules(),
                 // Delivery address — every account gets a saved default,
                 // reusable (and editable) at checkout. Province isn't
                 // collected: this app only serves Surigao del Sur, so it's
@@ -238,6 +241,7 @@ class WebAuthController extends Controller
                 'id_document.mimes' => __('identity.id_front_image'),
                 'liveness_status.required' => __('identity.scan_required'),
                 'liveness_status.in' => __('identity.scan_required'),
+                ...LivenessEvidence::messages(),
             ]);
 
             $this->guardAgainstDuplicates($request, $data, $data['role']);
@@ -288,6 +292,7 @@ class WebAuthController extends Controller
                 'id_ocr' => $request->input('id_ocr_status'),
                 'id_name' => $request->input('id_name_status'),
             ]);
+            LivenessEvidence::store($user, $request->file('liveness_frames', []), $request->input('liveness_result'));
 
             AuditService::log('auth.register', "New {$user->role} registered: {$user->name} (phone: {$user->phone})", $user);
 
@@ -351,6 +356,7 @@ class WebAuthController extends Controller
                 'id_name_status'     => 'nullable|in:match,mismatch,unreadable,unchecked',
                 'id_document_back'   => 'required|file|mimes:jpeg,png,jpg,pdf|max:5120',
                 'selfie'             => 'required|image|mimes:jpeg,png,jpg|max:5120',
+                ...LivenessEvidence::rules(),
                 // Seller Terms and Conditions (panel revision).
                 'accept_terms'       => 'accepted',
             ], [
@@ -359,6 +365,7 @@ class WebAuthController extends Controller
                 'id_document.mimes' => __('identity.id_front_image'),
                 'liveness_status.required' => __('identity.scan_required'),
                 'liveness_status.in' => __('identity.scan_required'),
+                ...LivenessEvidence::messages(),
             ]);
 
             $this->guardAgainstDuplicates($request, $data, 'seller');
@@ -417,6 +424,7 @@ class WebAuthController extends Controller
                 'id_ocr' => $request->input('id_ocr_status'),
                 'id_name' => $request->input('id_name_status'),
             ]);
+            LivenessEvidence::store($user, $request->file('liveness_frames', []), $request->input('liveness_result'));
 
             AuditService::log('auth.register', "New seller registered: {$user->name} (phone: {$user->phone})", $user);
 

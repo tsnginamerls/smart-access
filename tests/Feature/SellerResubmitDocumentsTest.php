@@ -107,12 +107,18 @@ class SellerResubmitDocumentsTest extends TestCase
             ->set('id_type', 'national_id')
             ->set('id_number', '1234-5678')
             ->set('id_document_back', UploadedFile::fake()->image('new-back.jpg'))
+            // A new selfie comes only from the live face scan, with its step photos.
             ->set('selfie', UploadedFile::fake()->image('new-selfie.jpg'))
+            ->set('liveness_frames', [UploadedFile::fake()->image('liveness-blink.jpg'), UploadedFile::fake()->image('liveness-smile.jpg')])
+            ->set('liveness_result', json_encode(['method' => 'live', 'steps' => ['blink', 'smile'], 'passed' => ['blink', 'smile']]))
+            ->set('face_scan_consent', true)
             ->call('resubmit')
             ->assertRedirect(route('seller.pending'));
 
         $sellerUser->refresh();
 
+        $this->assertSame('passed', $sellerUser->liveness_status);
+        $this->assertCount(2, $sellerUser->selfie_liveness_frames);
         $this->assertNotSame('id-documents/old-id-back.jpg', $sellerUser->id_document_back_path);
         $this->assertNotSame('selfies/old-selfie.jpg', $sellerUser->selfie_path);
         $this->assertSame('id-documents/old-id.jpg', $sellerUser->id_document_path);

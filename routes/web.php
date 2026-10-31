@@ -148,6 +148,7 @@ Route::middleware('auth')->group(function () {
         Route::get('/users/{user}/id-document', [AdminDocumentController::class, 'idDocument'])->name('users.id-document');
         Route::get('/users/{user}/id-document-back', [AdminDocumentController::class, 'idDocumentBack'])->name('users.id-document-back');
         Route::get('/users/{user}/selfie', [AdminDocumentController::class, 'selfie'])->name('users.selfie');
+        Route::get('/users/{user}/liveness-frame/{index}', [AdminDocumentController::class, 'livenessFrame'])->name('users.liveness-frame')->whereNumber('index');
         Route::get('/users/{user}/rider-document/{type}', [AdminDocumentController::class, 'riderDocument'])->name('users.rider-document')->whereIn('type', ['license', 'or_cr']);
         Route::get('/analytics', fn () => view('admin.analytics'))->name('analytics');
         Route::get('/products', fn () => view('admin.products'))->name('products');

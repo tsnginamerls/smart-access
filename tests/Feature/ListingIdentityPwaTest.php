@@ -19,6 +19,7 @@ use Illuminate\Support\Facades\Mail;
 use Illuminate\Support\Facades\Storage;
 use Livewire\Livewire;
 use Tests\Feature\Concerns\MarketplaceFixtures;
+use Tests\Feature\Concerns\LiveScan;
 use Tests\TestCase;
 
 /**
@@ -175,7 +176,7 @@ class ListingIdentityPwaTest extends TestCase
             'id_type' => 'national_id', 'id_number' => '5555-6666-7777',
             'id_document' => UploadedFile::fake()->image('id.jpg'), 'id_document_back' => UploadedFile::fake()->image('back.jpg'),
             'selfie' => UploadedFile::fake()->image('selfie.jpg'),
-            'liveness_status' => 'passed',
+            ...LiveScan::fields(),
             'purok' => 'Purok 1', 'barangay' => 'Magosilom (Pob.)', 'municipality' => 'Cantilan',
             'face_match_status' => 'mismatch', 'face_match_score' => '12.5', 'face_descriptor' => '',
         ];

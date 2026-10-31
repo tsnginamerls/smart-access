@@ -124,18 +124,48 @@
                 <p x-show="error" x-cloak x-text="error" class="text-xs text-danger-700 mt-1"></p>
             </div>
         </div>
-        <div class="mt-2 flex items-center gap-2 text-xs">
+        @php
+            $scan = $user->selfie_liveness_meta ?? [];
+            $stepNames = ['blink' => 'blink', 'left' => 'turn left', 'right' => 'turn right', 'smile' => 'smile'];
+            $stepsDone = collect($scan['passed'] ?? [])->map(fn ($s) => $stepNames[$s] ?? $s)->implode(', ');
+            $frames = $user->selfie_liveness_frames ?? [];
+        @endphp
+        <div class="mt-2 flex flex-wrap items-center gap-2 text-xs">
             @if($user->liveness_status === 'passed')
                 <x-ui.badge tone="success" size="xs">Live face scan passed</x-ui.badge>
-                <span class="text-stone-500">blinked and turned both ways on camera at sign-up · {{ $user->liveness_checked_at?->format('M j, Y g:i A') }}</span>
+                <span class="text-stone-500">
+                    {{ $stepsDone !== '' ? 'did: ' . $stepsDone . ' (random), then the selfie was taken' : 'blinked and turned on camera' }}
+                    · {{ $user->liveness_checked_at?->format('M j, Y g:i A') }}
+                </span>
             @elseif($user->liveness_status === 'not_done')
-                <x-ui.badge tone="warning" size="xs">No live face scan</x-ui.badge>
+                <x-ui.badge tone="warning" size="xs">Uploaded photo — no live scan</x-ui.badge>
                 <span class="text-stone-500">the selfie was uploaded, not taken by the live scan — make sure it isn't a photo of a photo</span>
             @else
                 <x-ui.badge tone="neutral" size="xs">Live scan: n/a</x-ui.badge>
                 <span class="text-stone-500">registered before the live face scan existed</span>
             @endif
         </div>
+        @if($frames)
+            <div class="mt-2">
+                <p class="text-[11px] font-semibold text-stone-500 mb-1">Photos taken during the scan (one per step):</p>
+                <div class="flex gap-2">
+                    @foreach($frames as $i => $path)
+                        <a href="{{ route('admin.users.liveness-frame', [$user, $i]) }}" target="_blank" rel="noopener"
+                           class="block w-16 h-20 rounded-xl overflow-hidden border border-stone-200 bg-stone-100">
+                            <img src="{{ route('admin.users.liveness-frame', [$user, $i]) }}" alt="Scan step {{ $i + 1 }}" loading="lazy" decoding="async" class="w-full h-full object-cover -scale-x-100">
+                        </a>
+                    @endforeach
+                </div>
+            </div>
+        @elseif(! empty($scan['frames_deleted_at']))
+            <p class="mt-2 text-[11px] text-stone-400">Scan step photos were deleted {{ \Illuminate\Support\Carbon::parse($scan['frames_deleted_at'])->format('M j, Y') }} (kept 90 days after approval).</p>
+        @endif
+        @if(! empty($scan))
+            <p class="mt-1 text-[11px] text-stone-400">
+                Reported by the registrant's browser (can be faked — evidence, not proof){{ ! empty($scan['client']) ? ' · ' . \Illuminate\Support\Str::limit($scan['client'], 70) : '' }}
+            </p>
+        @endif
+        <p class="mt-2 text-xs font-semibold text-stone-700">👁️ Compare the face with the ID photo before approving.</p>
         <p class="text-[11px] text-stone-400 mt-1.5">face-api.js compares the face on the ID (front) with the selfie (same person if the faces' distance ≤ 0.6). It's evidence for your review — always look at the photos yourself.</p>
     </div>
 
