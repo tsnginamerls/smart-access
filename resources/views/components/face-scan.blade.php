@@ -11,6 +11,10 @@
     $steps = ['position', 'blink', 'turn', 'center'];
 @endphp
 
+@once
+    {{-- The OCR and face models come from jsDelivr: open the connection early. --}}
+    <link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin>
+@endonce
 <div x-data="Object.assign(faceScan(), { msgs: @js($messages), errs: @js($errorTexts) })" {{ $attributes->class('rounded-xl border p-3') }}
      :class="status === 'passed' ? 'border-success-200 bg-success-50' : 'border-brand-200 bg-brand-50'">
     <input type="hidden" name="liveness_status" :value="status">

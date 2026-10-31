@@ -1,9 +1,14 @@
 <div>
     {{-- Stats strip --}}
     @php
-        $totalCount    = \App\Models\User::where('role', 'buyer')->count();
-        $pendingCount  = \App\Models\User::where('role', 'buyer')->where('id_verification_status', 'pending')->count();
-        $verifiedCount = \App\Models\User::where('role', 'buyer')->where('id_verification_status', 'verified')->count();
+        // All three header counts in one grouped query.
+        $byStatus = \App\Models\User::where('role', 'buyer')
+            ->selectRaw('id_verification_status as status, COUNT(*) as c')
+            ->groupBy('id_verification_status')
+            ->pluck('c', 'status');
+        $totalCount    = (int) $byStatus->sum();
+        $pendingCount  = (int) ($byStatus['pending'] ?? 0);
+        $verifiedCount = (int) ($byStatus['verified'] ?? 0);
     @endphp
 
     <div class="grid grid-cols-1 sm:grid-cols-3 gap-4 mb-6">

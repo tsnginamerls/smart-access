@@ -80,7 +80,7 @@ php artisan storage:link
 | Service worker | `public/serviceworker.js` |
 
 ## Architecture Notes
-- **Three layouts:** `app` (public), `guest` (auth forms), `dashboard` (seller/admin panels). `guest` (sign in, register, forgot/reset password, admin 2FA, seller pending) is a split screen: the market photo `images/hero-bg.png` with the logo, headline, trust points and the five towns (`auth.hero_*`) — sticky on the left on desktop, a banner on phones with the form sliding up over it like an app sheet — and the form card on the right. Pages put only their heading and form in the slot (no logo row; the layout has it).
+- **Three layouts:** `app` (public), `guest` (auth forms), `dashboard` (seller/admin panels). `guest` (sign in, register, forgot/reset password, admin 2FA, seller pending) is a split screen: the market photo (`images/hero-bg-960.webp`/`-1920.webp` via `<picture>`, `hero-bg.jpg` fallback — the 2.7 MB `hero-bg.png` is only the source; the homepage hero uses the same files) with the logo, headline, trust points and the five towns (`auth.hero_*`) — sticky on the left on desktop, a banner on phones with the form sliding up over it like an app sheet — and the form card on the right. Pages put only their heading and form in the slot (no logo row; the layout has it).
 - **API + web dual mode:** Sanctum protects API; web routes use standard `auth` middleware
 - **Livewire components** handle real-time product grid, seller dashboard, and admin seller verification
 - **Alpine.js** drives client-side UI state (form toggles, dropdowns); login/register are plain server-rendered forms POSTing to `WebAuthController` (not the JSON API — `Api\AuthController` is a separate token-based surface, e.g. for a future mobile client)
@@ -222,6 +222,13 @@ and is no longer used.
 > The Barangay map/directory and Impact Tracker features were removed. The
 > `barangays` / `impact_stats` tables and the vestigial `barangay_id` columns
 > on `users` / `products` / `pickup_points` remain in the schema but are unused.
+
+## Performance
+In production every query is a network round trip to Postgres, so the rule is **few queries per page, and let the database filter and sum**:
+- `SiteSetting::current()` is memoized per request (30 s in long-running workers; `flushMemo()` after a save and in `TestCase::setUp()`); `User::unreadMessageCount()` is counted once per request; the two `CartBadge`s share one cart query through the request attributes.
+- Lists preload what each row needs: `withCount('duplicateFlags as open_duplicate_flags_count')` for `<x-admin.account-state>` (it reads `$user->seller` only for sellers), `SellerReputation::summariesFor()` for many sellers at once, `BuyerOrders::tabCounts()` as one query of sub-selects built from `inBuyerTab()`, grouped counts for the seller hub and the Admin → Buyers header.
+- Date-ranged money figures are filtered by SQL: `OrderItem::scopeCompletedBetween($from, $to)` (completed orders dated by `COALESCE(completed_at, updated_at)`) is used by `SalesReport::sales()` and `Commission::ledger()` (which sums with `GROUP BY seller_id`); `SalesReport::orderStatusRows()` and `Inventory::sellerRecords()` aggregate in SQL; `ReviewAnalytics::report()` loads only reviews from the previous period's start and buckets the trend in one pass. `ProductRecommender::forBuyer()` scores candidates on `id, category_id` and loads photos/seller only for the picks. The manual's Markdown render is cached by file mtime + site name.
+- Serving: nginx gzips (incl. through Railway's proxy, `gzip_proxied any`), caches `/build/*` for a year (hashed names), other static files for 7 days, and never caches `serviceworker.js`/`manifest.json`; PHP-FPM runs up to 16 workers (`docker/php-fpm-pool.conf`); `start.sh` also runs `event:cache`. axios was removed from the bundle (nothing used it).
 
 ## Database
 **Indexes:** PostgreSQL doesn't index foreign-key columns by itself, so `2026_10_11_000200_add_performance_indexes` adds the hot ones (products by seller/category/active, order items by order/product/seller, orders by buyer/rider/group, reviews, cart, sellers by user/town …), each only when missing — add new ones there the same way.

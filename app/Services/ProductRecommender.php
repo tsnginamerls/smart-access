@@ -98,20 +98,29 @@ class ProductRecommender
                 }
             }
 
-            $candidates = $this->available()
+            // Score on id + category only (a whole category can be many
+            // products); photos, seller and category load for the winners.
+            $candidates = Product::listed()
+                ->where('stock', '>', 0)
                 ->whereNotIn('id', $purchasedIds)
                 ->where(fn ($q) => $q
                     ->whereIn('id', $viewCounts->keys())
                     ->orWhereIn('category_id', array_keys($categoryInterest)))
-                ->get();
+                ->get(['id', 'category_id']);
 
             $score = fn (Product $p) => ($viewCounts[$p->id] ?? 0) * self::WEIGHT_PRODUCT_VIEW
                 + ($categoryInterest[$p->category_id] ?? 0);
 
-            $picks = $candidates
+            $winnerIds = $candidates
                 // Highest score first; newest product breaks a tie.
                 ->sort(fn ($a, $b) => [$score($b), $b->id] <=> [$score($a), $a->id])
                 ->take($limit)
+                ->pluck('id');
+            $winners = $winnerIds->isEmpty() ? collect() : $this->available()->whereIn('id', $winnerIds)->get()->keyBy('id');
+
+            $picks = $winnerIds
+                ->map(fn ($id) => $winners[$id] ?? null)
+                ->filter()
                 ->map(fn (Product $p) => [
                     'product' => $p,
                     'reason'  => isset($viewCounts[$p->id]) ? self::REASON_VIEWED : self::REASON_CATEGORY,

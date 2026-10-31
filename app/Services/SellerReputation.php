@@ -47,10 +47,6 @@ class SellerReputation
      */
     public function summary(): array
     {
-        $settings = SiteSetting::current();
-        $offset = max(1, (int) ($settings->reputation_offset_reviews ?: 5));
-        $limit = max(1, (int) ($settings->reputation_strike_limit ?: 3));
-
         $ratings = Review::query()
             ->where('approved', true)
             ->whereHas('product', fn ($q) => $q->withTrashed()->where('seller_id', $this->seller->id))
@@ -58,9 +54,51 @@ class SellerReputation
             ->orderBy('id')
             ->pluck('rating');
 
+        return self::compute($ratings, $this->seller->isSellingRestricted());
+    }
+
+    /**
+     * Summaries for many sellers with one query (Admin → Reviews lists every
+     * seller with reviews; asking each seller separately cost a query each).
+     *
+     * @param  iterable<Seller>  $sellers
+     * @return array<int, array> seller id => summary()
+     */
+    public static function summariesFor(iterable $sellers): array
+    {
+        $sellers = collect($sellers)->keyBy('id');
+        if ($sellers->isEmpty()) {
+            return [];
+        }
+
+        // A join (not whereHas) also counts reviews of soft-deleted products, as summary() does.
+        $bySeller = Review::query()
+            ->join('products', 'products.id', '=', 'reviews.product_id')
+            ->where('reviews.approved', true)
+            ->whereIn('products.seller_id', $sellers->keys())
+            ->orderBy('reviews.created_at')
+            ->orderBy('reviews.id')
+            ->get(['products.seller_id', 'reviews.rating'])
+            ->groupBy('seller_id');
+
+        return $sellers->map(fn (Seller $s) => self::compute(
+            collect($bySeller[$s->id] ?? [])->pluck('rating'),
+            $s->isSellingRestricted(),
+        ))->all();
+    }
+
+    /** The strike rule over a seller's ratings, oldest first. */
+    private static function compute(iterable $ratings, bool $restricted): array
+    {
+        $settings = SiteSetting::current();
+        $offset = max(1, (int) ($settings->reputation_offset_reviews ?: 5));
+        $limit = max(1, (int) ($settings->reputation_strike_limit ?: 3));
+        $total = 0;
+
         $strikes = $progress = $cleared = $negatives = $positives = $neutral = 0;
 
         foreach ($ratings as $rating) {
+            $total++;
             if ($rating <= self::NEGATIVE_MAX_STARS) {
                 $negatives++;
                 $strikes++;
@@ -80,8 +118,6 @@ class SellerReputation
             $progress = 0;
         }
 
-        $restricted = $this->seller->isSellingRestricted();
-
         return [
             'strikes' => $strikes,
             'limit' => $limit,
@@ -92,7 +128,7 @@ class SellerReputation
             'positives' => $positives,
             'neutral' => $neutral,
             'cleared' => $cleared,
-            'total' => $ratings->count(),
+            'total' => $total,
             'restricted' => $restricted,
             'status' => match (true) {
                 $restricted => 'restricted',

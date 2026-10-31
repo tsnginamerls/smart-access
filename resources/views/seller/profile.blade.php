@@ -9,12 +9,14 @@
     $seller = $user->seller;
 
     // One checkout = one order_id per seller, so count distinct orders, the
-    // same grouping SellerOrders uses.
-    $orderCount = fn (string $status) => \App\Models\OrderItem::where('seller_id', $seller->id)
-        ->where('seller_status', $status)
+    // same grouping SellerOrders uses — every status in one grouped query.
+    $statusCounts = \App\Models\OrderItem::where('seller_id', $seller->id)
+        ->whereIn('seller_status', ['pending', 'confirmed', 'ready'])
         ->whereHas('order', fn ($q) => $q->where('status', '!=', 'cancelled'))
-        ->distinct('order_id')
-        ->count('order_id');
+        ->selectRaw('seller_status, COUNT(DISTINCT order_id) as c')
+        ->groupBy('seller_status')
+        ->pluck('c', 'seller_status');
+    $orderCount = fn (string $status) => (int) ($statusCounts[$status] ?? 0);
 
     $orderShortcuts = [
         ['filter' => 'pending',   'label' => __('seller.filter_pending'),    'count' => $orderCount('pending'),   'icon' => 'M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z'],

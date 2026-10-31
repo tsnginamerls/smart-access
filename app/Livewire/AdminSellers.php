@@ -238,7 +238,7 @@ class AdminSellers extends Component
     /** The same filtered/searched query used by both the table and the CSV export. */
     private function baseQuery()
     {
-        return Seller::with(['user', 'verifier'])
+        return Seller::with(['user' => fn ($u) => $u->withCount(['duplicateFlags as open_duplicate_flags_count' => fn ($f) => $f->whereNull('resolved_at')]), 'verifier'])
             // Removed accounts live on Account Actions, not in this list.
             ->whereHas('user', fn ($u) => $u->whereNull('users.deleted_at'))
             ->when($this->filter === 'verified', fn ($q) => $q->where('lgu_verified', true))

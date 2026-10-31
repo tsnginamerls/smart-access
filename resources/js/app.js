@@ -1,4 +1,3 @@
-import './bootstrap';
 import './image-compress';
 import './image-fallback';
 import './fly-to-cart';

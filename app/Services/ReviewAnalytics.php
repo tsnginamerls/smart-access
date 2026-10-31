@@ -44,14 +44,28 @@ class ReviewAnalytics
     {
         [$start, $end, $prevStart] = $this->period();
 
-        $all = $this->baseQuery()
+        // Only visible reviews from the start of the previous period are
+        // needed (all of them for "all time"); hidden ones are just counted.
+        $visible = $this->baseQuery()
+            ->where('approved', true)
+            ->when($prevStart, fn ($q) => $q->where('created_at', '>=', $prevStart))
             ->with(['product' => fn ($q) => $q->withTrashed()->select('id', 'seller_id', 'name_en', 'name_bisaya', 'thumbnail'), 'product.seller:id,business_name', 'user:id,name'])
             ->latest('id')
             ->get();
 
-        $visible = $all->where('approved', true);
-        $current = $start ? $visible->filter(fn ($r) => $r->created_at->between($start, $end)) : $visible;
-        $previous = $start ? $visible->filter(fn ($r) => $r->created_at->between($prevStart, $start->copy()->subSecond())) : collect();
+        // Split into this period and the one before in a single pass.
+        $current = $start ? collect() : $visible;
+        $previous = collect();
+        if ($start) {
+            foreach ($visible as $review) {
+                $at = $review->created_at;
+                if ($at >= $start && $at <= $end) {
+                    $current->push($review);
+                } elseif ($at < $start) {
+                    $previous->push($review);
+                }
+            }
+        }
 
         $count = $current->count();
         $average = $count ? round($current->avg('rating'), 2) : null;
@@ -84,7 +98,7 @@ class ReviewAnalytics
             ],
             'with_text' => $current->filter(fn ($r) => filled($r->body))->count(),
             'review_rate' => $this->reviewRate($current, $start, $end),
-            'hidden' => $all->where('approved', false)->count(),
+            'hidden' => $this->baseQuery()->where('approved', false)->count(),
             'trend' => $this->trend($current, $start, $end),
             'top_products' => $this->products($current, best: true),
             'low_products' => $this->products($current, best: false),
@@ -151,20 +165,35 @@ class ReviewAnalytics
             $cursor = max($cursor, now()->startOfMonth()->subMonths(23));
         }
 
-        $buckets = [];
+        // Bucket bounds as timestamps, then one pass over the reviews (reading
+        // created_at parses a date, so it's done once per review, not per bucket).
+        $bounds = $labels = [];
         while ($cursor <= $end) {
             $next = $monthly ? $cursor->copy()->addMonth() : $cursor->copy()->addWeek();
-            $in = $current->filter(fn ($r) => $r->created_at >= $cursor && $r->created_at < $next);
-            $buckets[] = [
-                'label' => $monthly ? $cursor->translatedFormat('M Y') : $cursor->translatedFormat('M j'),
-                'count' => $in->count(),
-                'average' => $in->count() ? round($in->avg('rating'), 1) : null,
-                'negative' => $in->filter(fn ($r) => $r->isNegative())->count(),
-            ];
+            $bounds[] = [$cursor->getTimestamp(), $next->getTimestamp()];
+            $labels[] = $monthly ? $cursor->translatedFormat('M Y') : $cursor->translatedFormat('M j');
             $cursor = $next;
         }
 
-        return $buckets;
+        $sums = array_fill(0, count($bounds), ['count' => 0, 'stars' => 0, 'negative' => 0]);
+        foreach ($current as $review) {
+            $at = $review->created_at->getTimestamp();
+            foreach ($bounds as $i => [$from, $to]) {
+                if ($at >= $from && $at < $to) {
+                    $sums[$i]['count']++;
+                    $sums[$i]['stars'] += $review->rating;
+                    $sums[$i]['negative'] += $review->isNegative() ? 1 : 0;
+                    break;
+                }
+            }
+        }
+
+        return array_map(fn ($sum, $label) => [
+            'label' => $label,
+            'count' => $sum['count'],
+            'average' => $sum['count'] ? round($sum['stars'] / $sum['count'], 1) : null,
+            'negative' => $sum['negative'],
+        ], $sums, $labels);
     }
 
     /** Best (or lowest) rated products in the period; at least 2 reviews to rank among the best. */
@@ -223,8 +252,9 @@ class ReviewAnalytics
     {
         $bySeller = $current->filter(fn ($r) => $r->product?->seller_id)->groupBy(fn ($r) => $r->product->seller_id);
         $sellers = Seller::with('user')->whereIn('id', $bySeller->keys())->get()->keyBy('id');
+        $reputations = SellerReputation::summariesFor($sellers);
 
-        return $bySeller->map(function (Collection $rows, $sellerId) use ($sellers) {
+        return $bySeller->map(function (Collection $rows, $sellerId) use ($sellers, $reputations) {
             $seller = $sellers[$sellerId] ?? null;
 
             return $seller ? [
@@ -232,7 +262,7 @@ class ReviewAnalytics
                 'count' => $rows->count(),
                 'average' => round($rows->avg('rating'), 1),
                 'negative' => $rows->filter(fn ($r) => $r->isNegative())->count(),
-                'reputation' => SellerReputation::for($seller)->summary(),
+                'reputation' => $reputations[$seller->id],
             ] : null;
         })
             ->filter()

@@ -130,6 +130,7 @@ class AdminBuyers extends Component
     {
         $buyers = User::where('role', 'buyer')
             ->with('idVerifier')
+            ->withCount(['duplicateFlags as open_duplicate_flags_count' => fn ($f) => $f->whereNull('resolved_at')])
             ->when($this->filter !== 'all', fn ($q) => $q->where('id_verification_status', $this->filter))
             ->when($this->search, function ($q) {
                 $term = '%' . $this->search . '%';

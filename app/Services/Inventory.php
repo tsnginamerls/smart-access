@@ -45,15 +45,25 @@ class Inventory
             ->orderBy('business_name')
             ->get();
 
+        // Per-seller stock figures in one grouped query; "live" = active and approved.
+        $live = 'active = ? AND listing_status = ?';
         $stock = Product::query()
             ->whereIn('seller_id', $sellers->pluck('id'))
-            ->get(['id', 'seller_id', 'stock', 'active', 'listing_status'])
-            ->groupBy('seller_id');
+            ->groupBy('seller_id')
+            ->selectRaw(
+                "seller_id, COUNT(*) as products,
+                 SUM(CASE WHEN {$live} THEN 1 ELSE 0 END) as live_products,
+                 SUM(CASE WHEN {$live} THEN stock ELSE 0 END) as stock_units,
+                 SUM(CASE WHEN {$live} AND stock > 0 AND stock <= ? THEN 1 ELSE 0 END) as low_stock,
+                 SUM(CASE WHEN {$live} AND stock <= 0 THEN 1 ELSE 0 END) as out_of_stock",
+                [true, 'approved', true, 'approved', true, 'approved', self::LOW_STOCK, true, 'approved']
+            )
+            ->get()
+            ->keyBy('seller_id');
 
         $records = $sellers->map(function (Seller $seller) use ($stock) {
             $user = $seller->user;
-            $products = $stock[$seller->id] ?? collect();
-            $live = $products->where('active', true)->where('listing_status', 'approved');
+            $products = $stock[$seller->id] ?? null;
 
             $documents = [];
             foreach (self::DOCUMENTS as $column => $label) {
@@ -82,11 +92,11 @@ class Inventory
                 'documents_complete' => ! in_array(false, $documents, true),
                 'terms_accepted' => $user->hasAcceptedCurrentTerms(),
                 'account' => $user->isBanned() ? 'banned' : ($user->isSuspended() ? 'suspended' : ($seller->isSellingRestricted() ? 'restricted' : 'active')),
-                'products' => $products->count(),
-                'live_products' => $live->count(),
-                'stock_units' => (int) $live->sum('stock'),
-                'low_stock' => $live->filter(fn ($p) => $p->stock > 0 && $p->stock <= self::LOW_STOCK)->count(),
-                'out_of_stock' => $live->where('stock', '<=', 0)->count(),
+                'products' => (int) ($products->products ?? 0),
+                'live_products' => (int) ($products->live_products ?? 0),
+                'stock_units' => (int) ($products->stock_units ?? 0),
+                'low_stock' => (int) ($products->low_stock ?? 0),
+                'out_of_stock' => (int) ($products->out_of_stock ?? 0),
             ];
         });
 

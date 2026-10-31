@@ -27,10 +27,15 @@
 
         {{-- Background photo --}}
         <div class="absolute inset-0">
-            <img loading="eager" fetchpriority="high" src="{{ asset('images/hero-bg.png') }}"
-                 alt="Smart Market — {{ __('home.hero_headline_1') }} {{ __('home.hero_headline_2') }}"
-                 class="w-full h-full object-cover object-center"
-                 fetchpriority="high" decoding="async">
+            {{-- WebP (84 KB on phones, 180 KB on desktop) instead of the 2.7 MB PNG; JPEG for old browsers. --}}
+            <picture>
+                <source type="image/webp" sizes="100vw"
+                        srcset="{{ asset('images/hero-bg-960.webp') }} 960w, {{ asset('images/hero-bg-1920.webp') }} 1920w">
+                <img loading="eager" fetchpriority="high" src="{{ asset('images/hero-bg.jpg') }}"
+                     alt="Smart Market — {{ __('home.hero_headline_1') }} {{ __('home.hero_headline_2') }}"
+                     width="1920" height="1080"
+                     class="w-full h-full object-cover object-center" decoding="async">
+            </picture>
             {{-- Dark left-side overlay for text legibility --}}
             <div class="absolute inset-0" style="background: linear-gradient(105deg, rgba(10,6,2,0.78) 0%, rgba(10,6,2,0.60) 50%, rgba(10,6,2,0.25) 100%);"></div>
         </div>
@@ -201,10 +206,15 @@
                 </a>
             </div>
             <div class="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 gap-4 reveal-grid">
+                @php
+                    // One query for every category's sample photo (the newest
+                    // listed product with a photo), instead of one per category.
+                    $sampleIds = \App\Models\Product::listed()->whereNotNull('thumbnail')
+                        ->selectRaw('category_id, MAX(products.id) as id')->groupBy('category_id')->pluck('id');
+                    $samples = \App\Models\Product::whereIn('id', $sampleIds)->get(['id', 'category_id', 'thumbnail'])->keyBy('category_id');
+                @endphp
                 @foreach(\App\Models\Category::where('active', true)->ordered()->withCount('products')->get() as $cat)
-                    @php
-                        $sample = $cat->products()->whereNotNull('thumbnail')->latest()->first();
-                    @endphp
+                    @php $sample = $samples[$cat->id] ?? null; @endphp
                     <a href="{{ route('catalog') }}?categoryId={{ $cat->id }}"
                        class="reveal group relative rounded-2xl overflow-hidden shadow-sm hover:shadow-xl transition-all duration-200 active:scale-[0.98]"
                        style="aspect-ratio: 4/3;">

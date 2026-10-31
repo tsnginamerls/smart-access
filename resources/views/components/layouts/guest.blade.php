@@ -23,8 +23,13 @@
     <div class="min-h-screen lg:grid lg:grid-cols-[minmax(0,1fr)_minmax(0,1fr)]">
 
         <aside class="relative overflow-hidden h-56 sm:h-64 lg:h-screen lg:sticky lg:top-0">
-            <img src="{{ asset('images/hero-bg.png') }}" alt="" aria-hidden="true"
-                 class="absolute inset-0 h-full w-full object-cover" fetchpriority="high" decoding="async">
+            {{-- WebP (84 KB on phones) instead of the 2.7 MB PNG; JPEG for old browsers. --}}
+            <picture>
+                <source type="image/webp" sizes="(min-width: 1024px) 50vw, 100vw"
+                        srcset="{{ asset('images/hero-bg-960.webp') }} 960w, {{ asset('images/hero-bg-1920.webp') }} 1920w">
+                <img src="{{ asset('images/hero-bg.jpg') }}" alt="" aria-hidden="true" width="1920" height="1080"
+                     class="absolute inset-0 h-full w-full object-cover" fetchpriority="high" decoding="async">
+            </picture>
             <div class="absolute inset-0" aria-hidden="true"
                  style="background: linear-gradient(160deg, rgba(67,20,7,.55) 0%, rgba(67,20,7,.72) 45%, rgba(40,10,3,.92) 100%);"></div>
 

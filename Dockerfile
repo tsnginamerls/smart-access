@@ -30,6 +30,8 @@ RUN { \
     echo "opcache.max_accelerated_files=20000"; \
     echo "opcache.revalidate_freq=0"; \
     echo "opcache.validate_timestamps=0"; \
+    echo "realpath_cache_size=4096K"; \
+    echo "realpath_cache_ttl=600"; \
 } > /usr/local/etc/php/conf.d/opcache.ini \
  && { \
     echo "upload_max_filesize=20M"; \
@@ -68,6 +70,7 @@ RUN chown -R www-data:www-data /var/www/html \
 COPY docker/nginx.conf /etc/nginx/nginx.conf
 COPY docker/supervisord.conf /etc/supervisor/conf.d/supervisord.conf
 COPY docker/php-fpm-logging.conf /usr/local/etc/php-fpm.d/zz-logging.conf
+COPY docker/php-fpm-pool.conf /usr/local/etc/php-fpm.d/zz-pool.conf
 COPY docker/start.sh /start.sh
 RUN chmod +x /start.sh
 

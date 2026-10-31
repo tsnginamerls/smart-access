@@ -43,6 +43,8 @@ echo "[start] Caching config and routes..."
 php artisan config:cache
 php artisan route:cache
 php artisan view:cache
+# Event listeners discovered once at boot, not on every request.
+php artisan event:cache
 
 # The host tells us which port to serve on (Railway sets $PORT); 10000 is
 # the old default from docker/nginx.conf.
