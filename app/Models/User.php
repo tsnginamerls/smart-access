@@ -99,6 +99,8 @@ class User extends Authenticatable
             'face_checked_at' => 'datetime',
             'face_match_score' => 'decimal:2',
             'liveness_checked_at' => 'datetime',
+            'selfie_liveness_frames' => 'array',
+            'selfie_liveness_meta' => 'array',
             'id_ocr_checked_at' => 'datetime',
         ];
     }

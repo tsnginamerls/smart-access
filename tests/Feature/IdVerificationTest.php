@@ -8,6 +8,7 @@ use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Http\UploadedFile;
 use Illuminate\Support\Facades\Storage;
 use Livewire\Livewire;
+use Tests\Feature\Concerns\LiveScan;
 use Tests\TestCase;
 
 class IdVerificationTest extends TestCase
@@ -45,7 +46,7 @@ class IdVerificationTest extends TestCase
             'id_document'           => UploadedFile::fake()->image('id.jpg'),
             'id_document_back'      => UploadedFile::fake()->image('id-back.jpg'),
             'selfie'                => UploadedFile::fake()->image('selfie.jpg'),
-            'liveness_status' => 'passed',
+            ...LiveScan::fields(),
             'purok'                 => 'Purok 3',
             'barangay'              => 'Magosilom (Pob.)',
             'municipality'          => 'Cantilan',

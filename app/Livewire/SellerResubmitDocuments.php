@@ -4,6 +4,7 @@ namespace App\Livewire;
 
 use App\Models\Seller;
 use App\Models\User;
+use App\Services\LivenessEvidence;
 use App\Services\AuditService;
 use Illuminate\Support\Facades\Auth;
 use Livewire\Component;
@@ -27,7 +28,12 @@ class SellerResubmitDocuments extends Component
     public string $id_number = '';
     public $id_document = null;
     public $id_document_back = null;
+    // The selfie comes only from the live face scan (<x-face-scan :wire>),
+    // which uploads it with one photo per step and the scan summary.
     public $selfie = null;
+    public $liveness_frames = null;
+    public ?string $liveness_result = null;
+    public ?bool $face_scan_consent = null;
     public $dti_cert = null;
     public $sanitary_permit = null;
     public $barangay_clearance = null;
@@ -57,7 +63,8 @@ class SellerResubmitDocuments extends Component
             'dti_cert' => ($seller?->dti_cert_path ? 'nullable' : 'required') . '|file|mimes:jpeg,png,jpg,pdf|max:5120',
             'sanitary_permit' => ($seller?->sanitary_permit_path ? 'nullable' : 'required') . '|file|mimes:jpeg,png,jpg,pdf|max:5120',
             'barangay_clearance' => ($seller?->barangay_clearance_path ? 'nullable' : 'required') . '|file|mimes:jpeg,png,jpg,pdf|max:5120',
-        ]);
+            ...LivenessEvidence::rules('required_with:selfie'),
+        ], LivenessEvidence::messages());
 
         $userUpdates = [
             'id_type' => $this->id_type,
@@ -86,7 +93,8 @@ class SellerResubmitDocuments extends Component
             $identity += ['face_match_status' => null, 'face_match_score' => null, 'face_match_source' => null, 'face_checked_at' => null];
             if ($this->selfie) {
                 $identity['face_descriptor'] = null;
-                $identity['liveness_status'] = 'not_done';
+                // Taken by the live face scan (the only way to give one here too).
+                $identity['liveness_status'] = 'passed';
                 $identity['liveness_checked_at'] = now();
                 $identity['selfie_hash'] = hash('sha256', (string) $this->selfie->get());
             }
@@ -99,6 +107,9 @@ class SellerResubmitDocuments extends Component
             }
         }
         $user->forceFill($identity)->save();
+        if ($this->selfie) {
+            LivenessEvidence::store($user, (array) $this->liveness_frames, $this->liveness_result);
+        }
 
         $sellerUpdates = ['rejection_reason' => null];
 

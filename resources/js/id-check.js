@@ -120,6 +120,10 @@ window.idCheck = function () {
         override: false,
         blocked: false,
         run: 0,
+        // Declared so they stay on this component (see face-scan.js).
+        idInput: null,
+        numberInput: null,
+        nameInput: null,
 
         init() {
             const form = this.$el.closest('form');

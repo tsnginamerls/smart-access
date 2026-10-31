@@ -98,7 +98,8 @@ class SellerTrendsTest extends TestCase
         $sorted = $keys;
         sort($sorted);
         $this->assertSame($sorted, $keys, 'months should be in ascending order for the chart');
-        $this->assertSame(now()->subMonths(11)->format('Y-m'), $keys[0]);
+        // startOfMonth() first: on the 31st, now()->subMonths(11) can overflow into the next month.
+        $this->assertSame(now()->startOfMonth()->subMonths(11)->format('Y-m'), $keys[0]);
 
         $this->assertEquals(150.0, $chart->firstWhere('key', now()->format('Y-m'))['revenue']); // 100 + 50
     }
