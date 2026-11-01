@@ -47,6 +47,7 @@ class LandingPageTest extends TestCase
         $this->get('/')->assertOk()
             ->assertSee('Pamalit matag Lungsod')
             ->assertSee('Gikan sa tighimo hangtod sa imong lamesa sa 3 ka lakang')
+            ->assertSee('Panahon karong ' . __('harvest.months', [], 'bsy')[now()->month])
             ->assertDontSee('home.how_title');
     }
 }
