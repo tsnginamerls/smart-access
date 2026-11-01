@@ -83,7 +83,9 @@ class SellerTrendsTest extends TestCase
 
         // 14 months of revenue — only the most recent 12 belong on the chart.
         for ($i = 13; $i >= 0; $i--) {
-            $this->completedOrder($buyer, $seller, $product, 100 + $i, now()->startOfMonth()->addDays(2)->subMonths($i));
+            // The first moment of each month: never in the future, whatever today's date is
+            // (day 3 of the current month is still ahead on the 1st and 2nd).
+            $this->completedOrder($buyer, $seller, $product, 100 + $i, now()->startOfMonth()->subMonths($i));
         }
         // A second order in the current month — must sum with the first.
         $this->completedOrder($buyer, $seller, $product, 50, now());
