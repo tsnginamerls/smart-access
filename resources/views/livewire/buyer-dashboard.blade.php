@@ -46,7 +46,7 @@
     <div class="bg-white rounded-2xl border border-stone-200 overflow-hidden shadow-sm">
         <div class="px-5 py-4 border-b border-stone-100 flex items-center justify-between">
             <h2 class="font-bold text-stone-800">{{ __('buyer.recent_orders') }}</h2>
-            <a href="{{ route('buyer.orders') }}" class="text-sm text-brand-600 hover:underline font-medium shrink-0">{{ __('buyer.view_all') }}</a>
+            <a href="{{ route('buyer.orders') }}" class="sm-hit text-sm text-brand-600 hover:underline font-medium shrink-0">{{ __('buyer.view_all') }}</a>
         </div>
 
         @if($recentOrders->isEmpty())
@@ -163,7 +163,7 @@
                         {{ $personalized ? __('buyer.recommended_subtitle') : __('buyer.recommended_subtitle_new') }}
                     </p>
                 </div>
-                <a href="{{ route('catalog') }}" class="text-sm text-brand-600 hover:underline font-medium shrink-0">{{ __('buyer.browse_all') }}</a>
+                <a href="{{ route('catalog') }}" class="sm-hit text-sm text-brand-600 hover:underline font-medium shrink-0">{{ __('buyer.browse_all') }}</a>
             </div>
             <div class="grid grid-cols-2 lg:grid-cols-4 gap-4">
                 @foreach($recommended as $pick)

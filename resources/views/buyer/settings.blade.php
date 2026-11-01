@@ -53,7 +53,7 @@
                     <p class="text-sm text-brand-100 truncate">{{ $user->email ?: $user->phone }}</p>
                     {{-- Following count (buyers follow sellers; only sellers can be followed,
                          so there's no buyer "Followers" count). Jumps to the Following card. --}}
-                    <a href="#following" class="mt-1 inline-flex items-baseline gap-1 text-sm hover:underline underline-offset-2">
+                    <a href="#following" class="sm-hit mt-1 inline-flex items-baseline gap-1 text-sm hover:underline underline-offset-2">
                         <span class="font-bold">{{ $followingCount }}</span>
                         <span class="text-brand-100">{{ __('buyer.profile_following') }}</span>
                     </a>
@@ -75,7 +75,7 @@
         <div class="bg-white rounded-2xl border border-stone-200 shadow-sm">
             <div class="flex items-center justify-between px-5 py-4 border-b border-stone-100">
                 <h2 class="text-sm font-semibold text-stone-800">{{ __('buyer.my_orders_heading') }}</h2>
-                <a href="{{ route('buyer.orders') }}" class="text-xs font-semibold text-brand-600 hover:text-brand-700 inline-flex items-center gap-0.5">
+                <a href="{{ route('buyer.orders') }}" class="sm-hit text-xs font-semibold text-brand-600 hover:text-brand-700 inline-flex items-center gap-0.5">
                     {{ __('buyer.profile_view_all') }}
                     <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5l7 7-7 7"/></svg>
                 </a>

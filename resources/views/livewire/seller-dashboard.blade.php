@@ -118,7 +118,7 @@
     <div>
         <div class="flex items-end justify-between gap-3 mb-3">
             <h2 class="font-semibold text-stone-800">{{ __('seller.earnings_heading') }}</h2>
-            <a href="{{ route('seller.trends') }}" class="text-sm text-brand-600 hover:underline font-medium shrink-0">{{ __('seller.earnings_view_analytics') }}</a>
+            <a href="{{ route('seller.trends') }}" class="sm-hit text-sm text-brand-600 hover:underline font-medium shrink-0">{{ __('seller.earnings_view_analytics') }}</a>
         </div>
         <div class="grid grid-cols-2 lg:grid-cols-4 gap-3 sm:gap-4">
             @foreach([
@@ -160,7 +160,7 @@
     <div class="bg-white rounded-2xl border border-stone-200 overflow-hidden shadow-sm">
         <div class="px-5 py-4 border-b border-stone-100 flex items-center justify-between">
             <h2 class="font-semibold text-stone-800">{{ __('seller.my_products') }}</h2>
-            <a href="{{ route('seller.products') }}" class="text-sm text-brand-600 hover:underline font-medium">{{ __('seller.manage_link') }}</a>
+            <a href="{{ route('seller.products') }}" class="sm-hit text-sm text-brand-600 hover:underline font-medium">{{ __('seller.manage_link') }}</a>
         </div>
         @if($productStats['total'] === 0)
             <div class="px-5 py-6 text-center">
@@ -222,7 +222,7 @@
                     </span>
                 @endif
             </div>
-            <a href="{{ route('seller.orders') }}" class="text-sm text-brand-600 hover:underline font-medium">{{ __('buyer.view_all') }}</a>
+            <a href="{{ route('seller.orders') }}" class="sm-hit text-sm text-brand-600 hover:underline font-medium">{{ __('buyer.view_all') }}</a>
         </div>
 
         <div wire:loading.block wire:target="confirmOrder,markReady">

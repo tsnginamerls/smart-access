@@ -125,7 +125,7 @@
                     <h2 class="font-bold text-stone-800">{{ __('seller.an_pipeline') }}</h2>
                     <p class="text-xs text-stone-400 mt-0.5">{{ __('seller.an_pipeline_sub') }}</p>
                 </div>
-                <a href="{{ route('seller.orders', ['filter' => 'all']) }}" class="text-xs font-semibold text-brand-600 hover:text-brand-700 shrink-0">{{ __('seller.an_view_orders') }} →</a>
+                <a href="{{ route('seller.orders', ['filter' => 'all']) }}" class="sm-hit text-xs font-semibold text-brand-600 hover:text-brand-700 shrink-0">{{ __('seller.an_view_orders') }} →</a>
             </div>
             <div class="grid grid-cols-3 gap-2 mt-4">
                 @foreach(['pending' => 'bg-warning-50 text-warning-700', 'confirmed' => 'bg-info-50 text-info-700', 'ready' => 'bg-success-50 text-success-700'] as $status => $tone)
@@ -192,7 +192,7 @@
                     <div class="px-5 py-3.5">
                         <div class="flex items-center gap-3">
                             <span class="w-6 h-6 rounded-full text-[11px] font-bold flex items-center justify-center shrink-0 {{ $i === 0 ? 'bg-brand-500 text-white' : 'bg-stone-100 text-stone-500' }}">{{ $i + 1 }}</span>
-                            <a href="{{ route('seller.products.edit', $p['id']) }}" class="flex-1 min-w-0 font-semibold text-sm text-stone-800 truncate hover:text-brand-600">{{ $p['name'] }}</a>
+                            <a href="{{ route('seller.products.edit', $p['id']) }}" class="flex-1 min-w-0 py-2.5 -my-2.5 font-semibold text-sm text-stone-800 truncate hover:text-brand-600">{{ $p['name'] }}</a>
                             <span class="font-bold text-sm text-brand-600 tabular-nums shrink-0">{{ $peso($p['revenue']) }}</span>
                         </div>
                         <div class="ml-9 mt-2 h-1.5 bg-stone-100 rounded-full overflow-hidden">

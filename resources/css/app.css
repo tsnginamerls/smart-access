@@ -115,6 +115,20 @@ input::-ms-clear {
     display: none;
 }
 
+/* Bigger tap area for small inline links/buttons without changing how they
+   look: an invisible box at least 44x44px centred on the element (tap targets
+   >= 44px, see CLAUDE.md UI kit). Use only where neighbours are >= 10px away. */
+.sm-hit { position: relative; }
+.sm-hit::after {
+    content: '';
+    position: absolute;
+    left: 50%;
+    top: 50%;
+    width: max(100%, 44px);
+    height: max(100%, 44px);
+    transform: translate(-50%, -50%);
+}
+
 /* Scroll-triggered reveals (landing page, product grids): opt in an element
    with .reveal, resources/js/scroll-reveal.js adds .reveal-visible once it
    scrolls into view. Uses the `animation` mechanism rather than `transition`

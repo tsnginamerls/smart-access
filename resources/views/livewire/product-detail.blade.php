@@ -2,9 +2,9 @@
 
     {{-- Breadcrumb --}}
     <nav class="flex items-center gap-2 text-sm text-stone-400 mb-6">
-        <a href="{{ route('home') }}" class="hover:text-brand-600 transition-colors">{{ __('product.breadcrumb_home') }}</a>
+        <a href="{{ route('home') }}" class="sm-hit hover:text-brand-600 transition-colors">{{ __('product.breadcrumb_home') }}</a>
         <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5l7 7-7 7"/></svg>
-        <a href="{{ route('catalog') }}" class="hover:text-brand-600 transition-colors">{{ __('product.breadcrumb_products') }}</a>
+        <a href="{{ route('catalog') }}" class="sm-hit hover:text-brand-600 transition-colors">{{ __('product.breadcrumb_products') }}</a>
         <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5l7 7-7 7"/></svg>
         <span class="text-stone-600 truncate">{{ Str::limit($product->localized_name, 30) }}</span>
     </nav>
@@ -145,7 +145,7 @@
                 </div>
                 <div class="flex items-center gap-2 text-stone-600">
                     <svg class="w-4 h-4 text-stone-400 shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M16 7a4 4 0 11-8 0 4 4 0 018 0zM12 14a7 7 0 00-7 7h14a7 7 0 00-7-7z"/></svg>
-                    <a href="{{ route('sellers.profile', $product->seller) }}" class="truncate hover:text-brand-600 transition-colors">
+                    <a href="{{ route('sellers.profile', $product->seller) }}" class="truncate py-2.5 -my-2.5 hover:text-brand-600 transition-colors">
                         {{ $product->seller->user->name }}
                     </a>
                 </div>
@@ -388,7 +388,7 @@
 
     {{-- Reviews --}}
     <div id="reviews" class="mt-14">
-        <div class="flex items-center justify-between mb-5">
+        <div class="flex flex-wrap items-center justify-between gap-3 mb-5">
             <h2 class="text-xl font-bold text-stone-800">{{ __('product.reviews_heading') }}</h2>
             @php $avgRating = $product->averageRating(); @endphp
             <div class="flex items-center gap-2 bg-warning-50 border border-warning-200 px-3 py-1.5 rounded-full">

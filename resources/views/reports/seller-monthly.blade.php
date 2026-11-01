@@ -103,6 +103,7 @@
             @if($r['daily']->isEmpty())
                 <p class="text-sm text-stone-400">{{ __('reports.monthly_no_sales') }}</p>
             @else
+                <div class="overflow-x-auto print:overflow-visible">
                 <table class="w-full text-xs border border-stone-200">
                     <thead class="bg-stone-50 text-left">
                         <tr>
@@ -127,6 +128,7 @@
                         @endforeach
                     </tbody>
                 </table>
+                </div>
             @endif
         </section>
 
@@ -134,6 +136,7 @@
         <section>
             <h2 class="text-sm font-bold uppercase tracking-wider text-stone-500">{{ __('reports.monthly_products') }}</h2>
             <p class="text-[11px] text-stone-500 mb-2">{{ __('reports.monthly_products_hint') }}</p>
+            <div class="overflow-x-auto print:overflow-visible">
             <table class="w-full text-xs border border-stone-200">
                 <thead class="bg-stone-50 text-left">
                     <tr>
@@ -176,12 +179,14 @@
                     </tr>
                 </tfoot>
             </table>
+            </div>
         </section>
 
         <div class="grid sm:grid-cols-2 gap-6">
             {{-- Orders by status --}}
             <section>
                 <h2 class="text-sm font-bold uppercase tracking-wider text-stone-500 mb-2">{{ __('reports.monthly_orders') }}</h2>
+                <div class="overflow-x-auto print:overflow-visible">
                 <table class="w-full text-xs border border-stone-200">
                     <thead class="bg-stone-50 text-left">
                         <tr><th class="p-1.5">{{ __('reports.col_status') }}</th><th class="p-1.5 text-right">{{ __('reports.col_orders') }}</th><th class="p-1.5 text-right">{{ __('reports.col_value') }}</th></tr>
@@ -196,6 +201,7 @@
                         @endforeach
                     </tbody>
                 </table>
+                </div>
             </section>
 
             {{-- Commission + reputation --}}
@@ -230,6 +236,7 @@
                 <p class="text-xs text-stone-600 mb-2">
                     @foreach($r['reviews']['distribution'] as $stars => $n){{ $stars }}★ {{ $n }}@if(! $loop->last) · @endif @endforeach
                 </p>
+                <div class="overflow-x-auto print:overflow-visible">
                 <table class="w-full text-xs border border-stone-200">
                     <thead class="bg-stone-50 text-left">
                         <tr><th class="p-1.5">{{ __('reports.col_date') }}</th><th class="p-1.5">{{ __('reports.col_product') }}</th><th class="p-1.5">{{ __('reports.col_rating') }}</th><th class="p-1.5">{{ __('reports.col_comment') }}</th></tr>
@@ -245,6 +252,7 @@
                         @endforeach
                     </tbody>
                 </table>
+                </div>
             @endif
         </section>
 

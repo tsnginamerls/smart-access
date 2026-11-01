@@ -155,14 +155,14 @@
                 </div>
                 <form method="POST" action="{{ route('logout') }}">
                     @csrf
-                    <button title="Sign out" class="p-1.5 text-stone-600 hover:text-danger-400 transition-colors rounded-xl hover:bg-stone-900">
-                        <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                    <button title="Sign out" aria-label="Sign out" class="w-11 h-11 flex items-center justify-center text-stone-600 hover:text-danger-400 transition-colors rounded-xl hover:bg-stone-900">
+                        <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                             <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M17 16l4-4m0 0l-4-4m4 4H7m6 4v1a3 3 0 01-3 3H6a3 3 0 01-3-3V7a3 3 0 013-3h4a3 3 0 013 3v1"/>
                         </svg>
                     </button>
                 </form>
             </div>
-            <a href="{{ route('home') }}" class="flex items-center gap-2 px-2 py-1.5 mt-1 text-[11px] text-stone-600 hover:text-stone-300 transition-colors rounded-lg hover:bg-stone-800">
+            <a href="{{ route('home') }}" class="flex items-center gap-2 px-2 min-h-[44px] mt-1 text-xs text-stone-500 hover:text-stone-300 transition-colors rounded-xl hover:bg-stone-800">
                 <svg class="w-3 h-3" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M10 19l-7-7m0 0l7-7m-7 7h18"/></svg>
                 {{ __('nav.back_to_storefront') }}
             </a>
@@ -230,7 +230,7 @@
                 <span class="hidden sm:inline text-xs text-stone-400">{{ now()->format('M d, Y') }}</span>
                 <div class="hidden sm:block h-3.5 w-px bg-stone-200"></div>
                 <a href="{{ route('home') }}" aria-label="{{ __('nav.storefront') }}" title="{{ __('nav.storefront') }}"
-                   class="inline-flex items-center gap-1.5 text-xs font-medium text-stone-500 hover:text-stone-800 transition-colors">
+                   class="sm-hit inline-flex items-center gap-1.5 text-xs font-medium text-stone-500 hover:text-stone-800 transition-colors">
                     <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true">
                         <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M10 19l-7-7m0 0l7-7m-7 7h18"/>
                     </svg>

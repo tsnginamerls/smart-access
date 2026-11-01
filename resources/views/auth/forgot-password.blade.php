@@ -37,7 +37,7 @@
     </form>
 
     <div class="mt-7 pt-5 border-t border-stone-100 text-center text-sm">
-        <a href="{{ route('login') }}" class="text-brand-600 hover:text-brand-700 font-semibold hover:underline transition-colors inline-flex items-center gap-1">
+        <a href="{{ route('login') }}" class="text-brand-600 hover:text-brand-700 font-semibold hover:underline transition-colors inline-flex items-center gap-1 min-h-[44px]">
             <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M10 19l-7-7m0 0l7-7m-7 7h18"/></svg>
             {{ __('auth.back_to_login') }}
         </a>

@@ -42,7 +42,7 @@
                 <div class="space-y-1.5">
                     <div class="flex items-center justify-between">
                         <label for="password-field" class="block text-sm font-medium text-stone-700">{{ __('auth.password') }}</label>
-                        <a href="{{ route('password.forgot') }}" class="text-sm font-medium text-brand-600 hover:text-brand-700">
+                        <a href="{{ route('password.forgot') }}" class="sm-hit text-sm font-medium text-brand-600 hover:text-brand-700">
                             {{ __('auth.forgot_password') }}
                         </a>
                     </div>
