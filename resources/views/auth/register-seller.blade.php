@@ -5,10 +5,14 @@
 <html lang="{{ str_replace('_', '-', app()->getLocale()) }}" class="h-full">
 <head>
     <meta charset="utf-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
     <meta name="csrf-token" content="{{ csrf_token() }}">
     <title>{{ __('auth.become_a_seller') }} — {{ $site->site_name }}</title>
+    @include('partials.app-icons')
     @vite(['resources/css/app.css', 'resources/js/app.js'])
+    {{-- Livewire/Alpine come from the bundle: without this Livewire injects its own copy and Alpine starts twice. --}}
+    @livewireStyles
+    @livewireScriptConfig
     <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/leaflet@1.9.4/dist/leaflet.min.css">
     <style>
         [x-cloak] { display: none !important; }
@@ -45,7 +49,7 @@
         </a>
         <div class="flex items-center gap-3">
             <a href="{{ route('login') }}"
-               class="inline-flex items-center gap-1.5 text-sm font-medium text-stone-500 hover:text-brand-600 transition-colors">
+               class="inline-flex items-center gap-1.5 min-h-[44px] text-sm font-medium text-stone-500 hover:text-brand-600 transition-colors">
                 {{ __('auth.already_registered') }}
                 <span class="text-brand-600 font-bold">{{ __('auth.sign_in_arrow') }}</span>
             </a>
@@ -227,7 +231,7 @@
                                x-model="password" required placeholder="{{ __('auth.password_placeholder') }}"
                                class="flex-1 min-w-0 px-3 py-3 text-base bg-transparent focus:outline-none placeholder:text-stone-300">
                         <button type="button" onclick="sellerTogglePass('seller-pass','sp-eye-open','sp-eye-slash')"
-                                class="pr-3.5 pl-2 shrink-0 text-stone-400 hover:text-brand-500 transition-colors">
+                                class="self-stretch min-w-[44px] pr-3.5 pl-2 shrink-0 flex items-center justify-center text-stone-400 hover:text-brand-500 transition-colors">
                             {{-- Open eye: shown by default (password hidden) --}}
                             <svg id="sp-eye-open" class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                                 <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z"/>
@@ -269,7 +273,7 @@
                                x-model="confirm" required placeholder="{{ __('auth.confirm_password_placeholder') }}"
                                class="flex-1 min-w-0 px-3 py-3 text-base bg-transparent focus:outline-none placeholder:text-stone-300">
                         <button type="button" onclick="sellerTogglePass('seller-confirm','sc-eye-open','sc-eye-slash')"
-                                class="pr-3.5 pl-2 shrink-0 text-stone-400 hover:text-brand-500 transition-colors">
+                                class="self-stretch min-w-[44px] pr-3.5 pl-2 shrink-0 flex items-center justify-center text-stone-400 hover:text-brand-500 transition-colors">
                             {{-- Open eye: shown by default --}}
                             <svg id="sc-eye-open" class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                                 <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z"/>

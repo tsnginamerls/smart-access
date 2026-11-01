@@ -97,7 +97,7 @@
     <nav class="bg-white border-b border-stone-200 sticky top-0 z-50 h-14">
         <div class="max-w-7xl mx-auto px-4 h-full flex items-center justify-between">
             <div class="flex items-center gap-2">
-                <a href="{{ route('home') }}" class="text-brand-600 hover:text-brand-700 transition-colors">
+                <a href="{{ route('home') }}" class="sm-hit text-brand-600 hover:text-brand-700 transition-colors">
                     <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                         <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M10 19l-7-7m0 0l7-7m-7 7h18"/>
                     </svg>
@@ -132,24 +132,24 @@
             <div class="lg:col-span-2">
 
                 {{-- Layer toggle — plain HTML, always in DOM before map init --}}
-                <div class="flex items-center gap-2 mb-2">
+                <div class="flex flex-wrap items-center gap-2 mb-2">
                     <span class="text-xs text-stone-500 font-medium">{{ __('map.view_label') }}</span>
                     <button id="map-layer-street"
                             onclick="window._mapInstance && window._mapInstance.switchLayer('street')"
                             style="background:#ea580c;color:#fff;border-color:#c2410c;"
-                            class="px-3 py-1 rounded-xl text-xs font-bold border transition-all">
+                            class="px-3 min-h-[44px] rounded-xl text-xs font-bold border transition-all">
                         🗺 {{ __('map.view_map') }}
                     </button>
                     <button id="map-layer-hybrid"
                             onclick="window._mapInstance && window._mapInstance.switchLayer('hybrid')"
                             style="background:rgba(255,255,255,0.95);color:#374151;border-color:rgba(0,0,0,.2);"
-                            class="px-3 py-1 rounded-xl text-xs font-bold border transition-all">
+                            class="px-3 min-h-[44px] rounded-xl text-xs font-bold border transition-all">
                         ⊕ {{ __('map.view_hybrid') }}
                     </button>
                     <button id="map-layer-satellite"
                             onclick="window._mapInstance && window._mapInstance.switchLayer('satellite')"
                             style="background:rgba(255,255,255,0.95);color:#374151;border-color:rgba(0,0,0,.2);"
-                            class="px-3 py-1 rounded-xl text-xs font-bold border transition-all">
+                            class="px-3 min-h-[44px] rounded-xl text-xs font-bold border transition-all">
                         🛰 {{ __('map.view_satellite') }}
                     </button>
                 </div>

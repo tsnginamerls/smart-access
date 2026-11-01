@@ -182,11 +182,11 @@
                     {{-- Language toggle (Bisaya / English), remembered in session --}}
                     <div class="hidden sm:flex items-center bg-stone-100 rounded-full p-0.5 text-xs font-semibold shrink-0">
                         <a href="{{ route('locale.switch', 'bsy') }}"
-                           class="px-2.5 py-1 rounded-full transition-colors {{ app()->getLocale() === 'bsy' ? 'bg-white text-brand-600 shadow-sm' : 'text-stone-500 hover:text-stone-700' }}">
+                           class="sm-hit px-2.5 py-1 rounded-full transition-colors {{ app()->getLocale() === 'bsy' ? 'bg-white text-brand-600 shadow-sm' : 'text-stone-500 hover:text-stone-700' }}">
                             {{ __('nav.locale_bsy') }}
                         </a>
                         <a href="{{ route('locale.switch', 'en') }}"
-                           class="px-2.5 py-1 rounded-full transition-colors {{ app()->getLocale() === 'en' ? 'bg-white text-brand-600 shadow-sm' : 'text-stone-500 hover:text-stone-700' }}">
+                           class="sm-hit px-2.5 py-1 rounded-full transition-colors {{ app()->getLocale() === 'en' ? 'bg-white text-brand-600 shadow-sm' : 'text-stone-500 hover:text-stone-700' }}">
                             {{ __('nav.locale_en') }}
                         </a>
                     </div>
@@ -269,41 +269,41 @@
                 {{-- Marketplace --}}
                 <div>
                     <p class="text-stone-300 text-xs uppercase font-bold tracking-widest mb-4">{{ __('nav.footer_marketplace') }}</p>
-                    <ul class="space-y-2.5 text-sm">
-                        <li><a href="{{ route('catalog') }}" class="hover:text-brand-400 transition-colors">{{ __('nav.footer_browse_products') }}</a></li>
-                        <li><a href="{{ route('marketplace.map') }}" class="hover:text-brand-400 transition-colors">{{ __('nav.footer_market_map') }}</a></li>
-                        <li><a href="{{ route('harvest.calendar') }}" class="hover:text-brand-400 transition-colors">{{ __('nav.footer_harvest_calendar') }}</a></li>
+                    <ul class="text-sm">
+                        <li><a href="{{ route('catalog') }}" class="inline-flex items-center min-h-[44px] hover:text-brand-400 transition-colors">{{ __('nav.footer_browse_products') }}</a></li>
+                        <li><a href="{{ route('marketplace.map') }}" class="inline-flex items-center min-h-[44px] hover:text-brand-400 transition-colors">{{ __('nav.footer_market_map') }}</a></li>
+                        <li><a href="{{ route('harvest.calendar') }}" class="inline-flex items-center min-h-[44px] hover:text-brand-400 transition-colors">{{ __('nav.footer_harvest_calendar') }}</a></li>
                     </ul>
                 </div>
 
                 {{-- For Sellers --}}
                 <div>
                     <p class="text-stone-300 text-xs uppercase font-bold tracking-widest mb-4">{{ __('nav.footer_for_sellers') }}</p>
-                    <ul class="space-y-2.5 text-sm">
-                        <li><a href="{{ route('register.seller') }}" class="hover:text-brand-400 transition-colors">{{ __('nav.footer_join_as_seller') }}</a></li>
-                        <li><a href="{{ route('terms') }}" class="hover:text-brand-400 transition-colors">{{ __('terms.view_terms') }}</a></li>
-                        <li><a href="{{ route('help') }}" class="hover:text-brand-400 transition-colors">{{ __('manual.user_title') }}</a></li>
+                    <ul class="text-sm">
+                        <li><a href="{{ route('register.seller') }}" class="inline-flex items-center min-h-[44px] hover:text-brand-400 transition-colors">{{ __('nav.footer_join_as_seller') }}</a></li>
+                        <li><a href="{{ route('terms') }}" class="inline-flex items-center min-h-[44px] hover:text-brand-400 transition-colors">{{ __('terms.view_terms') }}</a></li>
+                        <li><a href="{{ route('help') }}" class="inline-flex items-center min-h-[44px] hover:text-brand-400 transition-colors">{{ __('manual.user_title') }}</a></li>
                     </ul>
                 </div>
 
                 {{-- Account --}}
                 <div>
                     <p class="text-stone-300 text-xs uppercase font-bold tracking-widest mb-4">{{ __('nav.footer_account') }}</p>
-                    <ul class="space-y-2.5 text-sm">
+                    <ul class="text-sm">
                         @auth
                             @if(auth()->user()->isBuyer() && ! auth()->user()->isRider())
-                                <li><a href="{{ route('buyer.dashboard') }}" class="hover:text-brand-400 transition-colors">{{ __('nav.footer_my_dashboard') }}</a></li>
-                                <li><a href="{{ route('buyer.orders') }}" class="hover:text-brand-400 transition-colors">{{ __('nav.footer_my_orders') }}</a></li>
+                                <li><a href="{{ route('buyer.dashboard') }}" class="inline-flex items-center min-h-[44px] hover:text-brand-400 transition-colors">{{ __('nav.footer_my_dashboard') }}</a></li>
+                                <li><a href="{{ route('buyer.orders') }}" class="inline-flex items-center min-h-[44px] hover:text-brand-400 transition-colors">{{ __('nav.footer_my_orders') }}</a></li>
                             @endif
                             @if(auth()->user()->isSeller())
-                                <li><a href="{{ route('seller.dashboard') }}" class="hover:text-brand-400 transition-colors">{{ __('nav.footer_seller_dashboard') }}</a></li>
+                                <li><a href="{{ route('seller.dashboard') }}" class="inline-flex items-center min-h-[44px] hover:text-brand-400 transition-colors">{{ __('nav.footer_seller_dashboard') }}</a></li>
                             @endif
                             @if(auth()->user()->isRider())
-                                <li><a href="{{ route('rider.dashboard') }}" class="hover:text-brand-400 transition-colors">{{ __('delivery.rider_dashboard') }}</a></li>
+                                <li><a href="{{ route('rider.dashboard') }}" class="inline-flex items-center min-h-[44px] hover:text-brand-400 transition-colors">{{ __('delivery.rider_dashboard') }}</a></li>
                             @endif
                         @else
-                            <li><a href="{{ route('login') }}" class="hover:text-brand-400 transition-colors">{{ __('nav.footer_login') }}</a></li>
-                            <li><a href="{{ route('register') }}" class="hover:text-brand-400 transition-colors">{{ __('nav.footer_create_account') }}</a></li>
+                            <li><a href="{{ route('login') }}" class="inline-flex items-center min-h-[44px] hover:text-brand-400 transition-colors">{{ __('nav.footer_login') }}</a></li>
+                            <li><a href="{{ route('register') }}" class="inline-flex items-center min-h-[44px] hover:text-brand-400 transition-colors">{{ __('nav.footer_create_account') }}</a></li>
                         @endauth
                     </ul>
                 </div>

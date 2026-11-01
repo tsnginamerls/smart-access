@@ -80,4 +80,8 @@ return [
     'why_4_body' => 'Delivery by riders from your own area, with tracking from pickup to your door.',
     'cta_buyer' => 'Start shopping',
     'harvest_in_season' => 'In season this :month',
+    'makers_eyebrow' => 'Meet the makers',
+    'makers_title' => 'The local sellers behind every product',
+    'maker_verified' => 'LGU-verified',
+    'maker_products' => '{1} :count product|[2,*] :count products',
 ];

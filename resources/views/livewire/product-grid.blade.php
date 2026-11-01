@@ -1,6 +1,7 @@
 <div>
-    {{-- Filter Panel --}}
-    <div class="bg-white rounded-2xl border border-stone-200 shadow-sm p-4 mb-5">
+    {{-- Filter Panel. The homepage's Featured grid only filters by town, so it gets just the chip row. --}}
+    <div class="{{ $featured ? 'mb-5' : 'bg-white rounded-2xl border border-stone-200 shadow-sm p-4 mb-5' }}">
+    @unless($featured)
 
     {{-- Filters row 1: Search + Category --}}
     <div class="flex flex-col sm:flex-row gap-3 mb-3">
@@ -32,13 +33,13 @@
 
     {{-- Filters row 2: Price range + toggles --}}
     <div class="flex flex-wrap items-center gap-3">
-        <div class="flex items-center gap-2 min-h-[44px] bg-white border border-stone-300 rounded-xl px-3 py-2">
+        <div class="flex items-center gap-2 min-h-[44px] bg-white border border-stone-300 rounded-xl px-3">
             <span class="text-xs text-stone-500 shrink-0">₱</span>
             <input wire:model.live.debounce.400ms="minPrice" type="number" inputmode="numeric" min="0" placeholder="Min"
-                   class="w-16 text-sm focus:outline-none bg-transparent placeholder-stone-300">
+                   class="w-16 self-stretch text-sm focus:outline-none bg-transparent placeholder-stone-300">
             <span class="text-stone-300">—</span>
             <input wire:model.live.debounce.400ms="maxPrice" type="number" inputmode="numeric" min="0" placeholder="Max"
-                   class="w-16 text-sm focus:outline-none bg-transparent placeholder-stone-300">
+                   class="w-16 self-stretch text-sm focus:outline-none bg-transparent placeholder-stone-300">
         </div>
 
         <label class="flex items-center gap-2 min-h-[44px] text-sm cursor-pointer bg-white border rounded-xl px-3 py-2 transition-colors select-none
@@ -59,9 +60,10 @@
             </button>
         @endif
     </div>
+    @endunless
 
     {{-- Filters row 3: town (seller's municipality) --}}
-    <div class="flex items-center gap-2 mt-3 overflow-x-auto pb-1 -mx-1 px-1" role="group" aria-label="{{ __('product_grid.filter_by_town') }}">
+    <div class="flex items-center gap-2 {{ $featured ? '' : 'mt-3' }} overflow-x-auto pb-1 -mx-1 px-1" role="group" aria-label="{{ __('product_grid.filter_by_town') }}">
         <span class="text-xs font-medium text-stone-500 shrink-0">📍 {{ __('product_grid.filter_by_town') }}</span>
         @foreach(array_merge([''], $municipalities) as $town)
             <button type="button" wire:click="$set('municipality', @js($town))"

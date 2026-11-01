@@ -41,7 +41,7 @@
 
     {{-- Breadcrumb (desktop; the hub header replaces it on phones) --}}
     <nav class="hidden lg:flex items-center gap-1.5 text-sm text-stone-400 mb-6">
-        <a href="{{ route('seller.dashboard') }}" class="hover:text-brand-600 transition-colors font-medium">{{ __('seller.breadcrumb_dashboard') }}</a>
+        <a href="{{ route('seller.dashboard') }}" class="sm-hit hover:text-brand-600 transition-colors font-medium">{{ __('seller.breadcrumb_dashboard') }}</a>
         <svg class="w-3.5 h-3.5 text-stone-300" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5l7 7-7 7"/></svg>
         <span class="text-stone-700 font-semibold">{{ __('seller.my_profile') }}</span>
     </nav>
@@ -64,7 +64,7 @@
                 <div class="min-w-0 flex-1">
                     <h1 class="text-lg font-bold leading-tight truncate">{{ $seller->business_name ?: $user->name }}</h1>
                     <p class="text-sm text-brand-100 truncate">{{ $user->email ?: $user->phone }}</p>
-                    <a href="#followers" class="mt-1 inline-flex items-baseline gap-1 text-sm hover:underline underline-offset-2">
+                    <a href="#followers" class="sm-hit mt-1 inline-flex items-baseline gap-1 text-sm hover:underline underline-offset-2">
                         <span class="font-bold">{{ $seller->followersCount() }}</span>
                         <span class="text-brand-100">{{ __('seller.followers_suffix') }}</span>
                     </a>
@@ -82,7 +82,7 @@
         <div class="bg-white rounded-2xl border border-stone-200 shadow-sm">
             <div class="flex items-center justify-between px-5 py-4 border-b border-stone-100">
                 <h2 class="text-sm font-semibold text-stone-800">{{ __('seller.hub_orders_heading') }}</h2>
-                <a href="{{ route('seller.orders', ['filter' => 'all']) }}" class="text-xs font-semibold text-brand-600 hover:text-brand-700 inline-flex items-center gap-0.5">
+                <a href="{{ route('seller.orders', ['filter' => 'all']) }}" class="sm-hit text-xs font-semibold text-brand-600 hover:text-brand-700 inline-flex items-center gap-0.5">
                     {{ __('seller.hub_view_all') }}
                     <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5l7 7-7 7"/></svg>
                 </a>

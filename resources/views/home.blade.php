@@ -80,12 +80,37 @@
         $showcase->loadMissing('seller');
 
         // Categories feed both the ribbon under the hero and the category grid.
-        $categories = \App\Models\Category::where('active', true)->ordered()->withCount('products')->get();
+        $categories = \App\Models\Category::where('active', true)->ordered()->withCount(['products' => fn ($q) => $q->listed()])->get();
         // One query for every category's sample photo (the newest listed
         // product with a photo), instead of one per category.
         $sampleIds = \App\Models\Product::listed()->whereNotNull('thumbnail')
             ->selectRaw('category_id, MAX(products.id) as id')->groupBy('category_id')->pluck('id');
         $samples = \App\Models\Product::whereIn('id', $sampleIds)->get(['id', 'category_id', 'thumbnail'])->keyBy('category_id');
+
+        // Meet the makers: LGU-verified sellers with the most listed products, each
+        // with the photo of their newest listed product as the card cover (cached 10 minutes).
+        // Cached as plain arrays: config('cache.serializable_classes') is false, so a
+        // cached model can't be unserialized (the array store in tests never serializes).
+        $makers = collect(\Illuminate\Support\Facades\Cache::remember('home:makers', now()->addMinutes(10), function () {
+            $sellers = \App\Models\Seller::where('lgu_verified', true)->sellingAllowed()
+                ->whereHas('products', fn ($q) => $q->listed())
+                ->withCount(['products as listed_count' => fn ($q) => $q->listed()])
+                ->with('user:id,name,avatar')
+                ->orderByDesc('listed_count')->orderBy('sellers.id')
+                ->take(8)->get();
+            $coverIds = \App\Models\Product::listed()->whereNotNull('thumbnail')->whereIn('seller_id', $sellers->pluck('id'))
+                ->selectRaw('seller_id, MAX(products.id) as id')->groupBy('seller_id')->pluck('id');
+            $covers = \App\Models\Product::whereIn('id', $coverIds)->pluck('thumbnail', 'seller_id');
+
+            return $sellers->map(fn ($s) => [
+                'id' => $s->id,
+                'name' => $s->business_name ?: $s->user?->name,
+                'photo' => $s->profile_photo ?: $s->user?->avatar,
+                'town' => $s->municipality,
+                'count' => (int) $s->listed_count,
+                'cover' => $covers[$s->id] ?? null,
+            ])->all();
+        }));
 
         // Harvest strip: listed products in season (or limited) this month.
         $month = now()->month;
@@ -136,7 +161,8 @@
         </div>
 
         <div class="relative w-full max-w-6xl mx-auto px-5 sm:px-10 grid lg:grid-cols-[1.15fr_0.85fr] gap-10 items-center pt-14 pb-36 sm:pt-20 lg:pt-24 lg:pb-40">
-            <div class="max-w-xl">
+            {{-- min-w-0: the phone swipe row below must not widen this grid column --}}
+            <div class="max-w-xl min-w-0">
                 <span class="reveal inline-flex items-center gap-2.5 rounded-full bg-white/[0.07] ring-1 ring-white/15 backdrop-blur-md pl-2 pr-4 py-1.5 mb-6 text-xs font-semibold text-white/90">
                     <span class="relative flex w-2.5 h-2.5 ml-1" aria-hidden="true">
                         <span class="sm-ping absolute inset-0 rounded-full bg-success-400"></span>
@@ -156,7 +182,7 @@
                 </p>
 
                 {{-- Search straight from the hero, inside a glowing gradient hairline --}}
-                <div class="relative max-w-lg">
+                <div class="relative max-w-lg" data-fab-clear>
                     <div class="absolute -inset-2 rounded-2xl bg-brand-500/25 blur-xl" aria-hidden="true"></div>
                     <form action="{{ route('catalog') }}" method="GET" role="search"
                           class="sm-ring-gradient relative rounded-2xl p-px shadow-2xl shadow-black/40">
@@ -174,7 +200,7 @@
                 </div>
 
                 {{-- Town shortcuts --}}
-                <div class="mt-5 flex flex-wrap items-center gap-2">
+                <div class="mt-5 flex flex-wrap items-center gap-2" data-fab-clear>
                     <span class="text-xs text-white/55 font-medium mr-0.5">{{ __('home.hero_popular') }}</span>
                     @foreach($towns as $town)
                         <a href="{{ route('catalog') }}?municipality={{ urlencode($town) }}"
@@ -185,7 +211,7 @@
                     @endforeach
                 </div>
 
-                <div class="mt-8 flex flex-wrap gap-3">
+                <div class="mt-8 flex flex-col sm:flex-row sm:flex-wrap gap-3" data-fab-clear>
                     <a href="{{ route('catalog') }}"
                        class="group inline-flex items-center justify-center gap-2 min-h-[48px] px-6 rounded-xl bg-white text-stone-900 font-bold shadow-lg shadow-black/30 hover:bg-brand-50 transition duration-150 active:scale-95">
                         {{ __('home.browse_products') }}
@@ -196,6 +222,28 @@
                         🌾 {{ __('home.harvest_calendar') }}
                     </a>
                 </div>
+
+                {{-- Phones/tablets: the same real products as the desktop showcase, as a swipe row --}}
+                @if($showcase->isNotEmpty())
+                    <div class="lg:hidden mt-9">
+                        <p class="text-xs font-bold uppercase tracking-wider text-white/60 mb-3">🔥 {{ __('home.showcase_label') }}</p>
+                        <div class="flex gap-3 overflow-x-auto snap-x snap-mandatory -mx-5 px-5 sm:-mx-10 sm:px-10 pb-1 [scrollbar-width:none]">
+                            @foreach($showcase as $i => $p)
+                                <a href="{{ route('products.show', $p) }}"
+                                   class="snap-start shrink-0 w-[68%] sm:w-56 flex items-center gap-3 rounded-2xl bg-white/[0.08] ring-1 ring-white/15 backdrop-blur-md p-2 pr-3 active:scale-[0.98] transition duration-150">
+                                    <img src="{{ storage_url($p->thumbnail) }}" alt="" class="w-16 h-16 rounded-xl object-cover shrink-0" loading="lazy" decoding="async">
+                                    <span class="min-w-0">
+                                        <span class="block text-sm font-bold truncate">{{ $p->localized_name }}</span>
+                                        <span class="block text-sm font-extrabold text-brand-300"><x-ui.price :amount="$p->price" /></span>
+                                        @if($p->seller?->municipality)
+                                            <span class="block text-[11px] text-white/55 truncate">📍 {{ $p->seller->municipality }}</span>
+                                        @endif
+                                    </span>
+                                </a>
+                            @endforeach
+                        </div>
+                    </div>
+                @endif
 
                 {{-- Trust row: features that really exist --}}
                 <ul class="mt-9 flex flex-wrap gap-x-5 gap-y-2 text-xs sm:text-sm text-white/65">
@@ -225,11 +273,12 @@
                                 // Root font is 118%, so w-48 ≈ 226 px; cards ≈ 240 px tall.
                                 'top-0 right-2 w-48 rotate-[3deg] z-10',
                                 'top-[150px] left-2 w-48 -rotate-[4deg] z-0 sm-float-delay',
-                                'bottom-0 right-24 w-48 rotate-[1deg] z-20',
+                                // Third card from xl only: at lg the column is too narrow for three.
+                                'bottom-0 right-24 w-48 rotate-[1deg] z-20 hidden xl:block',
                             ][$i];
                         @endphp
                         <a href="{{ route('products.show', $p) }}"
-                           class="sm-float absolute {{ $pos }} block rounded-2xl bg-white/90 backdrop-blur-xl text-stone-800 p-2.5 shadow-2xl shadow-black/50 ring-1 ring-white/60 hover:scale-[1.04] hover:rotate-0 transition-transform duration-200">
+                           class="sm-float absolute {{ $pos }} rounded-2xl bg-white/90 backdrop-blur-xl text-stone-800 p-2.5 shadow-2xl shadow-black/50 ring-1 ring-white/60 hover:scale-[1.04] hover:rotate-0 transition-transform duration-200">
                             <div class="relative overflow-hidden rounded-xl">
                                 <img src="{{ storage_url($p->thumbnail) }}" alt="{{ $p->localized_name }}"
                                      class="w-full aspect-[4/3] object-cover" loading="lazy" decoding="async">
@@ -248,7 +297,7 @@
                     @endforeach
 
                     {{-- Glass chip with a real figure --}}
-                    <div class="absolute top-14 left-4 z-30 flex items-center gap-2.5 rounded-2xl bg-stone-950/60 backdrop-blur-xl ring-1 ring-white/15 pl-2 pr-4 py-2 shadow-xl">
+                    <div class="absolute top-14 left-4 z-30 hidden xl:flex items-center gap-2.5 rounded-2xl bg-stone-950/60 backdrop-blur-xl ring-1 ring-white/15 pl-2 pr-4 py-2 shadow-xl">
                         <span class="w-9 h-9 rounded-xl bg-success-500/20 text-success-300 flex items-center justify-center" aria-hidden="true">
                             <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="{{ $icons['shield'] }}"/></svg>
                         </span>
@@ -339,6 +388,42 @@
             @endforeach
         </div>
     </section>
+
+    {{-- ── Meet the makers (real verified sellers) ──────────────────────── --}}
+    @if($makers->isNotEmpty())
+        <section class="max-w-7xl mx-auto px-4 pb-16">
+            <x-home.heading icon="🤝" :eyebrow="__('home.makers_eyebrow')" :title="__('home.makers_title')" />
+            <div class="flex sm:grid sm:grid-cols-2 lg:grid-cols-4 gap-4 overflow-x-auto snap-x snap-mandatory pb-2 -mx-4 px-4 sm:mx-0 sm:px-0 sm:overflow-visible reveal-grid">
+                @foreach($makers as $maker)
+                    <a href="{{ route('sellers.profile', $maker['id']) }}"
+                       class="reveal group snap-start shrink-0 w-64 sm:w-auto bg-white rounded-2xl ring-1 ring-stone-200 hover:ring-brand-300 overflow-hidden hover:shadow-xl hover:shadow-brand-900/10 hover:-translate-y-1 transition duration-200">
+                        <div class="relative h-28 overflow-hidden bg-gradient-to-br from-brand-100 to-warning-100">
+                            @if($maker['cover'])
+                                <img src="{{ storage_url($maker['cover']) }}" alt="" class="w-full h-full object-cover group-hover:scale-105 transition-transform duration-200" loading="lazy" decoding="async">
+                            @endif
+                            <div class="absolute inset-0 bg-gradient-to-t from-stone-950/40 to-transparent" aria-hidden="true"></div>
+                        </div>
+                        <div class="px-4 pb-4 -mt-7 relative">
+                            @if($maker['photo'])
+                                <img src="{{ storage_url($maker['photo']) }}" alt="" class="w-14 h-14 rounded-full object-cover ring-4 ring-white shadow-md bg-white" loading="lazy" decoding="async">
+                            @else
+                                <span class="w-14 h-14 rounded-full ring-4 ring-white shadow-md bg-gradient-to-br from-brand-500 to-brand-700 text-white text-xl font-extrabold flex items-center justify-center" aria-hidden="true">{{ mb_strtoupper(mb_substr($maker['name'], 0, 1)) }}</span>
+                            @endif
+                            <p class="mt-2 font-bold text-stone-900 truncate">{{ $maker['name'] }}</p>
+                            <p class="text-xs text-stone-500 truncate">📍 {{ $maker['town'] ?: 'Surigao del Sur' }}</p>
+                            <div class="mt-3 flex items-center justify-between gap-2">
+                                <span class="inline-flex items-center gap-1 rounded-full bg-success-50 text-success-700 ring-1 ring-success-100 px-2.5 py-1 text-[11px] font-bold">
+                                    <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24" aria-hidden="true"><path stroke-linecap="round" stroke-linejoin="round" d="{{ $icons['shield'] }}"/></svg>
+                                    {{ __('home.maker_verified') }}
+                                </span>
+                                <span class="text-xs font-semibold text-stone-600">{{ trans_choice('home.maker_products', $maker['count'], ['count' => $maker['count']]) }}</span>
+                            </div>
+                        </div>
+                    </a>
+                @endforeach
+            </div>
+        </section>
+    @endif
 
     {{-- ── Trending Now (panel feedback item 9) ─────────────────────────── --}}
     @if($trending->isNotEmpty())

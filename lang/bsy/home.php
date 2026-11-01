@@ -80,4 +80,8 @@ return [
     'why_4_body' => 'Pagpadala sa mga rider gikan sa imong lugar, nga masubay gikan sa pagkuha hangtod sa imong pultahan.',
     'cta_buyer' => 'Sugdi ang pagpamalit',
     'harvest_in_season' => 'Panahon karong :month',
+    'makers_eyebrow' => 'Ilaila ang mga tighimo',
+    'makers_title' => 'Ang mga lokal nga tigbaligya sa matag produkto',
+    'maker_verified' => 'Gi-verify sa LGU',
+    'maker_products' => '{1} :count ka produkto|[2,*] :count ka produkto',
 ];

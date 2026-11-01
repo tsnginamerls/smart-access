@@ -38,8 +38,29 @@ class LandingPageTest extends TestCase
         $this->assertStringContainsString('2 products', $html);  // Cantilan
         $this->assertStringContainsString('1 product', $html);   // Madrid
         $this->assertStringContainsString('No products yet', $html);
-        $this->assertStringContainsString('From the maker to your table in 3 steps', $html);
+        // Category tiles count only products buyers can see (not the inactive one).
+        $this->assertStringContainsString('3 items', $html);
+        $this->assertStringNotContainsString('4 items', $html);
+        // Meet the makers: verified sellers with listed products, linked to their stall page.
+        $this->assertStringContainsString('Meet the makers', $html);
+        $this->assertStringContainsString(route('sellers.profile', $cantilan), $html);        $this->assertStringContainsString('From the maker to your table in 3 steps', $html);
         $this->assertStringContainsString('Shop local with confidence', $html);
+    }
+
+    public function test_the_cached_sections_still_render_from_a_serializing_cache_store(): void
+    {
+        // The array store used by tests never serializes; a real store does, and
+        // cache.serializable_classes = false refuses cached models. Render twice
+        // so the second request reads every home:* entry back from the store.
+        config(['cache.default' => 'file']);
+        \Illuminate\Support\Facades\Cache::flush();
+        $cantilan = $this->seller(['municipality' => 'Cantilan']);
+        $this->product($cantilan);
+
+        $this->get('/')->assertOk();
+        $this->get('/')->assertOk()->assertSee(route('sellers.profile', $cantilan), false);
+
+        \Illuminate\Support\Facades\Cache::flush();
     }
 
     public function test_it_is_in_bisaya_by_default(): void
