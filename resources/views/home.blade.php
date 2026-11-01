@@ -311,6 +311,11 @@
         </div>
     </section>
 
+    {{-- Bands: the page alternates soft grey / warm cream / dark full-width
+         backgrounds so it never reads as one long white sheet; cards stay
+         white for contrast. --}}
+    <div class="bg-stone-200/60">
+
     {{-- ── Live figures, overlapping the hero ───────────────────────────── --}}
     <section class="relative z-10 -mt-20 px-4">
         <div class="max-w-5xl mx-auto rounded-2xl p-px bg-gradient-to-b from-white to-stone-200 shadow-2xl shadow-stone-900/15">
@@ -359,6 +364,11 @@
         <livewire:product-grid :featured="true" />
     </section>
 
+    </div>{{-- /grey band --}}
+
+    {{-- Warm band: towns + makers --}}
+    <div class="bg-brand-50 border-y border-brand-100 pt-16">
+
     {{-- ── Shop by Town (bento: the first town is the large tile) ───────── --}}
     <section class="max-w-7xl mx-auto px-4 pb-16">
         <x-home.heading icon="📍" :eyebrow="__('home.shop_by_town')" :title="__('home.shop_by_town_sub')" />
@@ -396,7 +406,7 @@
             <div class="flex sm:grid sm:grid-cols-2 lg:grid-cols-4 gap-4 overflow-x-auto snap-x snap-mandatory pb-2 -mx-4 px-4 sm:mx-0 sm:px-0 sm:overflow-visible reveal-grid">
                 @foreach($makers as $maker)
                     <a href="{{ route('sellers.profile', $maker['id']) }}"
-                       class="reveal group snap-start shrink-0 w-64 sm:w-auto bg-white rounded-2xl ring-1 ring-stone-200 hover:ring-brand-300 overflow-hidden hover:shadow-xl hover:shadow-brand-900/10 hover:-translate-y-1 transition duration-200">
+                       class="reveal group snap-start shrink-0 w-64 sm:w-auto bg-white rounded-2xl ring-1 ring-brand-100 shadow-sm hover:ring-brand-300 overflow-hidden hover:shadow-xl hover:shadow-brand-900/10 hover:-translate-y-1 transition duration-200">
                         <div class="relative h-28 overflow-hidden bg-gradient-to-br from-brand-100 to-warning-100">
                             @if($maker['cover'])
                                 <img src="{{ storage_url($maker['cover']) }}" alt="" class="w-full h-full object-cover group-hover:scale-105 transition-transform duration-200" loading="lazy" decoding="async">
@@ -425,14 +435,22 @@
         </section>
     @endif
 
+    </div>{{-- /warm band --}}
+
+    {{-- Dark band: trending + how it works --}}
+    <div class="relative isolate overflow-hidden bg-stone-950 text-white">
+    <div class="absolute -top-40 left-1/4 -z-10 w-[520px] h-[520px] rounded-full bg-brand-500/15 blur-3xl" aria-hidden="true"></div>
+    <div class="absolute -bottom-40 -right-20 -z-10 w-[420px] h-[420px] rounded-full bg-success-500/10 blur-3xl" aria-hidden="true"></div>
+    <div class="sm-grid-lines absolute inset-0 -z-10 opacity-50" aria-hidden="true"></div>
+
     {{-- ── Trending Now (panel feedback item 9) ─────────────────────────── --}}
     @if($trending->isNotEmpty())
-        <section class="max-w-7xl mx-auto px-4 pb-16">
-            <x-home.heading icon="🔥" :eyebrow="__('home.trending_now')" :title="__('home.trending_subtitle')" />
+        <section class="max-w-7xl mx-auto px-4 pt-16">
+            <x-home.heading dark icon="🔥" :eyebrow="__('home.trending_now')" :title="__('home.trending_subtitle')" />
             <div class="flex sm:grid sm:grid-cols-3 lg:grid-cols-6 gap-3 overflow-x-auto snap-x snap-mandatory pb-2 -mx-4 px-4 sm:mx-0 sm:px-0 sm:overflow-visible reveal-grid">
                 @foreach($trending as $rank => $p)
                     <a href="{{ route('products.show', $p) }}"
-                       class="reveal snap-start shrink-0 w-40 sm:w-auto bg-white rounded-2xl ring-1 ring-stone-200 hover:ring-brand-300 overflow-hidden hover:shadow-xl hover:shadow-brand-900/10 hover:-translate-y-1 transition duration-200 group">
+                       class="reveal snap-start shrink-0 w-40 sm:w-auto bg-stone-900 rounded-2xl ring-1 ring-white/10 hover:ring-brand-400/60 overflow-hidden hover:shadow-xl hover:shadow-black/40 hover:-translate-y-1 transition duration-200 group">
                         @if($p->thumbnail)
                             {{-- Own box so image-fallback.js covers only the photo, never the name/price --}}
                             <div class="relative overflow-hidden">
@@ -440,11 +458,11 @@
                                 <span class="absolute top-2 left-2 min-w-[30px] h-7 px-2 rounded-full text-xs font-extrabold flex items-center justify-center shadow-md {{ $rank < 3 ? 'bg-gradient-to-br from-warning-300 to-brand-500 text-white' : 'bg-stone-950/75 text-white backdrop-blur-sm' }}">#{{ $rank + 1 }}</span>
                             </div>
                         @else
-                            <div style="view-transition-name: product-image-{{ $p->id }}" class="w-full aspect-square bg-brand-50 flex items-center justify-center text-2xl">🛍️</div>
+                            <div style="view-transition-name: product-image-{{ $p->id }}" class="w-full aspect-square bg-stone-800 flex items-center justify-center text-2xl">🛍️</div>
                         @endif
                         <div class="p-3">
-                            <p class="text-xs font-semibold text-stone-700 truncate">{{ $p->localized_name }}</p>
-                            <p class="text-brand-600 font-extrabold text-sm mt-0.5"><x-ui.price :amount="$p->price" /></p>
+                            <p class="text-xs font-semibold text-white/90 truncate">{{ $p->localized_name }}</p>
+                            <p class="text-brand-300 font-extrabold text-sm mt-0.5"><x-ui.price :amount="$p->price" /></p>
                         </div>
                     </a>
                 @endforeach
@@ -453,27 +471,31 @@
     @endif
 
     {{-- ── How it works (connected steps) ───────────────────────────────── --}}
-    <section class="relative isolate overflow-hidden bg-stone-50 border-y border-stone-200 py-16">
-        <div class="sm-dots absolute inset-0 -z-10" style="-webkit-mask-image: radial-gradient(60% 70% at 50% 50%, #000, transparent); mask-image: radial-gradient(60% 70% at 50% 50%, #000, transparent);" aria-hidden="true"></div>
+    <section class="py-16">
         <div class="max-w-6xl mx-auto px-4">
-            <x-home.heading center :eyebrow="__('home.how_eyebrow')" :title="__('home.how_title')" />
+            <x-home.heading dark center :eyebrow="__('home.how_eyebrow')" :title="__('home.how_title')" />
             <ol class="relative grid md:grid-cols-3 gap-4 md:gap-6">
-                <span class="hidden md:block absolute top-[52px] left-[17%] right-[17%] h-0.5 rounded-full bg-gradient-to-r from-brand-200 via-brand-400 to-brand-200" aria-hidden="true"></span>
+                <span class="hidden md:block absolute top-[52px] left-[17%] right-[17%] h-0.5 rounded-full bg-gradient-to-r from-brand-500/20 via-brand-400 to-brand-500/20" aria-hidden="true"></span>
                 @foreach($howSteps as $i => [$path, $title, $body])
-                    <li class="reveal relative bg-white/80 backdrop-blur rounded-2xl ring-1 ring-stone-200 p-6 md:text-center shadow-sm hover:shadow-lg transition duration-200">
+                    <li class="reveal relative bg-white/[0.04] backdrop-blur rounded-2xl ring-1 ring-white/10 p-6 md:text-center hover:bg-white/[0.07] transition duration-200">
                         <div class="flex md:flex-col items-center gap-4 md:gap-3 mb-3">
-                            <span class="relative w-14 h-14 rounded-2xl bg-gradient-to-br from-brand-500 to-brand-700 text-white flex items-center justify-center shadow-lg shadow-brand-500/30 ring-4 ring-white" aria-hidden="true">
+                            <span class="relative w-14 h-14 rounded-2xl bg-gradient-to-br from-brand-500 to-brand-700 text-white flex items-center justify-center shadow-lg shadow-brand-500/30 ring-4 ring-stone-950" aria-hidden="true">
                                 <svg class="w-6 h-6" fill="none" stroke="currentColor" stroke-width="1.9" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="{{ $path }}"/></svg>
-                                <span class="absolute -top-2 -right-2 w-6 h-6 rounded-full bg-stone-900 text-white text-[11px] font-extrabold flex items-center justify-center ring-2 ring-white">{{ $i + 1 }}</span>
+                                <span class="absolute -top-2 -right-2 w-6 h-6 rounded-full bg-white text-stone-900 text-[11px] font-extrabold flex items-center justify-center ring-2 ring-stone-950">{{ $i + 1 }}</span>
                             </span>
-                            <h3 class="font-bold text-stone-900 text-lg">{{ $title }}</h3>
+                            <h3 class="font-bold text-white text-lg">{{ $title }}</h3>
                         </div>
-                        <p class="text-sm text-stone-500 leading-relaxed">{{ $body }}</p>
+                        <p class="text-sm text-white/60 leading-relaxed">{{ $body }}</p>
                     </li>
                 @endforeach
             </ol>
         </div>
     </section>
+
+    </div>{{-- /dark band --}}
+
+    {{-- Grey band: recently viewed + categories --}}
+    <div class="bg-stone-200/60">
 
     {{-- ── Recently Viewed (panel feedback item 7) ──────────────────────── --}}
     <section class="max-w-7xl mx-auto px-4" x-data="recentlyViewed()">
@@ -568,6 +590,11 @@
         </div>
     </section>
 
+    </div>{{-- /grey band --}}
+
+    {{-- Warm band: why us + harvest --}}
+    <div class="bg-brand-50 border-y border-brand-100 pt-16">
+
     {{-- ── Why Smart Market (bento) ─────────────────────────────────────── --}}
     <section class="max-w-7xl mx-auto px-4 pb-16">
         <x-home.heading center :eyebrow="__('home.why_eyebrow')" :title="__('home.why_title')" />
@@ -593,7 +620,7 @@
 
             {{-- 2–3. Light tiles with a cursor spotlight --}}
             @foreach([['qr', 'bg-brand-50 text-brand-600', 'why_2'], ['id', 'bg-info-50 text-info-600', 'why_3']] as [$icon, $tone, $key])
-                <div class="reveal sm-spot relative rounded-2xl bg-white ring-1 ring-stone-200 p-6 hover:ring-brand-200 hover:shadow-xl transition duration-200" onpointermove="smSpot(event)">
+                <div class="reveal sm-spot relative rounded-2xl bg-white ring-1 ring-brand-100 shadow-sm p-6 hover:ring-brand-200 hover:shadow-xl transition duration-200" onpointermove="smSpot(event)">
                     <span class="w-12 h-12 rounded-2xl {{ $tone }} flex items-center justify-center mb-4" aria-hidden="true">
                         <svg class="w-6 h-6" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="{{ $icons[$icon] }}"/></svg>
                     </span>
@@ -603,7 +630,7 @@
             @endforeach
 
             {{-- 4. Local riders: wide tile listing the towns served --}}
-            <div class="reveal sm-spot sm:col-span-2 relative rounded-2xl bg-white ring-1 ring-stone-200 p-6 hover:ring-brand-200 hover:shadow-xl transition duration-200 flex flex-col sm:flex-row sm:items-center gap-5" onpointermove="smSpot(event)">
+            <div class="reveal sm-spot sm:col-span-2 relative rounded-2xl bg-white ring-1 ring-brand-100 shadow-sm p-6 hover:ring-brand-200 hover:shadow-xl transition duration-200 flex flex-col sm:flex-row sm:items-center gap-5" onpointermove="smSpot(event)">
                 <div class="flex-1">
                     <span class="w-12 h-12 rounded-2xl bg-warning-50 text-warning-600 flex items-center justify-center mb-4" aria-hidden="true">
                         <svg class="w-6 h-6" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="{{ $icons['truck'] }}"/></svg>
@@ -613,7 +640,7 @@
                 </div>
                 <ul class="flex flex-wrap sm:flex-col gap-2 sm:w-48 shrink-0">
                     @foreach($towns as $town)
-                        <li class="inline-flex items-center gap-2 rounded-full sm:rounded-xl bg-stone-50 ring-1 ring-stone-200 px-3 py-1.5 text-xs font-semibold text-stone-600">
+                        <li class="inline-flex items-center gap-2 rounded-full sm:rounded-xl bg-brand-50/60 ring-1 ring-brand-100 px-3 py-1.5 text-xs font-semibold text-stone-600">
                             <span class="w-1.5 h-1.5 rounded-full bg-success-500" aria-hidden="true"></span>{{ $town }}
                         </li>
                     @endforeach
@@ -667,8 +694,10 @@
         </div>
     </section>
 
-    {{-- ── Seller CTA ───────────────────────────────────────────────────── --}}
-    <section class="px-4 pb-16">
+    </div>{{-- /warm band --}}
+
+    {{-- ── Seller CTA (the footer's top margin gives the space below) ──── --}}
+    <section class="px-4 pt-16">
         <div class="sm-ring-gradient max-w-6xl mx-auto rounded-2xl p-px shadow-2xl shadow-brand-900/20">
             <div class="relative isolate overflow-hidden rounded-2xl bg-stone-950 text-white px-6 py-14 sm:px-12 sm:py-16">
                 <div class="absolute inset-0 -z-10" style="background: radial-gradient(50% 80% at 85% 0%, rgba(249, 115, 22, 0.4) 0%, rgba(249, 115, 22, 0) 70%), radial-gradient(40% 60% at 5% 100%, rgba(16, 185, 129, 0.22) 0%, rgba(16, 185, 129, 0) 70%);" aria-hidden="true"></div>
