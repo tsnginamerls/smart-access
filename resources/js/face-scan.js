@@ -23,6 +23,8 @@ const LOAD_TIMEOUT_MS = 45_000;     // slow phone or slow mobile data
 const SELFIE_WIDTH = 720;
 const EVIDENCE_WIDTH = 480;
 const MODEL = 'face-api 1.7.15 (tiny face detector, 68 landmarks, expressions)';
+const FRAME_MS = 66;                // ~15 checks a second: steady timing, less battery
+const SLOW_DETECT_MS = 140;         // detection slower than this on average → smaller input
 
 /** Crypto-strength 0 ≤ x < 1, so the steps can't be predicted. */
 function secureRandom() {
@@ -62,6 +64,7 @@ window.faceScan = function (options = {}) {
         passedSteps: [],
         step: 'position',
         message: 'position',
+        hint: null,         // steady quality hint (liveness.js) → identity.scan_msg_*
         progress: 0,
         tick: null,         // step just passed (brief ✓)
         error: '',          // denied | no_camera | insecure | slow | timeout | step_timeout | interrupted
@@ -86,6 +89,9 @@ window.faceScan = function (options = {}) {
         evidence: [],
         selfie: null,
         result: null,
+        inputSize: 320,     // tiny face detector input; 224 on slow phones
+        detectMs: 0,        // moving average of detection time
+        nextAt: 0,
 
         init() {
             const form = this.$el.closest('form');
@@ -127,6 +133,7 @@ window.faceScan = function (options = {}) {
             this.progress = 0;
             this.step = 'position';
             this.message = 'position';
+            this.hint = null;
             this.evidence = [];
             this.passedSteps = [];
             this.reviewUrl = null;
@@ -152,6 +159,11 @@ window.faceScan = function (options = {}) {
 
                 this.live = createLiveness(this.steps);
                 this.prevBox = null;
+                this.detectMs = 0;
+                this.nextAt = 0;
+                const mesh = document.getElementById('face-scan-mesh');
+                mesh.width = video.videoWidth;
+                mesh.height = video.videoHeight;
                 this.startedAt = Date.now();
                 this.startedIso = new Date().toISOString();
                 this.phase = 'scanning';
@@ -167,13 +179,28 @@ window.faceScan = function (options = {}) {
             if (this.phase !== 'scanning') return;
             if (Date.now() - this.startedAt > SCAN_TIMEOUT_MS) return this.fail('timeout');
 
+            // A steady pace (~15 checks a second) keeps the timing of every
+            // step the same on fast and slow phones.
+            const now = performance.now();
+            if (now < this.nextAt) {
+                this.frame = requestAnimationFrame(() => this.loop());
+                return;
+            }
+            this.nextAt = now + FRAME_MS;
+
             const video = document.getElementById('face-scan-video');
             try {
                 let task = this.faceapi
-                    .detectAllFaces(video, new this.faceapi.TinyFaceDetectorOptions({ inputSize: 320, scoreThreshold: 0.5 }))
+                    .detectAllFaces(video, new this.faceapi.TinyFaceDetectorOptions({ inputSize: this.inputSize, scoreThreshold: 0.5 }))
                     .withFaceLandmarks();
                 if (this.step === 'smile') task = task.withFaceExpressions();
                 const faces = await task;
+
+                // Slow phone: a smaller detector input keeps the scan responsive.
+                const took = performance.now() - now;
+                this.detectMs = this.detectMs ? 0.8 * this.detectMs + 0.2 * took : took;
+                if (this.inputSize === 320 && this.detectMs > SLOW_DETECT_MS) this.inputSize = 224;
+                this.drawMesh(faces.length === 1 ? faces[0].landmarks.positions : null);
 
                 let m = { t: performance.now(), faces: faces.length };
                 if (faces.length === 1) {
@@ -192,6 +219,7 @@ window.faceScan = function (options = {}) {
                 const s = this.live.update(m);
                 this.step = s.step;
                 this.message = s.message;
+                this.hint = s.hint;
                 this.progress = s.progress;
                 this.passedSteps = s.passed;
 
@@ -201,6 +229,22 @@ window.faceScan = function (options = {}) {
             } catch (e) { /* a dropped frame — try the next one */ }
 
             this.frame = requestAnimationFrame(() => this.loop());
+        },
+
+        /** Faint dots on the tracked face points — shows the scan is following the face. */
+        drawMesh(points) {
+            const canvas = document.getElementById('face-scan-mesh');
+            const ctx = canvas?.getContext('2d');
+            if (!ctx) return;
+            ctx.clearRect(0, 0, canvas.width, canvas.height);
+            if (!points) return;
+            const r = Math.max(1.5, canvas.width / 320);
+            ctx.fillStyle = 'rgba(255, 255, 255, 0.55)';
+            for (const p of points) {
+                ctx.beginPath();
+                ctx.arc(p.x, p.y, r, 0, Math.PI * 2);
+                ctx.fill();
+            }
         },
 
         /** Mean brightness (0–255) of the face, from a tiny copy of it. */
@@ -306,6 +350,7 @@ window.faceScan = function (options = {}) {
 
         stop() {
             cancelAnimationFrame(this.frame);
+            this.drawMesh(null);
             this.stream?.getTracks().forEach((t) => t.stop());
             this.stream = null;
         },
@@ -323,6 +368,29 @@ window.faceScan = function (options = {}) {
             if (this.tick) return msgs.step_ok;
             if (this.phase === 'scanning') return msgs[this.message] ?? '';
             return '';
+        },
+
+        /** Which instruction picture to show (an animated icon per step). */
+        icon() {
+            if (this.phase === 'error') return 'error';
+            if (this.tick) return 'ok';
+            if (['blink', 'left', 'right', 'smile'].includes(this.step)) {
+                return this.message.startsWith('wrong_side_') ? this.message.replace('wrong_side_', '') : this.step;
+            }
+            return this.step === 'center' ? 'photo' : 'face';
+        },
+
+        /** "Step 2 of 4" — position, the two random steps, the photo. */
+        stepNumber() {
+            if (this.step === 'done' || this.phase === 'review') return this.steps.length + 2;
+            const i = this.steps.indexOf(this.step);
+            if (i >= 0) return i + 2;
+            return this.step === 'center' ? this.steps.length + 2 : 1;
+        },
+
+        /** Lit ticks around the circle (out of `total`). */
+        litTicks(total) {
+            return Math.round(this.progress * total);
         },
     };
 };
