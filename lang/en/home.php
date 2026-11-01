@@ -79,4 +79,5 @@ return [
     'why_4_title' => 'Local riders',
     'why_4_body' => 'Delivery by riders from your own area, with tracking from pickup to your door.',
     'cta_buyer' => 'Start shopping',
+    'harvest_in_season' => 'In season this :month',
 ];

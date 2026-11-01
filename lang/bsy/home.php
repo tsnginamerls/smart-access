@@ -79,4 +79,5 @@ return [
     'why_4_title' => 'Lokal nga mga rider',
     'why_4_body' => 'Pagpadala sa mga rider gikan sa imong lugar, nga masubay gikan sa pagkuha hangtod sa imong pultahan.',
     'cta_buyer' => 'Sugdi ang pagpamalit',
+    'harvest_in_season' => 'Panahon karong :month',
 ];
