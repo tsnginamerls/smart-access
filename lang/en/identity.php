@@ -88,6 +88,13 @@ return [
     'scan_consent_required' => 'Please agree to the face scan privacy notice.',
     'scan_evidence_required' => 'The face scan didn’t finish properly — please scan your face again.',
 
+    'scan_header' => 'Face verification',
+    'scan_step_of' => 'Step :n of :total',
+    'scan_privacy_summary' => 'We use your selfie and 2 photos from the scan only to confirm you own the ID you uploaded. Only Smart Market LGU administrators can see them.',
+    'scan_privacy_more' => 'Read the full privacy notice',
+    'scan_on_device' => 'The scan runs on your phone · photos are sent over a secure connection',
+    'scan_card_hint' => 'About 20 seconds · follow 2 quick instructions',
+
     // ID details check (<x-id-check>, resources/js/id-check.js + id-match.js)
     'idc_title' => 'ID details check',
     'idc_idle' => 'Upload a clear photo of the front of your ID. We read it and check that the ID number and name you typed match what’s printed on it.',

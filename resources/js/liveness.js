@@ -8,33 +8,42 @@
 //   center  — face centre x ÷ frame width (0 = left edge, 1 = right edge)
 //   centerY — face centre y ÷ frame height
 //   ear     — eye aspect ratio (≈0.25–0.35 open, much lower while blinking)
-//   yaw     — where the nose sits between the two jaw edges in the camera
-//             picture (0.5 = facing the camera; toward 1 = turned to the
-//             person's left, toward 0 = to their right, for an unmirrored
-//             camera picture)
+//   yaw     — where the nose sits across the face in the camera picture
+//             (0.5 = facing the camera; toward 1 = turned to the person's
+//             left, toward 0 = to their right, for an unmirrored picture)
 //   light   — mean brightness of the face, 0–255
 //   motion  — how far the face moved since the last frame ÷ frame width
 //   smile   — face-api's "happy" expression score 0–1 (only measured during
 //             the smile step)
 //
 // Flow — like a bank or e-wallet app's face verification:
-//   position → face in the oval, close enough, still, lit, looking straight
+//   position → face in the circle, close enough, still, lit, looking straight
 //              (also measures the open-eye level for the blink step)
 //   2 random steps out of blink / left / right / smile, in random order, so
-//   a recorded video can't know what to do; each has STEP_TIMEOUT_MS
+//   a recorded video can't know what to do; each has stepTimeoutMs
 //   center   → look straight at the camera, eyes open, hold still → selfie
-// Quality problems pause the scan with a hint; losing the face for a while
-// or a second face appearing starts over; a step that times out fails the
-// scan (Try again picks new steps).
+//
+// Two kinds of text, kept apart so the screen stays calm:
+//   message — the instruction (what to do now); it changes only when the
+//             step changes
+//   hint    — a quality problem ("move closer", "too dark"…). A bad frame
+//             never counts, but the hint only appears once the problem has
+//             lasted hintFrames frames, and only clears after as many good
+//             frames, so it doesn't flicker.
+// Position, size and head turn are smoothed over frames (an exponential
+// moving average); the blink uses the raw eye measure because a blink lasts
+// only a few frames.
+//
+// Losing the face for a while or a second face appearing starts over; a step
+// that times out fails the scan (Try again picks new steps).
 //
 // Some phones send the front camera picture mirrored, so "left" and "right"
 // can't be trusted before we've seen one turn: the first turn step accepts
-// either side, and the side the person turned fixes left/right for the rest
-// of the scan.
+// either side, and the side the person turned fixes left/right for the rest.
 
 export const THRESHOLDS = {
     minWidth: 0.22,        // face at least this share of the frame width
-    maxWidth: 0.62,        // … and not so close it spills out of the oval
+    maxWidth: 0.62,        // … and not so close it spills out of the circle
     maxCenterOffset: 0.18, // face centre within ±18% of the middle (x)
     minCenterY: 0.28,      // face centre between 28% and 68% of the height
     maxCenterY: 0.68,
@@ -53,6 +62,8 @@ export const THRESHOLDS = {
     centerFrames: 4,       // good frames looking straight before the photo
     lostFrames: 25,        // frames without a face before starting over
     stepTimeoutMs: 8000,   // each random step must be done within this time
+    smoothing: 0.6,        // weight of the newest frame in the moving average
+    hintFrames: 3,         // frames a problem (or its absence) must last to show (or clear) the hint
 };
 
 export const CHALLENGES = ['blink', 'left', 'right', 'smile'];
@@ -66,6 +77,8 @@ export function pickSteps(random = Math.random, count = 2) {
     }
     return pool.slice(0, count);
 }
+
+const SMOOTHED = ['width', 'center', 'centerY', 'yaw', 'light'];
 
 export function createLiveness(steps = pickSteps(), thresholds = THRESHOLDS) {
     const t = { ...thresholds };
@@ -83,21 +96,23 @@ export function createLiveness(steps = pickSteps(), thresholds = THRESHOLDS) {
         stepStartedAt: null,
         flip: null,          // null = side not known yet; true = camera picture is mirrored
         message: 'position',
+        hint: null,
         justPassed: null,    // the challenge passed by this frame (for the tick + evidence photo)
         passed: [],
         stepMs: {},
-        issues: {},          // how often each quality hint was shown
+        issues: {},          // how many frames each quality problem lasted
     });
     let state = fresh();
+    let avg = null;          // smoothed measurements
+    let pendingIssue = null; // the problem seen in the last frames, before it shows as a hint
+    let pendingCount = 0;
 
     const restart = (message) => {
         const { issues } = state;
         state = { ...fresh(), message, issues };
-    };
-
-    const note = (issue) => {
-        state.message = issue;
-        state.issues[issue] = (state.issues[issue] ?? 0) + 1;
+        avg = null;
+        pendingIssue = null;
+        pendingCount = 0;
     };
 
     const snapshot = () => ({
@@ -112,9 +127,34 @@ export function createLiveness(steps = pickSteps(), thresholds = THRESHOLDS) {
     function progress() {
         const total = challenges.length + 2; // position + challenges + photo
         if (state.step === 'done') return 1;
-        if (state.step === 'failed') return 0;
-        if (state.step === 'position') return 0;
+        if (state.step === 'failed' || state.step === 'position') {
+            return state.step === 'position' ? Math.min(1, state.hold / t.holdFrames) / total : 0;
+        }
         return (1 + state.passed.length) / total;
+    }
+
+    /** Shows a hint only once the same problem lasted hintFrames frames; clears it the same way. */
+    function noteIssue(issue) {
+        if (issue) state.issues[issue] = (state.issues[issue] ?? 0) + 1;
+        if (issue === pendingIssue) {
+            pendingCount += 1;
+        } else {
+            pendingIssue = issue;
+            pendingCount = 1;
+        }
+        if (pendingCount >= t.hintFrames) state.hint = issue;
+    }
+
+    function smooth(m) {
+        if (!avg) {
+            avg = { ...m };
+        } else {
+            const a = t.smoothing;
+            for (const key of SMOOTHED) {
+                if (m[key] !== undefined) avg[key] = avg[key] === undefined ? m[key] : a * m[key] + (1 - a) * avg[key];
+            }
+        }
+        return { ...m, ...Object.fromEntries(SMOOTHED.filter((k) => avg[k] !== undefined).map((k) => [k, avg[k]])) };
     }
 
     function startChallenge(now) {
@@ -159,44 +199,51 @@ export function createLiveness(steps = pickSteps(), thresholds = THRESHOLDS) {
     }
 
     /** Feed one frame's measurements; returns a snapshot of the state. */
-    function update(m) {
+    function update(frame) {
         state.justPassed = null;
         if (state.step === 'done' || state.step === 'failed') return snapshot();
-        const now = m?.t ?? 0;
+        const now = frame?.t ?? 0;
 
         // A random step that isn't done in time fails the scan.
         if (state.stepStartedAt !== null && CHALLENGES.includes(state.step)
             && now - state.stepStartedAt > t.stepTimeoutMs) {
             state.step = 'failed';
             state.message = 'step_timeout';
+            state.hint = null;
             return snapshot();
         }
 
-        if (!m || m.faces === 0) {
+        if (!frame || frame.faces === 0) {
+            avg = null;
             if (++state.lost >= t.lostFrames && state.step !== 'position') {
                 restart('lost');
             } else {
                 state.hold = 0;
                 state.straight = 0;
-                if (state.step === 'position' || state.step === 'center') note('no_face');
+                noteIssue('no_face');
             }
             return snapshot();
         }
-        if (m.faces > 1) {
-            if (state.step !== 'position') restart('one_face');
-            else { state.hold = 0; note('one_face'); }
+        if (frame.faces > 1) {
+            if (state.step !== 'position') restart('position');
+            state.hold = 0;
+            noteIssue('one_face');
+            state.hint = 'one_face'; // shown at once: it can be someone walking past
             return snapshot();
         }
         state.lost = 0;
+        const m = smooth(frame);
 
         if (state.step === 'position') {
             const problem = issue(m, { strict: true });
-            if (problem) { state.hold = 0; note(problem); return snapshot(); }
+            noteIssue(problem);
+            if (problem) { state.hold = 0; return snapshot(); }
             state.message = 'hold';
-            state.openEars.push(m.ear);
+            state.openEars.push(frame.ear);
             if (++state.hold >= t.holdFrames) {
                 const sorted = [...state.openEars].sort((a, b) => a - b);
                 state.baseline = sorted[Math.floor(sorted.length / 2)];
+                state.hint = null;
                 startChallenge(now);
             }
             return snapshot();
@@ -204,29 +251,26 @@ export function createLiveness(steps = pickSteps(), thresholds = THRESHOLDS) {
 
         if (state.step === 'center') {
             const problem = issue(m, { strict: true });
-            const eyesOpen = m.ear > state.baseline * t.blinkOpen;
-            if (problem || !eyesOpen) {
-                state.straight = 0;
-                if (problem) note(problem); else state.message = 'look_straight';
-                return snapshot();
-            }
-            state.message = 'hold';
+            noteIssue(problem);
+            const eyesOpen = frame.ear > state.baseline * t.blinkOpen;
+            if (problem || !eyesOpen) { state.straight = 0; return snapshot(); }
             if (++state.straight >= t.centerFrames) {
                 state.step = 'done';
                 state.message = 'done';
+                state.hint = null;
             }
             return snapshot();
         }
 
         // A random step: only size and light are checked (turning moves the face).
         const problem = issue(m, { strict: false });
-        if (problem) { note(problem); return snapshot(); }
-        state.message = state.step;
+        noteIssue(problem);
+        if (problem) return snapshot();
 
         if (state.step === 'blink') {
-            if (!state.closed && m.ear < state.baseline * t.blinkClose) {
+            if (!state.closed && frame.ear < state.baseline * t.blinkClose) {
                 state.closed = true;
-            } else if (state.closed && m.ear > state.baseline * t.blinkOpen) {
+            } else if (state.closed && frame.ear > state.baseline * t.blinkOpen) {
                 pass(now);
             }
             return snapshot();
@@ -244,6 +288,7 @@ export function createLiveness(steps = pickSteps(), thresholds = THRESHOLDS) {
                 return snapshot();
             }
             if (side === state.step) {
+                state.message = state.step;
                 if (++state.count >= t.turnFrames) pass(now);
             } else {
                 state.count = 0;
@@ -253,7 +298,7 @@ export function createLiveness(steps = pickSteps(), thresholds = THRESHOLDS) {
         }
 
         if (state.step === 'smile') {
-            state.count = (m.smile ?? 0) >= t.smileScore ? state.count + 1 : 0;
+            state.count = (frame.smile ?? 0) >= t.smileScore ? state.count + 1 : 0;
             if (state.count >= t.smileFrames) pass(now);
             return snapshot();
         }
@@ -277,15 +322,16 @@ export function eyeAspectRatio(p) {
 }
 
 /**
- * Frame measurements from face-api's 68 landmarks (points: jaw 0–16, nose
- * tip 30, eyes 36–41 and 42–47) and the detection box. Light, motion and
- * smile are added by the caller.
+ * Frame measurements from face-api's 68 landmarks (jaw 0–16, nose tip 30,
+ * eyes 36–41 and 42–47 with outer corners 36 and 45) and the detection box.
+ * The head turn is the average of two estimates — the nose tip between the
+ * jaw edges and between the outer eye corners — so one badly placed point
+ * moves it less. Light, motion and smile are added by the caller.
  */
 export function measure(points, box, frameWidth, faces = 1, frameHeight = 0) {
     const ear = (eyeAspectRatio(points.slice(36, 42)) + eyeAspectRatio(points.slice(42, 48))) / 2;
-    const left = points[0].x;
-    const right = points[16].x;
-    const yaw = right !== left ? (points[30].x - left) / (right - left) : 0.5;
+    const across = (a, b) => (b.x !== a.x ? (points[30].x - a.x) / (b.x - a.x) : 0.5);
+    const yaw = (across(points[0], points[16]) + across(points[36], points[45])) / 2;
 
     return {
         faces,

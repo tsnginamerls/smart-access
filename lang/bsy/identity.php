@@ -88,6 +88,13 @@ return [
     'scan_consent_required' => 'Palihug uyoni ang pahibalo sa privacy sa pag-scan sa nawong.',
     'scan_evidence_required' => 'Wala mahuman og tarong ang pag-scan sa nawong — palihug i-scan pag-usab ang imong nawong.',
 
+    'scan_header' => 'Pagpamatuod sa nawong',
+    'scan_step_of' => 'Lakang :n sa :total',
+    'scan_privacy_summary' => 'Gamiton namo ang imong selfie ug 2 ka litrato gikan sa pag-scan aron lang mapamatud-an nga imo ang ID nga imong gi-upload. Ang mga LGU administrator lang sa Smart Market ang makakita niini.',
+    'scan_privacy_more' => 'Basaha ang tibuok pahibalo sa privacy',
+    'scan_on_device' => 'Ang pag-scan modagan sa imong cellphone · ang mga litrato ipadala pinaagi sa luwas nga koneksyon',
+    'scan_card_hint' => 'Mga 20 segundos · sunda ang 2 ka dali nga instruksyon',
+
     // ID details check (<x-id-check>, resources/js/id-check.js + id-match.js)
     'idc_title' => 'Pagsusi sa detalye sa ID',
     'idc_idle' => 'Pag-upload og klaro nga litrato sa atubangan sa imong ID. Basahon namo kini ug susihon kon mohaom ang numero sa ID ug ngalan nga imong gi-type sa naka-print niini.',
