@@ -122,7 +122,8 @@ class ProductGrid extends Component
             default      => $query->latest(),
         };
 
-        $products = $query->paginate(12);
+        // The homepage's Featured grid shows two rows; the catalog shows three.
+        $products = $query->paginate($this->featured ? 8 : 12);
         $categories = Category::where('active', true)->ordered()->get();
 
         $activeFilters = array_filter([
