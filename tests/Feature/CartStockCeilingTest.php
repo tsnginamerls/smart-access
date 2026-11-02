@@ -29,7 +29,7 @@ class CartStockCeilingTest extends TestCase
     private function makeProduct(int $stock = 3): Product
     {
         $sellerUser = User::factory()->create(['role' => 'seller']);
-        $seller = Seller::create(['user_id' => $sellerUser->id, 'business_name' => 'Test Seller Co']);
+        $seller = Seller::create(['lgu_verified' => true, 'user_id' => $sellerUser->id, 'business_name' => 'Test Seller Co']);
         $category = Category::create(['name_en' => 'Test Category', 'slug' => 'test-category-' . uniqid(), 'active' => true]);
 
         return Product::create([

@@ -34,7 +34,7 @@ class ProductRecommendationsTest extends TestCase
     private function product(string $name, ?Category $category = null, array $overrides = []): Product
     {
         $sellerUser = User::factory()->create(['role' => 'seller']);
-        $seller = Seller::create(['user_id' => $sellerUser->id, 'business_name' => "{$name} Shop"]);
+        $seller = Seller::create(['lgu_verified' => true, 'user_id' => $sellerUser->id, 'business_name' => "{$name} Shop"]);
 
         return Product::create(array_merge([
             'seller_id'   => $seller->id,

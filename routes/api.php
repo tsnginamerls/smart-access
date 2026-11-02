@@ -59,7 +59,8 @@ Route::middleware('auth:sanctum')->group(function () {
     Route::delete('harvest-alerts/{product}', [HarvestCalendarController::class, 'unsubscribe']);
 
     // Seller routes
-    Route::prefix('seller')->middleware('role:seller')->group(function () {
+    // Same gates as the seller pages: LGU-verified and the current Terms accepted.
+    Route::prefix('seller')->middleware(['role:seller', 'seller.approved', 'seller.terms'])->group(function () {
         Route::get('dashboard', [SellerDashboardController::class, 'index']);
         Route::put('capacity', [SellerDashboardController::class, 'updateCapacity']);
         Route::put('profile', [SellerDashboardController::class, 'updateProfile']);

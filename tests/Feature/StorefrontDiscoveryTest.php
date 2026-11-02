@@ -22,7 +22,7 @@ class StorefrontDiscoveryTest extends TestCase
 
     private function product(string $name, string $stall, ?string $municipality, array $overrides = []): Product
     {
-        $seller = Seller::create([
+        $seller = Seller::create(['lgu_verified' => true, 
             'user_id'       => User::factory()->create(['role' => 'seller'])->id,
             'business_name' => $stall,
             'municipality'  => $municipality,

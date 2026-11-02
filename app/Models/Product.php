@@ -44,7 +44,9 @@ class Product extends Model
 
     /**
      * What buyers may see and buy: an active, admin-approved listing not
-     * hidden by a bad review (ProductFeedback), whose seller may sell — selling not restricted (SellerReputation / admin),
+     * hidden by a bad review (ProductFeedback), whose seller is LGU-verified
+     * (an admin revoking or rejecting the seller takes the products down) and
+     * may sell — selling not restricted (SellerReputation / admin),
      * account not suspended, banned or removed (AccountModeration). A
      * suspension whose end date has passed already counts as active. Every
      * storefront query (catalog, product page, recommendations, harvest
@@ -55,13 +57,14 @@ class Product extends Model
         return $query->where('products.active', true)
             ->where('products.listing_status', 'approved')
             ->whereNull('products.feedback_hidden_at')
-            ->whereHas('seller', fn ($s) => $s->sellingAllowed());
+            ->whereHas('seller', fn ($s) => $s->where('sellers.lgu_verified', true)->sellingAllowed());
     }
 
     /** Same rule as scopeListed() for a product already loaded. */
     public function isListed(): bool
     {
-        return $this->active && $this->listing_status === 'approved' && ! $this->isHiddenByFeedback() && (bool) $this->seller?->canSell();
+        return $this->active && $this->listing_status === 'approved' && ! $this->isHiddenByFeedback()
+            && (bool) $this->seller?->lgu_verified && (bool) $this->seller?->canSell();
     }
 
     /** Hidden because of a bad review until good feedback outweighs it (ProductFeedback). */
@@ -72,12 +75,12 @@ class Product extends Model
 
     /**
      * The product page is open to buyers only while the listing is approved
-     * and the seller may sell; the seller who owns it and admins can always
+     * and the seller is LGU-verified and may sell; the seller who owns it and admins can always
      * preview it (e.g. a listing still waiting for review).
      */
     public function isViewableBy(?User $user): bool
     {
-        if ($this->listing_status === 'approved' && ! $this->isHiddenByFeedback() && $this->seller?->canSell()) {
+        if ($this->listing_status === 'approved' && ! $this->isHiddenByFeedback() && $this->seller?->lgu_verified && $this->seller->canSell()) {
             return true;
         }
 

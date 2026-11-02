@@ -35,7 +35,7 @@ class ProductVariantAndMinOrderTest extends TestCase
         // Listing rules (ListingReview) need a photo; keep uploads off the real disk.
         Storage::fake(config('filesystems.public_disk'));
         $sellerUser = User::factory()->create(['role' => 'seller']);
-        $seller = Seller::create(['user_id' => $sellerUser->id, 'business_name' => 'Test Seller Co']);
+        $seller = Seller::create(['lgu_verified' => true, 'user_id' => $sellerUser->id, 'business_name' => 'Test Seller Co']);
         return [$sellerUser, $seller];
     }
 

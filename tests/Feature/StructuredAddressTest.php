@@ -147,7 +147,7 @@ class StructuredAddressTest extends TestCase
     public function test_updating_a_sellers_structured_address_keeps_the_legacy_address_column_in_sync(): void
     {
         $sellerUser = User::factory()->create(['role' => 'seller']);
-        $seller = Seller::create(['user_id' => $sellerUser->id, 'business_name' => 'Test Co', 'address' => 'old free-text address']);
+        $seller = Seller::create(['lgu_verified' => true, 'user_id' => $sellerUser->id, 'business_name' => 'Test Co', 'address' => 'old free-text address']);
 
         Livewire::actingAs($sellerUser)
             ->test(SellerProfileForm::class)
@@ -186,7 +186,7 @@ class StructuredAddressTest extends TestCase
         $buyer = User::factory()->create(['role' => 'buyer', 'purok' => 'Purok 1', 'barangay' => 'X', 'municipality' => 'Carmen']);
         $category = Category::create(['name_en' => 'Test', 'slug' => 'test-' . uniqid(), 'active' => true]);
         $sellerUser = User::factory()->create(['role' => 'seller']);
-        $seller = Seller::create(['user_id' => $sellerUser->id]);
+        $seller = Seller::create(['lgu_verified' => true, 'user_id' => $sellerUser->id]);
         $product = Product::create(['seller_id' => $seller->id, 'category_id' => $category->id, 'name_en' => 'P', 'price' => 50, 'stock' => 5, 'active' => true]);
         CartItem::create(['user_id' => $buyer->id, 'product_id' => $product->id, 'qty' => 1]);
 

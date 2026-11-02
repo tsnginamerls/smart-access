@@ -21,7 +21,7 @@ class BuyNowTest extends TestCase
     private function makeProduct(int $stock = 10, float $price = 150): Product
     {
         $sellerUser = User::factory()->create(['role' => 'seller']);
-        $seller = Seller::create(['user_id' => $sellerUser->id, 'business_name' => 'Test Seller']);
+        $seller = Seller::create(['lgu_verified' => true, 'user_id' => $sellerUser->id, 'business_name' => 'Test Seller']);
         $category = Category::create(['name_en' => 'Test Category', 'slug' => 'cat-' . uniqid(), 'active' => true]);
 
         return Product::create([

@@ -25,7 +25,7 @@ class ProductGridQuickAddTest extends TestCase
     private function makeSeller(): Seller
     {
         $sellerUser = User::factory()->create(['role' => 'seller']);
-        return Seller::create(['user_id' => $sellerUser->id, 'business_name' => 'Test Seller Co']);
+        return Seller::create(['lgu_verified' => true, 'user_id' => $sellerUser->id, 'business_name' => 'Test Seller Co']);
     }
 
     private function makeCategory(): Category
