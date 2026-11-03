@@ -273,7 +273,7 @@
                 $sellerBadge = \App\Models\OrderItem::where('seller_id', $authUser->seller->id)->where('seller_status', 'pending')->whereHas('order', fn ($q) => $q->where('status', '!=', 'cancelled'))->count()
                     + $authUser->unreadMessageCount();
             @endphp
-            <nav class="lg:hidden fixed bottom-0 inset-x-0 z-40 bg-white border-t border-stone-200 shadow-[0_-4px_16px_rgba(0,0,0,0.06)]"
+            <nav style="view-transition-name: bottom-nav" class="lg:hidden fixed bottom-0 inset-x-0 z-40 bg-white border-t border-stone-200 shadow-[0_-4px_16px_rgba(0,0,0,0.06)]"
                  style="padding-bottom: env(safe-area-inset-bottom);">
                 <div class="grid grid-cols-4 h-16">
                     <a href="{{ route('seller.dashboard') }}"

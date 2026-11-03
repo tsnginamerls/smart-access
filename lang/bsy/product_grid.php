@@ -3,6 +3,7 @@
 return [
     'search_placeholder' => 'Pangitaa ang produkto, lokal nga ngalan, o tindahan…',
     'filter_by_town' => 'Lungsod',
+    'filters' => 'Mga Filter',
     'all_towns' => 'Tanang lungsod',
     'all_categories' => 'Tanang Kategoriya',
 

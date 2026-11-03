@@ -254,6 +254,16 @@ a, button, [role="button"], label, summary, input, select, textarea {
 }
 html { -webkit-tap-highlight-color: transparent; }
 
+/* App-like page changes: same-origin page loads cross-fade instead of
+   flashing white (Chrome/Edge, incl. Chrome on Android; other browsers just
+   navigate). The top bar and the phone tab bar carry view-transition-name
+   (site-header / bottom-nav) so they stay put while the page fades. Off for
+   people who ask for less motion. */
+@media (prefers-reduced-motion: no-preference) {
+    @view-transition { navigation: auto; }
+    ::view-transition-old(root), ::view-transition-new(root) { animation-duration: 160ms; }
+}
+
 /* Reduced motion: people who ask their phone for less motion get instant
    state changes everywhere — Alpine x-transition, Tailwind transitions,
    smooth scrolling. Loading spinners keep turning (a frozen spinner reads as

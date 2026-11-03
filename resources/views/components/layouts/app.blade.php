@@ -23,7 +23,7 @@
     <x-ui.toasts />
 
     {{-- Navbar --}}
-    <nav x-data="{ mobileOpen: false }" class="bg-white shadow-sm border-b border-stone-200 sticky top-0 z-50">
+    <nav x-data="{ mobileOpen: false }" class="bg-white shadow-sm border-b border-stone-200 sticky top-0 z-50" style="view-transition-name: site-header">
         <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
             <div class="flex items-center justify-between h-16">
 
@@ -335,7 +335,7 @@
     @auth
         @if(auth()->user()->isBuyer() && ! auth()->user()->isRider())
             @php $unreadCount = auth()->user()->unreadMessageCount(); @endphp
-            <nav class="lg:hidden fixed bottom-0 inset-x-0 z-40 bg-white border-t border-stone-200 shadow-[0_-4px_16px_rgba(0,0,0,0.06)]"
+            <nav style="view-transition-name: bottom-nav" class="lg:hidden fixed bottom-0 inset-x-0 z-40 bg-white border-t border-stone-200 shadow-[0_-4px_16px_rgba(0,0,0,0.06)]"
                  style="padding-bottom: env(safe-area-inset-bottom);">
                 <div class="grid grid-cols-4 h-16">
                     <a href="{{ route('buyer.dashboard') }}"
