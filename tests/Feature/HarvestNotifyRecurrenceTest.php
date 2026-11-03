@@ -28,7 +28,7 @@ class HarvestNotifyRecurrenceTest extends TestCase
         Http::fake(['api.semaphore.co/*' => Http::response(['status' => 'success'], 200)]);
 
         $sellerUser = User::factory()->create(['role' => 'seller']);
-        $seller = Seller::create(['user_id' => $sellerUser->id, 'business_name' => 'Mango Farm']);
+        $seller = Seller::create(['lgu_verified' => true, 'user_id' => $sellerUser->id, 'business_name' => 'Mango Farm']);
         $category = Category::create(['name_en' => 'Fruits', 'slug' => 'fruits-' . uniqid(), 'active' => true]);
         $product = Product::create([
             'seller_id' => $seller->id,
@@ -60,7 +60,7 @@ class HarvestNotifyRecurrenceTest extends TestCase
         Http::fake(['api.semaphore.co/*' => Http::response(['status' => 'success'], 200)]);
 
         $sellerUser = User::factory()->create(['role' => 'seller']);
-        $seller = Seller::create(['user_id' => $sellerUser->id, 'business_name' => 'Mango Farm']);
+        $seller = Seller::create(['lgu_verified' => true, 'user_id' => $sellerUser->id, 'business_name' => 'Mango Farm']);
         $category = Category::create(['name_en' => 'Fruits', 'slug' => 'fruits-' . uniqid(), 'active' => true]);
         $product = Product::create([
             'seller_id' => $seller->id,

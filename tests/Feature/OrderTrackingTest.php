@@ -35,7 +35,7 @@ class OrderTrackingTest extends TestCase
         parent::setUp();
         Carbon::setTestNow(Carbon::parse('2026-10-08 10:00', config('app.timezone')));
 
-        $this->seller = Seller::create([
+        $this->seller = Seller::create(['lgu_verified' => true, 
             'user_id' => User::factory()->create(['role' => 'seller'])->id,
             'business_name' => 'Stall', 'municipality' => 'Cantilan',
         ]);

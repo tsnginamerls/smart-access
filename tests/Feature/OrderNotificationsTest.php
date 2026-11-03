@@ -42,7 +42,7 @@ class OrderNotificationsTest extends TestCase
     private function setUpCart(?string $buyerEmail = null, ?string $sellerEmail = 'seller@example.com'): array
     {
         $sellerUser = User::factory()->create(['role' => 'seller', 'phone' => '09170000001', 'email' => $sellerEmail]);
-        $seller = Seller::create(['user_id' => $sellerUser->id, 'business_name' => 'Mango Farm', 'lgu_verified' => true]);
+        $seller = Seller::create(['lgu_verified' => true, 'user_id' => $sellerUser->id, 'business_name' => 'Mango Farm']);
         $category = Category::create(['name_en' => 'Fruits', 'slug' => 'fruits-' . uniqid(), 'active' => true]);
         $product = Product::create([
             'seller_id' => $seller->id, 'category_id' => $category->id,
@@ -152,7 +152,7 @@ class OrderNotificationsTest extends TestCase
     {
         Mail::fake();
         $sellerUser = User::factory()->create(['role' => 'seller']);
-        $seller = Seller::create(['user_id' => $sellerUser->id, 'business_name' => 'Mango Farm']);
+        $seller = Seller::create(['lgu_verified' => true, 'user_id' => $sellerUser->id, 'business_name' => 'Mango Farm']);
         $category = Category::create(['name_en' => 'Fruits', 'slug' => 'fruits-' . uniqid(), 'active' => true]);
         $product = Product::create(['seller_id' => $seller->id, 'category_id' => $category->id, 'name_en' => 'Mangoes', 'name_bisaya' => 'Mangga', 'price' => 100, 'stock' => 10, 'active' => true]);
         HarvestCalendar::create(['product_id' => $product->id, 'month' => now()->month, 'availability' => 'in_season']);

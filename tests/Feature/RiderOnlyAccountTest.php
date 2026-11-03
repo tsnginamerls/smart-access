@@ -40,7 +40,7 @@ class RiderOnlyAccountTest extends TestCase
     private function product(?string $town = null, int $stock = 10): Product
     {
         $sellerUser = User::factory()->create(['role' => 'seller']);
-        $seller = Seller::create(['user_id' => $sellerUser->id, 'business_name' => 'Shop ' . uniqid(), 'municipality' => $town]);
+        $seller = Seller::create(['lgu_verified' => true, 'user_id' => $sellerUser->id, 'business_name' => 'Shop ' . uniqid(), 'municipality' => $town]);
         $category = Category::create(['name_en' => 'Cat', 'slug' => 'cat-' . uniqid(), 'active' => true]);
 
         return Product::create([

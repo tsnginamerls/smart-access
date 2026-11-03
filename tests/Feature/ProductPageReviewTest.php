@@ -24,7 +24,7 @@ class ProductPageReviewTest extends TestCase
     protected function setUp(): void
     {
         parent::setUp();
-        $seller = Seller::create(['user_id' => User::factory()->create(['role' => 'seller'])->id, 'business_name' => 'Stall']);
+        $seller = Seller::create(['lgu_verified' => true, 'user_id' => User::factory()->create(['role' => 'seller'])->id, 'business_name' => 'Stall']);
         $category = Category::create(['name_en' => 'Food', 'slug' => 'food', 'active' => true]);
         $this->product = Product::create(['seller_id' => $seller->id, 'category_id' => $category->id, 'name_en' => 'Suman', 'price' => 50, 'stock' => 5, 'active' => true]);
     }

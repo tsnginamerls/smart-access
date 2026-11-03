@@ -31,7 +31,7 @@ class RiderDeliverySimulationTest extends TestCase
     private function makeProduct(int $stock = 10, float $price = 100): array
     {
         $sellerUser = User::factory()->create(['role' => 'seller']);
-        $seller = Seller::create(['user_id' => $sellerUser->id, 'business_name' => 'Test Seller Co']);
+        $seller = Seller::create(['lgu_verified' => true, 'user_id' => $sellerUser->id, 'business_name' => 'Test Seller Co']);
         $category = Category::create(['name_en' => 'Test Category', 'slug' => 'test-category-' . uniqid(), 'active' => true]);
         $product = Product::create([
             'seller_id' => $seller->id, 'category_id' => $category->id,

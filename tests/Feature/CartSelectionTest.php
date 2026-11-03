@@ -20,7 +20,7 @@ class CartSelectionTest extends TestCase
     private function makeSellerProduct(string $name, int $stock = 10, float $price = 100): Product
     {
         $sellerUser = User::factory()->create(['role' => 'seller']);
-        $seller = Seller::create(['user_id' => $sellerUser->id, 'business_name' => $name]);
+        $seller = Seller::create(['lgu_verified' => true, 'user_id' => $sellerUser->id, 'business_name' => $name]);
         $category = Category::create(['name_en' => 'Test Category', 'slug' => 'cat-' . uniqid(), 'active' => true]);
 
         return Product::create([

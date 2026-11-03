@@ -32,7 +32,7 @@ class CheckoutScheduleAndOthersCategoryTest extends TestCase
     private function cartBuyer(): User
     {
         $buyer = User::factory()->create(['role' => 'buyer']);
-        $seller = Seller::create(['user_id' => User::factory()->create(['role' => 'seller'])->id, 'business_name' => 'Stall', 'municipality' => 'Cantilan']);
+        $seller = Seller::create(['lgu_verified' => true, 'user_id' => User::factory()->create(['role' => 'seller'])->id, 'business_name' => 'Stall', 'municipality' => 'Cantilan']);
         $product = Product::create([
             'seller_id' => $seller->id, 'category_id' => Category::where('slug', 'others')->value('id'),
             'name_en' => 'Thing', 'price' => 50, 'stock' => 5, 'active' => true,
