@@ -56,7 +56,7 @@ If your account is **suspended** or **banned**, the log-in page tells you why an
 ## 4. Shopping (buyers)
 
 ### Finding products
-- **Products** shows everything for sale. Search by product name (Bisaya or English), stall name or category; filter by **town**, category, price or in-stock items.
+- **Products** shows everything for sale. Search by product name (Bisaya or English), stall name or category; filter by **town**, category, price or in-stock items (on a phone, tap **Filters**). Sort with the tabs above the list: **Latest**, **Top sales** or **Price** (tap again to flip low/high). Each product card shows its star rating and how many have been sold, when there are any.
 - The **home page** shows Featured by Town, Recommended for You, Trending and Recently Viewed.
 - The **Harvest Calendar** shows what is in season each month. Tap the 🔔 bell on a product to be told when it is in season.
 - The **Marketplace Map** shows every seller's stall on the map.
@@ -65,7 +65,7 @@ If your account is **suspended** or **banned**, the log-in page tells you why an
 Shows photos, price, stock, the seller's stall, town and trust badges, the harvest months, reviews, and an **Authenticity Seal** QR code (scan it to confirm the product is verified).
 
 ### Cart and checkout
-1. Tap **Add to Cart** (or **Buy Now**). Choose a size/variant if asked.
+1. Tap **Add to Cart** (or **Buy Now**) — on a phone these are in the bar at the bottom of the product page, next to **Chat**. Choose a size/variant if asked. Swipe the product photo to see more pictures.
 2. Open the cart, tick the items to buy, and choose:
    - **Pickup** — you collect the order at the seller's own location (address, map link and phone are shown), optionally on a chosen date and time; or
    - **Delivery** — a rider brings it to your address. A flat delivery fee is added (lower within the same town).

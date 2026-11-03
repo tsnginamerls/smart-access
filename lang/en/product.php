@@ -37,6 +37,7 @@ return [
     'add_to_cart' => 'Add to Cart',
     'adding' => 'Adding…',
     'message_seller' => 'Message Seller',
+    'chat' => 'Chat',
     'login_to_message' => 'Log in to message the seller',
     'currently_out_of_stock' => 'This product is currently out of stock',
     'alert_on' => '🔔 Notify me when available — tap to cancel',

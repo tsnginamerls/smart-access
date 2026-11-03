@@ -11,6 +11,11 @@ return [
     'sort_price_asc' => 'Price: Low to High',
     'sort_price_desc' => 'Price: High to Low',
     'sort_name' => 'Name A–Z',
+    'sort_top_sales' => 'Top Sales',
+    'sort_by' => 'Sort by',
+    'sort_tab_newest' => 'Latest',
+    'sort_tab_price' => 'Price',
+    'sold' => ':count sold',
 
     'in_stock_only' => 'In Stock Only',
     'seasonal' => 'Seasonal',
