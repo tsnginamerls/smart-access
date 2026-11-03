@@ -11,6 +11,11 @@ return [
     'sort_price_asc' => 'Presyo: Barato-Mahal',
     'sort_price_desc' => 'Presyo: Mahal-Barato',
     'sort_name' => 'Ngalan A–Z',
+    'sort_top_sales' => 'Labing Halin',
+    'sort_by' => 'Han-aya',
+    'sort_tab_newest' => 'Bag-o',
+    'sort_tab_price' => 'Presyo',
+    'sold' => ':count nabaligya',
 
     'in_stock_only' => 'Naay Stock Lang',
     'seasonal' => 'Ting-ani',

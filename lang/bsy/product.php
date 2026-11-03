@@ -37,6 +37,7 @@ return [
     'add_to_cart' => 'Idugang sa Cart',
     'adding' => 'Gidugang…',
     'message_seller' => 'Mensahei ang Seller',
+    'chat' => 'Mensahe',
     'login_to_message' => 'Mag-log in aron makamensahe sa seller',
     'currently_out_of_stock' => 'Wala nay stock ani nga produkto karon',
     'alert_on' => '🔔 Pahibaw-a ko kon naa na — tuplok aron kanselahon',

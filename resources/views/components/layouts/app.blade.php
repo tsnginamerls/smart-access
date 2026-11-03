@@ -333,10 +333,12 @@
          checkout bar is the one thing that DOES need to shift up to clear
          it (its own bottom-16 lg:bottom-0). --}}
     @auth
-        @if(auth()->user()->isBuyer() && ! auth()->user()->isRider())
+        {{-- Not on the product page: its fixed Chat / Add to Cart / Buy Now bar
+             takes this spot on phones, as in Shopee/Lazada. --}}
+        @if(auth()->user()->isBuyer() && ! auth()->user()->isRider() && ! request()->routeIs('products.show'))
             @php $unreadCount = auth()->user()->unreadMessageCount(); @endphp
-            <nav style="view-transition-name: bottom-nav" class="lg:hidden fixed bottom-0 inset-x-0 z-40 bg-white border-t border-stone-200 shadow-[0_-4px_16px_rgba(0,0,0,0.06)]"
-                 style="padding-bottom: env(safe-area-inset-bottom);">
+            <nav class="lg:hidden fixed bottom-0 inset-x-0 z-40 bg-white border-t border-stone-200 shadow-[0_-4px_16px_rgba(0,0,0,0.06)]"
+                 style="view-transition-name: bottom-nav; padding-bottom: env(safe-area-inset-bottom);">
                 <div class="grid grid-cols-4 h-16">
                     <a href="{{ route('buyer.dashboard') }}"
                        class="flex flex-col items-center justify-center gap-1 transition-colors {{ request()->routeIs('buyer.dashboard') ? 'text-brand-600' : 'text-stone-400' }}">

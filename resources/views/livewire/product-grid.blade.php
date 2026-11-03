@@ -44,6 +44,7 @@
                 <select wire:model.live="sortBy" aria-label="{{ __('product_grid.sort_newest') }}"
                         class="col-span-2 sm:col-span-1 min-h-[44px] border border-stone-300 rounded-xl px-3 py-2.5 text-sm focus:outline-none focus:ring-2 focus:ring-brand-400 focus:border-transparent bg-white">
                     <option value="latest">{{ __('product_grid.sort_newest') }}</option>
+                    <option value="top_sales">{{ __('product_grid.sort_top_sales') }}</option>
                     <option value="price_asc">{{ __('product_grid.sort_price_asc') }}</option>
                     <option value="price_desc">{{ __('product_grid.sort_price_desc') }}</option>
                     <option value="name">{{ __('product_grid.sort_name') }}</option>
@@ -95,6 +96,25 @@
         @endforeach
     </div>
     </div>{{-- /Filter Panel --}}
+
+    @unless($featured)
+        {{-- One-tap sort tabs (Shopee/Lazada style); the dropdown in the filter panel stays in sync. --}}
+        <div class="flex items-center gap-1 mb-4 overflow-x-auto scrollbar-hidden -mx-1 px-1" role="group" aria-label="{{ __('product_grid.sort_by') }}">
+            @foreach(['latest' => __('product_grid.sort_tab_newest'), 'top_sales' => __('product_grid.sort_top_sales')] as $key => $label)
+                <button type="button" wire:click="$set('sortBy', '{{ $key }}')" aria-pressed="{{ $sortBy === $key ? 'true' : 'false' }}"
+                        class="shrink-0 min-h-[44px] px-4 rounded-full text-sm font-semibold transition-colors duration-150 {{ $sortBy === $key ? 'bg-stone-900 text-white' : 'text-stone-600 hover:bg-stone-100' }}">
+                    {{ $label }}
+                </button>
+            @endforeach
+            @php $priceSort = in_array($sortBy, ['price_asc', 'price_desc'], true); @endphp
+            <button type="button" wire:click="$set('sortBy', '{{ $sortBy === 'price_asc' ? 'price_desc' : 'price_asc' }}')" aria-pressed="{{ $priceSort ? 'true' : 'false' }}"
+                    class="shrink-0 inline-flex items-center gap-1 min-h-[44px] px-4 rounded-full text-sm font-semibold transition-colors duration-150 {{ $priceSort ? 'bg-stone-900 text-white' : 'text-stone-600 hover:bg-stone-100' }}">
+                {{ __('product_grid.sort_tab_price') }}
+                <svg class="w-3.5 h-3.5 {{ $sortBy === 'price_desc' ? 'rotate-180' : '' }} {{ $priceSort ? '' : 'opacity-40' }}" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24" aria-hidden="true"><path stroke-linecap="round" stroke-linejoin="round" d="M12 19V5m-6 6l6-6 6 6"/></svg>
+                <span class="sr-only">{{ $sortBy === 'price_desc' ? __('product_grid.sort_price_desc') : __('product_grid.sort_price_asc') }}</span>
+            </button>
+        </div>
+    @endunless
 
     {{-- Active filter chips --}}
     @if($search || $categoryId || $seasonal || $inStockOnly || $minPrice || $maxPrice || $municipality)
@@ -173,9 +193,9 @@
                             @endif
                         </div>
                         <div class="p-3.5">
-                            <p class="text-sm font-semibold text-stone-800 truncate leading-snug">{{ $product->localized_name }}</p>
+                            <p class="text-sm font-semibold text-stone-800 leading-snug line-clamp-2 min-h-[2.75em]">{{ $product->localized_name }}</p>
                             @if($product->alternate_name)
-                                <p class="text-xs text-stone-400 truncate leading-snug italic">"{{ $product->alternate_name }}"</p>
+                                <p class="text-xs text-stone-400 truncate leading-snug mt-0.5">{{ $product->alternate_name }}</p>
                             @endif
                             <div class="flex items-center justify-between mt-2 gap-2">
                                 <span class="text-brand-600 font-bold text-base truncate"><x-ui.price :amount="$product->price" /></span>
@@ -202,6 +222,20 @@
                                     @endif
                                 </div>
                             </div>
+                            @if($product->rating_avg || $product->sold_qty)
+                                <div class="flex items-center gap-1.5 mt-1.5 text-[11px] text-stone-500">
+                                    @if($product->rating_avg)
+                                        <span class="inline-flex items-center gap-0.5 font-semibold text-stone-700">
+                                            <svg class="w-3 h-3 text-warning-400" fill="currentColor" viewBox="0 0 20 20" aria-hidden="true"><path d="M9.049 2.927c.3-.921 1.603-.921 1.902 0l1.07 3.292a1 1 0 00.95.69h3.462c.969 0 1.371 1.24.588 1.81l-2.8 2.034a1 1 0 00-.364 1.118l1.07 3.292c.3.921-.755 1.688-1.54 1.118l-2.8-2.034a1 1 0 00-1.175 0l-2.8 2.034c-.784.57-1.838-.197-1.539-1.118l1.07-3.292a1 1 0 00-.364-1.118L2.98 8.72c-.783-.57-.38-1.81.588-1.81h3.461a1 1 0 00.951-.69l1.07-3.292z"/></svg>
+                                            {{ number_format($product->rating_avg, 1) }}
+                                        </span>
+                                    @endif
+                                    @if($product->rating_avg && $product->sold_qty)<span class="text-stone-300" aria-hidden="true">·</span>@endif
+                                    @if($product->sold_qty)
+                                        <span>{{ __('product_grid.sold', ['count' => number_format($product->sold_qty)]) }}</span>
+                                    @endif
+                                </div>
+                            @endif
                             <div class="flex items-center gap-1 mt-1.5">
                                 <svg class="w-3 h-3 text-stone-300 shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M3 21h18M5 21V7l8-4v18M19 21V11l-6-3"/></svg>
                                 <p class="text-xs text-stone-400 truncate">

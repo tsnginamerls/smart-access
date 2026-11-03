@@ -40,7 +40,7 @@ class UiPolishTest extends TestCase
             app()->setLocale($locale);
             Livewire::test(ProductGrid::class)
                 ->assertSee($locale === 'en' ? 'Delicacies' : 'Kalan-on')
-                ->assertSeeInOrder(['Bibingka 1', '"Rice Cake 1"'], false);
+                ->assertSeeInOrder(['Bibingka 1', 'Rice Cake 1'], false); // English name as the plain second line
         }
     }
 

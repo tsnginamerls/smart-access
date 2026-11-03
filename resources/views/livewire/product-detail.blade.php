@@ -1,18 +1,19 @@
 <div class="max-w-5xl mx-auto px-4 py-8" x-data="{ activeImg: null }">
 
     {{-- Breadcrumb --}}
-    <nav class="flex items-center gap-2 text-sm text-stone-400 mb-6">
-        <a href="{{ route('home') }}" class="sm-hit hover:text-brand-600 transition-colors">{{ __('product.breadcrumb_home') }}</a>
-        <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5l7 7-7 7"/></svg>
-        <a href="{{ route('catalog') }}" class="sm-hit hover:text-brand-600 transition-colors">{{ __('product.breadcrumb_products') }}</a>
-        <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5l7 7-7 7"/></svg>
-        <span class="text-stone-600 truncate">{{ Str::limit($product->localized_name, 30) }}</span>
+    <nav class="flex items-center gap-2 text-sm text-stone-400 mb-6 min-w-0">
+        <a href="{{ route('home') }}" class="sm-hit shrink-0 whitespace-nowrap hover:text-brand-600 transition-colors">{{ __('product.breadcrumb_home') }}</a>
+        <svg class="w-3.5 h-3.5 shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5l7 7-7 7"/></svg>
+        <a href="{{ route('catalog') }}" class="sm-hit shrink-0 whitespace-nowrap hover:text-brand-600 transition-colors">{{ __('product.breadcrumb_products') }}</a>
+        <svg class="w-3.5 h-3.5 shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5l7 7-7 7"/></svg>
+        <span class="text-stone-600 truncate min-w-0">{{ $product->localized_name }}</span>
     </nav>
 
     <div class="grid grid-cols-1 lg:grid-cols-2 gap-8 lg:gap-12">
 
-        {{-- Image Gallery --}}
-        <div>
+        {{-- Image Gallery: one photo = a plain frame; several = a swipe carousel
+             (scroll-snap) with a "1 / N" counter, the thumbnails scroll it. --}}
+        <div @if($product->images->count() > 1) x-data="{ slide: 0, go(n) { const t = this.$refs.track; t.scrollTo({ left: n * t.clientWidth, behavior: 'smooth' }); } }" @endif>
             @php
                 $imgs       = $product->images;
                 $firstImg   = $imgs->isNotEmpty() ? storage_url($imgs->first()->path) : null;
@@ -21,7 +22,19 @@
                 $emoji      = $product->category->icon ?? '🛍️';
             @endphp
             <div class="relative overflow-hidden rounded-2xl bg-stone-100 aspect-square border border-stone-200 shadow-sm">
-                @if($primarySrc)
+                @if($imgs->count() > 1)
+                    <div x-ref="track" @scroll.debounce.60ms="slide = Math.round($el.scrollLeft / $el.clientWidth)"
+                         class="flex h-full overflow-x-auto snap-x snap-mandatory scrollbar-hidden" style="scroll-behavior: smooth;">
+                        @foreach($imgs as $img)
+                            <img src="{{ storage_url($img->path) }}" alt="{{ $product->localized_name }} {{ $loop->iteration }}"
+                                 data-fallback="{{ $emoji }}"
+                                 @if($loop->first) id="prod-main-img" style="view-transition-name: product-image-{{ $product->id }}" loading="eager" fetchpriority="high" @else loading="lazy" @endif
+                                 class="w-full h-full shrink-0 snap-center object-cover" decoding="async">
+                        @endforeach
+                    </div>
+                    <span class="absolute bottom-3 right-3 rounded-full bg-stone-900/70 text-white text-xs font-semibold px-2.5 py-1 tabular-nums"
+                          x-text="(slide + 1) + ' / {{ $imgs->count() }}'" aria-hidden="true">1 / {{ $imgs->count() }}</span>
+                @elseif($primarySrc)
                     <img loading="eager" fetchpriority="high" src="{{ $primarySrc }}"
                          :src="activeImg || '{{ $primarySrc }}'"
                          alt="{{ $product->localized_name }}"
@@ -60,8 +73,8 @@
             @if($product->images->count() > 1)
                 <div class="flex gap-2 mt-3 overflow-x-auto pb-1">
                     @foreach($product->images as $img)
-                        <button type="button" @click="activeImg = '{{ storage_url($img->path) }}'" aria-label="{{ $product->localized_name }} {{ $loop->iteration }}"
-                                :class="activeImg === '{{ storage_url($img->path) }}' ? 'ring-2 ring-brand-500' : 'ring-1 ring-stone-200'"
+                        <button type="button" @click="go({{ $loop->index }})" aria-label="{{ $product->localized_name }} {{ $loop->iteration }}"
+                                :class="slide === {{ $loop->index }} ? 'ring-2 ring-brand-500' : 'ring-1 ring-stone-200'"
                                 class="w-16 h-16 rounded-xl overflow-hidden shrink-0 transition-all hover:ring-2 hover:ring-brand-400">
                             <img src="{{ storage_url($img->path) }}" alt="" class="w-full h-full object-cover" loading="lazy" decoding="async">
                         </button>
@@ -237,7 +250,7 @@
                             <span>{{ auth()->user()->cannotShopMessage() }}</span>
                         </div>
                     @else
-                    <div class="flex flex-col sm:flex-row gap-3">
+                    <div class="hidden lg:flex gap-3">
                         {{-- Buy Now — top/primary, highest-intent action. Both buttons
                              are disabled while either action runs (no double orders). --}}
                         <x-ui.button wire:click="buyNow" target="buyNow,addToCart" size="lg" class="w-full sm:flex-1 font-bold shadow-brand-200">
@@ -254,13 +267,40 @@
                             <span wire:loading wire:target="addToCart">{{ __('product.adding') }}</span>
                         </x-ui.button>
                     </div>
+
+                    {{-- Phones/tablets: Shopee/Lazada-style action bar fixed to the bottom
+                         (the tab bar is hidden on this page), always within thumb reach.
+                         data-fab-clear moves the floating help button out of its way; m-0!
+                         because this wrapper is space-y-3, whose child margin would lift it. --}}
+                    <div data-fab-clear class="lg:hidden fixed inset-x-0 bottom-0 m-0! z-40 bg-white border-t border-stone-200 shadow-[0_-4px_16px_rgba(0,0,0,0.08)] px-3 pt-2.5"
+                         style="padding-bottom: calc(0.625rem + env(safe-area-inset-bottom));">
+                        <div class="max-w-5xl mx-auto flex items-stretch gap-2">
+                            <a href="{{ auth()->check() ? route('messages.start', $product->seller->user_id) : route('login') }}"
+                               aria-label="{{ auth()->check() ? __('product.message_seller') : __('product.login_to_message') }}"
+                               class="w-14 shrink-0 flex flex-col items-center justify-center gap-0.5 min-h-[48px] rounded-xl text-stone-600 hover:bg-stone-50 active:bg-stone-100 text-[11px] font-semibold transition-colors duration-150">
+                                <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24" aria-hidden="true"><path stroke-linecap="round" stroke-linejoin="round" d="M8 10h.01M12 10h.01M16 10h.01M9 16H5a2 2 0 01-2-2V6a2 2 0 012-2h14a2 2 0 012 2v8a2 2 0 01-2 2h-5l-5 5v-5z"/></svg>
+                                {{ __('product.chat') }}
+                            </a>
+                            <x-ui.button wire:click="addToCart" target="buyNow,addToCart" variant="secondary" size="sm" class="flex-1 min-w-0 font-bold whitespace-nowrap border-2 border-brand-400"
+                                         onclick="window.flyToCart && window.flyToCart(document.getElementById('prod-main-img'))">
+                                <span wire:loading.remove wire:target="addToCart">{{ __('product.add_to_cart') }}</span>
+                                <span wire:loading wire:target="addToCart">{{ __('product.adding') }}</span>
+                            </x-ui.button>
+                            <x-ui.button wire:click="buyNow" target="buyNow,addToCart" size="sm" class="flex-1 min-w-0 font-bold whitespace-nowrap">
+                                <span wire:loading.remove wire:target="buyNow">{{ __('product.buy_now') }}</span>
+                                <span wire:loading wire:target="buyNow">{{ __('product.redirecting') }}</span>
+                            </x-ui.button>
+                        </div>
+                    </div>
+                    {{-- Room under the page's last content for the bar --}}
+                    <div class="h-24 lg:hidden" aria-hidden="true"></div>
                     @endif
 
                     {{-- Message Seller --}}
                     @auth
                         @if(auth()->user()->isBuyer() && ! auth()->user()->isRider())
                             <a href="{{ route('messages.start', $product->seller->user_id) }}"
-                               class="flex items-center justify-center gap-2 w-full border-2 border-stone-300 text-stone-600 font-semibold py-3 rounded-xl hover:border-brand-400 hover:text-brand-600 hover:bg-brand-50 active:scale-[0.98] transition-all text-sm">
+                               class="hidden lg:flex items-center justify-center gap-2 w-full border-2 border-stone-300 text-stone-600 font-semibold py-3 rounded-xl hover:border-brand-400 hover:text-brand-600 hover:bg-brand-50 active:scale-[0.98] transition-all text-sm">
                                 <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                                     <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M8 10h.01M12 10h.01M16 10h.01M9 16H5a2 2 0 01-2-2V6a2 2 0 012-2h14a2 2 0 012 2v8a2 2 0 01-2 2h-5l-5 5v-5z"/>
                                 </svg>
@@ -269,7 +309,7 @@
                         @endif
                     @else
                         <a href="{{ route('login') }}"
-                           class="flex items-center justify-center gap-2 w-full border-2 border-stone-200 text-stone-500 font-medium py-3 rounded-xl hover:border-stone-300 transition-all text-sm">
+                           class="hidden lg:flex items-center justify-center gap-2 w-full border-2 border-stone-200 text-stone-500 font-medium py-3 rounded-xl hover:border-stone-300 transition-all text-sm">
                             <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                                 <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M8 10h.01M12 10h.01M16 10h.01M9 16H5a2 2 0 01-2-2V6a2 2 0 012-2h14a2 2 0 012 2v8a2 2 0 01-2 2h-5l-5 5v-5z"/>
                             </svg>

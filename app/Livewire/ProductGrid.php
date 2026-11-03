@@ -103,8 +103,12 @@ class ProductGrid extends Component
 
     public function render()
     {
-        $query = Product::with(['seller.user', 'category', 'images'])
+        // Cards show the real rating (approved reviews) and units sold
+        // (completed orders) as buying signals — two sub-selects in the same query.
+        $query = Product::with(['seller.user', 'category'])
             ->withCount('variants')
+            ->withAvg('reviews as rating_avg', 'rating')
+            ->withSum(['orderItems as sold_qty' => fn ($q) => $q->whereHas('order', fn ($o) => $o->where('status', 'completed'))], 'qty')
             ->listed()
             ->search($this->search)
             ->inMunicipality($this->municipality)
@@ -119,6 +123,7 @@ class ProductGrid extends Component
             'price_asc'  => $query->orderBy('price'),
             'price_desc' => $query->orderByDesc('price'),
             'name'       => $query->orderBy('name_en'),
+            'top_sales'  => $query->orderByDesc('sold_qty')->latest(),
             default      => $query->latest(),
         };
 
