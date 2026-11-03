@@ -7,12 +7,14 @@
          even when the text-size accessibility toggle scales the root
          font-size. On a mouse/trackpad, hovering the button opens the
          preview automatically; on touch, hover doesn't fire, so a tap
-         toggles it instead. --}}
+         toggles it instead. Desktop only: on phones/tablets the sticky top bar
+         already shows the cart with its count, and a second floating cart
+         covered page content (buttons, prices) on almost every screen. --}}
     <div x-data="{ open: false, canHover: window.matchMedia('(hover: hover) and (pointer: fine)').matches }"
          @mouseenter="if (canHover) open = true"
          @mouseleave="if (canHover) open = false"
          @click.outside="open = false" @keydown.escape.window="open = false"
-         class="sm-fab fixed bottom-[calc(9rem+env(safe-area-inset-bottom))] sm:bottom-[calc(10rem+env(safe-area-inset-bottom))] right-5 z-40">
+         class="sm-fab hidden lg:block fixed bottom-[calc(9rem+env(safe-area-inset-bottom))] sm:bottom-[calc(10rem+env(safe-area-inset-bottom))] right-5 z-40">
         <div x-show="open" x-cloak
              x-transition:enter="transition ease-out duration-200"
              x-transition:enter-start="opacity-0 scale-95 translate-y-4"

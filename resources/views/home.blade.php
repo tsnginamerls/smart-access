@@ -1,17 +1,12 @@
 <x-layouts.app title="Home">
 
-    {{-- Idea #9: cross-document View Transitions — clicking a product card
-         morphs its image straight into the product page's hero image
-         instead of a hard page-load flash. This is a same-origin
-         full-page navigation (this layout never uses wire:navigate), so
-         it needs the newer cross-document View Transitions API, not
-         document.startViewTransition(). Chrome/Edge only; every other
-         browser just ignores this at-rule and navigates normally — true
-         no-JS graceful degradation, matching product-grid.blade.php's and
-         catalog/show.blade.php's matching view-transition-name values. --}}
+    {{-- Page transitions are site-wide (@view-transition in app.css). A product
+         card's image morphs into the product page's hero image through the
+         product-image-{id} name, which only the product grid gives on this
+         page: the trending and recently-viewed rails can repeat a product, and
+         a duplicate name makes Chrome skip the transition. --}}
     @push('head')
     <style>
-        @view-transition { navigation: auto; }
         @keyframes sm-float { 0%, 100% { transform: translateY(0); } 50% { transform: translateY(-8px); } }
         @keyframes sm-drift { 0%, 100% { transform: translate3d(0, 0, 0) scale(1); } 50% { transform: translate3d(4%, -6%, 0) scale(1.12); } }
         @keyframes sm-spin { to { transform: rotate(360deg); } }
@@ -36,12 +31,28 @@
         .sm-ring-gradient { background: linear-gradient(120deg, rgba(253, 186, 116, .9), rgba(249, 115, 22, .6) 40%, rgba(52, 211, 153, .6)); }
         /* Cursor spotlight on light cards (pointer devices only) */
         .sm-spot { background-image: radial-gradient(260px circle at var(--mx, -999px) var(--my, -999px), rgba(249, 115, 22, .10), transparent 65%); }
-        @media (prefers-reduced-motion: reduce) {
+        /* Phones: no continuous decorative motion — on a mid-range Android these
+           animations kept the main thread recalculating styles the whole time
+           the page scrolled. The glows stay, just still; the category ribbon
+           becomes a swipe row (better for touch anyway). */
+        @media (max-width: 767px), (prefers-reduced-motion: reduce) {
             .sm-float, .sm-drift, .sm-spin, .sm-ping, .sm-marquee { animation: none; }
-            .sm-marquee-wrap { overflow-x: auto; }
+            .sm-marquee-wrap { overflow-x: auto; scroll-snap-type: x proximity; scrollbar-width: none; }
+            .sm-marquee-wrap::-webkit-scrollbar { display: none; }
+            .sm-marquee { padding-inline: 16px; }
+            .sm-marquee-copy { display: none; }
         }
+        /* Animations off screen are paused (data-anim-pause, see the script below). */
+        .sm-anim-paused, .sm-anim-paused * { animation-play-state: paused !important; }
     </style>
     <script>
+        // Pause the decorative animations of a section while it's off screen.
+        document.addEventListener('DOMContentLoaded', () => {
+            if (! ('IntersectionObserver' in window)) return;
+            const io = new IntersectionObserver((entries) => entries.forEach((e) =>
+                e.target.classList.toggle('sm-anim-paused', ! e.isIntersecting)));
+            document.querySelectorAll('[data-anim-pause]').forEach((el) => io.observe(el));
+        });
         function smSpot(e) {
             const el = e.currentTarget, r = el.getBoundingClientRect();
             el.style.setProperty('--mx', (e.clientX - r.left) + 'px');
@@ -140,7 +151,7 @@
     @endphp
 
     {{-- ── Hero ─────────────────────────────────────────────────────────── --}}
-    <section class="relative isolate overflow-hidden bg-stone-950 text-white">
+    <section class="relative isolate overflow-hidden bg-stone-950 text-white" data-anim-pause>
         {{-- Background: market photo, warm overlay, slow aurora glows, grid and grain --}}
         <div class="absolute inset-0 -z-10" aria-hidden="true">
             {{-- WebP (84 KB on phones, 180 KB on desktop) instead of the 2.7 MB PNG; JPEG for old browsers. --}}
@@ -342,13 +353,13 @@
 
     {{-- ── Category ribbon (pauses on hover / focus) ────────────────────── --}}
     @if($categories->isNotEmpty())
-        <nav class="sm-marquee-wrap sm-fade-x overflow-hidden mt-10" aria-label="{{ __('home.shop_by_category') }}">
+        <nav class="sm-marquee-wrap sm-fade-x overflow-hidden mt-10" data-anim-pause aria-label="{{ __('home.shop_by_category') }}">
             <div class="sm-marquee flex w-max gap-3 py-1">
                 @foreach([false, true] as $copy)
                     @foreach($categories as $cat)
                         <a href="{{ route('catalog') }}?categoryId={{ $cat->id }}"
                            @if($copy) aria-hidden="true" tabindex="-1" @endif
-                           class="inline-flex items-center gap-2 min-h-[44px] px-4 rounded-full bg-white ring-1 ring-stone-200 hover:ring-brand-300 hover:bg-brand-50 text-sm font-semibold text-stone-700 whitespace-nowrap shadow-sm transition duration-150">
+                           class="{{ $copy ? 'sm-marquee-copy' : '' }} snap-start inline-flex items-center gap-2 min-h-[44px] px-4 rounded-full bg-white ring-1 ring-stone-200 hover:ring-brand-300 hover:bg-brand-50 text-sm font-semibold text-stone-700 whitespace-nowrap shadow-sm transition duration-150">
                             <span aria-hidden="true">{{ $cat->icon }}</span>{{ $cat->localized_name }}
                         </a>
                     @endforeach
@@ -454,11 +465,11 @@
                         @if($p->thumbnail)
                             {{-- Own box so image-fallback.js covers only the photo, never the name/price --}}
                             <div class="relative overflow-hidden">
-                                <img src="{{ storage_url($p->thumbnail) }}" alt="{{ $p->localized_name }}" style="view-transition-name: product-image-{{ $p->id }}" class="w-full aspect-square object-cover group-hover:scale-105 transition-transform duration-200" loading="lazy" decoding="async">
+                                <img src="{{ storage_url($p->thumbnail) }}" alt="{{ $p->localized_name }}" class="w-full aspect-square object-cover group-hover:scale-105 transition-transform duration-200" loading="lazy" decoding="async">
                                 <span class="absolute top-2 left-2 min-w-[30px] h-7 px-2 rounded-full text-xs font-extrabold flex items-center justify-center shadow-md {{ $rank < 3 ? 'bg-gradient-to-br from-warning-300 to-brand-500 text-white' : 'bg-stone-950/75 text-white backdrop-blur-sm' }}">#{{ $rank + 1 }}</span>
                             </div>
                         @else
-                            <div style="view-transition-name: product-image-{{ $p->id }}" class="w-full aspect-square bg-stone-800 flex items-center justify-center text-2xl">🛍️</div>
+                            <div class="w-full aspect-square bg-stone-800 flex items-center justify-center text-2xl">🛍️</div>
                         @endif
                         <div class="p-3">
                             <p class="text-xs font-semibold text-white/90 truncate">{{ $p->localized_name }}</p>
@@ -525,11 +536,11 @@
                             <template x-if="p.thumbnail">
                                 {{-- Own box so image-fallback.js covers only the photo, never the name/price --}}
                                 <div class="relative overflow-hidden">
-                                    <img :src="p.thumbnail_url" :style="'view-transition-name: product-image-' + p.id" class="w-full aspect-square object-cover group-hover:scale-105 transition-transform duration-200" loading="lazy" decoding="async">
+                                    <img :src="p.thumbnail_url" class="w-full aspect-square object-cover group-hover:scale-105 transition-transform duration-200" loading="lazy" decoding="async">
                                 </div>
                             </template>
                             <template x-if="!p.thumbnail">
-                                <div :style="'view-transition-name: product-image-' + p.id" class="w-full aspect-square bg-brand-50 flex items-center justify-center text-2xl">🛍️</div>
+                                <div class="w-full aspect-square bg-brand-50 flex items-center justify-center text-2xl">🛍️</div>
                             </template>
                             <div class="p-2.5">
                                 <p class="text-xs font-semibold text-stone-700 truncate" x-text="p.name_bisaya || p.name_en"></p>

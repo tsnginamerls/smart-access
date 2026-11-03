@@ -3,6 +3,7 @@
 return [
     'search_placeholder' => 'Search products, local names, or stalls…',
     'filter_by_town' => 'Town',
+    'filters' => 'Filters',
     'all_towns' => 'All towns',
     'all_categories' => 'All Categories',
 

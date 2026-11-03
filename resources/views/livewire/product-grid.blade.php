@@ -3,62 +3,80 @@
     <div class="{{ $featured ? 'mb-5' : 'bg-white rounded-2xl border border-stone-200 shadow-sm p-4 mb-5' }}">
     @unless($featured)
 
-    {{-- Filters row 1: Search + Category --}}
-    <div class="flex flex-col sm:flex-row gap-3 mb-3">
-        <form class="relative flex-1" role="search" wire:submit="$refresh" x-on:submit="$el.querySelector('input').blur()">
-            <svg class="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-stone-400 pointer-events-none" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z"/>
-            </svg>
-            <input wire:model.live.debounce.400ms="search" type="search" enterkeyhint="search" autocomplete="off"
-                   placeholder="{{ __('product_grid.search_placeholder') }}"
-                   class="w-full min-h-[44px] pl-9 pr-4 py-2.5 border border-stone-300 rounded-xl text-sm focus:outline-none focus:ring-2 focus:ring-brand-400 focus:border-transparent bg-white">
-        </form>
-
-        <select wire:model.live="categoryId"
-                class="min-h-[44px] border border-stone-300 rounded-xl px-3 py-2.5 text-sm focus:outline-none focus:ring-2 focus:ring-brand-400 focus:border-transparent bg-white">
-            <option value="">{{ __('product_grid.all_categories') }}</option>
-            @foreach($categories as $cat)
-                <option value="{{ $cat->id }}">{{ $cat->icon ?? '' }} {{ $cat->localized_name }}</option>
-            @endforeach
-        </select>
-
-        <select wire:model.live="sortBy"
-                class="min-h-[44px] border border-stone-300 rounded-xl px-3 py-2.5 text-sm focus:outline-none focus:ring-2 focus:ring-brand-400 focus:border-transparent bg-white">
-            <option value="latest">{{ __('product_grid.sort_newest') }}</option>
-            <option value="price_asc">{{ __('product_grid.sort_price_asc') }}</option>
-            <option value="price_desc">{{ __('product_grid.sort_price_desc') }}</option>
-            <option value="name">{{ __('product_grid.sort_name') }}</option>
-        </select>
-    </div>
-
-    {{-- Filters row 2: Price range + toggles --}}
-    <div class="flex flex-wrap items-center gap-3">
-        <div class="flex items-center gap-2 min-h-[44px] bg-white border border-stone-300 rounded-xl px-3">
-            <span class="text-xs text-stone-500 shrink-0">₱</span>
-            <input wire:model.live.debounce.400ms="minPrice" type="number" inputmode="numeric" min="0" placeholder="Min"
-                   class="w-16 self-stretch text-sm focus:outline-none bg-transparent placeholder-stone-300">
-            <span class="text-stone-300">—</span>
-            <input wire:model.live.debounce.400ms="maxPrice" type="number" inputmode="numeric" min="0" placeholder="Max"
-                   class="w-16 self-stretch text-sm focus:outline-none bg-transparent placeholder-stone-300">
+    @php
+        // Filters tucked behind the phone "Filters" button (search and towns stay visible).
+        $panelFilters = collect([$categoryId, $minPrice, $maxPrice, $inStockOnly, $seasonal, $sortBy !== 'latest'])->filter()->count();
+    @endphp
+    <div x-data="{ filtersOpen: false }">
+        {{-- Row 1: search, and on phones the Filters button --}}
+        <div class="flex gap-2">
+            <form class="relative flex-1 min-w-0" role="search" wire:submit="$refresh" x-on:submit="$el.querySelector('input').blur()">
+                <svg class="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-stone-400 pointer-events-none" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true">
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z"/>
+                </svg>
+                <input wire:model.live.debounce.400ms="search" type="search" enterkeyhint="search" autocomplete="off"
+                       aria-label="{{ __('product_grid.search_placeholder') }}"
+                       placeholder="{{ __('product_grid.search_placeholder') }}"
+                       class="w-full min-h-[44px] pl-9 pr-4 py-2.5 border border-stone-300 rounded-xl text-sm focus:outline-none focus:ring-2 focus:ring-brand-400 focus:border-transparent bg-white">
+            </form>
+            <button type="button" @click="filtersOpen = ! filtersOpen" :aria-expanded="filtersOpen.toString()" aria-controls="grid-filters"
+                    class="sm:hidden relative shrink-0 inline-flex items-center gap-1.5 min-h-[44px] px-3.5 rounded-xl border text-sm font-semibold transition-colors duration-150"
+                    :class="filtersOpen ? 'border-brand-400 bg-brand-50 text-brand-700' : 'border-stone-300 bg-white text-stone-700'">
+                <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24" aria-hidden="true"><path stroke-linecap="round" stroke-linejoin="round" d="M3 4h18M6 12h12M10 20h4"/></svg>
+                {{ __('product_grid.filters') }}
+                @if($panelFilters > 0)
+                    <span class="min-w-[20px] h-5 px-1.5 rounded-full bg-brand-600 text-white text-[11px] font-bold flex items-center justify-center">{{ $panelFilters }}</span>
+                @endif
+            </button>
         </div>
 
-        <label class="flex items-center gap-2 min-h-[44px] text-sm cursor-pointer bg-white border rounded-xl px-3 py-2 transition-colors select-none
-                      {{ $inStockOnly ? 'border-success-400 bg-success-50 text-success-700' : 'border-stone-300 text-stone-600 hover:border-brand-400' }}">
-            <input wire:model.live="inStockOnly" type="checkbox" class="accent-brand-600">
-            {{ __('product_grid.in_stock_only') }}
-        </label>
+        {{-- Row 2: category, sort, price, toggles — always shown from sm:, a panel on phones --}}
+        <div id="grid-filters" x-show="filtersOpen" x-transition.opacity.duration.150ms class="sm:block!">
+            <div class="grid grid-cols-2 sm:flex sm:flex-wrap items-center gap-2 sm:gap-3 mt-3">
+                <select wire:model.live="categoryId" aria-label="{{ __('product_grid.all_categories') }}"
+                        class="col-span-2 sm:col-span-1 min-h-[44px] border border-stone-300 rounded-xl px-3 py-2.5 text-sm focus:outline-none focus:ring-2 focus:ring-brand-400 focus:border-transparent bg-white">
+                    <option value="">{{ __('product_grid.all_categories') }}</option>
+                    @foreach($categories as $cat)
+                        <option value="{{ $cat->id }}">{{ $cat->icon ?? '' }} {{ $cat->localized_name }}</option>
+                    @endforeach
+                </select>
 
-        <label class="flex items-center gap-2 min-h-[44px] text-sm cursor-pointer bg-white border rounded-xl px-3 py-2 transition-colors select-none
-                      {{ $seasonal ? 'border-brand-400 bg-brand-50 text-brand-700' : 'border-stone-300 text-stone-600 hover:border-brand-400' }}">
-            <input wire:model.live="seasonal" type="checkbox" class="accent-brand-600">
-            🌿 {{ __('product_grid.seasonal') }}
-        </label>
+                <select wire:model.live="sortBy" aria-label="{{ __('product_grid.sort_newest') }}"
+                        class="col-span-2 sm:col-span-1 min-h-[44px] border border-stone-300 rounded-xl px-3 py-2.5 text-sm focus:outline-none focus:ring-2 focus:ring-brand-400 focus:border-transparent bg-white">
+                    <option value="latest">{{ __('product_grid.sort_newest') }}</option>
+                    <option value="price_asc">{{ __('product_grid.sort_price_asc') }}</option>
+                    <option value="price_desc">{{ __('product_grid.sort_price_desc') }}</option>
+                    <option value="name">{{ __('product_grid.sort_name') }}</option>
+                </select>
 
-        @if(count($activeFilters) > 0)
-            <button wire:click="clearFilters" class="min-h-[44px] px-2 text-xs text-stone-500 hover:text-danger-600 transition-colors ml-auto">
-                {{ __('product_grid.clear_all_filters') }} ×
-            </button>
-        @endif
+                <div class="col-span-2 sm:col-span-1 flex items-center gap-2 min-h-[44px] bg-white border border-stone-300 rounded-xl px-3">
+                    <span class="text-xs text-stone-500 shrink-0">₱</span>
+                    <input wire:model.live.debounce.400ms="minPrice" type="number" inputmode="numeric" min="0" placeholder="Min" aria-label="Min"
+                           class="w-full sm:w-16 min-w-0 self-stretch text-sm focus:outline-none bg-transparent placeholder-stone-300">
+                    <span class="text-stone-300">—</span>
+                    <input wire:model.live.debounce.400ms="maxPrice" type="number" inputmode="numeric" min="0" placeholder="Max" aria-label="Max"
+                           class="w-full sm:w-16 min-w-0 self-stretch text-sm focus:outline-none bg-transparent placeholder-stone-300">
+                </div>
+
+                <label class="flex items-center gap-2 min-h-[44px] text-sm cursor-pointer bg-white border rounded-xl px-3 py-2 transition-colors select-none
+                              {{ $inStockOnly ? 'border-success-400 bg-success-50 text-success-700' : 'border-stone-300 text-stone-600 hover:border-brand-400' }}">
+                    <input wire:model.live="inStockOnly" type="checkbox" class="accent-brand-600">
+                    {{ __('product_grid.in_stock_only') }}
+                </label>
+
+                <label class="flex items-center gap-2 min-h-[44px] text-sm cursor-pointer bg-white border rounded-xl px-3 py-2 transition-colors select-none
+                              {{ $seasonal ? 'border-brand-400 bg-brand-50 text-brand-700' : 'border-stone-300 text-stone-600 hover:border-brand-400' }}">
+                    <input wire:model.live="seasonal" type="checkbox" class="accent-brand-600">
+                    🌿 {{ __('product_grid.seasonal') }}
+                </label>
+
+                @if(count($activeFilters) > 0)
+                    <button wire:click="clearFilters" class="col-span-2 min-h-[44px] px-2 text-xs text-stone-500 hover:text-danger-600 transition-colors sm:ml-auto">
+                        {{ __('product_grid.clear_all_filters') }} ×
+                    </button>
+                @endif
+            </div>
+        </div>
     </div>
     @endunless
 
