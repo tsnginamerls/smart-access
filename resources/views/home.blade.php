@@ -154,15 +154,27 @@
     <section class="relative isolate overflow-hidden bg-stone-950 text-white" data-anim-pause>
         {{-- Background: market photo, warm overlay, slow aurora glows, grid and grain --}}
         <div class="absolute inset-0 -z-10" aria-hidden="true">
-            {{-- WebP (84 KB on phones, 180 KB on desktop) instead of the 2.7 MB PNG; JPEG for old browsers. --}}
+            {{-- Below lg the hero stacks into a tall column (~1400px on a phone), so
+                 covering it with the wide 16:9 photo blew it up ~6× and looked
+                 stretched/blurry. Phones and tablets get a 4:5 crop of the same photo
+                 (delicacies + craft stall) at its natural shape across the top, fading
+                 into the dark background below; desktop keeps the full-bleed photo.
+                 WebP (56–77 KB portrait, 84–180 KB wide) instead of the 2.7 MB PNG. --}}
             <picture>
+                <source type="image/webp" media="(max-width: 1023px)" sizes="100vw"
+                        srcset="{{ asset('images/hero-bg-portrait-640.webp') }} 640w, {{ asset('images/hero-bg-portrait-864.webp') }} 864w">
                 <source type="image/webp" sizes="100vw"
                         srcset="{{ asset('images/hero-bg-960.webp') }} 960w, {{ asset('images/hero-bg-1920.webp') }} 1920w">
                 <img loading="eager" fetchpriority="high" src="{{ asset('images/hero-bg.jpg') }}" alt=""
                      width="1920" height="1080"
-                     class="w-full h-full object-cover object-center opacity-55" decoding="async">
+                     class="w-full h-[125vw] max-h-full lg:h-full object-cover object-center opacity-70 lg:opacity-55" decoding="async">
             </picture>
-            <div class="absolute inset-0" style="background: linear-gradient(105deg, rgba(12, 10, 9, 0.96) 0%, rgba(28, 12, 4, 0.82) 42%, rgba(28, 12, 4, 0.45) 100%);"></div>
+            <div class="lg:hidden absolute inset-x-0 h-56 bg-gradient-to-b from-transparent to-stone-950"
+                 style="top: calc(min(125vw, 100%) - 14rem);"></div>
+            {{-- Desktop: text sits on the left, so the left side is darkest. Phones/tablets:
+                 text spans the full width over the photo, so an even top-to-bottom tint. --}}
+            <div class="hidden lg:block absolute inset-0" style="background: linear-gradient(105deg, rgba(12, 10, 9, 0.96) 0%, rgba(28, 12, 4, 0.82) 42%, rgba(28, 12, 4, 0.45) 100%);"></div>
+            <div class="lg:hidden absolute inset-0" style="background: linear-gradient(180deg, rgba(12, 10, 9, 0.45) 0%, rgba(28, 12, 4, 0.62) 30%, rgba(12, 10, 9, 0.78) 100%);"></div>
             <div class="sm-drift absolute -top-40 -left-32 w-[560px] h-[560px] rounded-full bg-brand-500/30 blur-3xl"></div>
             <div class="sm-drift sm-drift-slow absolute top-1/3 -right-40 w-[520px] h-[520px] rounded-full bg-warning-400/20 blur-3xl"></div>
             <div class="sm-drift absolute -bottom-52 left-1/3 w-[480px] h-[480px] rounded-full bg-success-500/15 blur-3xl"></div>
