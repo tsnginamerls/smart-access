@@ -71,4 +71,16 @@ class LandingPageTest extends TestCase
             ->assertSee('Panahon karong ' . __('harvest.months', [], 'bsy')[now()->month])
             ->assertDontSee('home.how_title');
     }
+
+    public function test_phones_get_a_portrait_hero_photo_instead_of_a_stretched_wide_one(): void
+    {
+        $html = $this->get('/')->assertOk()->getContent();
+
+        // Below lg the hero is a tall column: a 4:5 crop at its natural shape, not the 16:9 photo blown up.
+        $this->assertStringContainsString('media="(max-width: 1023px)"', $html);
+        $this->assertStringContainsString('hero-bg-portrait-640.webp', $html);
+        $this->assertStringContainsString('h-[125vw]', $html);
+        $this->assertFileExists(public_path('images/hero-bg-portrait-640.webp'));
+        $this->assertFileExists(public_path('images/hero-bg-portrait-864.webp'));
+    }
 }
