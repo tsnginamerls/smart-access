@@ -3,7 +3,7 @@
 <head>
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
-    <title>Under Maintenance — Smart Market</title>
+    <title>Under Maintenance — SariLikha</title>
     <style>
         [x-cloak]{display:none!important}
     </style>
@@ -19,7 +19,7 @@
         </div>
         <h1 class="text-2xl font-bold text-stone-800 mb-3">We'll be right back</h1>
         <p class="text-stone-500 leading-relaxed">
-            {{ $message ?: 'Smart Market is undergoing scheduled maintenance. Please check back shortly.' }}
+            {{ $message ?: 'SariLikha is undergoing scheduled maintenance. Please check back shortly.' }}
         </p>
     </div>
 </body>

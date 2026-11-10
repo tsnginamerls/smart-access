@@ -25,7 +25,7 @@ class SellerRegistrationReceived extends Mailable
         return new Content(view: 'emails.notification', with: [
             'title' => 'Registration received, ' . $this->user->name,
             'paragraphs' => [
-                'Thanks for registering ' . ($this->user->seller?->business_name ?? 'your business') . ' on Smart Market. Your account and business documents are now under LGU review.',
+                'Thanks for registering ' . ($this->user->seller?->business_name ?? 'your business') . ' on SariLikha. Your account and business documents are now under LGU review.',
                 "You'll get your seller dashboard and be able to start listing products as soon as you're approved — usually within 1–2 business days. We'll email you the moment a decision is made.",
             ],
         ]);

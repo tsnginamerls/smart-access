@@ -72,7 +72,7 @@ class UserNotifier
 
         if ($user->phone) {
             $p = $this->resolve($params, $t, $locale, 'P');
-            $text = 'Smart Market: ' . implode(' ', [$t("{$event}.line", $p), ...array_map($t, $options['extra'] ?? [])]);
+            $text = 'SariLikha: ' . implode(' ', [$t("{$event}.line", $p), ...array_map($t, $options['extra'] ?? [])]);
 
             if ($this->sms->send($user->phone, $text)) {
                 return self::CHANNEL_SMS;

@@ -76,7 +76,7 @@ class SiteSetting extends Model
             // PHP even though the DB row itself has the real default value,
             // which then blows up any typed property expecting a bool/int.
             return static::query()->create([
-                'site_name' => 'Smart Market',
+                'site_name' => 'SariLikha',
                 'tagline'   => 'Surigao del Sur',
             ])->fresh()->getAttributes();
         });

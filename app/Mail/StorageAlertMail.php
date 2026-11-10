@@ -20,7 +20,7 @@ class StorageAlertMail extends Mailable
 
     public function envelope(): Envelope
     {
-        return new Envelope(subject: "Smart Market: Cloudflare R2 storage at {$this->threshold}% of the free tier");
+        return new Envelope(subject: "SariLikha: Cloudflare R2 storage at {$this->threshold}% of the free tier");
     }
 
     public function content(): Content

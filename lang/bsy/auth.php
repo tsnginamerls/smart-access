@@ -169,7 +169,7 @@ return [
     'next_3' => 'Sa pag-apruba,',
     'next_3_bold' => 'makasugod na ka og lista og produkto ug pagbaligya!',
     'submit_seller_btn' => 'I-submit ang Seller Registration',
-    'terms_note' => 'Sa pagrehistro, misugot ka nga mosunod sa mga termino sa Smart Market ug regulasyon sa LGU.',
+    'terms_note' => 'Sa pagrehistro, misugot ka nga mosunod sa mga termino sa SariLikha ug regulasyon sa LGU.',
     'sign_in_here' => 'Log In dinhi',
 
     // ── Seller register: map JS strings ──
@@ -195,7 +195,7 @@ return [
     'forgot_heading' => 'Nalimtan ang Password?',
     'forgot_subtitle' => 'Isulod ang imong narehistro nga numero sa telepono o email ug padad-an ka namo og reset code.',
     'forgot_identifier_field' => 'Numero sa Telepono o Email',
-    'forgot_identifier_hint' => 'Ang numero sa telepono o email nga naka-link sa imong Smart Market nga akawnt',
+    'forgot_identifier_hint' => 'Ang numero sa telepono o email nga naka-link sa imong SariLikha nga akawnt',
     'send_reset_btn' => 'Ipadala ang Reset Code',
     'back_to_login' => 'Balik sa Pag-sulod',
 
@@ -289,7 +289,7 @@ return [
     // ── Sign-in messages ──
     'login_invalid' => 'Sayop ang email/telepono o password.',
     'login_locked' => 'Daghan na kaayong sayop nga pagsulay. Sulayi pag-usab human sa :minutes ka minuto.',
-    'login_maintenance' => 'Gi-maintenance karon ang Smart Market. Palihug sulayi pag-usab unya.',
+    'login_maintenance' => 'Gi-maintenance karon ang SariLikha. Palihug sulayi pag-usab unya.',
     'login_failed_generic' => 'Napakyas ang pagsulod (:reason). Palihug sulayi pag-usab.',
     'otp_no_account' => 'Walay account nga naggamit niini nga numero. Susiha ang numero, o magparehistro una.',
     'otp_gateway_failed' => 'Dili mapadala ang OTP nga text karon. Palihug sulayi pag-usab sa makadiyot.',

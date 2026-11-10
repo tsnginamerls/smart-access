@@ -16,7 +16,7 @@ class AdminTwoFactorCodeMail extends Mailable
 
     public function envelope(): Envelope
     {
-        return new Envelope(subject: 'Your Smart Market admin login code');
+        return new Envelope(subject: 'Your SariLikha admin login code');
     }
 
     public function content(): Content

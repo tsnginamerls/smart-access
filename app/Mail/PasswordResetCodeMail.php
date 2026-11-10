@@ -16,7 +16,7 @@ class PasswordResetCodeMail extends Mailable
 
     public function envelope(): Envelope
     {
-        return new Envelope(subject: 'Your Smart Market password reset code');
+        return new Envelope(subject: 'Your SariLikha password reset code');
     }
 
     public function content(): Content

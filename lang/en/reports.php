@@ -85,7 +85,7 @@ return [
     'commission_balance' => 'Commission still to settle',
     'commission_settled' => 'Settled so far',
     'commission_earned_all' => 'Commission on all your completed orders',
-    'commission_note' => 'Settle the balance with the Smart Market admin (cash, GCash, bank or payout deduction).',
+    'commission_note' => 'Settle the balance with the SariLikha admin (cash, GCash, bank or payout deduction).',
     'filter_town' => 'Town',
     'all_towns' => 'All towns',
 

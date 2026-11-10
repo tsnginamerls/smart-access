@@ -53,7 +53,7 @@ class DatabaseBackupService
         $tmpPath = storage_path('app/tmp-backup-' . uniqid() . '.sql');
 
         $handle = fopen($tmpPath, 'w');
-        fwrite($handle, "-- Smart Market data backup\n");
+        fwrite($handle, "-- SariLikha data backup\n");
         fwrite($handle, "-- Generated: " . now()->toDateTimeString() . "\n");
         fwrite($handle, "-- Data only — restore against a freshly migrated database:\n");
         fwrite($handle, "--   php artisan migrate --force  (creates the schema)\n");

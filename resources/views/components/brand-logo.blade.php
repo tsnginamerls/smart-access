@@ -8,6 +8,6 @@
     $src = $site?->logo_path ? $site->logoUrl() : $fallback;
 @endphp
 
-<img src="{{ $src }}" alt="{{ $site?->site_name ?? 'Smart Market' }}"
+<img src="{{ $src }}" alt="{{ $site?->site_name ?? 'SariLikha' }}"
      onerror="this.onerror=null; this.src='{{ $fallback }}';"
      {{ $attributes->merge(['class' => "{$size} rounded-full object-cover shrink-0 border border-brand-200 bg-white"]) }}>

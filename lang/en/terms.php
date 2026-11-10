@@ -7,7 +7,7 @@
 return [
     'title' => 'Seller Terms and Conditions',
     'updated' => 'Version :version · effective :date',
-    'intro' => 'These terms apply to everyone who sells on Smart Market, the online marketplace for smallholder entrepreneurs of Carrascal, Cantilan, Madrid, Carmen and Lanuza (Surigao del Sur). By registering as a seller or continuing to sell, you agree to them. Please read them carefully.',
+    'intro' => 'These terms apply to everyone who sells on SariLikha, the online marketplace for smallholder entrepreneurs of Carrascal, Cantilan, Madrid, Carmen and Lanuza (Surigao del Sur). By registering as a seller or continuing to sell, you agree to them. Please read them carefully.',
 
     'sections' => [
         [
@@ -35,7 +35,7 @@ return [
                 'Illegal, counterfeit, stolen, expired, spoiled or unsafe products; alcohol, tobacco, medicines, weapons, wildlife and anything requiring a licence you don’t have.',
                 'Misleading listings: fake photos, wrong weights or sizes, prices that change after ordering, or products that are not what is described.',
                 'Fake, paid or self-written reviews, or pressuring buyers to change a review.',
-                'Asking buyers to pay outside Smart Market to avoid fees, or any scam or fraud.',
+                'Asking buyers to pay outside SariLikha to avoid fees, or any scam or fraud.',
                 'Harassing, threatening or insulting buyers, riders or the admin.',
             ],
         ],
@@ -52,7 +52,7 @@ return [
         [
             'heading' => '5. Fees and commission',
             'items' => [
-                'Smart Market keeps a commission of :rate% of each item’s price on completed orders. The delivery fee is not included and never counts as your earnings.',
+                'SariLikha keeps a commission of :rate% of each item’s price on completed orders. The delivery fee is not included and never counts as your earnings.',
                 'The rate that applies is the one in force when the order is placed. Changes are announced on the platform before they apply.',
                 'You settle the commission with the admin (cash, GCash, bank transfer, or deduction from payouts). Your reports show what you earned, the commission, and any balance.',
             ],
@@ -60,10 +60,10 @@ return [
         [
             'heading' => '6. Liability',
             'items' => [
-                'Smart Market is a marketplace: it connects you with buyers and riders but does not make, own, inspect or store your products.',
+                'SariLikha is a marketplace: it connects you with buyers and riders but does not make, own, inspect or store your products.',
                 'You are solely responsible for your products and listings, including their safety, quality, labelling, legality and any harm, illness or loss they cause.',
-                'You agree to cover any claim, penalty or cost brought against Smart Market, its administrators or the LGU because of your products or your conduct.',
-                'Smart Market is not liable for lost sales, missed orders, delivery delays, or service interruptions caused by network, power or other events beyond its control.',
+                'You agree to cover any claim, penalty or cost brought against SariLikha, its administrators or the LGU because of your products or your conduct.',
+                'SariLikha is not liable for lost sales, missed orders, delivery delays, or service interruptions caused by network, power or other events beyond its control.',
             ],
         ],
         [
@@ -90,7 +90,7 @@ return [
         ],
     ],
 
-    'contact' => 'Questions or appeals: contact the Smart Market admin through your seller account or the LGU office in your town.',
+    'contact' => 'Questions or appeals: contact the SariLikha admin through your seller account or the LGU office in your town.',
 
     // Acceptance (registration + /seller/terms)
     'accept_title' => 'Please accept the Seller Terms and Conditions',

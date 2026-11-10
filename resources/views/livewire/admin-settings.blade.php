@@ -18,7 +18,7 @@
                 <div class="p-6 space-y-4">
                     <div>
                         <label class="block text-sm font-medium text-stone-700 mb-1.5">Site Name <span class="text-brand-500">*</span></label>
-                        <input wire:model="site_name" type="text" placeholder="Smart Market"
+                        <input wire:model="site_name" type="text" placeholder="SariLikha"
                                class="w-full border border-stone-300 rounded-xl px-4 py-2.5 text-sm focus:outline-none focus:ring-2 focus:ring-brand-400 focus:border-transparent">
                         @error('site_name')<p class="text-danger-500 text-xs mt-1">{{ $message }}</p>@enderror
                     </div>
@@ -120,7 +120,7 @@
             <div class="p-6 space-y-4 flex-1 flex flex-col">
                 <div>
                     <label class="block text-sm font-medium text-stone-700 mb-1.5">Footer Text</label>
-                    <input wire:model="footer_text" type="text" placeholder="Smart Market"
+                    <input wire:model="footer_text" type="text" placeholder="SariLikha"
                            class="w-full border border-stone-300 rounded-xl px-4 py-2.5 text-sm focus:outline-none focus:ring-2 focus:ring-brand-400 focus:border-transparent">
                     <p class="text-xs text-stone-400 mt-1.5">Leave blank to use the default.</p>
                     @error('footer_text')<p class="text-danger-500 text-xs mt-1">{{ $message }}</p>@enderror
@@ -368,7 +368,7 @@
             </label>
             <div>
                 <label class="block text-sm font-medium text-stone-700 mb-1.5">Maintenance Page Message</label>
-                <textarea wire:model="maintenance_message" rows="3" placeholder="Smart Market is undergoing scheduled maintenance. Please check back shortly."
+                <textarea wire:model="maintenance_message" rows="3" placeholder="SariLikha is undergoing scheduled maintenance. Please check back shortly."
                           class="w-full border border-stone-300 rounded-xl px-4 py-2.5 text-sm focus:outline-none focus:ring-2 focus:ring-brand-400 focus:border-transparent"></textarea>
                 @error('maintenance_message')<p class="text-danger-500 text-xs mt-1">{{ $message }}</p>@enderror
             </div>

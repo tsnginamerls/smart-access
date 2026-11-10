@@ -1,6 +1,8 @@
-# Smart Market — CLAUDE.md
+# SariLikha (formerly Smart Market) — CLAUDE.md
 
 Capstone e-commerce system for smallholder entrepreneurs in Carcanmadcarlan, Surigao del Sur, Philippines.
+
+**Name:** the system is **SariLikha** — "SariLikha: Smart Market Access for Small-Scale Entrepreneurs in CarCanMadCarLan" (the paper's title). Every user-facing string (lang files, views, emails, SMS, PayMongo descriptor, `manifest.json`) says SariLikha; `site_settings.site_name` was moved from the old default by `2026_11_10_000000_rename_site_to_sarilikha` (an admin-chosen name is left alone). The logo image (`images/logo.png`, "Smart Market Access") is the subtitle and stays. Internal identifiers keep the old name on purpose: the repo, the domain `smartmarketph.online`, demo emails `@smartmarket.ph`, lang keys like `home.join_smart_market`. Email "From" name = `APP_NAME` (set it to `SariLikha` in Railway → Variables). Older notes below that say "Smart Market" mean this system.
 
 ## Tech Stack
 - **Framework:** Laravel 13 (PHP 8.4) — all Laravel 11+ features apply

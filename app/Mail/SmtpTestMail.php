@@ -14,7 +14,7 @@ class SmtpTestMail extends Mailable
 
     public function envelope(): Envelope
     {
-        return new Envelope(subject: 'Smart Market — SMTP test email');
+        return new Envelope(subject: 'SariLikha — SMTP test email');
     }
 
     public function content(): Content

@@ -53,7 +53,7 @@ class AdminTwoFactorService
 
         if ($user->phone && app(SmsService::class)->send(
             $user->phone,
-            "Your Smart Market admin login code is {$code}. It expires in " . self::CODE_TTL_MINUTES . ' minutes. Never share this code.'
+            "Your SariLikha admin login code is {$code}. It expires in " . self::CODE_TTL_MINUTES . ' minutes. Never share this code.'
         )) {
             AuditService::log(
                 'auth.2fa_sms_fallback',

@@ -13,7 +13,7 @@
 
         <div class="relative flex flex-col lg:flex-row lg:items-start lg:justify-between gap-6">
             <div>
-                <p class="text-brand-300 text-[11px] font-bold uppercase tracking-[0.18em] mb-2">Smart Market Overview</p>
+                <p class="text-brand-300 text-[11px] font-bold uppercase tracking-[0.18em] mb-2">SariLikha Overview</p>
                 <h1 class="text-2xl sm:text-[1.75rem] font-bold text-white tracking-tight leading-tight">{{ $greeting }}, {{ $firstName }}</h1>
                 <p class="text-sm text-stone-400 mt-1">{{ now()->format('l, F j, Y') }}</p>
 

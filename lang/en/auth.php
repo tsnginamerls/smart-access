@@ -169,7 +169,7 @@ return [
     'next_3' => 'Once approved,',
     'next_3_bold' => 'you can start listing products and selling!',
     'submit_seller_btn' => 'Submit Seller Registration',
-    'terms_note' => "By registering you agree to comply with Smart Market's terms and LGU regulations.",
+    'terms_note' => "By registering you agree to comply with SariLikha's terms and LGU regulations.",
     'sign_in_here' => 'Sign in here',
 
     // ── Seller register: map JS strings ──
@@ -195,7 +195,7 @@ return [
     'forgot_heading' => 'Forgot Password?',
     'forgot_subtitle' => "Enter your registered phone number or email and we'll send you a reset code.",
     'forgot_identifier_field' => 'Phone or Email',
-    'forgot_identifier_hint' => 'The phone number or email linked to your Smart Market account',
+    'forgot_identifier_hint' => 'The phone number or email linked to your SariLikha account',
     'send_reset_btn' => 'Send Reset Code',
     'back_to_login' => 'Back to Login',
 
@@ -289,7 +289,7 @@ return [
     // ── Sign-in messages ──
     'login_invalid' => 'Invalid credentials.',
     'login_locked' => 'Too many failed attempts. Try again in :minutes minute(s).',
-    'login_maintenance' => 'Smart Market is temporarily under maintenance. Please try again later.',
+    'login_maintenance' => 'SariLikha is temporarily under maintenance. Please try again later.',
     'login_failed_generic' => 'Login failed (:reason). Please try again.',
     'otp_no_account' => 'No account uses this phone number. Check the number, or register first.',
     'otp_gateway_failed' => 'Could not send the OTP text right now. Please try again in a moment.',

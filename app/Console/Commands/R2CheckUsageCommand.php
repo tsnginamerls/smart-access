@@ -110,7 +110,7 @@ class R2CheckUsageCommand extends Command
         $email = config('services.alerts.admin_email') ?: $admin?->email;
 
         $message = sprintf(
-            'Smart Market: Cloudflare R2 storage is at %.0f%% of the 10GB free tier (%s used). Check your Cloudflare dashboard soon.',
+            'SariLikha: Cloudflare R2 storage is at %.0f%% of the 10GB free tier (%s used). Check your Cloudflare dashboard soon.',
             $percent,
             $this->formatBytes($bytes)
         );

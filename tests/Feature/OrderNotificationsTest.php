@@ -75,7 +75,7 @@ class OrderNotificationsTest extends TestCase
 
         $this->mock(SmsService::class, function ($mock) use ($buyer) {
             $mock->shouldReceive('send')->once()
-                ->with($buyer->phone, Mockery::pattern('/^Smart Market: Salamat! Nadawat na ang imong order #.*P200\.00/'))
+                ->with($buyer->phone, Mockery::pattern('/^SariLikha: Salamat! Nadawat na ang imong order #.*P200\.00/'))
                 ->andReturn(true);
         });
 

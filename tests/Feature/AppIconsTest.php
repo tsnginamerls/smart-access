@@ -5,7 +5,7 @@ namespace Tests\Feature;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Tests\TestCase;
 
-/** The installed-app (PWA) icons and favicon are the Smart Market logo, not placeholders. */
+/** The installed-app (PWA) icons and favicon are the SariLikha logo, not placeholders. */
 class AppIconsTest extends TestCase
 {
     use RefreshDatabase;

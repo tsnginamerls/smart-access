@@ -31,7 +31,7 @@ return [
     'locale_bsy' => 'Bisaya',
 
     'toggle_menu' => 'Toggle menu',
-    'back_to_site' => '← Back to Smart Market',
+    'back_to_site' => '← Back to SariLikha',
     'storefront' => 'Storefront',
     'back_to_storefront' => 'Back to Storefront',
     'settings_language_heading' => 'Language',

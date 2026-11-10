@@ -2,7 +2,7 @@
 
 return [
     'button_label' => 'Help',
-    'panel_title' => 'Smart Market Help',
+    'panel_title' => 'SariLikha Help',
     'panel_subtitle' => 'Pick a question below',
     'intro' => "Hi! I'm a quick FAQ bot — I can only answer the questions listed below. For anything else, message a seller directly once you're browsing a product.",
     'back_to_questions' => '← Back to questions',

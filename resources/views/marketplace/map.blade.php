@@ -3,7 +3,7 @@
 <head>
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
-    <title>{{ __('map.title') }} — Smart Market</title>
+    <title>{{ __('map.title') }} — SariLikha</title>
     @vite(['resources/css/app.css', 'resources/js/app.js', 'resources/js/map.js'])
     @livewireStyles
     @livewireScriptConfig

@@ -40,7 +40,7 @@ return [
     'view_harvest_calendar' => 'View Harvest Calendar',
 
     'maker_eyebrow' => 'Are you a local maker?',
-    'join_smart_market' => 'Join Smart Market',
+    'join_smart_market' => 'Join SariLikha',
     'join_subtext' => 'Sell your products to buyers across the region. LGU-verified for buyer trust and greater reach.',
     'perk_free' => 'Free to register',
     'perk_badge' => 'LGU-verified badge',
@@ -68,7 +68,7 @@ return [
     'how_2_body' => 'Pick up at the seller’s own stall, or have a local rider deliver it to your door.',
     'how_3_title' => 'Pay with ease',
     'how_3_body' => 'Pay in cash, by GCash or by bank transfer — and track your order every step of the way.',
-    'why_eyebrow' => 'Why Smart Market',
+    'why_eyebrow' => 'Why SariLikha',
     'why_title' => 'Shop local with confidence',
     'why_1_title' => 'LGU-verified sellers',
     'why_1_body' => 'Every seller’s business documents are checked by the LGU before they can sell.',

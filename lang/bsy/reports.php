@@ -85,7 +85,7 @@ return [
     'commission_balance' => 'Komisyon nga bayran pa',
     'commission_settled' => 'Nabayran na',
     'commission_earned_all' => 'Komisyon sa tanan nimong nahuman nga order',
-    'commission_note' => 'Bayri ang balanse sa Smart Market admin (cash, GCash, bangko o ikaltas sa bayad).',
+    'commission_note' => 'Bayri ang balanse sa SariLikha admin (cash, GCash, bangko o ikaltas sa bayad).',
     'filter_town' => 'Lungsod',
     'all_towns' => 'Tanang lungsod',
 

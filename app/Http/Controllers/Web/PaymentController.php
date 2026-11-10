@@ -66,15 +66,15 @@ class PaymentController extends Controller
                                 [
                                     'currency' => 'PHP',
                                     'amount'   => (int) round($groupTotal * 100),
-                                    'name'     => "Smart Market — {$label}",
+                                    'name'     => "SariLikha — {$label}",
                                     'quantity' => 1,
                                 ],
                             ],
                             'payment_method_types' => ['gcash', 'card'],
                             'success_url'          => route('buyer.payment.callback', $order),
                             'cancel_url'           => route('buyer.order-detail', $order) . '?payment=cancelled',
-                            'description'          => "{$label} via Smart Market",
-                            'statement_descriptor' => 'SMART MARKET',
+                            'description'          => "{$label} via SariLikha",
+                            'statement_descriptor' => 'SARILIKHA',
                             'metadata'             => [
                                 'order_id'     => (string) $order->id,
                                 'order_number' => $order->order_number,

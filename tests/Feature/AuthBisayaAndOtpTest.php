@@ -184,7 +184,7 @@ class AuthBisayaAndOtpTest extends TestCase
         Seller::create(['user_id' => $en->id, 'business_name' => 'English Shop']);
 
         $this->assertSame(__('notify.account_seller_approved.subject', [], 'bsy'), (new SellerAccountApproved($bsy))->envelope()->subject);
-        $this->assertSame("You're approved to sell on Smart Market", (new SellerAccountApproved($en))->envelope()->subject);
+        $this->assertSame("You're approved to sell on SariLikha", (new SellerAccountApproved($en))->envelope()->subject);
         $this->assertStringContainsString('Tindahan ni Nena', (new SellerAccountApproved($bsy->fresh()))->render());
     }
 

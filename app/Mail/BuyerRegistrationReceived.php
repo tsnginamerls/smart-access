@@ -24,7 +24,7 @@ class BuyerRegistrationReceived extends Mailable
 
     public function envelope(): Envelope
     {
-        return new Envelope(subject: 'Welcome to Smart Market!');
+        return new Envelope(subject: 'Welcome to SariLikha!');
     }
 
     public function content(): Content
@@ -32,7 +32,7 @@ class BuyerRegistrationReceived extends Mailable
         return new Content(view: 'emails.notification', with: [
             'title' => "Welcome, {$this->user->name}!",
             'paragraphs' => [
-                'Your Smart Market account is ready — you can start browsing and shopping from local sellers across Surigao del Sur right away.',
+                'Your SariLikha account is ready — you can start browsing and shopping from local sellers across Surigao del Sur right away.',
                 "We're also reviewing the government ID you submitted at registration. This just unlocks a small trust badge on your profile — you don't need to wait for it to place orders.",
             ],
             'ctaUrl'  => route('login'),

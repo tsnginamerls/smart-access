@@ -45,7 +45,7 @@ return [
     // ── Dashboard ──
     'dashboard_page_title' => 'My Dashboard',
     'dashboard_welcome' => 'Welcome back, :name',
-    'dashboard_subtitle' => "Here's a summary of your activity on Smart Market.",
+    'dashboard_subtitle' => "Here's a summary of your activity on SariLikha.",
     'items_in_cart' => 'Items in Cart',
     'active_orders' => 'Active Orders',
     'total_spent' => 'Total Spent',

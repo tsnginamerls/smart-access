@@ -5,7 +5,7 @@
         <div style="background:#fff; border-radius:16px; padding:32px; border:1px solid #e7e5e4;">
             <h1 style="font-size:20px; color:#1c1917; margin:0 0 16px;">SMTP is working ✓</h1>
             <p style="font-size:14px; color:#57534e; margin:0 0 8px;">
-                This is a test email from your Smart Market admin settings page.
+                This is a test email from your SariLikha admin settings page.
             </p>
             <p style="font-size:13px; color:#78716c; margin:0;">
                 Sent at {{ $sentAt->format('M d, Y g:i A') }}.

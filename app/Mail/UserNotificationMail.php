@@ -32,7 +32,7 @@ class UserNotificationMail extends Mailable
 
     public function envelope(): Envelope
     {
-        return new Envelope(subject: $this->subjectLine . ' - Smart Market');
+        return new Envelope(subject: $this->subjectLine . ' - SariLikha');
     }
 
     public function content(): Content

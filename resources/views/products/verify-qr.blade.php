@@ -11,7 +11,7 @@
                     </svg>
                 </div>
                 <h1 class="text-3xl font-bold text-success-700 mb-2">Authenticity Verified</h1>
-                <p class="text-stone-500 text-sm max-w-sm mx-auto">This product has been registered and verified in the Smart Market system.</p>
+                <p class="text-stone-500 text-sm max-w-sm mx-auto">This product has been registered and verified in the SariLikha system.</p>
                 <div class="inline-flex items-center gap-1.5 mt-3 bg-success-100 text-success-700 border border-success-200 text-xs font-semibold px-3 py-1.5 rounded-full">
                     <svg class="w-3.5 h-3.5" fill="currentColor" viewBox="0 0 20 20"><path fill-rule="evenodd" d="M10 18a8 8 0 100-16 8 8 0 000 16zm3.707-9.293a1 1 0 00-1.414-1.414L9 10.586 7.707 9.293a1 1 0 00-1.414 1.414l2 2a1 1 0 001.414 0l4-4z" clip-rule="evenodd"/></svg>
                     LGU-Certified Genuine Product
@@ -25,7 +25,7 @@
                     </svg>
                 </div>
                 <h1 class="text-3xl font-bold text-warning-700 mb-2">Verification Pending</h1>
-                <p class="text-stone-500 text-sm max-w-sm mx-auto">This product is registered in Smart Market but is awaiting LGU verification.</p>
+                <p class="text-stone-500 text-sm max-w-sm mx-auto">This product is registered in SariLikha but is awaiting LGU verification.</p>
                 <div class="inline-flex items-center gap-1.5 mt-3 bg-warning-100 text-warning-700 border border-warning-200 text-xs font-semibold px-3 py-1.5 rounded-full">
                     <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z"/></svg>
                     Awaiting LGU Review
@@ -116,7 +116,7 @@
         </div>
 
         <p class="text-center text-xs text-stone-400 mt-6">
-            Scanned on {{ now()->format('F d, Y \a\t h:i A') }} &middot; Smart Market Philippines
+            Scanned on {{ now()->format('F d, Y \a\t h:i A') }} &middot; SariLikha Philippines
         </p>
     </div>
 

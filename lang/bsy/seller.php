@@ -282,7 +282,7 @@ return [
     'rejected_heading' => 'Wala Naaprobahan ang Aplikasyon',
     'rejected_body' => 'Na-review na ang imong seller application apan wala kini naaprobahan karon.',
     'rejected_reason_label' => 'Katarungan gikan sa admin',
-    'rejected_footer_note' => 'Gipadala na namo kini nga katarungan pinaagi sa SMS, ug email kung naghatag ka og usa, sa panahon nga gihimo ang desisyon. Kung gusto nimo kini hisgutan o magsumite og sayo nga mga dokumento, palihug kontaka direkta ang admin team sa Smart Market.',
+    'rejected_footer_note' => 'Gipadala na namo kini nga katarungan pinaagi sa SMS, ug email kung naghatag ka og usa, sa panahon nga gihimo ang desisyon. Kung gusto nimo kini hisgutan o magsumite og sayo nga mga dokumento, palihug kontaka direkta ang admin team sa SariLikha.',
 
     // ── Resubmit-documents form ──
     'resubmit_heading' => 'Ayoha ug I-resubmit',

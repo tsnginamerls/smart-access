@@ -10,7 +10,7 @@ return new class extends Migration
     {
         Schema::create('site_settings', function (Blueprint $table) {
             $table->id();
-            $table->string('site_name')->default('Smart Market');
+            $table->string('site_name')->default('SariLikha');
             $table->string('tagline')->nullable();
             $table->string('logo_path')->nullable();
             $table->timestamps();
