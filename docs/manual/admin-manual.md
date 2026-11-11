@@ -64,7 +64,7 @@ The **Account Actions** page has three tabs:
 
 ## 6. Inventory (Inventory → Seller Records)
 
-"Inventory" replaces the old "LGU Accreditation" module. **Seller Records** is the register of every seller's verification and accreditation records together with their stock:
+**Seller Records** is the register of every seller's verification and accreditation records together with their stock:
 
 - status (verified / pending / rejected), who verified them and when;
 - each accreditation document (DTI certificate, sanitary permit, barangay clearance) with its **status** — Missing, Awaiting review, Valid, Expiring soon (within 30 days), Expired, or Verified with no expiry recorded — and its **expiry date**; ID front/back and selfie on file; ID type and number (masked); face check result; Terms accepted;

@@ -1,6 +1,6 @@
 <div class="space-y-5">
     <x-ui.card padding="sm" class="text-xs text-stone-500 leading-relaxed">
-        <strong class="text-stone-700">Inventory</strong> (formerly “LGU Accreditation”) keeps every seller's verification and accreditation records —
+        <strong class="text-stone-700">Inventory</strong> keeps every seller's verification and accreditation records —
         government ID, selfie and face check, DTI certificate, sanitary permit and barangay clearance (with each one's expiry date and status), and who
         verified them — together with what each seller currently has in stock. Documents expiring within {{ \App\Services\Inventory::EXPIRING_DAYS }} days are flagged. Approve or reject applications on <a href="{{ route('admin.sellers') }}" class="font-semibold text-brand-700 underline">Sellers</a>;
         manage listings and stock on <a href="{{ route('admin.products') }}" class="font-semibold text-brand-700 underline">Products &amp; Stock</a>.
