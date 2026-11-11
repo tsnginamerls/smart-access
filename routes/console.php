@@ -42,3 +42,7 @@ Schedule::command('backup:run --keep=' . \App\Livewire\AdminBackups::KEEP_AUTOMA
 // Nightly 3 AM: delete live face scan step photos 90 days after the ID was
 // approved, or once the account was removed (PurgeLivenessFrames).
 Schedule::command('identity:purge-liveness-frames')->dailyAt('03:00')->timezone('Asia/Manila')->withoutOverlapping();
+
+// Just after midnight: a commission rate scheduled for today reaches the
+// settings/seller records (new orders already read the dated rates).
+Schedule::command('commission:sync-rates')->dailyAt('00:05')->timezone('Asia/Manila');

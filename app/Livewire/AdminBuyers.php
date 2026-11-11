@@ -50,9 +50,20 @@ class AdminBuyers extends Component
         $this->rejectingId     = null;
     }
 
+    /** The admin's reason for approving an ID that has an identity warning. */
+    public string $approvalNote = '';
+
     public function verify(int $userId): void
     {
         $buyer = User::where('role', 'buyer')->findOrFail($userId);
+        $warning = $buyer->identityWarning();
+        $note = trim($this->approvalNote);
+        $this->resetErrorBag('approvalNote');
+        if ($warning && mb_strlen($note) < 10) {
+            $this->addError('approvalNote', 'This ID has a warning — say why you approve it (at least 10 characters).');
+
+            return;
+        }
         // forceFill(): these id_* review fields are deliberately excluded
         // from $fillable (a registrant must never be able to self-verify).
         $buyer->forceFill([
@@ -60,14 +71,16 @@ class AdminBuyers extends Component
             'id_verified_at'         => now(),
             'id_verified_by'         => Auth::id(),
             'id_rejection_reason'    => null,
+            'id_review_note'         => $note ?: null,
         ])->save();
 
         AuditService::log(
             'buyer.id_verified',
-            "Admin verified buyer ID: {$buyer->name} (#{$buyer->id})",
+            "Admin verified buyer ID: {$buyer->name} (#{$buyer->id})" . ($warning ? " despite a warning ({$warning}) — reason: {$note}" : ($note ? " — note: {$note}" : '')),
             $buyer,
-            ['user_id' => $buyer->id]
+            ['user_id' => $buyer->id, 'warning' => $warning, 'note' => $note ?: null, 'face_match_score' => $buyer->face_match_score]
         );
+        $this->approvalNote = '';
 
         $this->notifyBuyer($buyer, new BuyerIdVerified($buyer), __('notify.account_buyer_verified.sms', [], $buyer->notificationLocale()));
 
@@ -108,6 +121,7 @@ class AdminBuyers extends Component
         $buyer->forceFill([
             'id_verification_status' => 'rejected',
             'id_rejection_reason'    => $this->rejectionReason,
+            'id_review_note'         => $this->rejectionReason,
         ])->save();
 
         AuditService::log(

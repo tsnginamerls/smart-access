@@ -95,9 +95,13 @@
                     <p class="text-[11px] text-stone-400 uppercase tracking-wide leading-none">{{ __('buyer.total') }}</p>
                     <p class="text-base sm:text-lg font-bold text-brand-600 leading-tight tabular-nums"><x-ui.price :amount="$total" /></p>
                 </div>
-                <x-ui.button wire:click="proceedToCheckout" size="sm" class="shrink-0 shadow-brand-200 sm:px-6 sm:text-base" :disabled="count($selectedItemIds) === 0">
-                    {{ __('buyer.checkout_button', ['count' => count($selectedItemIds)]) }}
-                </x-ui.button>
+                {{-- Never check out offline (PWA): the button is off while there's no connection. --}}
+                <div x-data="connectionStatus()" class="shrink-0">
+                    <x-ui.button wire:click="proceedToCheckout" size="sm" class="shadow-brand-200 sm:px-6 sm:text-base" :disabled="count($selectedItemIds) === 0"
+                                 x-bind:disabled="!online || {{ count($selectedItemIds) === 0 ? 'true' : 'false' }}">
+                        {{ __('buyer.checkout_button', ['count' => count($selectedItemIds)]) }}
+                    </x-ui.button>
+                </div>
             </div>
         </div>
     @else
@@ -340,10 +344,14 @@
                     </p>
                 @endif
 
-                <x-ui.button wire:click="checkout" size="lg" block class="mt-4 shadow-brand-200">
+                <div x-data="connectionStatus()">
+                <p x-cloak x-show="!online" role="alert" data-offline-checkout
+                   class="mt-4 rounded-xl bg-warning-50 border border-warning-200 px-3 py-2 text-sm text-warning-800">{{ __('buyer.offline_checkout') }}</p>
+                <x-ui.button wire:click="checkout" size="lg" block class="mt-4 shadow-brand-200" x-bind:disabled="!online">
                     <span wire:loading.remove wire:target="checkout">{{ __('buyer.place_order') }}</span>
                     <span wire:loading wire:target="checkout">{{ __('buyer.placing_order') }}</span>
                 </x-ui.button>
+                </div>
             </div>
 
             <x-ui.flash type="error" :message="$message" />

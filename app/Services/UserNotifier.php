@@ -32,9 +32,10 @@ class UserNotifier
      * Sends after the response (Laravel's defer()) so pages never wait on
      * the mail or SMS gateway.
      *
-     * @param  array{details?: array<string, string|float>, code?: string, url?: string, cta?: string, extra?: list<string>}  $options
+     * @param  array{details?: array<string, string|float>, code?: string, url?: string, cta?: string, extra?: list<string>, both?: bool}  $options
      *         details: notify label key => value; code: highlighted code (email);
-     *         url + cta: button; extra: more notify keys appended as sentences.
+     *         url + cta: button; extra: more notify keys appended as sentences;
+     *         both: send the email AND the SMS (account sanctions), not SMS only as a backup.
      */
     public function notify(User $user, string $event, array $params = [], array $options = []): void
     {
@@ -52,6 +53,9 @@ class UserNotifier
         $locale = in_array($user->locale, ['en', 'bsy'], true) ? $user->locale : 'bsy';
         $t = fn (string $key, array $replace = []) => __("notify.{$key}", $replace, $locale);
 
+        $both = (bool) ($options['both'] ?? false);
+        $emailed = false;
+
         if ($user->email) {
             $p = $this->resolve($params, $t, $locale, '₱');
 
@@ -66,7 +70,10 @@ class UserNotifier
             );
 
             if (CodeMailer::send($user->email, $mail, Str::headline($event) . ' notification')) {
-                return self::CHANNEL_EMAIL;
+                if (! $both) {
+                    return self::CHANNEL_EMAIL;
+                }
+                $emailed = true;
             }
         }
 
@@ -79,7 +86,7 @@ class UserNotifier
             }
         }
 
-        return null;
+        return $emailed ? self::CHANNEL_EMAIL : null;
     }
 
     private function resolve(array $params, Closure $t, string $locale, string $currency): array

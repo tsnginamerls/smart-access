@@ -20,7 +20,7 @@
 @endphp
 
 @if($table['rows']->isEmpty())
-    <p class="report-empty px-5 py-10 text-center text-sm text-stone-400">{{ $table['type'] === 'orders' ? $t('no_orders') : $t('no_data') }}</p>
+    <p class="report-empty px-5 py-10 text-center text-sm text-stone-400">{{ in_array($table['type'], ['orders', 'order_list'], true) ? $t('no_orders') : $t('no_data') }}</p>
 @else
     <div class="overflow-x-auto">
         <table class="report-table w-full text-sm">

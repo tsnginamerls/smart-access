@@ -7,6 +7,7 @@ use App\Models\Seller;
 use App\Models\SiteSetting;
 use App\Services\AuditService;
 use App\Services\ReviewAnalytics;
+use App\Services\SellerReputation;
 use Illuminate\Support\Facades\Auth;
 use Livewire\Attributes\Url;
 use Livewire\Component;
@@ -40,6 +41,10 @@ class AdminReviews extends Component
     public int $offsetReviews = 5;
     public int $strikeLimit = 3;
     public int $restoreReviews = 1;
+    public int $negativeMax = 2;
+    public string $firstSanction = 'warn';
+    public string $repeatSanction = 'suspend';
+    public int $suspendDays = 7;
 
     public function mount(): void
     {
@@ -47,6 +52,10 @@ class AdminReviews extends Component
         $this->offsetReviews = (int) ($settings->reputation_offset_reviews ?: 5);
         $this->strikeLimit = (int) ($settings->reputation_strike_limit ?: 3);
         $this->restoreReviews = \App\Services\ProductFeedback::restoreCount();
+        $this->negativeMax = SellerReputation::negativeMax();
+        $this->firstSanction = $settings->reputation_first_sanction ?: 'warn';
+        $this->repeatSanction = $settings->reputation_repeat_sanction ?: 'suspend';
+        $this->suspendDays = (int) ($settings->reputation_suspend_days ?: 7);
     }
 
     public function setRange(string $range): void
@@ -67,6 +76,10 @@ class AdminReviews extends Component
             'offsetReviews' => 'required|integer|between:5,10',
             'strikeLimit' => 'required|integer|between:1,10',
             'restoreReviews' => 'required|integer|between:1,10',
+            'negativeMax' => 'required|integer|between:1,3',
+            'firstSanction' => 'required|in:' . implode(',', array_keys(SellerReputation::SANCTIONS)),
+            'repeatSanction' => 'required|in:' . implode(',', array_keys(SellerReputation::SANCTIONS)),
+            'suspendDays' => 'required|integer|between:1,90',
         ], [
             'offsetReviews.between' => 'Choose between 5 and 10 positive reviews per strike.',
         ]);
@@ -75,9 +88,15 @@ class AdminReviews extends Component
             'reputation_offset_reviews' => $this->offsetReviews,
             'reputation_strike_limit' => $this->strikeLimit,
             'feedback_restore_reviews' => $this->restoreReviews,
+            'reputation_negative_max_rating' => $this->negativeMax,
+            'reputation_first_sanction' => $this->firstSanction,
+            'reputation_repeat_sanction' => $this->repeatSanction,
+            'reputation_suspend_days' => $this->suspendDays,
         ]);
 
-        AuditService::log('settings.reputation', "Seller reputation rule set: {$this->offsetReviews} positive reviews clear a strike; selling restricted at {$this->strikeLimit} strikes; a product hidden by a bad review needs {$this->restoreReviews} good review(s) per bad one");
+        $first = SellerReputation::SANCTIONS[$this->firstSanction];
+        $repeat = SellerReputation::SANCTIONS[$this->repeatSanction];
+        AuditService::log('settings.reputation', "Seller reputation rule set: 1–{$this->negativeMax}★ is negative; {$this->offsetReviews} positive reviews clear a strike; at {$this->strikeLimit} strikes: {$first} first, then {$repeat} (suspension {$this->suspendDays} days); a product hidden by a bad review needs {$this->restoreReviews} good review(s) per bad one");
         $this->dispatch('toast', message: 'Reputation rules saved. They apply from the next review.', type: 'success');
     }
 

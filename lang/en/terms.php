@@ -43,9 +43,9 @@ return [
             'heading' => '4. Reviews and seller reputation',
             'items' => [
                 'Only buyers who received an order can review it, so every review is from a verified purchase.',
-                'A product that receives a 1- or 2-star review is hidden from buyers right away. It comes back automatically only after :restore good review(s) (4 or 5 stars) for each bad one — editing the listing does not bring it back. Contact the buyer and fix the problem; they may also update their review.',
-                'A 1- or 2-star review counts as a negative review (a strike). Every :offset verified positive reviews (4 or 5 stars) received after it clear one strike.',
-                'When you reach :limit active strikes, selling is restricted automatically: your products are hidden from buyers until the admin reviews your account. You can still finish open orders.',
+                'A product that receives a negative review (:negative) is hidden from buyers right away. It comes back automatically only after :restore good review(s) (4 or 5 stars) for each bad one — editing the listing does not bring it back. Contact the buyer and fix the problem; they may also update their review.',
+                'A :negative review counts as a negative review (a strike). Every :offset verified positive reviews (4 or 5 stars) received after it clear one strike.',
+                'When you reach :limit active strikes, a sanction is applied automatically: :sanctions. You and the admin are told by email and SMS. While suspended or restricted, your products are hidden from buyers.',
                 'Admins may hide reviews that are fake, abusive or unrelated to the product.',
             ],
         ],
@@ -71,7 +71,7 @@ return [
             'items' => [
                 'Breaking these terms can lead to, depending on how serious and how often: a warning, restricted selling (products hidden), suspension for a period, a permanent ban, or removal of the account.',
                 'Serious cases — fraud, unsafe food, counterfeit goods, harassment or duplicate accounts — may lead straight to a ban or removal, and may be reported to the authorities.',
-                'You are told the reason by email or SMS. You may appeal within 7 days by contacting the admin; the decision is reviewed and recorded.',
+                'You are told the reason by email and SMS. You may appeal within 7 days by contacting the admin; the decision is reviewed and recorded.',
             ],
         ],
         [

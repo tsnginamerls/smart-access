@@ -43,9 +43,9 @@ return [
             'heading' => '4. Mga review ug reputasyon sa tigbaligya',
             'items' => [
                 'Ang mamalitay ra nga nakadawat sa order ang maka-review niini, busa ang matag review gikan sa tinuod nga pagpalit.',
-                'Ang produkto nga makadawat og review nga 1 o 2 ka bitoon itago dayon sa mga mamalitay. Mobalik ra kini kon makadawat og :restore ka maayo nga review (4 o 5 ka bitoon) matag usa ka dili maayo — dili kini mobalik pinaagi sa pag-usab sa listing. Kontaka ang mamalitay ug ayoha ang problema; mahimo usab nilang usbon ang ilang review.',
-                'Ang review nga 1 o 2 ka bitoon isip negatibo nga review (usa ka strike). Matag :offset ka positibo nga review (4 o 5 ka bitoon) nga madawat human niini motangtang og usa ka strike.',
-                'Kon makaabot ka og :limit ka aktibong strike, awtomatikong pugngan ang pagbaligya: itago sa mga mamalitay ang imong mga produkto hangtod masusi sa admin ang imong account. Mahuman gihapon nimo ang bukas nga mga order.',
+                'Ang produkto nga makadawat og negatibo nga review (:negative) itago dayon sa mga mamalitay. Mobalik ra kini kon makadawat og :restore ka maayo nga review (4 o 5 ka bitoon) matag usa ka dili maayo — dili kini mobalik pinaagi sa pag-usab sa listing. Kontaka ang mamalitay ug ayoha ang problema; mahimo usab nilang usbon ang ilang review.',
+                'Ang review nga :negative isip negatibo nga review (usa ka strike). Matag :offset ka positibo nga review (4 o 5 ka bitoon) nga madawat human niini motangtang og usa ka strike.',
+                'Kon makaabot ka og :limit ka aktibong strike, awtomatikong ipatuman ang sanction: :sanctions. Pahibaloon ka ug ang admin pinaagi sa email ug SMS. Samtang suspendido o gipugngan, itago sa mga mamalitay ang imong mga produkto.',
                 'Mahimong itago sa admin ang mga review nga peke, bastos o walay kalabotan sa produkto.',
             ],
         ],
@@ -71,7 +71,7 @@ return [
             'items' => [
                 'Ang paglapas niini nga mga termino mahimong moresulta, depende sa kabug-at ug kadaghan, sa: pahimangno, pagpugong sa pagbaligya (itago ang mga produkto), suspensyon sulod sa pipila ka panahon, permanente nga ban, o pagtangtang sa account.',
                 'Ang bug-at nga mga kaso — pagpanglimbong, delikado nga pagkaon, peke nga produkto, pagpanghasi o doble nga account — mahimong diretso nga ban o pagtangtang, ug mahimong i-report sa mga awtoridad.',
-                'Sultian ka sa rason pinaagi sa email o SMS. Mahimo kang mo-apela sulod sa 7 ka adlaw pinaagi sa pagkontak sa admin; susihon ug irekord ang desisyon.',
+                'Sultian ka sa rason pinaagi sa email ug SMS. Mahimo kang mo-apela sulod sa 7 ka adlaw pinaagi sa pagkontak sa admin; susihon ug irekord ang desisyon.',
             ],
         ],
         [

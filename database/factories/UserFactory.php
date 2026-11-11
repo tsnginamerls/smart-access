@@ -31,7 +31,7 @@ class UserFactory extends Factory
             'password' => static::$password ??= Hash::make('password'),
             'remember_token' => Str::random(10),
             'terms_accepted_at' => now(),
-            'terms_version' => config('terms.version'),
+            'terms_version' => \App\Services\SellerTerms::version(),
         ];
     }
 

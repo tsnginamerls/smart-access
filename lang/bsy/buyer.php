@@ -1,6 +1,9 @@
 <?php
 
 return [
+    // Never check out or pay offline (PWA) — buyer-cart / buyer-order-detail.
+    'offline_checkout' => "Offline ka. Kinahanglan og internet ang checkout ug pagbayad — natipigan ang imong cart.",
+    'offline_payment' => "Offline ka. Kinahanglan og internet ang pagbayad — sulayi pag-usab kon online na ka.",
     // ── Shared ──
     'browse_products' => 'I-browse ang mga Produkto',
     'continue_shopping' => 'Padayon sa Pagpamalit',

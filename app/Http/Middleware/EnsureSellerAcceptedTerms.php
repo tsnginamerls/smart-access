@@ -8,7 +8,8 @@ use Symfony\Component\HttpFoundation\Response;
 
 /**
  * An approved seller must have accepted the current Seller Terms and
- * Conditions (config('terms.version')) before using the seller pages —
+ * Conditions (SellerTerms::version() — the newest version the admin
+ * published, else config('terms.version')) before using the seller pages —
  * sellers who registered before the terms existed, or before they last
  * changed, are sent to /seller/terms first. The seller API answers 403 until
  * the terms are accepted there.

@@ -62,7 +62,7 @@
                     <p class="text-[11px] text-stone-500 mt-1">{{ trans_choice('reputation.reviews_count', $r['sentiment']['positive'], ['count' => $r['sentiment']['positive']]) }}</p>
                 </x-ui.card>
                 <x-ui.card padding="sm">
-                    <p class="text-[11px] font-semibold uppercase tracking-wide text-stone-400">{{ __('reputation.kpi_negative') }}</p>
+                    <p class="text-[11px] font-semibold uppercase tracking-wide text-stone-400">{{ __('reputation.kpi_negative', ['stars' => \App\Services\SellerReputation::negativeLabel()]) }}</p>
                     <p class="mt-1 text-2xl font-bold {{ $r['sentiment']['negative'] ? 'text-danger-700' : 'text-stone-800' }} tabular-nums">{{ $r['sentiment']['negative_pct'] }}%</p>
                     <p class="text-[11px] text-stone-500 mt-1">{{ trans_choice('reputation.reviews_count', $r['sentiment']['negative'], ['count' => $r['sentiment']['negative']]) }}</p>
                 </x-ui.card>
@@ -120,6 +120,8 @@
                     </x-ui.card>
                 @endforeach
             </div>
+
+            @include('partials.recent-negative-reviews', ['reviews' => $r['recent_negative'], 'loc' => null])
         @endif
     </div>
 

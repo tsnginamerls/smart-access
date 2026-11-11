@@ -6,21 +6,27 @@ use App\Models\AccountSanction;
 use App\Models\Review;
 use App\Models\Seller;
 use App\Models\SiteSetting;
+use App\Models\User;
 
 /**
  * Seller reputation management (panel revision):
  *
- *   - A 1–2★ review is a negative review = one strike.
+ *   - A negative review = one strike. Negative = this many stars or fewer:
+ *     site_settings.reputation_negative_max_rating (1–3, default 2 = 1–2★).
  *   - Every N verified positive (4–5★) reviews received *while the seller has
  *     a strike* clear one strike (N = site_settings.reputation_offset_reviews,
  *     5–10). Positive reviews earned with no strike on record don't bank.
  *     3★ is neutral.
  *   - Reaching the strike limit (site_settings.reputation_strike_limit, 3)
- *     restricts selling automatically (all listings hidden, AccountModeration
- *     ::restrictSelling) until an admin lifts it — or until enough positive
- *     reviews bring the strikes back under the limit, which lifts an
- *     *automatic* restriction by itself (an admin's own restriction is never
- *     lifted automatically).
+ *     applies a sanction, chosen on Admin → Reviews: the first time
+ *     reputation_first_sanction (default a warning), every later time
+ *     reputation_repeat_sanction (default a suspension of
+ *     reputation_suspend_days, 7). Either can instead be "restrict selling"
+ *     (all listings hidden, AccountModeration::restrictSelling), which lifts
+ *     itself once positive reviews bring the strikes back under the limit
+ *     (an admin's own restriction is never lifted automatically). The seller
+ *     and every admin are told; sanctions go through AccountModeration, so
+ *     they are recorded, audit-logged and sent by email and SMS.
  *
  * Every review is from a verified purchase: only the buyer of a completed
  * order can write one (OrderItemReview / Api\ReviewController). Only
@@ -30,8 +36,42 @@ use App\Models\SiteSetting;
  */
 class SellerReputation
 {
+    /** The default threshold; the live one is negativeMax(). */
     public const NEGATIVE_MAX_STARS = 2;
     public const POSITIVE_MIN_STARS = 4;
+
+    /** What can happen at the strike limit (site_settings.reputation_*_sanction). */
+    public const SANCTIONS = [
+        'warn' => 'Warning',
+        'suspend' => 'Suspension',
+        'restrict_selling' => 'Restrict selling (hide products)',
+    ];
+
+    /** "1–2★" — the negative ratings, for labels. */
+    public static function negativeLabel(): string
+    {
+        $max = self::negativeMax();
+
+        return $max === 1 ? '1★' : "1–{$max}★";
+    }
+
+    /** The sanction rule in words, in $locale (the current language when null): [first time, later times]. */
+    public static function sanctionPolicy(?string $locale = null): array
+    {
+        $settings = SiteSetting::current();
+        $days = max(1, min(90, (int) ($settings->reputation_suspend_days ?: 7)));
+        $word = fn (?string $action, string $fallback) => __('reputation.sanction_' . (array_key_exists((string) $action, self::SANCTIONS) ? $action : $fallback), ['days' => $days], $locale);
+
+        return [$word($settings->reputation_first_sanction, 'warn'), $word($settings->reputation_repeat_sanction, 'suspend')];
+    }
+
+    /** A review of this many stars or fewer is negative (1–3, from Admin → Reviews). */
+    public static function negativeMax(): int
+    {
+        $value = (int) (SiteSetting::current()->reputation_negative_max_rating ?: self::NEGATIVE_MAX_STARS);
+
+        return max(1, min(3, $value));
+    }
 
     public function __construct(private Seller $seller) {}
 
@@ -94,12 +134,13 @@ class SellerReputation
         $offset = max(1, (int) ($settings->reputation_offset_reviews ?: 5));
         $limit = max(1, (int) ($settings->reputation_strike_limit ?: 3));
         $total = 0;
+        $negativeMax = self::negativeMax();
 
         $strikes = $progress = $cleared = $negatives = $positives = $neutral = 0;
 
         foreach ($ratings as $rating) {
             $total++;
-            if ($rating <= self::NEGATIVE_MAX_STARS) {
+            if ($rating <= $negativeMax) {
                 $negatives++;
                 $strikes++;
             } elseif ($rating >= self::POSITIVE_MIN_STARS) {
@@ -153,10 +194,11 @@ class SellerReputation
             return;
         }
 
-        $isNegative = $review->approved && $review->rating <= self::NEGATIVE_MAX_STARS;
+        $negativeMax = self::negativeMax();
+        $isNegative = $review->approved && $review->rating <= $negativeMax;
         $wasNegative = ! $review->wasRecentlyCreated
             && (bool) $review->getOriginal('approved')
-            && (int) $review->getOriginal('rating') <= self::NEGATIVE_MAX_STARS;
+            && (int) $review->getOriginal('rating') <= $negativeMax;
 
         $reputation = self::for($seller);
         $summary = $reputation->summary();
@@ -170,13 +212,8 @@ class SellerReputation
                 'needed' => (string) $summary['needed'],
             ], ['url' => route('seller.reviews'), 'cta' => 'cta_my_reviews']);
 
-            if ($summary['strikes'] >= $summary['limit'] && ! $seller->isSellingRestricted()) {
-                app(AccountModeration::class)->restrictSelling(
-                    $seller,
-                    'negative_reviews',
-                    "Reached {$summary['strikes']} active negative-review strikes (limit {$summary['limit']}). Products stay hidden until an admin reviews the account or enough positive reviews clear the strikes.",
-                    null,
-                );
+            if ($summary['strikes'] >= $summary['limit']) {
+                self::sanction($seller, $summary);
             }
 
             return;
@@ -189,6 +226,47 @@ class SellerReputation
                 null,
             );
         }
+    }
+
+    /**
+     * The sanction at the strike limit: the first configured action the first
+     * time, the repeat action after that (a warning, a suspension or a
+     * selling restriction). Skipped while the seller is already suspended,
+     * banned or restricted. Tells every admin.
+     */
+    private static function sanction(Seller $seller, array $summary): void
+    {
+        $user = $seller->user;
+        if ($user->account_status !== 'active' || $seller->isSellingRestricted()) {
+            return;
+        }
+
+        $settings = SiteSetting::current();
+        $before = AccountSanction::where('user_id', $user->id)
+            ->where('violation', 'negative_reviews')
+            ->where('automatic', true)
+            ->whereIn('action', ['warning', 'suspend', 'restrict_selling'])
+            ->exists();
+        $action = $before ? $settings->reputation_repeat_sanction : $settings->reputation_first_sanction;
+        $action = array_key_exists((string) $action, self::SANCTIONS) ? $action : ($before ? 'suspend' : 'warn');
+        $days = max(1, min(90, (int) ($settings->reputation_suspend_days ?: 7)));
+
+        $reason = "{$summary['strikes']} unresolved negative reviews (limit {$summary['limit']}).";
+        $moderation = app(AccountModeration::class);
+
+        match ($action) {
+            'warn' => $moderation->warn($user, 'negative_reviews', $reason . ' Next time the account will be sanctioned further. Each ' . $summary['offset'] . ' positive reviews clear one negative review.', null),
+            'suspend' => $moderation->suspend($user, now()->addDays($days), 'negative_reviews', $reason . " Account suspended for {$days} day(s); products are hidden meanwhile.", null),
+            default => $moderation->restrictSelling($seller, 'negative_reviews', $reason . ' Products stay hidden until an admin reviews the account or enough positive reviews clear the strikes.', null),
+        };
+
+        $label = self::SANCTIONS[$action] . ($action === 'suspend' ? " ({$days} days)" : '');
+        User::where('role', 'admin')->get()->each(fn (User $admin) => app(UserNotifier::class)->notify($admin, 'reputation_admin_alert', [
+            'seller' => $seller->business_name ?: $user->name,
+            'strikes' => (string) $summary['strikes'],
+            'limit' => (string) $summary['limit'],
+            'action' => $label,
+        ], ['url' => route('admin.reviews', ['sellerId' => $seller->id]), 'cta' => 'cta_review_seller']));
     }
 
     /** The current restriction came from this rule, not from an admin. */

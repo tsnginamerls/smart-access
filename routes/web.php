@@ -124,6 +124,7 @@ Route::middleware('auth')->group(function () {
             Route::get('/reports', fn () => view('seller.reports'))->name('reports');
             Route::get('/reports/print', [ReportController::class, 'sellerPrint'])->name('reports.print');
             Route::get('/reports/export', [ReportController::class, 'sellerExport'])->name('reports.export');
+            Route::get('/reports/pdf', [ReportController::class, 'sellerPdf'])->name('reports.pdf');
             Route::get('/reports/monthly', [ReportController::class, 'sellerMonthly'])->name('reports.monthly');
             Route::get('/profile', fn () => view('seller.profile'))->name('profile');
         });
@@ -139,11 +140,13 @@ Route::middleware('auth')->group(function () {
         Route::get('/accounts', fn () => view('admin.accounts'))->name('accounts');
         Route::get('/reviews', fn () => view('admin.reviews'))->name('reviews');
         Route::get('/commission', fn () => view('admin.commission'))->name('commission');
+        Route::get('/terms', fn () => view('admin.terms'))->name('terms');
         Route::get('/inventory', fn () => view('admin.inventory'))->name('inventory');
         Route::get('/inventory/print', [ReportController::class, 'inventoryPrint'])->name('inventory.print');
         Route::get('/reports', fn () => view('admin.reports'))->name('reports');
         Route::get('/reports/print', [ReportController::class, 'adminPrint'])->name('reports.print');
         Route::get('/reports/export', [ReportController::class, 'adminExport'])->name('reports.export');
+        Route::get('/reports/pdf', [ReportController::class, 'adminPdf'])->name('reports.pdf');
         Route::get('/manual', [ManualController::class, 'admin'])->name('manual');
         Route::get('/users/{user}/id-document', [AdminDocumentController::class, 'idDocument'])->name('users.id-document');
         Route::get('/users/{user}/id-document-back', [AdminDocumentController::class, 'idDocumentBack'])->name('users.id-document-back');

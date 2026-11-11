@@ -68,9 +68,12 @@
                             <td class="p-2 border border-stone-300">{{ $r['verified_at']?->format('M j, Y') ?? '—' }}{{ $r['verified_by'] ? ' · ' . $r['verified_by'] : '' }}</td>
                             <td class="p-2 border border-stone-300">{{ $r['id_type'] }}<br>{{ $r['id_number'] }}</td>
                             <td class="p-2 border border-stone-300">{{ $r['face'] ? str_replace('_', ' ', $r['face']) : '—' }}</td>
-                            <td class="p-2 border border-stone-300 text-center">{{ $d['DTI certificate'] ? '✔' : '✘' }}</td>
-                            <td class="p-2 border border-stone-300 text-center">{{ $d['Sanitary permit'] ? '✔' : '✘' }}</td>
-                            <td class="p-2 border border-stone-300 text-center">{{ $d['Barangay clearance'] ? '✔' : '✘' }}</td>
+                            @foreach($r['accreditation'] as $doc)
+                                <td class="p-2 border border-stone-300 text-center {{ in_array($doc['status'], ['expired', 'missing'], true) ? 'font-bold' : '' }}">
+                                    {{ ['missing' => '✘ Missing', 'pending' => 'For review', 'no_expiry' => '✔', 'valid' => '✔ Valid', 'expiring' => 'Expiring', 'expired' => 'EXPIRED'][$doc['status']] }}
+                                    @if($doc['expires_at'])<br><span class="text-stone-500">{{ $doc['expires_at']->format('M j, Y') }}</span>@endif
+                                </td>
+                            @endforeach
                             <td class="p-2 border border-stone-300 text-center">{{ $d['Government ID (front)'] && $d['Government ID (back)'] && $d['Selfie'] ? '✔' : '✘' }}</td>
                             <td class="p-2 border border-stone-300 text-right">{{ $r['live_products'] }}</td>
                             <td class="p-2 border border-stone-300 text-right">{{ number_format($r['stock_units']) }}</td>

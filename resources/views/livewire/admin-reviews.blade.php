@@ -146,6 +146,8 @@
                 </x-ui.card>
             @endforeach
         </div>
+
+        @include('partials.recent-negative-reviews', ['reviews' => $r['recent_negative'], 'loc' => 'en', 'showSeller' => true])
     </div>
 
     {{-- Moderation --}}
@@ -204,13 +206,31 @@
     {{-- Reputation rules --}}
     <x-ui.card title="Seller reputation rules">
         <form wire:submit="saveRules" class="space-y-4">
-            <p class="text-sm text-stone-600">A 1–2★ review is a strike. Positive (4–5★) reviews received after it clear strikes. At the limit, the seller's products are hidden automatically (selling restricted) until you lift it or positive reviews bring the strikes back down. These numbers also appear in the Seller Terms and Conditions.</p>
-            <div class="grid sm:grid-cols-3 gap-4">
-                <x-ui.input type="number" min="5" max="10" wire:model="offsetReviews" label="Positive reviews that clear one strike" hint="5 to 10" />
-                <x-ui.input type="number" min="1" max="10" wire:model="strikeLimit" label="Strikes that restrict selling" hint="Panel rule: 3" />
-                <x-ui.input type="number" min="1" max="10" wire:model="restoreReviews" label="Good reviews that bring back a product hidden by one bad review" hint="1 to 10" />
+            <p class="text-sm text-stone-600">A negative review (from a completed order) is a strike. Positive (4–5★) reviews received after it clear strikes. When unresolved strikes reach the limit, the sanction below is applied automatically and you and the seller are told. These numbers also appear in the Seller Terms and Conditions.</p>
+            <div class="grid sm:grid-cols-2 lg:grid-cols-4 gap-4">
+                <x-ui.input as="select" wire:model="negativeMax" label="A negative review is" :error="$errors->first('negativeMax')">
+                    <option value="1">1★ only</option>
+                    <option value="2">1–2★ (panel rule)</option>
+                    <option value="3">1–3★</option>
+                </x-ui.input>
+                <x-ui.input type="number" min="5" max="10" wire:model="offsetReviews" label="Positive reviews that clear one strike" hint="5 to 10" :error="$errors->first('offsetReviews')" />
+                <x-ui.input type="number" min="1" max="10" wire:model="strikeLimit" label="Strikes before a sanction" hint="Panel rule: 3" :error="$errors->first('strikeLimit')" />
+                <x-ui.input type="number" min="1" max="10" wire:model="restoreReviews" label="Good reviews that bring back a product hidden by one bad review" hint="1 to 10" :error="$errors->first('restoreReviews')" />
             </div>
-            <p class="text-xs text-stone-500">A product with a 1–2★ review is hidden from buyers right away and comes back only through good reviews (or the buyer editing their review). Neither the seller nor an admin can switch it back on — but you can hide a fake or abusive review, which then stops counting.</p>
+            <div class="grid sm:grid-cols-3 gap-4">
+                <x-ui.input as="select" wire:model="firstSanction" label="At the limit — first time" :error="$errors->first('firstSanction')">
+                    @foreach(\App\Services\SellerReputation::SANCTIONS as $key => $label)
+                        <option value="{{ $key }}">{{ $label }}</option>
+                    @endforeach
+                </x-ui.input>
+                <x-ui.input as="select" wire:model="repeatSanction" label="At the limit — every later time" :error="$errors->first('repeatSanction')">
+                    @foreach(\App\Services\SellerReputation::SANCTIONS as $key => $label)
+                        <option value="{{ $key }}">{{ $label }}</option>
+                    @endforeach
+                </x-ui.input>
+                <x-ui.input type="number" min="1" max="90" wire:model="suspendDays" label="Suspension length (days)" hint="1 to 90" :error="$errors->first('suspendDays')" />
+            </div>
+            <p class="text-xs text-stone-500">A product with a negative review is hidden from buyers right away and comes back only through good reviews (or the buyer editing their review). Neither the seller nor an admin can switch it back on — but you can hide a fake or abusive review, which then stops counting.</p>
             <x-ui.button type="submit" target="saveRules">Save rules</x-ui.button>
         </form>
     </x-ui.card>

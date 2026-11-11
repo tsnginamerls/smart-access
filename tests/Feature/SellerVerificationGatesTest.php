@@ -46,7 +46,7 @@ class SellerVerificationGatesTest extends TestCase
         $this->getJson('/api/seller/dashboard')->assertForbidden()->assertJsonPath('terms_url', route('seller.terms'));
         $this->postJson('/api/seller/products', [])->assertForbidden();
 
-        $user->forceFill(['terms_accepted_at' => now(), 'terms_version' => config('terms.version')])->save();
+        $user->forceFill(['terms_accepted_at' => now(), 'terms_version' => \App\Services\SellerTerms::version()])->save();
         // Through the user's own (already loaded) relation, as a fresh request would see it.
         $user->seller->forceFill(['lgu_verified' => false])->save();
         $this->getJson('/api/seller/dashboard')->assertForbidden();

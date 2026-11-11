@@ -1,6 +1,9 @@
 <?php
 
 return [
+    // Never check out or pay offline (PWA) — buyer-cart / buyer-order-detail.
+    'offline_checkout' => "You're offline. Checkout and payment need an internet connection — your cart is saved.",
+    'offline_payment' => "You're offline. Payment needs an internet connection — try again when you're back online.",
     // ── Shared ──
     'browse_products' => 'Browse Products',
     'continue_shopping' => 'Continue Shopping',

@@ -3,6 +3,7 @@
 namespace App\Http\Controllers\Web;
 
 use App\Http\Controllers\Controller;
+use App\Models\Product;
 use App\Models\Seller;
 use App\Models\SiteSetting;
 use App\Services\AuditService;
@@ -10,14 +11,16 @@ use App\Services\Inventory;
 use App\Services\SalesReport;
 use App\Services\SellerMonthlyReport;
 use App\Support\ReportPeriod;
+use Barryvdh\DomPDF\Facade\Pdf;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Response;
 use Symfony\Component\HttpFoundation\StreamedResponse;
 
 /**
- * Printable and CSV versions of the Reports pages (and the admin Inventory
- * records). Takes the same query parameters the pages keep in their URL, so
- * what's printed or downloaded is exactly the report on screen.
+ * Printable, PDF and CSV versions of the Reports pages (and the admin
+ * Inventory records). Takes the same query parameters the pages keep in
+ * their URL (type, period, town, seller, product, status), so what's
+ * printed or downloaded is exactly the report on screen.
  */
 class ReportController extends Controller
 {
@@ -44,15 +47,22 @@ class ReportController extends Controller
         return $this->csv($table, __('reports.title_' . $table['type'], [], 'en'), $label, 'en');
     }
 
+    public function adminPdf(Request $request)
+    {
+        [$report, $table, $label, $meta] = $this->adminReport($request);
+        AuditService::log('report.exported', "Admin downloaded the {$table['type']} report as PDF ({$label})");
+
+        return $this->pdf(__('reports.title_' . $table['type'], [], 'en'), $label, $meta, $report->summary(), $table, 'en', true);
+    }
+
     public function sellerPrint(Request $request)
     {
-        $seller = $request->user()->seller;
-        [$report, $table, $label] = $this->sellerReport($request);
+        [$report, $table, $label, $meta] = $this->sellerReport($request);
 
         return view('reports.print', [
             'title' => __('reports.title_' . $table['type']),
             'periodLabel' => $label,
-            'meta' => $seller->business_name . ($seller->municipality ? ' · ' . $seller->municipality : ''),
+            'meta' => $meta,
             'summary' => $report->summary(),
             'table' => $table,
             'loc' => null,
@@ -65,6 +75,13 @@ class ReportController extends Controller
         [, $table, $label] = $this->sellerReport($request);
 
         return $this->csv($table, __('reports.title_' . $table['type']), $label, null);
+    }
+
+    public function sellerPdf(Request $request)
+    {
+        [$report, $table, $label, $meta] = $this->sellerReport($request);
+
+        return $this->pdf(__('reports.title_' . $table['type']), $label, $meta, $report->summary(), $table, null, false);
     }
 
     /**
@@ -87,7 +104,7 @@ class ReportController extends Controller
     /** Admin → Inventory (seller verification & accreditation records), printable. */
     public function inventoryPrint(Request $request)
     {
-        $records = Inventory::sellerRecords($request->query('status', 'all'), $request->query('municipality'));
+        $records = Inventory::sellerRecords($request->query('status', 'all'), $request->query('municipality'), $request->query('search'));
 
         return view('reports.inventory-print', [
             'records' => $records,
@@ -102,21 +119,65 @@ class ReportController extends Controller
         $seller = $request->integer('seller_id') ? Seller::find($request->integer('seller_id')) : null;
         $town = in_array($request->query('municipality'), Seller::MUNICIPALITIES, true) ? $request->query('municipality') : null;
 
-        $report = new SalesReport($start, $end, $seller, $town);
+        [$product, $status] = $this->filters($request, null);
+
+        $report = new SalesReport($start, $end, $seller, $town, $product?->id, $status);
         $type = (string) $request->query('type', 'sales');
         $table = $report->table($seller && $type === 'sellers' ? 'sales' : $type, admin: true);
 
-        $meta = collect([$town ?? 'All towns', $seller?->business_name ?? 'All sellers'])->implode(' · ');
+        $meta = collect([$town ?? 'All towns', $seller?->business_name ?? 'All sellers'])
+            ->merge($this->filterLabels($product, $status, $table['type'], 'en'))
+            ->implode(' · ');
 
         return [$report, $table, $label, $meta];
     }
 
     private function sellerReport(Request $request): array
     {
+        $seller = $request->user()->seller;
         [$start, $end, $label] = $this->period($request, null);
-        $report = new SalesReport($start, $end, $request->user()->seller);
+        [$product, $status] = $this->filters($request, $seller);
 
-        return [$report, $report->table((string) $request->query('type', 'sales'), admin: false), $label];
+        $report = new SalesReport($start, $end, $seller, null, $product?->id, $status);
+        $table = $report->table((string) $request->query('type', 'sales'), admin: false);
+        $meta = collect([$seller->business_name . ($seller->municipality ? ' · ' . $seller->municipality : '')])
+            ->merge($this->filterLabels($product, $status, $table['type'], null))
+            ->implode(' · ');
+
+        return [$report, $table, $label, $meta];
+    }
+
+    /**
+     * The product and order-status filters from the query string. A seller
+     * can only filter by their own products.
+     *
+     * @return array{0: ?Product, 1: ?string}
+     */
+    private function filters(Request $request, ?Seller $owner): array
+    {
+        $product = $request->integer('product_id')
+            ? Product::withTrashed()->when($owner, fn ($q) => $q->where('seller_id', $owner->id))->find($request->integer('product_id'))
+            : null;
+        $status = in_array($request->query('status'), SalesReport::ORDER_STATUSES, true) ? $request->query('status') : null;
+
+        return [$product, $status];
+    }
+
+    private function filterLabels(?Product $product, ?string $status, string $type, ?string $loc): array
+    {
+        return array_values(array_filter([
+            $product ? __('reports.filter_product', [], $loc) . ': ' . $product->localized_name : null,
+            $status && in_array($type, SalesReport::STATUS_FILTERED, true) ? __('reports.filter_status', [], $loc) . ': ' . __('buyer.status_' . $status, [], $loc) : null,
+        ]));
+    }
+
+    /** The report as an A4 landscape PDF (dompdf — plain tables, inline styles). */
+    private function pdf(string $title, string $periodLabel, ?string $meta, array $summary, array $table, ?string $loc, bool $admin)
+    {
+        $html = view('reports.pdf', compact('title', 'periodLabel', 'meta', 'summary', 'table', 'loc', 'admin'))->render();
+
+        return Pdf::loadHTML($html)->setPaper('a4', 'landscape')
+            ->download(str($title)->slug() . '-' . now()->format('Y-m-d') . '.pdf');
     }
 
     private function period(Request $request, ?string $locale): array

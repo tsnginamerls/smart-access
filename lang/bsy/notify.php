@@ -142,6 +142,11 @@ return [
         'subject' => 'Makita na usab ang imong mga produkto',
         'line' => 'Makita na usab sa mga mamalitay ang imong mga produkto. Mensahe: :reason',
     ],
+    'cta_review_seller' => 'Susiha ang tigbaligya',
+    'reputation_admin_alert' => [
+        'subject' => 'Gisanction ang tigbaligya tungod sa negatibo nga review: :seller',
+        'line' => 'Ang :seller nakaabot og :strikes ka negatibo nga review nga wala pa masulbad (limit :limit). Gipatuman sa sistema: :action. Palihug susiha ang account.',
+    ],
     'reputation_strike' => [
         'subject' => 'Nakadawat ka og negatibo nga review',
         'line' => 'Usa ka mamalitay mihatag og :stars ka bitoon sa :product. Naa na kay :strikes sa :limit ka strike. :needed pa ka positibo nga review (4-5 ka bitoon) aron mawala ang usa ka strike.',

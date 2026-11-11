@@ -32,6 +32,9 @@ class Seller extends Model
         return [
             'lgu_verified' => 'boolean',
             'verified_at' => 'datetime',
+            'dti_cert_expires_at' => 'date',
+            'sanitary_permit_expires_at' => 'date',
+            'barangay_clearance_expires_at' => 'date',
             'selling_restricted_at' => 'datetime',
             'commission_rate' => 'decimal:2',
         ];

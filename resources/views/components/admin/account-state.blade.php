@@ -24,15 +24,19 @@
         $dupes = $user->open_duplicate_flags_count
             ?? \App\Models\AccountDuplicateFlag::open()->where('user_id', $user->id)->count();
         if ($dupes) {
-            $badges[] = ['Possible duplicate', 'warning'];
+            $badges[] = ['Possible duplicate', 'warning', route('admin.accounts', ['tab' => 'duplicates'])];
         }
     }
 @endphp
 
 @if($badges)
     <div {{ $attributes->class('flex flex-wrap gap-1') }}>
-        @foreach($badges as [$label, $tone])
-            <x-ui.badge :tone="$tone" size="xs">{{ $label }}</x-ui.badge>
+        @foreach($badges as $badge)
+            @if(isset($badge[2]))
+                <a href="{{ $badge[2] }}" onclick="event.stopPropagation()" class="sm-hit rounded-full hover:underline" title="See the matching account"><x-ui.badge :tone="$badge[1]" size="xs">{{ $badge[0] }} →</x-ui.badge></a>
+            @else
+                <x-ui.badge :tone="$badge[1]" size="xs">{{ $badge[0] }}</x-ui.badge>
+            @endif
         @endforeach
     </div>
 @endif

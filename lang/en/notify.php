@@ -142,6 +142,11 @@ return [
         'subject' => 'Your products are visible again',
         'line' => 'Your products are visible to buyers again. Note: :reason',
     ],
+    'cta_review_seller' => 'Review the seller',
+    'reputation_admin_alert' => [
+        'subject' => 'Seller sanctioned for negative reviews: :seller',
+        'line' => ':seller reached :strikes unresolved negative reviews (limit :limit). The system applied: :action. Please review the account.',
+    ],
     'reputation_strike' => [
         'subject' => 'You received a negative review',
         'line' => 'A buyer rated :product :stars star(s). You now have :strikes of :limit strikes. :needed more positive reviews (4-5 stars) will clear one strike.',

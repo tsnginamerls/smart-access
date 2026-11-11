@@ -30,14 +30,14 @@ The **Pending** tab is the review queue (oldest first). Open **Review** on a sel
    The result registered on the sign-up page is shown too, but only the check run here counts. It is evidence — the decision is yours.
    Above it, the **ID details check** reads the stored ID photo again and compares it with the typed ID number and name: **ID number matches the ID / does NOT match / could not be read**, and the same for the name, with the number(s) it read. A registrant can't submit a number that doesn't match, so a mismatch here usually means a doctored photo — look closely.
    Below it, the **live face scan** result: **Live face scan passed** with the 2 random steps the person did (e.g. "blink, turn left") and the date, plus **one photo from each step** (tap to open), or **Uploaded photo — no live scan** (older accounts whose selfie was uploaded — check it isn't a photo of a photo or of a screen). The scan runs in the registrant's browser, so it is **evidence, not proof**: it stops casual cheating (a printed photo or a phone screen held up) but it is not a certified anti-spoofing system. Always **compare the face with the ID photo before approving**. The step photos are deleted automatically 90 days after the ID is approved, or when the account is removed.
-4. **Possible duplicate accounts** — listed if the applicant matches another account of the same role (same ID number, identical ID photo or selfie, the same face, the same name in the same town, or the same stall name in the same town). Choose **Not a duplicate** if they are different people, or **Moderate…** to act.
-5. **Approve** (if the identity check found a problem you are asked to confirm) or **Reject** with a reason the seller will read. A rejected seller can resubmit documents on the same account. Rejecting or later revoking a seller's approval takes all their products off the storefront until they are approved again.
+4. **Possible duplicate accounts** — listed if the applicant matches another account of the same role (same ID number, identical ID photo or selfie, the same face, the same name in the same town, or the same stall name in the same town). The matching account's name is a link that opens its own review page. Choose **Not a duplicate** if they are different people, or **Moderate…** to act. The **Possible duplicate →** badge on the Sellers and Buyers lists opens the Possible duplicates tab.
+5. **Approve** or **Reject** with a reason the seller will read. If the identity check found a problem — the faces don't match, the match is **low-confidence** (below 65%), the ID details don't match, there was no live scan, or a possible duplicate — a yellow box appears and you must **state why you approve anyway** (at least 10 characters) before Approve works; the reason is kept with the account and in the Audit Log. **Approve selected** skips such accounts so each is reviewed on its own. A rejected seller can resubmit documents on the same account. Rejecting or later revoking a seller's approval takes all their products off the storefront until they are approved again.
 
 **Moderate** (on every row) opens the account-actions dialog — see Section 5.
 
 ## 4. Reviewing buyers and riders
 
-- **Buyers** — verify or reject the buyer's ID (same identity check and duplicate panel as sellers). An unverified buyer can still shop; verification adds a trust badge.
+- **Buyers** — verify or reject the buyer's ID (same identity check, duplicate panel and stated-reason rule as sellers). An unverified buyer can still shop; verification adds a trust badge.
 - **Riders** — create rider accounts (**Create Rider Account**), set their town and vehicle, and see their deliveries. A rider who is carrying an active delivery can't have rider access removed.
 
 ## 5. Account Actions (People → Account Actions)
@@ -55,7 +55,7 @@ Open **Moderate** on the Buyers, Sellers, Reviews or Account Actions page and ch
 | Remove account | Deletes the account (orders, reviews and history are kept). Can be restored. |
 | Reinstate / Restore / Lift restriction | Undoes the action above. |
 
-Every action needs the **violated rule** and a **reason of at least 10 characters** — the person receives it by email (or SMS). The dialog warns you about open orders (they stay open; follow up with the other party).
+Every action needs the **violated rule** and a **reason of at least 10 characters** — the person receives it by **email and SMS**, and sees it when they try to sign in. The dialog warns you about open orders (they stay open; follow up with the other party).
 
 The **Account Actions** page has three tabs:
 - **Sanctioned accounts** — everyone currently suspended, banned, removed or selling-restricted, with the one button that undoes it;
@@ -67,10 +67,10 @@ The **Account Actions** page has three tabs:
 "Inventory" replaces the old "LGU Accreditation" module. **Seller Records** is the register of every seller's verification and accreditation records together with their stock:
 
 - status (verified / pending / rejected), who verified them and when;
-- each document on file or missing (DTI certificate, sanitary permit, barangay clearance, ID front/back, selfie), ID type and number (masked), face check result, Terms accepted;
+- each accreditation document (DTI certificate, sanitary permit, barangay clearance) with its **status** — Missing, Awaiting review, Valid, Expiring soon (within 30 days), Expired, or Verified with no expiry recorded — and its **expiry date**; ID front/back and selfie on file; ID type and number (masked); face check result; Terms accepted;
 - live products, units in stock, low-stock and out-of-stock counts.
 
-Filter by status (including **Incomplete documents**), town or name. **Print** gives the official register with "Prepared by / Noted by" lines; **CSV** opens in Excel.
+**Expiry dates** on a record opens a small form where you type the expiry date printed on each document (leave blank if it has none); every change is audit-logged. Filter by status (including **Incomplete documents** and **Expired / expiring**), town, or search by stall, owner, phone or barangay. **Print** gives the official register (with each document's status and expiry) and "Prepared by / Noted by" lines; **CSV** opens in Excel. Follow up with a seller whose permit is expiring — the Terms require valid documents.
 
 ## 7. Products & Stock (Inventory → Products & Stock)
 
@@ -96,25 +96,42 @@ The **Review Analytics** dashboard, for all sellers or one seller, over 30 days,
 - **Seller reputation** — sellers with the most strikes first, with **Moderate / Lift…**;
 - best-rated products and products that need attention;
 - what buyers praise and complain about (most-mentioned words);
+- the **latest negative reviews** in the period, with the seller;
 - **All reviews** — filter negative or hidden reviews, search, and **Hide…** a fake or abusive review (with a note). Hidden reviews no longer count toward ratings or strikes; **Show again** restores them.
 
-**Products hidden by a bad review.** A product that gets a 1–2★ review is hidden from buyers automatically and comes back only when good reviews (4–5★) outweigh it, or the buyer edits the review. Neither the seller nor you can switch it back on; if the bad review is fake or abusive, **Hide…** it and the product returns. Find these products on Products & Stock with the filter **Hidden by a bad review**.
+**Products hidden by a bad review.** A product that gets a negative review is hidden from buyers automatically and comes back only when good reviews (4–5★) outweigh it, or the buyer edits the review. Neither the seller nor you can switch it back on; if the bad review is fake or abusive, **Hide…** it and the product returns. Find these products on Products & Stock with the filter **Hidden by a bad review**.
 
-**Seller reputation rules** (bottom of the page): positive reviews needed to clear one strike (5–10), the strike limit (3), and how many good reviews bring back a product hidden by one bad review (1–10). A 1–2★ review is a strike; at the limit the seller's selling is restricted automatically and they are notified. If positive reviews bring them back under the limit, an automatic restriction lifts by itself; a restriction you set yourself is never lifted automatically.
+**Seller reputation rules** (bottom of the page):
+- **A negative review is** 1★ only, 1–2★ (the panel rule, default) or 1–3★ — every review comes from a completed order;
+- **Positive reviews that clear one strike** (5–10) and **strikes before a sanction** (default 3);
+- **At the limit — first time** and **every later time**: a *warning*, a *suspension* (products hidden, sign-in blocked for the number of days you set, 1–90) or *restrict selling* (products hidden until you lift it or positive reviews bring the strikes down). Default: a warning first, then a 7-day suspension;
+- how many good reviews bring back a product hidden by one bad review (1–10).
+
+When a seller reaches the limit the sanction is applied automatically, recorded under Account Actions, and the seller **and every admin** are told by email and SMS — you then review the account. An automatic selling restriction lifts by itself when positive reviews bring the seller back under the limit; a restriction you set yourself is never lifted automatically. These numbers are filled into the Terms and Conditions automatically.
 
 ## 9. Commission (Marketplace → Commission)
 
-- **Default commission rate** — the platform's share of each item's price on completed orders (never of the delivery fee). Applies to orders placed after you save.
-- **Seller-specific rates** — a different rate for one seller; **Use default** removes it.
+- **Set a commission rate** — the platform's share of each item's price on completed orders (never of the delivery fee). Choose what it applies to — the **default** for everyone, one **category**, or one **seller** — the rate, the date it takes **effect** (today or later, so an approved increase can be scheduled) and the **reason**. A seller's own rate wins over a category rate, which wins over the default. The rate is fixed on each order when it is placed, so past orders never change.
+- **Rates in effect today** and **Scheduled** — what applies now and what is coming; **Remove** ends a category or seller override from today.
+- **Rate change history** — every rate ever set, with its date, reason and who set it (also in the Audit Log).
 - **Commission ledger** — per seller, for the chosen period: orders, gross sales, commission, seller net, and the all-time **balance** (commission earned minus settlements).
 - **Record settlement** — when a seller pays the commission (cash, GCash, bank transfer, or deducted from a payout), record the amount, date and reference.
 - **Recent settlements** — the latest records with who recorded them.
-- Orders placed before the commission module carry no commission. **Apply current rates** gives them the seller's current rate — only if sellers agreed.
+- Orders placed before the commission module carry no commission. **Apply current rates** gives each one the rate that applied on the day it was placed — only if sellers agreed.
 - **Download CSV** exports the ledger.
 
-## 10. Reports (Reports)
+## 10. Terms & Conditions (Marketplace → Terms & Conditions)
 
-Choose a report, a period (today, this week, this month, last month, last 30 days, this year, all time, or custom dates), and optionally a town or a seller:
+The Seller Terms and Conditions that every seller accepts. The page shows the **current version**, its effective date, and **how many approved sellers have accepted it**.
+
+- The editor holds the current text in **English** and **Bisaya** (Bisaya is optional — English is shown when it is empty), written in Markdown: `## Heading` for a section, `- item` for a point, `**bold**`. Keep the sections on liability, seller responsibilities, sanctions and compliance with the platform rules.
+- The words `:rate`, `:offset`, `:limit`, `:negative`, `:sanctions` and `:restore` are filled in from the live settings (commission rate, reputation rules), so the text never goes out of date when you change a rule.
+- **Publish new version** needs a note on **what changed**. It creates a new dated version (audit-logged): every seller must read and accept it again before they can use their seller pages, and the public **/terms** page shows it right away. The accepted version and the date and time of acceptance are kept on each seller's account.
+- **Version history** lists every version with its note, who published it and when; **View text** shows the exact wording that was in force.
+
+## 11. Reports (Reports)
+
+Choose a report, a period (today, this week, this month, last month, last 30 days, this year, all time, or custom dates), and optionally a town, a seller, one of that seller's products, and — for the two order reports — an order status:
 
 | Report | Contents |
 |---|---|
@@ -122,15 +139,17 @@ Choose a report, a period (today, this week, this month, last month, last 30 day
 | Earnings | Per day: orders, items, gross, commission, net. |
 | Products | Units and sales per product, best sellers first. |
 | Order status | Orders placed in the period by status (pending → cancelled) and the cancellation rate. |
+| Order list | Every order placed in the period with its status, buyer, seller, town and value. |
 | Sellers | Sales, commission and net per seller. |
+| By town | Per municipality: sellers with sales, orders placed and cancelled, completed orders, gross, commission and net. |
 
-Every report shows the totals (gross, commission, net, orders, items, average order, delivery fees) and the split by payment method and by pickup/delivery. **Print** opens a print-ready page (A4 landscape) with signature lines; **Download CSV** opens in Excel. Only completed orders count as sales, dated by completion; delivery fees are shown separately because they are never seller earnings.
+Every report shows the totals (gross, commission, net, orders, items, average order, delivery fees) and the split by payment method and by pickup/delivery. **Print** opens a print-ready page (A4 landscape) with signature lines; **Download PDF** saves the same report as a PDF file; **Download CSV** opens in Excel. Only completed orders count as sales, dated by completion; delivery fees are shown separately because they are never seller earnings.
 
-## 11. Disputes
+## 12. Disputes
 
 Buyers report problems with completed orders (**Report an Issue**). Open each dispute, contact both sides, and mark it **resolved** or **dismissed** with a note. Repeated problems can lead to an account action (Section 5).
 
-## 12. Settings
+## 13. Settings
 
 - **Branding** — site name, tagline and logo (used across the site, emails and printed reports).
 - **Footer, timezone, maintenance mode** — maintenance mode lets only admins sign in.
@@ -139,14 +158,14 @@ Buyers report problems with completed orders (**Report an Issue**). Open each di
 - **Two-factor authentication** — can only be turned on after a successful test email and with backup codes available. Generate and store the **backup codes** safely.
 - **Language** for your own admin account.
 
-## 13. Audit Log, Backups, System Health, Error Logs
+## 14. Audit Log, Backups, System Health, Error Logs
 
 - **Audit Log** — who did what and when (search and filter).
 - **Backups** — a backup is made automatically every night at 2 AM (the newest 7 are kept); **Create Backup Now** makes one immediately; download or delete backups from the list. Restoring a backup is done by the system developer.
 - **System Health** — database, storage, email, SMS and scheduler status.
 - **Error Logs** — technical errors for the developers.
 
-## 14. Routine checklist
+## 15. Routine checklist
 
 | How often | Task |
 |---|---|

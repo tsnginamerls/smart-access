@@ -11,6 +11,21 @@
 
     <x-report-period :period="$period" dark="bg-brand-600" />
 
+    <div class="grid sm:grid-cols-2 gap-3">
+        <x-ui.input as="select" wire:model.live="productId" :label="__('reports.filter_product')">
+            <option value="0">{{ __('reports.all_products') }}</option>
+            @foreach($productOptions as $p)
+                <option value="{{ $p->id }}">{{ $p->localized_name }}</option>
+            @endforeach
+        </x-ui.input>
+        <x-ui.input as="select" wire:model.live="status" :label="__('reports.filter_status')" :hint="in_array($table['type'], \App\Services\SalesReport::STATUS_FILTERED, true) ? null : __('reports.status_filter_note')">
+            <option value="">{{ __('reports.all_statuses') }}</option>
+            @foreach(\App\Services\SalesReport::ORDER_STATUSES as $s)
+                <option value="{{ $s }}">{{ __('buyer.status_' . $s) }}</option>
+            @endforeach
+        </x-ui.input>
+    </div>
+
     <div class="flex flex-wrap items-center gap-3">
         <div class="min-w-0 flex-1">
             <h2 class="text-base font-bold text-stone-800">{{ __('reports.title_' . $table['type']) }}</h2>
@@ -22,9 +37,12 @@
         <x-ui.button variant="neutral" size="sm" :href="route('seller.reports.export', $params)">
             ⬇️ {{ __('reports.export_csv') }}
         </x-ui.button>
+        <x-ui.button variant="neutral" size="sm" :href="route('seller.reports.pdf', $params)">
+            📄 {{ __('reports.export_pdf') }}
+        </x-ui.button>
     </div>
 
-    <div wire:loading.class="opacity-60" wire:target="type,period,from,to" class="space-y-5 transition-opacity">
+    <div wire:loading.class="opacity-60" wire:target="type,period,from,to,productId,status" class="space-y-5 transition-opacity">
         @include('partials.report-summary', ['summary' => $summary, 'loc' => null, 'admin' => false])
 
         <x-ui.card padding="none" class="overflow-hidden">

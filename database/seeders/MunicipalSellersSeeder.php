@@ -74,7 +74,7 @@ class MunicipalSellersSeeder extends Seeder
                     'id_verified_at' => now(),
                     'id_verified_by' => $admin?->id,
                     'terms_accepted_at' => now(),
-                    'terms_version' => config('terms.version'),
+                    'terms_version' => \App\Services\SellerTerms::version(),
                 ])->save();
                 $created++;
             } elseif (env('DEMO_SELLER_PASSWORD') && ! Hash::check($password, $user->password)) {

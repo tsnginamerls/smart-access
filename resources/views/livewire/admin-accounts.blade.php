@@ -78,7 +78,7 @@
                                 <div class="bg-stone-50 rounded-xl p-3 min-w-0">
                                     <p class="text-[11px] text-stone-400 uppercase tracking-wide">{{ $caption }}</p>
                                     @if($acc)
-                                        <p class="text-sm font-semibold text-stone-800 truncate">{{ $acc->name }} <span class="text-[11px] font-normal text-stone-400">#{{ $acc->id }} · {{ $acc->roleLabel() }}{{ $acc->trashed() ? ' · removed' : '' }}</span></p>
+                                        <p class="text-sm font-semibold text-stone-800 truncate"><a href="{{ $acc->adminReviewUrl() }}" class="text-brand-700 hover:underline">{{ $acc->name }}</a> <span class="text-[11px] font-normal text-stone-400">#{{ $acc->id }} · {{ $acc->roleLabel() }}{{ $acc->trashed() ? ' · removed' : '' }}</span></p>
                                         <p class="text-xs text-stone-500 truncate">{{ $acc->email ?? '—' }} · {{ $acc->phone ?? '—' }}</p>
                                         <p class="text-xs text-stone-500 truncate">{{ $acc->seller?->business_name ? $acc->seller->business_name . ' · ' : '' }}{{ $acc->municipality ?? $acc->seller?->municipality ?? '' }} · joined {{ $acc->created_at->format('M j, Y') }}</p>
                                     @else
