@@ -7,6 +7,8 @@ return [
     'suspended_message' => 'This account is suspended. Contact the SariLikha admin to have it reviewed.',
     'suspended_until_message' => 'This account is suspended until :date. Contact the SariLikha admin if you have questions.',
 
+    'blocked_reason' => 'Reason: :reason',
+
     'restricted_title' => 'Your products are hidden from buyers',
     'restricted_body' => 'Selling is restricted on your account. You can still finish your open orders and reply to buyers. Reason: :reason',
     'restricted_cta' => 'See my reviews',

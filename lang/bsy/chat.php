@@ -22,6 +22,7 @@ return [
     'voice' => "Voice message",
     'type_message' => "Pagsulat og mensahe…",
     'recording_placeholder' => "Nag-record og tingog…",
+    'offline_notice' => "Offline ka. Makapadala ka og mensahe kon online na ka.",
     'send' => "Ipadala",
     'mic_blocked' => "Tugoti ang microphone sa settings sa imong browser aron makapadala og voice message.",
 ];

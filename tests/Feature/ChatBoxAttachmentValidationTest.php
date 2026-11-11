@@ -38,6 +38,18 @@ class ChatBoxAttachmentValidationTest extends TestCase
         return [$buyer, $conversation];
     }
 
+    public function test_sending_is_switched_off_while_offline(): void
+    {
+        [$buyer, $conversation] = $this->makeConversation();
+
+        Livewire::actingAs($buyer)
+            ->test(ChatBox::class, ['conversation' => $conversation])
+            ->assertSeeHtml('data-offline-chat')
+            ->assertSee(__('chat.offline_notice'))
+            ->assertSeeHtml(':disabled="recording || !online"')
+            ->assertSeeHtml('|| recording || !online"');
+    }
+
     public function test_a_disallowed_file_type_is_rejected(): void
     {
         Storage::fake(config('filesystems.public_disk'));
