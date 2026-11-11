@@ -23,10 +23,53 @@ class Inventory
         'barangay_clearance_path' => 'Barangay clearance',
     ];
 
+    /** Where each accreditation document's expiry date is kept. */
+    public const EXPIRY_COLUMNS = [
+        'dti_cert_path' => 'dti_cert_expires_at',
+        'sanitary_permit_path' => 'sanitary_permit_expires_at',
+        'barangay_clearance_path' => 'barangay_clearance_expires_at',
+    ];
+
+    /** A document this close to its expiry date is flagged. */
+    public const EXPIRING_DAYS = 30;
+
+    public const DOCUMENT_STATUSES = [
+        'missing' => 'Missing',
+        'pending' => 'Awaiting review',
+        'no_expiry' => 'Verified — no expiry date recorded',
+        'valid' => 'Valid',
+        'expiring' => 'Expiring soon',
+        'expired' => 'Expired',
+    ];
+
     public const LOW_STOCK = 5;
 
     /**
-     * @param  string  $status  all | verified | pending | rejected | incomplete
+     * One accreditation document's status: missing, awaiting review (seller
+     * not verified yet), verified with no expiry recorded, valid, expiring
+     * within EXPIRING_DAYS, or expired.
+     */
+    public static function documentStatus(Seller $seller, string $column): string
+    {
+        if (blank($seller->{$column})) {
+            return 'missing';
+        }
+        if (! $seller->lgu_verified) {
+            return 'pending';
+        }
+
+        $expires = $seller->{self::EXPIRY_COLUMNS[$column]};
+
+        return match (true) {
+            $expires === null => 'no_expiry',
+            $expires->endOfDay()->isPast() => 'expired',
+            $expires->lte(now()->addDays(self::EXPIRING_DAYS)) => 'expiring',
+            default => 'valid',
+        };
+    }
+
+    /**
+     * @param  string  $status  all | verified | pending | rejected | incomplete | expiring (a document expired or expiring soon)
      * @return Collection<int, array<string, mixed>>
      */
     public static function sellerRecords(string $status = 'all', ?string $municipality = null, ?string $search = null): Collection
@@ -41,7 +84,8 @@ class Inventory
             ->when($status === 'pending', fn ($q) => $q->where('lgu_verified', false)->whereNull('rejection_reason'))
             ->when($status === 'rejected', fn ($q) => $q->where('lgu_verified', false)->whereNotNull('rejection_reason'))
             ->when($term, fn ($q) => $q->where(fn ($w) => $w->whereRaw('LOWER(business_name) LIKE ?', [$term])
-                ->orWhereHas('user', fn ($u) => $u->whereRaw('LOWER(name) LIKE ?', [$term]))))
+                ->orWhereRaw('LOWER(COALESCE(barangay, \'\')) LIKE ?', [$term])
+                ->orWhereHas('user', fn ($u) => $u->whereRaw('LOWER(name) LIKE ?', [$term])->orWhereRaw('LOWER(COALESCE(phone, \'\')) LIKE ?', [$term]))))
             ->orderBy('business_name')
             ->get();
 
@@ -69,6 +113,15 @@ class Inventory
             foreach (self::DOCUMENTS as $column => $label) {
                 $documents[$label] = filled($seller->{$column});
             }
+            $accreditation = [];
+            foreach (self::DOCUMENTS as $column => $label) {
+                $accreditation[] = [
+                    'label' => $label,
+                    'on_file' => filled($seller->{$column}),
+                    'expires_at' => $seller->{self::EXPIRY_COLUMNS[$column]},
+                    'status' => self::documentStatus($seller, $column),
+                ];
+            }
             $documents['Government ID (front)'] = filled($user->id_document_path);
             $documents['Government ID (back)'] = filled($user->id_document_back_path);
             $documents['Selfie'] = filled($user->selfie_path);
@@ -90,6 +143,8 @@ class Inventory
                 'face_score' => $user->face_match_score,
                 'documents' => $documents,
                 'documents_complete' => ! in_array(false, $documents, true),
+                'accreditation' => $accreditation,
+                'documents_attention' => collect($accreditation)->contains(fn ($d) => in_array($d['status'], ['expired', 'expiring'], true)),
                 'terms_accepted' => $user->hasAcceptedCurrentTerms(),
                 'account' => $user->isBanned() ? 'banned' : ($user->isSuspended() ? 'suspended' : ($seller->isSellingRestricted() ? 'restricted' : 'active')),
                 'products' => (int) ($products->products ?? 0),
@@ -100,7 +155,11 @@ class Inventory
             ];
         });
 
-        return $status === 'incomplete' ? $records->where('documents_complete', false)->values() : $records;
+        return match ($status) {
+            'incomplete' => $records->where('documents_complete', false)->values(),
+            'expiring' => $records->where('documents_attention', true)->values(),
+            default => $records,
+        };
     }
 
     /** Totals for the Inventory page header. */
@@ -112,6 +171,7 @@ class Inventory
             'pending' => $records->where('status', 'pending')->count(),
             'rejected' => $records->where('status', 'rejected')->count(),
             'incomplete' => $records->where('documents_complete', false)->count(),
+            'expiring' => $records->where('documents_attention', true)->count(),
             'live_products' => $records->sum('live_products'),
             'stock_units' => $records->sum('stock_units'),
             'low_stock' => $records->sum('low_stock'),

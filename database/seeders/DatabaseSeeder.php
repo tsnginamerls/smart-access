@@ -14,6 +14,7 @@ class DatabaseSeeder extends Seeder
             PickupPointSeeder::class,
             ProductSeeder::class,
             MunicipalSellersSeeder::class,
+            PanelDemoSeeder::class,
         ]);
     }
 }

@@ -149,7 +149,7 @@ class Product extends Model
 
     /**
      * The product's main name: its local (Bisaya) name, whatever language the
-     * site is in — Smart Market is for the people of Carcanmadcarlan, and that
+     * site is in — SariLikha is for the people of Carcanmadcarlan, and that
      * is the name they know it by. English when no Bisaya name was given.
      */
     public function getLocalizedNameAttribute(): string

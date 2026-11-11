@@ -24,6 +24,13 @@ trait BuildsReports
     #[Url(except: '')]
     public string $to = '';
 
+    /** Optional filters: one product, one order status (order reports only). */
+    #[Url(except: 0)]
+    public int $productId = 0;
+
+    #[Url(except: '')]
+    public string $status = '';
+
     /** Query string for the print/export routes. */
     protected function reportParams(array $extra = []): array
     {
@@ -32,6 +39,8 @@ trait BuildsReports
             'period' => $this->period,
             'from' => $this->period === 'custom' ? $this->from : null,
             'to' => $this->period === 'custom' ? $this->to : null,
+            'product_id' => $this->productId ?: null,
+            'status' => $this->status ?: null,
             ...$extra,
         ], fn ($v) => $v !== null && $v !== '');
     }

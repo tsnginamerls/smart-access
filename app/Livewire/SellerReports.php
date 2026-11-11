@@ -21,7 +21,8 @@ class SellerReports extends Component
     {
         $seller = Auth::user()->seller;
         [$start, $end, $label] = $this->resolvePeriod(null);
-        $report = new SalesReport($start, $end, $seller);
+        $productId = $this->productId && $seller->products()->withTrashed()->whereKey($this->productId)->exists() ? $this->productId : null;
+        $report = new SalesReport($start, $end, $seller, null, $productId, $this->status ?: null);
         $ledger = Commission::ledger(null, null, $seller)->first();
 
         return view('livewire.seller-reports', [
@@ -35,6 +36,7 @@ class SellerReports extends Component
                 'balance' => $ledger['balance'] ?? 0.0,
             ],
             'params' => $this->reportParams(),
+            'productOptions' => $seller->products()->withTrashed()->orderBy('name_en')->get(['id', 'name_en', 'name_bisaya']),
         ]);
     }
 }

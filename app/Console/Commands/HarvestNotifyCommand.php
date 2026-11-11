@@ -66,7 +66,7 @@ class HarvestNotifyCommand extends Command
             $channel = $notifier->deliver($user, 'harvest', [
                 'product' => fn ($t, $locale) => $locale === 'bsy' ? ($product->name_bisaya ?: $product->name_en) : $product->name_en,
                 'status'  => fn ($t) => $t($availability === 'limited' ? 'status_limited' : 'status_in_season'),
-                'seller'  => $product->seller->business_name ?? 'Smart Market',
+                'seller'  => $product->seller->business_name ?? 'SariLikha',
             ], [
                 'extra' => ['harvest_unsubscribe'],
                 'url'   => route('products.show', $product),

@@ -241,6 +241,51 @@ class ListingIdentityPwaTest extends TestCase
         $this->actingAs($buyer)->get(route('buyer.settings'))->assertSee('installApp()', false)->assertSee('connectionStatus()', false);
     }
 
+    public function test_a_low_confidence_face_match_needs_a_stated_reason_to_approve(): void
+    {
+        $admin = $this->admin();
+        $buyer = $this->buyer(['id_document_path' => 'id-documents/a.jpg', 'selfie_path' => 'selfies/a.jpg']);
+        $buyer->forceFill(['id_verification_status' => 'pending', 'face_match_status' => 'match', 'face_match_score' => 58])->save();
+        $this->assertStringContainsString('low-confidence (58%)', (string) $buyer->fresh()->identityWarning());
+
+        $page = Livewire::actingAs($admin)->test(\App\Livewire\AdminBuyers::class)
+            ->call('verify', $buyer->id)->assertHasErrors('approvalNote');
+        $this->assertSame('pending', $buyer->fresh()->id_verification_status);
+
+        $page->set('approvalNote', 'Checked the ID against the person at the municipal hall.')->call('verify', $buyer->id)->assertHasNoErrors();
+        $buyer->refresh();
+        $this->assertSame('verified', $buyer->id_verification_status);
+        $this->assertSame('Checked the ID against the person at the municipal hall.', $buyer->id_review_note);
+        $this->assertDatabaseHas('audit_logs', ['action' => 'buyer.id_verified']);
+
+        // A clean, confident match needs no reason.
+        $clean = $this->buyer(['id_document_path' => 'id-documents/b.jpg', 'selfie_path' => 'selfies/b.jpg']);
+        $clean->forceFill(['id_verification_status' => 'pending', 'face_match_status' => 'match', 'face_match_score' => 91, 'liveness_status' => 'passed'])->save();
+        $this->assertNull($clean->fresh()->identityWarning(), (string) $clean->fresh()->identityWarning());
+        Livewire::actingAs($admin)->test(\App\Livewire\AdminBuyers::class)->call('verify', $clean->id)->assertHasNoErrors();
+        $this->assertSame('verified', $clean->fresh()->id_verification_status);
+    }
+
+    public function test_checkout_and_payment_are_switched_off_while_offline(): void
+    {
+        $buyer = $this->buyer();
+        $product = $this->product($this->seller());
+        \App\Models\CartItem::create(['user_id' => $buyer->id, 'product_id' => $product->id, 'qty' => 1]);
+
+        // The cart's Checkout and Place Order buttons follow the connection.
+        Livewire::actingAs($buyer)->test(\App\Livewire\BuyerCart::class)
+            ->assertSeeHtml('x-bind:disabled="!online')
+            ->call('proceedToCheckout')
+            ->assertSeeHtml('data-offline-checkout')
+            ->assertSee(__('buyer.offline_checkout'));
+
+        // An unpaid GCash order's Pay Now link does nothing offline.
+        $order = $this->completedOrder($product, $buyer, 1, null, 'pending');
+        $order->forceFill(['payment_method' => 'gcash', 'payment_status' => 'pending'])->save();
+        $this->actingAs($buyer)->get(route('buyer.order-detail', $order))->assertOk()
+            ->assertSee('data-pay-link', false)->assertSee('if (! online) $event.preventDefault()', false);
+    }
+
     public function test_the_user_and_admin_manuals_open(): void
     {
         $this->get(route('help'))->assertOk()->assertSee('User Manual')->assertSee('Selling (sellers)');

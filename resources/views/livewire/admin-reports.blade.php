@@ -24,7 +24,27 @@
                 <option value="{{ $opt->id }}">{{ $opt->business_name }}</option>
             @endforeach
         </select>
+        @if($productOptions->isNotEmpty())
+            <select wire:model.live="productId" aria-label="Product"
+                    class="min-h-[44px] rounded-xl border border-stone-200 bg-white px-3 text-sm shadow-sm focus:outline-none focus:ring-2 focus:ring-brand-400 max-w-full">
+                <option value="0">All products</option>
+                @foreach($productOptions as $p)
+                    <option value="{{ $p->id }}">{{ $p->name_en }}</option>
+                @endforeach
+            </select>
+        @endif
+        <select wire:model.live="status" aria-label="Order status"
+                class="min-h-[44px] rounded-xl border border-stone-200 bg-white px-3 text-sm shadow-sm focus:outline-none focus:ring-2 focus:ring-brand-400"
+                title="Applies to the Order status and Order list reports">
+            <option value="">All statuses</option>
+            @foreach(\App\Services\SalesReport::ORDER_STATUSES as $s)
+                <option value="{{ $s }}">{{ ucfirst($s) }}</option>
+            @endforeach
+        </select>
     </div>
+    @if($status && ! in_array($table['type'], \App\Services\SalesReport::STATUS_FILTERED, true))
+        <p class="text-xs text-stone-500 -mt-2">{{ __('reports.status_filter_note', [], 'en') }}</p>
+    @endif
 
     <div class="flex flex-wrap items-center gap-3">
         <div class="min-w-0 flex-1">
@@ -33,9 +53,10 @@
         </div>
         <x-ui.button variant="neutral" size="sm" :href="route('admin.reports.print', $params + ['autoprint' => 1])" target="_blank">🖨️ Print</x-ui.button>
         <x-ui.button variant="neutral" size="sm" :href="route('admin.reports.export', $params)">⬇️ Download CSV (Excel)</x-ui.button>
+        <x-ui.button variant="neutral" size="sm" :href="route('admin.reports.pdf', $params)">📄 Download PDF</x-ui.button>
     </div>
 
-    <div wire:loading.class="opacity-60" wire:target="type,period,from,to,municipality,sellerId" class="space-y-5 transition-opacity">
+    <div wire:loading.class="opacity-60" wire:target="type,period,from,to,municipality,sellerId,productId,status" class="space-y-5 transition-opacity">
         @include('partials.report-summary', ['summary' => $summary, 'loc' => 'en', 'admin' => true])
 
         @if($table['type'] === 'orders' && $cancellationRate !== null)

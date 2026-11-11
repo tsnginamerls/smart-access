@@ -8,7 +8,7 @@
 <head>
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
-    <title>{{ $title ?? 'Error' }} — Smart Market</title>
+    <title>{{ $title ?? 'Error' }} — SariLikha</title>
     <style>
         * { box-sizing: border-box; }
         body {
@@ -63,7 +63,7 @@
             <p class="code">{{ $code ?? '' }}</p>
             <p class="heading">{{ $heading ?? 'Something went wrong' }}</p>
             <p class="message">{{ $message ?? "We couldn't complete that request." }}</p>
-            <a href="/" class="btn">Back to Smart Market</a>
+            <a href="/" class="btn">Back to SariLikha</a>
         </div>
     </div>
 </body>

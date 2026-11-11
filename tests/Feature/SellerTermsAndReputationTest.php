@@ -64,6 +64,43 @@ class SellerTermsAndReputationTest extends TestCase
             ->assertSee('When you reach 3 active strikes');
     }
 
+    public function test_the_admin_edits_and_publishes_a_new_terms_version_that_sellers_accept_again(): void
+    {
+        $admin = $this->admin();
+        $seller = $this->seller();
+        $this->actingAs($seller->user)->get(route('seller.dashboard'))->assertOk();
+
+        $component = Livewire::actingAs($admin)->test(\App\Livewire\AdminTerms::class)
+            ->assertSet('bodyEn', fn ($v) => str_contains($v, '## 6. Liability')) // starts from the current text
+            ->set('changeNote', '')->call('publish')->assertHasErrors('changeNote');
+
+        $body = "## 1. Seller responsibilities\n\n- Sell only safe, honest products.\n\n## 2. Liability\n\n- SariLikha is a marketplace; the seller answers for the product. Commission is :rate%.\n\n## 3. Sanctions\n\n- Breaking the platform rules leads to a warning, a suspension or a ban.\n" . str_repeat('More detail about compliance with the platform rules. ', 3);
+        $component->set('bodyEn', $body)->set('bodyBsy', '')->set('changeNote', 'Rewrote the liability section')
+            ->call('publish')->assertHasNoErrors();
+
+        $version = \App\Models\TermsVersion::firstOrFail();
+        $this->assertSame(\App\Services\SellerTerms::version(), $version->version);
+        $this->assertDatabaseHas('audit_logs', ['action' => 'terms.published']);
+
+        // Every seller is asked again, and the public page shows the new text with the live rate.
+        SiteSetting::current()->update(['commission_rate' => 6]);
+        $this->actingAs($seller->user->fresh())->get(route('seller.dashboard'))->assertRedirect(route('seller.terms'));
+        $this->get(route('terms'))->assertSee('the seller answers for the product. Commission is 6%.')
+            ->assertSee($version->version);
+
+        $this->actingAs($seller->user->fresh())->post(route('seller.terms.accept'), ['accept' => '1']);
+        $user = $seller->user->fresh();
+        $this->assertSame($version->version, $user->terms_version);
+        $this->assertNotNull($user->terms_accepted_at);
+        $this->actingAs($user)->get(route('seller.dashboard'))->assertOk();
+    }
+
+    public function test_only_admins_can_open_the_terms_editor(): void
+    {
+        $this->actingAs($this->seller()->user)->get(route('admin.terms'))->assertForbidden();
+        $this->actingAs($this->admin())->get(route('admin.terms'))->assertOk()->assertSee('Publish new version');
+    }
+
     // ── Reputation ──────────────────────────────────────────────────────
 
     public function test_positive_reviews_after_a_negative_one_clear_the_strike(): void
@@ -89,8 +126,53 @@ class SellerTermsAndReputationTest extends TestCase
         $this->assertSame('good', $rep['status']);
     }
 
+    public function test_at_the_limit_a_warning_comes_first_then_a_suspension_and_the_admin_is_told(): void
+    {
+        $admin = $this->admin();
+        $seller = $this->seller();
+        $product = $this->product($seller);
+
+        $this->review($product, 2);
+        $this->review($product, 1);
+        $this->assertDatabaseMissing('account_sanctions', ['user_id' => $seller->user_id]);
+
+        $this->review($product, 1); // 3 of 3 → warning (default first sanction)
+        $this->assertDatabaseHas('account_sanctions', ['user_id' => $seller->user_id, 'action' => 'warning', 'violation' => 'negative_reviews', 'automatic' => true]);
+        $this->assertSame('active', $seller->user->fresh()->account_status);
+        $this->assertTrue($seller->fresh()->canSell()); // a warning hides nothing
+        Mail::assertSent(\App\Mail\UserNotificationMail::class, fn ($m) => $m->hasTo($admin->email));
+
+        $this->review($product, 1); // still over the limit → suspension (default repeat sanction, 7 days)
+        $user = $seller->user->fresh();
+        $this->assertSame('suspended', $user->account_status);
+        $this->assertTrue($user->suspended_until->between(now()->addDays(6), now()->addDays(8)));
+        $this->assertFalse($seller->fresh()->canSell()); // every product hidden while suspended
+        $this->assertDatabaseHas('account_sanctions', ['user_id' => $seller->user_id, 'action' => 'suspend', 'violation' => 'negative_reviews', 'automatic' => true]);
+    }
+
+    public function test_the_negative_threshold_and_sanctions_are_configurable(): void
+    {
+        $admin = $this->admin();
+        Livewire::actingAs($admin)->test(AdminReviews::class)
+            ->set('negativeMax', 1)->set('strikeLimit', 2)
+            ->set('firstSanction', 'suspend')->set('repeatSanction', 'suspend')->set('suspendDays', 3)
+            ->call('saveRules')->assertHasNoErrors();
+
+        $seller = $this->seller();
+        $product = $this->product($seller);
+        $this->review($product, 2); // no longer negative
+        $this->assertSame(0, SellerReputation::for($seller)->summary()['strikes']);
+
+        $this->review($product, 1);
+        $this->review($product, 1); // 2 of 2 → suspension straight away
+        $user = $seller->user->fresh();
+        $this->assertSame('suspended', $user->account_status);
+        $this->assertTrue($user->suspended_until->between(now()->addDays(2), now()->addDays(4)));
+    }
+
     public function test_three_strikes_restrict_selling_and_positive_reviews_lift_it_again(): void
     {
+        SiteSetting::current()->update(['reputation_first_sanction' => 'restrict_selling']);
         $seller = $this->seller();
         $product = $this->product($seller);
 

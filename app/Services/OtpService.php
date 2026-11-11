@@ -30,7 +30,7 @@ class OtpService
             'expires_at' => now()->addMinutes(10),
         ]);
 
-        $delivered = $this->sms->send($phone, "Your Smart Market OTP is: {$code}. Valid for 10 minutes.");
+        $delivered = $this->sms->send($phone, "Your SariLikha OTP is: {$code}. Valid for 10 minutes.");
 
         return ['code' => $code, 'delivered' => $delivered];
     }

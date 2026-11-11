@@ -4,7 +4,7 @@
     <x-slot:heading>
         <div>
             <h1 class="text-sm font-bold text-stone-800 leading-none">Admin Dashboard</h1>
-            <p class="text-xs text-stone-400 mt-0.5">Carcanmadcarlan · Smart Market</p>
+            <p class="text-xs text-stone-400 mt-0.5">Carcanmadcarlan · SariLikha</p>
         </div>
     </x-slot:heading>
 

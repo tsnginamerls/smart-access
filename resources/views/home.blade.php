@@ -618,7 +618,7 @@
     {{-- Warm band: why us + harvest --}}
     <div class="bg-brand-50 border-y border-brand-100 pt-16">
 
-    {{-- ── Why Smart Market (bento) ─────────────────────────────────────── --}}
+    {{-- ── Why SariLikha (bento) ─────────────────────────────────────── --}}
     <section class="max-w-7xl mx-auto px-4 pb-16">
         <x-home.heading center :eyebrow="__('home.why_eyebrow')" :title="__('home.why_title')" />
         <div class="grid sm:grid-cols-2 lg:grid-cols-3 gap-4">

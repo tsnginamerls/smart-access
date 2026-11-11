@@ -7,7 +7,7 @@
 return [
     'title' => 'Seller Terms and Conditions',
     'updated' => 'Version :version · effective :date',
-    'intro' => 'These terms apply to everyone who sells on Smart Market, the online marketplace for smallholder entrepreneurs of Carrascal, Cantilan, Madrid, Carmen and Lanuza (Surigao del Sur). By registering as a seller or continuing to sell, you agree to them. Please read them carefully.',
+    'intro' => 'These terms apply to everyone who sells on SariLikha, the online marketplace for smallholder entrepreneurs of Carrascal, Cantilan, Madrid, Carmen and Lanuza (Surigao del Sur). By registering as a seller or continuing to sell, you agree to them. Please read them carefully.',
 
     'sections' => [
         [
@@ -35,7 +35,7 @@ return [
                 'Illegal, counterfeit, stolen, expired, spoiled or unsafe products; alcohol, tobacco, medicines, weapons, wildlife and anything requiring a licence you don’t have.',
                 'Misleading listings: fake photos, wrong weights or sizes, prices that change after ordering, or products that are not what is described.',
                 'Fake, paid or self-written reviews, or pressuring buyers to change a review.',
-                'Asking buyers to pay outside Smart Market to avoid fees, or any scam or fraud.',
+                'Asking buyers to pay outside SariLikha to avoid fees, or any scam or fraud.',
                 'Harassing, threatening or insulting buyers, riders or the admin.',
             ],
         ],
@@ -43,16 +43,16 @@ return [
             'heading' => '4. Reviews and seller reputation',
             'items' => [
                 'Only buyers who received an order can review it, so every review is from a verified purchase.',
-                'A product that receives a 1- or 2-star review is hidden from buyers right away. It comes back automatically only after :restore good review(s) (4 or 5 stars) for each bad one — editing the listing does not bring it back. Contact the buyer and fix the problem; they may also update their review.',
-                'A 1- or 2-star review counts as a negative review (a strike). Every :offset verified positive reviews (4 or 5 stars) received after it clear one strike.',
-                'When you reach :limit active strikes, selling is restricted automatically: your products are hidden from buyers until the admin reviews your account. You can still finish open orders.',
+                'A product that receives a negative review (:negative) is hidden from buyers right away. It comes back automatically only after :restore good review(s) (4 or 5 stars) for each bad one — editing the listing does not bring it back. Contact the buyer and fix the problem; they may also update their review.',
+                'A :negative review counts as a negative review (a strike). Every :offset verified positive reviews (4 or 5 stars) received after it clear one strike.',
+                'When you reach :limit active strikes, a sanction is applied automatically: :sanctions. You and the admin are told by email and SMS. While suspended or restricted, your products are hidden from buyers.',
                 'Admins may hide reviews that are fake, abusive or unrelated to the product.',
             ],
         ],
         [
             'heading' => '5. Fees and commission',
             'items' => [
-                'Smart Market keeps a commission of :rate% of each item’s price on completed orders. The delivery fee is not included and never counts as your earnings.',
+                'SariLikha keeps a commission of :rate% of each item’s price on completed orders. The delivery fee is not included and never counts as your earnings.',
                 'The rate that applies is the one in force when the order is placed. Changes are announced on the platform before they apply.',
                 'You settle the commission with the admin (cash, GCash, bank transfer, or deduction from payouts). Your reports show what you earned, the commission, and any balance.',
             ],
@@ -60,10 +60,10 @@ return [
         [
             'heading' => '6. Liability',
             'items' => [
-                'Smart Market is a marketplace: it connects you with buyers and riders but does not make, own, inspect or store your products.',
+                'SariLikha is a marketplace: it connects you with buyers and riders but does not make, own, inspect or store your products.',
                 'You are solely responsible for your products and listings, including their safety, quality, labelling, legality and any harm, illness or loss they cause.',
-                'You agree to cover any claim, penalty or cost brought against Smart Market, its administrators or the LGU because of your products or your conduct.',
-                'Smart Market is not liable for lost sales, missed orders, delivery delays, or service interruptions caused by network, power or other events beyond its control.',
+                'You agree to cover any claim, penalty or cost brought against SariLikha, its administrators or the LGU because of your products or your conduct.',
+                'SariLikha is not liable for lost sales, missed orders, delivery delays, or service interruptions caused by network, power or other events beyond its control.',
             ],
         ],
         [
@@ -71,7 +71,7 @@ return [
             'items' => [
                 'Breaking these terms can lead to, depending on how serious and how often: a warning, restricted selling (products hidden), suspension for a period, a permanent ban, or removal of the account.',
                 'Serious cases — fraud, unsafe food, counterfeit goods, harassment or duplicate accounts — may lead straight to a ban or removal, and may be reported to the authorities.',
-                'You are told the reason by email or SMS. You may appeal within 7 days by contacting the admin; the decision is reviewed and recorded.',
+                'You are told the reason by email and SMS. You may appeal within 7 days by contacting the admin; the decision is reviewed and recorded.',
             ],
         ],
         [
@@ -90,7 +90,7 @@ return [
         ],
     ],
 
-    'contact' => 'Questions or appeals: contact the Smart Market admin through your seller account or the LGU office in your town.',
+    'contact' => 'Questions or appeals: contact the SariLikha admin through your seller account or the LGU office in your town.',
 
     // Acceptance (registration + /seller/terms)
     'accept_title' => 'Please accept the Seller Terms and Conditions',

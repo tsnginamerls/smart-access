@@ -162,6 +162,8 @@ class User extends Authenticatable
             $reasons[] = 'the selfie does not match the ID photo';
         } elseif ($this->face_match_status === 'no_face') {
             $reasons[] = 'no face was found in the ID or selfie';
+        } elseif ($this->face_match_status === 'match' && $this->face_match_score !== null && (float) $this->face_match_score < self::FACE_LOW_CONFIDENCE) {
+            $reasons[] = 'the face match is low-confidence (' . round((float) $this->face_match_score) . '%)';
         }
         if ($this->id_ocr_status === 'mismatch') {
             $reasons[] = 'the typed ID number does not match the number on the ID photo';
@@ -182,10 +184,28 @@ class User extends Authenticatable
         return $reasons ? 'Identity check: ' . implode(' and ', $reasons) . '. Approve anyway?' : null;
     }
 
-    /** Accepted the current Seller Terms and Conditions (config('terms.version')). */
+    /** Where an admin reviews this account (Sellers / Riders / Buyers page, searched by name). */
+    public function adminReviewUrl(): string
+    {
+        $route = match (true) {
+            $this->isSeller() => 'admin.sellers',
+            (bool) $this->is_rider => 'admin.riders',
+            default => 'admin.buyers',
+        };
+
+        return route($route, ['search' => $this->name]);
+    }
+
+    /**
+     * A face "match" scoring below this (%) is low-confidence: the admin is
+     * warned and has to state a reason to approve (identityWarning()).
+     */
+    public const FACE_LOW_CONFIDENCE = 65;
+
+    /** Accepted the current Seller Terms and Conditions (SellerTerms::version()). */
     public function hasAcceptedCurrentTerms(): bool
     {
-        return $this->terms_accepted_at !== null && $this->terms_version === config('terms.version');
+        return $this->terms_accepted_at !== null && $this->terms_version === \App\Services\SellerTerms::version();
     }
 
     /** Rider has accepted the rider guidelines (required before going online). */

@@ -1,6 +1,9 @@
 <?php
 
 return [
+    // Never check out or pay offline (PWA) — buyer-cart / buyer-order-detail.
+    'offline_checkout' => "Offline ka. Kinahanglan og internet ang checkout ug pagbayad — natipigan ang imong cart.",
+    'offline_payment' => "Offline ka. Kinahanglan og internet ang pagbayad — sulayi pag-usab kon online na ka.",
     // ── Shared ──
     'browse_products' => 'I-browse ang mga Produkto',
     'continue_shopping' => 'Padayon sa Pagpamalit',
@@ -45,7 +48,7 @@ return [
     // ── Dashboard ──
     'dashboard_page_title' => 'Akong Dashboard',
     'dashboard_welcome' => 'Maayong pagbalik, :name',
-    'dashboard_subtitle' => 'Ania ang summary sa imong kalihokan sa Smart Market.',
+    'dashboard_subtitle' => 'Ania ang summary sa imong kalihokan sa SariLikha.',
     'items_in_cart' => 'Mga Item sa Cart',
     'active_orders' => 'Aktibo nga mga Order',
     'total_spent' => 'Kinatibuk-ang Nagasto',

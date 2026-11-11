@@ -1,4 +1,4 @@
-{{-- Browser-tab icon: the Smart Market logo in a circle, same as the header
+{{-- Browser-tab icon: the SariLikha logo in a circle, same as the header
      logo (favicon.ico 16/32/48 px + PNGs, built from images/logo.png).
      Home-screen/app icons are the full logo too (public/images/icons). --}}
 <meta name="theme-color" content="#f4891a">

@@ -72,7 +72,7 @@ class SellerOrderController extends Controller
                 if ($buyer?->phone) {
                     $this->sms->sendLater(
                         $buyer->phone,
-                        "Smart Market: Your order {$order->order_number} is READY for pickup. "
+                        "SariLikha: Your order {$order->order_number} is READY for pickup. "
                         . "Your pickup OTP is: {$otp}. Show this to the seller to confirm delivery. "
                         . "Valid for 24 hours."
                     );

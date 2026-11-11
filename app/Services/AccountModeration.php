@@ -261,6 +261,6 @@ class AccountModeration
             'violation' => fn ($t) => $violation ? $t('violation_' . $violation) : '',
             'reason' => $reason,
             'date' => $until ? $until->timezone(config('app.timezone'))->format('M j, Y g:i A') : '',
-        ], ['url' => route('terms'), 'cta' => 'cta_read_terms']);
+        ], ['url' => route('terms'), 'cta' => 'cta_read_terms', 'both' => true]); // email AND SMS
     }
 }

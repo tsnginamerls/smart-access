@@ -142,7 +142,7 @@ class PageSmokeTest extends TestCase
                 '/admin/settings', '/admin/system-health', '/', "/products/{$this->product->id}",
                 // Panel revision pages
                 '/admin/accounts', '/admin/accounts?tab=duplicates', '/admin/accounts?tab=history',
-                '/admin/reviews', '/admin/reviews?range=all', '/admin/commission', '/admin/commission?period=all',
+                '/admin/reviews', '/admin/reviews?range=all', '/admin/commission', '/admin/terms', '/admin/commission?period=all',
                 '/admin/inventory', '/admin/inventory?status=incomplete', '/admin/inventory/print',
                 '/admin/reports', '/admin/reports?type=sellers&period=all', '/admin/reports?type=orders',
                 '/admin/reports?type=products&period=custom&from=2020-01-01&to=2030-01-01', '/admin/reports/print?type=earnings&period=all',

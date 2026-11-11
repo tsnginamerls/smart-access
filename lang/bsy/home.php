@@ -40,7 +40,7 @@ return [
     'view_harvest_calendar' => 'Tan-awa ang Kalendaryo sa Ani',
 
     'maker_eyebrow' => 'Usa ka ba ka lokal nga tighimo?',
-    'join_smart_market' => 'Apil sa Smart Market',
+    'join_smart_market' => 'Apil sa SariLikha',
     'join_subtext' => 'Ibaligya ang imong mga produkto sa mga mamalitay sa tibuok rehiyon. Gi-verify sa LGU alang sa pagsalig sa mamalitay ug mas dakong abot.',
     'perk_free' => 'Libre ang pagrehistro',
     'perk_badge' => 'Badge nga gi-verify sa LGU',
@@ -68,7 +68,7 @@ return [
     'how_2_body' => 'Kuhaa sa kaugalingong tindahan sa tigbaligya, o ipadala sa lokal nga rider hangtod sa imong pultahan.',
     'how_3_title' => 'Dali nga pagbayad',
     'how_3_body' => 'Bayad og cash, GCash o bank transfer — ug sunda ang imong order sa matag lakang.',
-    'why_eyebrow' => 'Ngano Smart Market',
+    'why_eyebrow' => 'Ngano SariLikha',
     'why_title' => 'Pamalit og lokal nga walay kabalaka',
     'why_1_title' => 'Tigbaligya nga gi-verify sa LGU',
     'why_1_body' => 'Ang mga dokumento sa negosyo sa matag tigbaligya gisusi sa LGU una sila makabaligya.',

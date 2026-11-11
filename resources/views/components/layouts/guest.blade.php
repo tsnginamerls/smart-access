@@ -4,7 +4,7 @@
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
     <meta name="csrf-token" content="{{ csrf_token() }}">
-    <title>{{ $title ?? 'Welcome' }} — Smart Market</title>
+    <title>{{ $title ?? 'Welcome' }} — SariLikha</title>
     @include('partials.app-icons')
     @vite(['resources/css/app.css', 'resources/js/app.js'])
     @livewireStyles
@@ -37,7 +37,7 @@
                 <a href="{{ route('home') }}" class="inline-flex items-center gap-3 self-start rounded-xl focus:outline-none focus-visible:ring-2 focus-visible:ring-white/70">
                     <x-brand-logo size="h-11 w-11 lg:h-12 lg:w-12" class="ring-2 ring-white/70" />
                     <span>
-                        <span class="block text-lg font-bold leading-tight">Smart Market</span>
+                        <span class="block text-lg font-bold leading-tight">SariLikha</span>
                         <span class="block text-xs text-white/75">Carcanmadcarlan · Surigao del Sur</span>
                     </span>
                 </a>
@@ -80,7 +80,7 @@
                 <a href="{{ route('home') }}" class="mt-5 flex min-h-[44px] items-center justify-center text-sm font-medium text-stone-500 transition-colors hover:text-brand-600">
                     {{ __('nav.back_to_site') }}
                 </a>
-                <p class="mt-1 text-center text-[11px] text-stone-400">© {{ date('Y') }} Smart Market · Carcanmadcarlan, Surigao del Sur</p>
+                <p class="mt-1 text-center text-[11px] text-stone-400">© {{ date('Y') }} SariLikha · Carcanmadcarlan, Surigao del Sur</p>
             </div>
         </main>
     </div>

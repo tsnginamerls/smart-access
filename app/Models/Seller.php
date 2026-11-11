@@ -11,7 +11,7 @@ use Illuminate\Database\Eloquent\Relations\HasMany;
 class Seller extends Model
 {
     /**
-     * The five municipalities Smart Market actually serves (CarCanMadCarLan
+     * The five municipalities SariLikha actually serves (CarCanMadCarLan
      * — Carrascal, Cantilan, Madrid, Carmen, Lanuza). Single source of
      * truth for the seller profile form and the admin Riders municipality
      * picker, so the two lists can never drift apart.
@@ -32,6 +32,9 @@ class Seller extends Model
         return [
             'lgu_verified' => 'boolean',
             'verified_at' => 'datetime',
+            'dti_cert_expires_at' => 'date',
+            'sanitary_permit_expires_at' => 'date',
+            'barangay_clearance_expires_at' => 'date',
             'selling_restricted_at' => 'datetime',
             'commission_rate' => 'decimal:2',
         ];

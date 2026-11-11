@@ -48,7 +48,7 @@ class ProductFeedback
         $lastBad = null;
 
         foreach ($reviews as $review) {
-            if ($review->rating <= SellerReputation::NEGATIVE_MAX_STARS) {
+            if ($review->rating <= SellerReputation::negativeMax()) {
                 $bad++;
                 $unanswered++;
                 $lastBad = $review;

@@ -153,13 +153,17 @@
                         <span class="ml-auto text-[11px] font-bold bg-info-600 text-white px-2 py-0.5 rounded-full">PayMongo</span>
                     </div>
                     <p class="text-xs text-info-700 mb-3">{{ __('buyer.complete_payment_hint') }}</p>
-                    <a href="{{ route('buyer.pay', $order) }}"
+                    <div x-data="connectionStatus()">
+                    <p x-cloak x-show="!online" role="alert" class="mb-2 rounded-xl bg-warning-50 border border-warning-200 px-3 py-2 text-xs text-warning-800">{{ __('buyer.offline_payment') }}</p>
+                    <a href="{{ route('buyer.pay', $order) }}" data-pay-link
+                       @click="if (! online) $event.preventDefault()" :aria-disabled="! online" :class="online ? '' : 'opacity-50 pointer-events-none'"
                        class="flex w-full justify-center items-center gap-2 px-5 py-3 bg-info-600 text-white font-bold text-sm rounded-xl hover:bg-info-700 active:scale-95 transition-all shadow-sm shadow-info-200">
                         <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                             <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 15v2m-6 4h12a2 2 0 002-2v-6a2 2 0 00-2-2H6a2 2 0 00-2 2v6a2 2 0 002 2zm10-10V7a4 4 0 00-8 0v4h8z"/>
                         </svg>
                         {{ __('buyer.pay_now_button', ['amount' => number_format($order->total, 2)]) }}
                     </a>
+                    </div>
                     <p class="text-[11px] text-info-500 mt-2 text-center flex items-center justify-center gap-1">
                         <svg class="w-3 h-3" fill="currentColor" viewBox="0 0 20 20"><path fill-rule="evenodd" d="M5 9V7a5 5 0 0110 0v2a2 2 0 012 2v5a2 2 0 01-2 2H5a2 2 0 01-2-2v-5a2 2 0 012-2zm8-2v2H7V7a3 3 0 016 0z" clip-rule="evenodd"/></svg>
                         {{ __('buyer.secured_by_paymongo') }}

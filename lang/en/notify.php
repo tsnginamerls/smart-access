@@ -43,7 +43,7 @@ return [
     ],
     'delivered' => [
         'subject' => 'Order #:order delivered',
-        'line' => 'Your order #:order has been delivered. Thank you for shopping at Smart Market!',
+        'line' => 'Your order #:order has been delivered. Thank you for shopping at SariLikha!',
     ],
     'delivery_failed' => [
         'subject' => 'Delivery problem with order #:order',
@@ -51,7 +51,7 @@ return [
     ],
     'harvest' => [
         'subject' => ':product is in season',
-        'line' => ':product is :status! Order fresh from :seller on Smart Market.',
+        'line' => ':product is :status! Order fresh from :seller on SariLikha.',
     ],
 
     'status_in_season' => 'now in season this month',
@@ -73,36 +73,36 @@ return [
     // Account approvals (admin review) — App\Mail\{SellerAccountApproved,...}, AdminSellers, AdminBuyers
     'label_reason' => 'Reason',
     'account_seller_approved' => [
-        'subject' => 'You\'re approved to sell on Smart Market',
+        'subject' => 'You\'re approved to sell on SariLikha',
         'title' => 'You\'re approved, :name!',
         'line' => 'Great news: the LGU has verified :business. Your seller account is now active.',
         'line2' => 'You can log in and start listing products right away. Buyers across Surigao del Sur will see them as soon as you publish them.',
         'cta' => 'Log in now',
-        'sms' => 'Congratulations! Your Smart Market seller application has been approved. You can now log in and start listing products.',
+        'sms' => 'Congratulations! Your SariLikha seller application has been approved. You can now log in and start listing products.',
     ],
     'account_seller_rejected' => [
-        'subject' => 'Update on your Smart Market seller application',
+        'subject' => 'Update on your SariLikha seller application',
         'title' => 'Your seller application was not approved',
         'line' => 'Hi :name, after reviewing your submitted documents, the LGU was not able to approve your seller account this time.',
         'line2' => 'Log in to see what needs fixing and resubmit your documents on your existing account.',
         'cta' => 'Review my application',
-        'sms' => 'Your Smart Market seller application was not approved. Reason: :reason You may log in to review and resubmit your documents.',
+        'sms' => 'Your SariLikha seller application was not approved. Reason: :reason You may log in to review and resubmit your documents.',
     ],
     'account_seller_revoked' => [
-        'sms' => 'Your Smart Market seller verification has been revoked. Please contact the admin for details.',
+        'sms' => 'Your SariLikha seller verification has been revoked. Please contact the admin for details.',
     ],
     'account_buyer_verified' => [
         'subject' => 'Your ID has been verified',
         'title' => 'You\'re ID-verified, :name!',
-        'line' => 'An admin has confirmed the government ID on your Smart Market account. Your profile now shows a verified badge, which helps sellers trust orders coming from you.',
-        'sms' => 'Smart Market: Your ID has been verified. Your account now shows a verified badge.',
+        'line' => 'An admin has confirmed the government ID on your SariLikha account. Your profile now shows a verified badge, which helps sellers trust orders coming from you.',
+        'sms' => 'SariLikha: Your ID has been verified. Your account now shows a verified badge.',
     ],
     'account_buyer_rejected' => [
         'subject' => 'Your ID verification needs another look',
         'title' => 'We couldn\'t verify your ID',
-        'line' => 'Hi :name, your Smart Market account is still fully active. This only affects the ID-verified badge on your profile, not your ability to shop.',
+        'line' => 'Hi :name, your SariLikha account is still fully active. This only affects the ID-verified badge on your profile, not your ability to shop.',
         'line2' => 'You can resubmit a clearer copy of your ID from your account settings whenever you\'re ready.',
-        'sms' => 'Smart Market: We could not verify your ID. Reason: :reason You can still shop; resubmit a clearer ID from your account settings.',
+        'sms' => 'SariLikha: We could not verify your ID. Reason: :reason You can still shop; resubmit a clearer ID from your account settings.',
     ],
 
     // Account management, seller reputation and listing review
@@ -111,27 +111,27 @@ return [
     'cta_my_reviews' => 'See my reviews',
     'cta_my_products' => 'Open My Products',
     'account_warning' => [
-        'subject' => 'Warning about your Smart Market account',
+        'subject' => 'Warning about your SariLikha account',
         'line' => 'Your account received a warning for :violation. Please follow the Terms and Conditions to avoid a suspension. Reason: :reason',
     ],
     'account_suspended' => [
-        'subject' => 'Your Smart Market account is suspended',
+        'subject' => 'Your SariLikha account is suspended',
         'line' => 'Your account has been suspended for :violation. You cannot sign in until an admin lifts the suspension. Reason: :reason',
     ],
     'account_suspended_until' => [
-        'subject' => 'Your Smart Market account is suspended',
+        'subject' => 'Your SariLikha account is suspended',
         'line' => 'Your account has been suspended until :date for :violation. Reason: :reason',
     ],
     'account_banned' => [
-        'subject' => 'Your Smart Market account is banned',
+        'subject' => 'Your SariLikha account is banned',
         'line' => 'Your account has been permanently banned for :violation. Reason: :reason',
     ],
     'account_removed' => [
-        'subject' => 'Your Smart Market account was removed',
+        'subject' => 'Your SariLikha account was removed',
         'line' => 'Your account has been removed for :violation. Reason: :reason',
     ],
     'account_reinstated' => [
-        'subject' => 'Your Smart Market account is active again',
+        'subject' => 'Your SariLikha account is active again',
         'line' => 'Your account is active again and you can sign in. Note from the admin: :reason',
     ],
     'selling_restricted' => [
@@ -141,6 +141,11 @@ return [
     'selling_restored' => [
         'subject' => 'Your products are visible again',
         'line' => 'Your products are visible to buyers again. Note: :reason',
+    ],
+    'cta_review_seller' => 'Review the seller',
+    'reputation_admin_alert' => [
+        'subject' => 'Seller sanctioned for negative reviews: :seller',
+        'line' => ':seller reached :strikes unresolved negative reviews (limit :limit). The system applied: :action. Please review the account.',
     ],
     'reputation_strike' => [
         'subject' => 'You received a negative review',

@@ -3,7 +3,7 @@
 <body style="margin:0; padding:0; background:#f5f5f4; font-family: Arial, Helvetica, sans-serif;">
     <div style="max-width:480px; margin:0 auto; padding:32px 24px;">
         <div style="background:#fff; border-radius:16px; padding:32px; border:1px solid #e7e5e4;">
-            <p style="font-size:14px; color:#78716c; margin:0 0 8px;">Smart Market — Admin Login</p>
+            <p style="font-size:14px; color:#78716c; margin:0 0 8px;">SariLikha — Admin Login</p>
             <h1 style="font-size:20px; color:#1c1917; margin:0 0 16px;">Your one-time login code</h1>
             <div style="font-size:32px; font-weight:bold; letter-spacing:6px; color:#ea580c; background:#fff7ed; border-radius:12px; padding:16px; text-align:center; margin:0 0 16px;">
                 {{ $code }}

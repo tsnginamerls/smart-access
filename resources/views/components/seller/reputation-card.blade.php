@@ -35,10 +35,11 @@
                 <details class="mt-3 group">
                     <summary class="text-xs font-semibold text-brand-700 cursor-pointer select-none">{{ __('reputation.how_title') }}</summary>
                     <ul class="mt-2 space-y-1 text-xs text-stone-600 list-disc pl-4">
-                        <li>{{ __('reputation.how_negative') }}</li>
+                        <li>{{ __('reputation.how_negative', ['stars' => \App\Services\SellerReputation::negativeLabel()]) }}</li>
                         <li>{{ __('reputation.how_positive', ['offset' => $rep['offset']]) }}</li>
-                        <li>{{ __('reputation.how_limit', ['limit' => $rep['limit']]) }}</li>
-                        <li>{{ __('reputation.how_hidden', ['restore' => \App\Services\ProductFeedback::restoreCount()]) }}</li>
+                        @php [$firstSanction, $repeatSanction] = \App\Services\SellerReputation::sanctionPolicy(); @endphp
+                        <li>{{ __('reputation.how_limit', ['limit' => $rep['limit'], 'first' => $firstSanction, 'repeat' => $repeatSanction]) }}</li>
+                        <li>{{ __('reputation.how_hidden', ['restore' => \App\Services\ProductFeedback::restoreCount(), 'stars' => \App\Services\SellerReputation::negativeLabel()]) }}</li>
                     </ul>
                     <p class="text-xs text-stone-500 mt-2">{{ __('reputation.totals', ['positive' => $rep['positives'], 'neutral' => $rep['neutral'], 'negative' => $rep['negatives'], 'cleared' => $rep['cleared']]) }}</p>
                     <a href="{{ route('terms') }}" target="_blank" class="sm-hit inline-block mt-2 text-xs font-semibold text-brand-700 underline">{{ __('reputation.read_terms') }}</a>

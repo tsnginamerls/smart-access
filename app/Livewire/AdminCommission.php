@@ -2,10 +2,10 @@
 
 namespace App\Livewire;
 
+use App\Models\Category;
+use App\Models\CommissionRate;
 use App\Models\CommissionSettlement;
 use App\Models\Seller;
-use App\Models\SiteSetting;
-use App\Services\AuditService;
 use App\Services\Commission;
 use App\Support\ReportPeriod;
 use Illuminate\Support\Carbon;
@@ -15,8 +15,8 @@ use Livewire\Attributes\Url;
 use Livewire\Component;
 
 /**
- * Admin → Commission: the default rate, per-seller rates, the commission
- * ledger (earned on completed orders, settled, balance) and settlements.
+ * Admin → Commission: dated commission rates (default, per category, per
+ * seller) with their change history, the commission ledger (earned on completed orders, settled, balance) and settlements.
  * All figures come from App\Services\Commission.
  */
 class AdminCommission extends Component
@@ -30,11 +30,12 @@ class AdminCommission extends Component
     #[Url(except: '')]
     public string $to = '';
 
-    public string $defaultRate = '';
-
-    // Per-seller rate form
-    public string $rateSellerId = '';
-    public string $sellerRate = '';
+    // Rate form — every change is a dated row (App\Models\CommissionRate).
+    public string $rateScope = 'default';
+    public string $rateTargetId = '';
+    public string $rateValue = '';
+    public string $rateEffectiveFrom = '';
+    public string $rateNote = '';
 
     // Settlement form
     public ?int $settlingSellerId = null;
@@ -46,42 +47,56 @@ class AdminCommission extends Component
 
     public function mount(): void
     {
-        $this->defaultRate = rtrim(rtrim(number_format(Commission::defaultRate(), 2, '.', ''), '0'), '.');
+        $this->rateEffectiveFrom = now()->toDateString();
     }
 
-    public function saveDefaultRate(): void
+    public function updatedRateScope(): void
     {
-        $this->validate(['defaultRate' => 'required|numeric|min:0|max:' . Commission::MAX_RATE]);
-
-        $old = Commission::defaultRate();
-        SiteSetting::current()->update(['commission_rate' => round((float) $this->defaultRate, 2)]);
-
-        AuditService::log('commission.default_rate', "Default commission rate changed from {$old}% to {$this->defaultRate}% (applies to new orders)");
-        $this->dispatch('toast', message: "Default commission set to {$this->defaultRate}%. It applies to orders placed from now on.", type: 'success');
+        $this->rateTargetId = '';
+        $this->resetErrorBag();
     }
 
-    public function saveSellerRate(): void
+    public function saveRate(): void
     {
         $this->validate([
-            'rateSellerId' => 'required|exists:sellers,id',
-            'sellerRate' => 'required|numeric|min:0|max:' . Commission::MAX_RATE,
-        ], ['rateSellerId.required' => 'Choose a seller.']);
+            'rateScope' => 'required|in:' . implode(',', array_keys(CommissionRate::SCOPES)),
+            'rateTargetId' => match ($this->rateScope) {
+                'category' => 'required|exists:categories,id',
+                'seller' => 'required|exists:sellers,id',
+                default => 'nullable',
+            },
+            'rateValue' => ($this->rateScope === 'default' ? 'required' : 'nullable') . '|numeric|min:0|max:' . Commission::MAX_RATE,
+            'rateEffectiveFrom' => 'required|date|after_or_equal:today',
+            'rateNote' => 'required|string|min:5|max:255',
+        ], [
+            'rateTargetId.required' => $this->rateScope === 'category' ? 'Choose a category.' : 'Choose a seller.',
+            'rateEffectiveFrom.after_or_equal' => 'A new rate can start today or later — past orders keep their rate.',
+            'rateNote.required' => 'Say why the rate changes (it is kept in the history).',
+        ]);
 
-        $seller = Seller::findOrFail($this->rateSellerId);
-        $seller->forceFill(['commission_rate' => round((float) $this->sellerRate, 2)])->save();
+        $rate = $this->rateValue === '' ? null : (float) $this->rateValue;
+        $row = Commission::setRate(
+            $this->rateScope,
+            $this->rateScope === 'default' ? null : (int) $this->rateTargetId,
+            $rate,
+            Carbon::parse($this->rateEffectiveFrom),
+            trim($this->rateNote),
+            Auth::user()
+        );
 
-        AuditService::log('commission.seller_rate', "Commission rate for {$seller->business_name} (#{$seller->id}) set to {$this->sellerRate}%", $seller);
-        $this->dispatch('toast', message: "{$seller->business_name}: {$this->sellerRate}% from now on.", type: 'success');
-        $this->reset('rateSellerId', 'sellerRate');
+        $when = $row->effective_from->isToday() ? 'from today' : 'from ' . $row->effective_from->format('M j, Y');
+        $this->dispatch('toast', message: $row->targetLabel() . ': ' . ($rate === null ? 'override removed' : "{$rate}%") . " {$when}.", type: 'success');
+        $this->reset('rateTargetId', 'rateValue', 'rateNote');
+        $this->rateEffectiveFrom = now()->toDateString();
     }
 
-    public function clearSellerRate(int $sellerId): void
+    /** Ends a category/seller override from today (a NULL-rate row). */
+    public function removeOverride(string $scope, int $targetId): void
     {
-        $seller = Seller::findOrFail($sellerId);
-        $seller->forceFill(['commission_rate' => null])->save();
+        abort_unless(in_array($scope, ['category', 'seller'], true), 422);
 
-        AuditService::log('commission.seller_rate_cleared', "Commission rate for {$seller->business_name} (#{$seller->id}) reset to the default", $seller);
-        $this->dispatch('toast', message: "{$seller->business_name} now uses the default rate.", type: 'success');
+        $row = Commission::setRate($scope, $targetId, null, now(), 'Override removed', Auth::user());
+        $this->dispatch('toast', message: $row->targetLabel() . ' now uses the next rate.', type: 'success');
     }
 
     public function startSettlement(int $sellerId, float $balance): void
@@ -134,6 +149,26 @@ class AdminCommission extends Component
         }, 'commission-' . now()->format('Y-m-d') . '.csv', ['Content-Type' => 'text/csv']);
     }
 
+    /**
+     * Category and seller overrides in effect today (newest row per target
+     * that has started, with a rate), plus sellers whose rate predates the
+     * history table.
+     */
+    private function activeOverrides()
+    {
+        $today = now()->toDateString();
+        $started = CommissionRate::with('category', 'seller')->whereIn('scope', ['category', 'seller'])
+            ->whereDate('effective_from', '<=', $today)->orderByDesc('effective_from')->orderByDesc('id')->get();
+
+        $current = $started->unique(fn ($r) => $r->scope . ':' . ($r->category_id ?? $r->seller_id))->filter(fn ($r) => $r->rate !== null);
+
+        $withRows = $started->where('scope', 'seller')->pluck('seller_id')->all();
+        $legacy = Seller::whereNotNull('commission_rate')->whereNotIn('id', $withRows)->get()
+            ->map(fn ($s) => (new CommissionRate(['scope' => 'seller', 'seller_id' => $s->id, 'rate' => $s->commission_rate]))->setRelation('seller', $s));
+
+        return $current->concat($legacy)->sortBy(fn ($r) => $r->scope . $r->targetLabel())->values();
+    }
+
     /** [start, end, label] for the chosen period. */
     private function range(): array
     {
@@ -154,7 +189,11 @@ class AdminCommission extends Component
                 'settled' => $ledger->sum('settled'),
                 'balance' => $ledger->sum('balance'),
             ],
-            'overrides' => Seller::whereNotNull('commission_rate')->orderBy('business_name')->get(),
+            'currentDefault' => Commission::defaultRate(),
+            'activeOverrides' => $this->activeOverrides(),
+            'scheduled' => CommissionRate::with('category', 'seller')->whereDate('effective_from', '>', now()->toDateString())->orderBy('effective_from')->get(),
+            'history' => CommissionRate::with('category', 'seller', 'creator')->latest('effective_from')->latest('id')->take(30)->get(),
+            'categoryOptions' => Category::ordered()->get(['id', 'name_en']),
             'sellerOptions' => Seller::where('lgu_verified', true)->orderBy('business_name')->get(['id', 'business_name']),
             'settlements' => CommissionSettlement::with(['seller', 'recorder'])->latest('settled_on')->latest('id')->take(15)->get(),
             'withoutRate' => Commission::itemsWithoutRate(),

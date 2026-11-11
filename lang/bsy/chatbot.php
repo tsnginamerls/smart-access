@@ -2,7 +2,7 @@
 
 return [
     'button_label' => 'Tabang',
-    'panel_title' => 'Tabang sa Smart Market',
+    'panel_title' => 'Tabang sa SariLikha',
     'panel_subtitle' => 'Pagpili og pangutana sa ubos',
     'intro' => 'Kumusta! Usa ko ka simple nga FAQ bot — matubag lang nako ang mga pangutana nga naa sa lista sa ubos. Kon lahi pa imong pangutana, i-message dayon ang seller kon naa ka na sa product page.',
     'back_to_questions' => '← Balik sa mga pangutana',

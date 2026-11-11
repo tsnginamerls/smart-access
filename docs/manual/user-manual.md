@@ -72,6 +72,8 @@ Shows photos, price, stock, the seller's stall, town and trust badges, the harve
 3. Choose payment: **Cash** (on pickup / on delivery), **GCash**, or **Bank transfer**.
 4. Tap **Place Order**. One order is created per seller.
 
+If your phone is **offline**, the Checkout, Place Order and Pay Now buttons are switched off and a notice explains why — your cart is saved, and ordering and payment work again as soon as you are back online. Saved pages (the catalog and products you already opened) stay readable without signal.
+
 ### Tracking your orders
 **My Orders** has tabs like an online-shopping app: **To Pay** (unpaid GCash), **To Ship**, **To Receive**, **To Review**, **Completed**, **Cancelled** and **Issues**. Open an order to see the progress bar, the estimated arrival, the pickup code, the rider's progress and the seller's pickup location. You also get an email (or SMS) at each step.
 
@@ -101,7 +103,7 @@ After an order is completed, rate each product in the **To Review** tab — tap 
 If your application is **not approved**, log in to see the reason and **resubmit** the documents that need fixing on the same account.
 
 ### Seller Terms and Conditions
-Before you can use the seller pages you must accept the current Seller Terms and Conditions (you are asked again whenever they change). They cover your responsibilities, prohibited products and conduct, the review and reputation rules, the commission, liability, and sanctions. You can read them any time under **Terms & Conditions** in the menu or at the **/terms** page.
+Before you can use the seller pages you must accept the current Seller Terms and Conditions. The admin can publish a new version at any time — you are then asked to read and accept it again at your next visit — and the version you accepted, with the date and time, is kept on your account. They cover your responsibilities, prohibited products and conduct, the review and reputation rules, the commission, liability, and sanctions. You can read them any time under **Terms & Conditions** in the menu or at the **/terms** page.
 
 ### Adding products — listing rules
 Go to **Add Product**. Every listing must be realistic, valid and relevant:
@@ -121,7 +123,7 @@ New listings are checked by the admin before buyers can see them (**Waiting for 
 3. Reply to buyers' messages promptly.
 
 ### Reports
-**Reports** (menu → Insights) shows your **Sales**, **Earnings** (per day), **Products** and **Order status** reports for any period (today, this week, this month, last month, this year, or your own dates). Each report can be **printed** (or saved as PDF) and **downloaded as CSV** to open in Excel. The Reports page also shows your **commission**: the rate, how much is due, how much you have settled, and the balance.
+**Reports** (menu → Insights) shows your **Sales**, **Earnings** (per day), **Products**, **Order status** and **Order list** reports for any period (today, this week, this month, last month, this year, or your own dates), filtered by one of your **products** and — for the two order reports — by **order status**. Each report can be **printed**, **downloaded as PDF** and **downloaded as CSV** to open in Excel. The Reports page also shows your **commission**: the rate, how much is due, how much you have settled, and the balance.
 
 ### Monthly report (print)
 On your **Dashboard**, **Analytics** or **Reports** page, choose a month and tap **Print monthly report**. A printable page opens with that month's:
@@ -140,16 +142,16 @@ Print it, or choose **Save as PDF** in the print window.
 
 ## 6. Reviews and seller reputation
 
-**Reviews** (menu → Insights) is your review dashboard: average rating, rating breakdown, review trend, best-rated products and products that need attention, what buyers praise and complain about, and every review.
+**Reviews** (menu → Insights) is your review dashboard: average rating, rating breakdown, review trend, best-rated products and products that need attention, what buyers praise and complain about, your latest negative reviews, and every review.
 
-**Reputation rule** (also in the Terms and Conditions):
-- A **1–2★ review is a strike**. You are told by email or SMS.
+**Reputation rule** (also in the Terms and Conditions, with the current numbers):
+- A **negative review is a strike** — by default a **1–2★** review from a completed order (the admin sets the exact rating). You are told by email or SMS.
 - Every **5 verified positive reviews (4–5★)** you receive after it **clear one strike** (the admin may set this between 5 and 10).
-- At **3 strikes, selling is restricted automatically**: your products are hidden from buyers until the admin reviews your account. You can still finish open orders and reply to buyers. If enough positive reviews bring you back under the limit, the restriction lifts by itself.
+- At **3 unresolved strikes** a sanction is applied automatically and you and the admin are told: by default a **warning** the first time, then a **suspension** (7 days — your products are hidden and you can't sign in) every later time. The admin may instead choose **selling restricted** (products hidden until the admin reviews your account or positive reviews bring you back under the limit).
 
-The reputation card on your dashboard shows your strikes and your progress toward clearing one.
+The reputation card on your dashboard shows your strikes, your progress toward clearing one, and the rule in force.
 
-**A bad review removes the product.** When one of your products gets a **1–2★ review**, it is hidden from buyers right away (it shows **Hidden: bad review** on My Products and Reviews). Only good feedback brings it back: it returns automatically after **one good review (4–5★)** for each bad one — the admin may set this up to 10. Editing the product does not bring it back. Contact the buyer, fix the problem (replacement or refund), and ask them to update their review — a bad review changed to a good one restores the product too. Buyers who already received the product can still review it from their orders.
+**A bad review removes the product.** When one of your products gets a **negative review**, it is hidden from buyers right away (it shows **Hidden: bad review** on My Products and Reviews). Only good feedback brings it back: it returns automatically after **one good review (4–5★)** for each bad one — the admin may set this up to 10. Editing the product does not bring it back. Contact the buyer, fix the problem (replacement or refund), and ask them to update their review — a bad review changed to a good one restores the product too. Buyers who already received the product can still review it from their orders.
 
 ## 7. Delivering (riders)
 
@@ -175,7 +177,7 @@ The admin can act on accounts that break the Terms and Conditions — for exampl
 | Ban | Permanent — you can't sign in. |
 | Removal | The account is removed. Orders and reviews are kept. |
 
-You are always told the reason. To appeal, contact the admin within 7 days.
+You are always told the reason by email and SMS, and a suspended or banned account sees it on the sign-in page. Sanctions for repeated negative reviews (Section 6) are applied automatically and recorded the same way. To appeal, contact the admin within 7 days.
 
 ## 9. Privacy and safety
 

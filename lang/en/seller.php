@@ -283,7 +283,7 @@ return [
     'rejected_heading' => "Application Wasn't Approved",
     'rejected_body' => "Your seller application was reviewed and wasn't approved this time.",
     'rejected_reason_label' => 'Reason given by the admin',
-    'rejected_footer_note' => "We already sent this reason by SMS" . ', and by email if you provided one, at the time of the decision. If you\'d like to discuss it or submit corrected documents, please get in touch with the Smart Market admin team directly.',
+    'rejected_footer_note' => "We already sent this reason by SMS" . ', and by email if you provided one, at the time of the decision. If you\'d like to discuss it or submit corrected documents, please get in touch with the SariLikha admin team directly.',
 
     // ── Resubmit-documents form (shown on the rejected state) ──
     'resubmit_heading' => 'Fix and Resubmit',

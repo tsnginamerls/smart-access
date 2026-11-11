@@ -124,7 +124,7 @@ return [
 
     // Rider guidelines (accepted once before going online)
     'guidelines_title' => 'Rider Guidelines',
-    'guidelines_intro' => 'Read and accept these before going online — every delivery represents Smart Market.',
+    'guidelines_intro' => 'Read and accept these before going online — every delivery represents SariLikha.',
     'guidelines_required_badge' => 'Accept to go online',
     'guidelines_accepted_on' => 'Accepted :date',
     'guidelines_checkbox' => 'I have read these guidelines and will follow them on every delivery.',
@@ -133,7 +133,7 @@ return [
     'guidelines_accept_first' => 'Accept the rider guidelines first before going online.',
     'guideline_helmet' => 'Always wear a proper helmet — caps are not allowed.',
     'guideline_attire' => 'Wear clean, proper attire and closed shoes — no sando, shorts or slippers.',
-    'guideline_id' => 'Carry your Smart Market rider ID and show it when asked.',
+    'guideline_id' => 'Carry your SariLikha rider ID and show it when asked.',
     'guideline_courtesy' => 'Be courteous and patient with sellers and buyers.',
     'guideline_food' => 'Handle food and goods with care — keep them upright, covered and dry, and never open a package.',
     'guideline_traffic' => 'Follow traffic rules — no speeding and no phone use while driving.',

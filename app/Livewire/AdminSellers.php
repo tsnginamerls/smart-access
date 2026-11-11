@@ -55,10 +55,23 @@ class AdminSellers extends Component
         $this->rejectingId     = null;
     }
 
+    /** The admin's reason for approving a seller whose ID has an identity warning. */
+    public string $approvalNote = '';
+
     public function verify(int $sellerId): void
     {
         $seller = Seller::with('user')->findOrFail($sellerId);
-        $this->approveSeller($seller);
+        $warning = $seller->user->identityWarning();
+        $note = trim($this->approvalNote);
+        $this->resetErrorBag('approvalNote');
+        if ($warning && mb_strlen($note) < 10) {
+            $this->addError('approvalNote', 'This ID has a warning — say why you approve it (at least 10 characters).');
+
+            return;
+        }
+
+        $this->approveSeller($seller, $note ?: null, $warning);
+        $this->approvalNote = '';
 
         $this->dispatch('toast', message: "✓ {$seller->user->name} has been approved.", type: 'success');
     }
@@ -105,6 +118,7 @@ class AdminSellers extends Component
         $seller->user->forceFill([
             'id_verification_status' => 'rejected',
             'id_rejection_reason'    => $this->rejectionReason,
+            'id_review_note'         => $this->rejectionReason,
         ])->save();
 
         AuditService::log(
@@ -133,7 +147,7 @@ class AdminSellers extends Component
      * Shared by verify() and bulkApprove() so both go through the exact same
      * approve + ID-confirm + audit + SMS side effects.
      */
-    private function approveSeller(Seller $seller): void
+    private function approveSeller(Seller $seller, ?string $note = null, ?string $warning = null): void
     {
         $seller->update([
             'lgu_verified'     => true,
@@ -152,13 +166,14 @@ class AdminSellers extends Component
             'id_verified_at'         => now(),
             'id_verified_by'         => Auth::id(),
             'id_rejection_reason'    => null,
+            'id_review_note'         => $note,
         ])->save();
 
         AuditService::log(
             'seller.approved',
-            "Admin approved seller: {$seller->user->name} (#{$seller->id})",
+            "Admin approved seller: {$seller->user->name} (#{$seller->id})" . ($warning ? " despite a warning ({$warning}) — reason: {$note}" : ($note ? " — note: {$note}" : '')),
             $seller,
-            ['seller_id' => $seller->id, 'seller_name' => $seller->user->name]
+            ['seller_id' => $seller->id, 'seller_name' => $seller->user->name, 'warning' => $warning, 'note' => $note, 'face_match_score' => $seller->user->face_match_score]
         );
 
         if ($seller->user->phone) {
@@ -187,9 +202,15 @@ class AdminSellers extends Component
         $approved = 0;
         $skipped  = 0;
 
+        $flagged = 0;
         foreach ($sellers as $seller) {
             if (! $seller->hasAllVerificationDocuments()) {
                 $skipped++;
+                continue;
+            }
+            // An identity warning needs an individual review with a stated reason.
+            if ($seller->user->identityWarning()) {
+                $flagged++;
                 continue;
             }
 
@@ -202,6 +223,9 @@ class AdminSellers extends Component
         $message = "Approved {$approved} " . Str::plural('seller', $approved) . '.';
         if ($skipped > 0) {
             $message .= " Skipped {$skipped} with incomplete documents.";
+        }
+        if ($flagged > 0) {
+            $message .= " Skipped {$flagged} with an identity warning — review each one.";
         }
 
         $this->dispatch('toast', message: $message, type: $approved > 0 ? 'success' : 'warning');

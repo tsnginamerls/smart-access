@@ -43,7 +43,7 @@ return [
     ],
     'delivered' => [
         'subject' => 'Naabot na ang order #:order',
-        'line' => 'Naabot na ang imong order #:order. Salamat sa pagpalit sa Smart Market!',
+        'line' => 'Naabot na ang imong order #:order. Salamat sa pagpalit sa SariLikha!',
     ],
     'delivery_failed' => [
         'subject' => 'Problema sa paghatod sa order #:order',
@@ -51,7 +51,7 @@ return [
     ],
     'harvest' => [
         'subject' => 'Panahon na sa :product',
-        'line' => 'Ang :product kay :status! Pag-order og presko gikan sa :seller sa Smart Market.',
+        'line' => 'Ang :product kay :status! Pag-order og presko gikan sa :seller sa SariLikha.',
     ],
 
     'status_in_season' => 'panahon na karong bulana',
@@ -73,36 +73,36 @@ return [
     // Account approvals (admin review) — App\Mail\{SellerAccountApproved,...}, AdminSellers, AdminBuyers
     'label_reason' => 'Rason',
     'account_seller_approved' => [
-        'subject' => 'Aprobado ka na nga mobaligya sa Smart Market',
+        'subject' => 'Aprobado ka na nga mobaligya sa SariLikha',
         'title' => 'Aprobado ka na, :name!',
         'line' => 'Maayong balita: gi-verify na sa LGU ang :business. Aktibo na ang imong seller account.',
         'line2' => 'Mahimo ka nang mo-log in ug magsugod pagbutang og mga produkto. Makita kini sa mga mamalitay sa tibuok Surigao del Sur inig-publish nimo.',
         'cta' => 'Mo-log in na',
-        'sms' => 'Pahalipay! Gi-aprobahan na ang imong aplikasyon isip tigbaligya sa Smart Market. Mahimo ka nang mo-log in ug magbutang og mga produkto.',
+        'sms' => 'Pahalipay! Gi-aprobahan na ang imong aplikasyon isip tigbaligya sa SariLikha. Mahimo ka nang mo-log in ug magbutang og mga produkto.',
     ],
     'account_seller_rejected' => [
-        'subject' => 'Update sa imong aplikasyon isip tigbaligya sa Smart Market',
+        'subject' => 'Update sa imong aplikasyon isip tigbaligya sa SariLikha',
         'title' => 'Wala ma-aprobahan ang imong aplikasyon',
         'line' => 'Hi :name, human susiha ang imong mga dokumento, wala pa ma-aprobahan sa LGU ang imong seller account karon.',
         'line2' => 'Mag-log in aron makita kon unsay kinahanglan usbon ug ipasa pag-usab ang imong mga dokumento sa imong kasamtangang account.',
         'cta' => 'Susiha ang akong aplikasyon',
-        'sms' => 'Wala ma-aprobahan ang imong aplikasyon isip tigbaligya sa Smart Market. Rason: :reason Mahimo kang mo-log in aron susihon ug ipasa pag-usab ang imong mga dokumento.',
+        'sms' => 'Wala ma-aprobahan ang imong aplikasyon isip tigbaligya sa SariLikha. Rason: :reason Mahimo kang mo-log in aron susihon ug ipasa pag-usab ang imong mga dokumento.',
     ],
     'account_seller_revoked' => [
-        'sms' => 'Gibawi ang imong seller verification sa Smart Market. Palihug kontaka ang admin para sa detalye.',
+        'sms' => 'Gibawi ang imong seller verification sa SariLikha. Palihug kontaka ang admin para sa detalye.',
     ],
     'account_buyer_verified' => [
         'subject' => 'Na-verify na ang imong ID',
         'title' => 'Na-verify na ang imong ID, :name!',
-        'line' => 'Gikumpirma na sa admin ang government ID sa imong Smart Market account. Naa nay verified badge ang imong profile, nga makatabang aron mosalig ang mga tigbaligya sa imong mga order.',
-        'sms' => 'Smart Market: Na-verify na ang imong ID. Naa nay verified badge ang imong account.',
+        'line' => 'Gikumpirma na sa admin ang government ID sa imong SariLikha account. Naa nay verified badge ang imong profile, nga makatabang aron mosalig ang mga tigbaligya sa imong mga order.',
+        'sms' => 'SariLikha: Na-verify na ang imong ID. Naa nay verified badge ang imong account.',
     ],
     'account_buyer_rejected' => [
         'subject' => 'Kinahanglan pa usbon ang imong ID verification',
         'title' => 'Wala namo ma-verify ang imong ID',
-        'line' => 'Hi :name, aktibo gihapon ang imong Smart Market account. Ang ID-verified badge ra sa imong profile ang apektado, dili ang imong pagpamalit.',
+        'line' => 'Hi :name, aktibo gihapon ang imong SariLikha account. Ang ID-verified badge ra sa imong profile ang apektado, dili ang imong pagpamalit.',
         'line2' => 'Mahimo kang mopasa og mas klaro nga kopya sa imong ID gikan sa imong account settings bisan kanus-a.',
-        'sms' => 'Smart Market: Wala ma-verify ang imong ID. Rason: :reason Makapamalit ka gihapon; ipasa ang mas klaro nga ID gikan sa imong account settings.',
+        'sms' => 'SariLikha: Wala ma-verify ang imong ID. Rason: :reason Makapamalit ka gihapon; ipasa ang mas klaro nga ID gikan sa imong account settings.',
     ],
 
     // Account management, seller reputation and listing review
@@ -111,27 +111,27 @@ return [
     'cta_my_reviews' => 'Tan-awa ang akong mga review',
     'cta_my_products' => 'Ablihi ang Akong mga Produkto',
     'account_warning' => [
-        'subject' => 'Pahimangno bahin sa imong Smart Market account',
+        'subject' => 'Pahimangno bahin sa imong SariLikha account',
         'line' => 'Nakadawat og pahimangno ang imong account tungod sa :violation. Palihug sunda ang Mga Termino ug Kondisyon aron dili ma-suspend. Rason: :reason',
     ],
     'account_suspended' => [
-        'subject' => 'Gi-suspend ang imong Smart Market account',
+        'subject' => 'Gi-suspend ang imong SariLikha account',
         'line' => 'Gi-suspend ang imong account tungod sa :violation. Dili ka maka-sign in hangtod tangtangon sa admin ang suspensyon. Rason: :reason',
     ],
     'account_suspended_until' => [
-        'subject' => 'Gi-suspend ang imong Smart Market account',
+        'subject' => 'Gi-suspend ang imong SariLikha account',
         'line' => 'Gi-suspend ang imong account hangtod :date tungod sa :violation. Rason: :reason',
     ],
     'account_banned' => [
-        'subject' => 'Gi-ban ang imong Smart Market account',
+        'subject' => 'Gi-ban ang imong SariLikha account',
         'line' => 'Permanente nga gi-ban ang imong account tungod sa :violation. Rason: :reason',
     ],
     'account_removed' => [
-        'subject' => 'Gitangtang ang imong Smart Market account',
+        'subject' => 'Gitangtang ang imong SariLikha account',
         'line' => 'Gitangtang ang imong account tungod sa :violation. Rason: :reason',
     ],
     'account_reinstated' => [
-        'subject' => 'Aktibo na usab ang imong Smart Market account',
+        'subject' => 'Aktibo na usab ang imong SariLikha account',
         'line' => 'Aktibo na usab ang imong account ug maka-sign in na ka. Mensahe gikan sa admin: :reason',
     ],
     'selling_restricted' => [
@@ -141,6 +141,11 @@ return [
     'selling_restored' => [
         'subject' => 'Makita na usab ang imong mga produkto',
         'line' => 'Makita na usab sa mga mamalitay ang imong mga produkto. Mensahe: :reason',
+    ],
+    'cta_review_seller' => 'Susiha ang tigbaligya',
+    'reputation_admin_alert' => [
+        'subject' => 'Gisanction ang tigbaligya tungod sa negatibo nga review: :seller',
+        'line' => 'Ang :seller nakaabot og :strikes ka negatibo nga review nga wala pa masulbad (limit :limit). Gipatuman sa sistema: :action. Palihug susiha ang account.',
     ],
     'reputation_strike' => [
         'subject' => 'Nakadawat ka og negatibo nga review',

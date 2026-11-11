@@ -16,6 +16,7 @@ class SiteSetting extends Model
         // Marketplace rules (panel revision): commission, seller reputation, listing review.
         'commission_rate', 'reputation_offset_reviews', 'reputation_strike_limit', 'listing_review_enabled',
         'feedback_restore_reviews',
+        'reputation_negative_max_rating', 'reputation_first_sanction', 'reputation_repeat_sanction', 'reputation_suspend_days',
     ];
 
     protected $casts = [
@@ -27,6 +28,8 @@ class SiteSetting extends Model
         'reputation_strike_limit'   => 'integer',
         'listing_review_enabled'    => 'boolean',
         'feedback_restore_reviews'  => 'integer',
+        'reputation_negative_max_rating' => 'integer',
+        'reputation_suspend_days'   => 'integer',
     ];
 
     private const CACHE_KEY = 'site_settings';
@@ -76,7 +79,7 @@ class SiteSetting extends Model
             // PHP even though the DB row itself has the real default value,
             // which then blows up any typed property expecting a bool/int.
             return static::query()->create([
-                'site_name' => 'Smart Market',
+                'site_name' => 'SariLikha',
                 'tagline'   => 'Surigao del Sur',
             ])->fresh()->getAttributes();
         });

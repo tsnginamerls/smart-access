@@ -56,7 +56,7 @@ class PasswordResetController extends Controller
             if (! $result['delivered']) {
                 if ($user->phone && app(SmsService::class)->send(
                     $user->phone,
-                    "Your Smart Market password reset code is {$result['code']}. It expires in 10 minutes. Never share this code."
+                    "Your SariLikha password reset code is {$result['code']}. It expires in 10 minutes. Never share this code."
                 )) {
                     $smsFallbackTo = AdminTwoFactorService::maskedPhone($user->phone);
                     AuditService::log('auth.password_reset_sms_fallback', "Password reset email failed; code sent by SMS instead: {$user->name}", $user);

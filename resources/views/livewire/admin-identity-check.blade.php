@@ -180,7 +180,12 @@
                     <li class="rounded-xl border border-danger-200 bg-danger-50 p-3 text-xs">
                         <p class="font-bold text-danger-800">{{ $flag->label() }}{{ $flag->score !== null ? ' · ' . number_format($flag->score, 0) . '%' : '' }}</p>
                         <p class="text-stone-700 mt-0.5">
-                            Matches <strong>{{ $flag->matchedUser?->name ?? 'a deleted account' }}</strong>
+                            Matches
+                            @if($flag->matchedUser)
+                                <a href="{{ $flag->matchedUser->adminReviewUrl() }}" target="_blank" class="font-bold text-brand-700 underline">{{ $flag->matchedUser->name }}</a>
+                            @else
+                                <strong>a deleted account</strong>
+                            @endif
                             (#{{ $flag->matched_user_id }}{{ $flag->matchedUser?->seller?->business_name ? ', ' . $flag->matchedUser->seller->business_name : '' }}{{ $flag->matchedUser?->trashed() ? ', removed' : '' }})
                             · {{ $flag->matchedUser?->phone }} · joined {{ $flag->matchedUser?->created_at?->format('M j, Y') }}
                         </p>
@@ -192,7 +197,13 @@
                 @endforeach
                 @foreach($matchedBy as $flag)
                     <li class="rounded-xl border border-warning-200 bg-warning-50 p-3 text-xs text-stone-700">
-                        <strong>{{ $flag->label() }}</strong> — a newer account, <strong>{{ $flag->user?->name }}</strong> (#{{ $flag->user_id }}), matches this one. Review it on its own page.
+                        <strong>{{ $flag->label() }}</strong> — a newer account,
+                        @if($flag->user)
+                            <a href="{{ $flag->user->adminReviewUrl() }}" target="_blank" class="font-bold text-brand-700 underline">{{ $flag->user->name }}</a>
+                        @else
+                            <strong>a removed account</strong>
+                        @endif
+                        (#{{ $flag->user_id }}), matches this one. Review it on its own page.
                     </li>
                 @endforeach
             </ul>

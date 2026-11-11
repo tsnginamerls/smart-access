@@ -29,7 +29,7 @@ class SendLowStockAlerts extends Command
             if (! $phone) continue;
 
             $lines = $products->map(fn ($p) => "• {$p->name_en}: {$p->stock} left")->join("\n");
-            $msg   = "⚠️ SmartMarket Low Stock Alert:\n{$lines}\n\nPlease restock soon to avoid missed orders.";
+            $msg   = "⚠️ SariLikha Low Stock Alert:\n{$lines}\n\nPlease restock soon to avoid missed orders.";
             $sms->send($phone, $msg);
 
             $this->info("Notified seller #{$sellerId}: {$products->count()} product(s)");

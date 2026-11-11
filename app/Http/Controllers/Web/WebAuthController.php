@@ -276,7 +276,7 @@ class WebAuthController extends Controller
                 'latitude'  => $data['latitude'] ?? null,
                 'longitude' => $data['longitude'] ?? null,
                 'terms_accepted_at' => $user->isSeller() ? now() : null,
-                'terms_version' => $user->isSeller() ? config('terms.version') : null,
+                'terms_version' => $user->isSeller() ? \App\Services\SellerTerms::version() : null,
             ])->save();
 
             if ($user->isSeller()) {
@@ -388,7 +388,7 @@ class WebAuthController extends Controller
             $user->forceFill([
                 'id_verification_status' => 'pending',
                 'terms_accepted_at' => now(),
-                'terms_version' => config('terms.version'),
+                'terms_version' => \App\Services\SellerTerms::version(),
             ])->save();
 
             Seller::create([

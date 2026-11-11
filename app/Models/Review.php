@@ -29,7 +29,7 @@ class Review extends Model
 
     public function isNegative(): bool
     {
-        return $this->rating <= \App\Services\SellerReputation::NEGATIVE_MAX_STARS;
+        return $this->rating <= \App\Services\SellerReputation::negativeMax();
     }
 
     public function isPositive(): bool

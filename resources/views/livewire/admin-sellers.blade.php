@@ -620,15 +620,24 @@
                     Close
                 </button>
 
-                <div class="flex-1 flex justify-end gap-2">
+                <div class="flex-1 flex flex-wrap justify-end gap-2">
                     @if(!$s->lgu_verified)
+                {{-- Identity warning: the admin states why they approve anyway (kept with the decision and in the audit log). --}}
+                @if($identityWarning)
+                    <div class="w-full mb-3 rounded-xl border border-warning-200 bg-warning-50 p-3 space-y-2">
+                        <p class="text-sm font-semibold text-warning-800">⚠️ {{ $identityWarning }}</p>
+                        <label class="block text-xs font-semibold text-warning-800" for="approval-note-{{ $s->id }}">Reason for approving (required)</label>
+                        <textarea id="approval-note-{{ $s->id }}" wire:model="approvalNote" rows="2" placeholder="e.g. Compared the selfie and ID in person at the municipal hall; same person."
+                                  class="w-full rounded-xl border border-warning-300 bg-white px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-warning-400"></textarea>
+                        @error('approvalNote')<p class="text-xs font-semibold text-danger-700">{{ $message }}</p>@enderror
+                    </div>
+                @endif
                         <button wire:click="openRejectForm({{ $s->id }})"
                                 class="flex items-center gap-1.5 px-4 py-2.5 border border-danger-200 bg-white text-danger-600 text-sm font-semibold rounded-xl hover:bg-danger-50 transition-colors">
                             <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"/></svg>
                             Reject
                         </button>
                         <button wire:click="verify({{ $s->id }})"
-                                @if($identityWarning) wire:confirm="{{ $identityWarning }}" @endif
                                 wire:loading.attr="disabled" wire:target="verify({{ $s->id }})"
                                 class="flex items-center gap-2 px-5 py-2.5 bg-success-600 text-white text-sm font-bold rounded-xl hover:bg-success-700 transition-colors disabled:opacity-60">
                             <span wire:loading.remove wire:target="verify({{ $s->id }})">

@@ -21,15 +21,23 @@ use Illuminate\Support\Collection;
  *   - Commission = order_items.commission_amount (rate copied at checkout);
  *     seller net = gross − commission.
  *   - Orders are counted once per checkout (distinct order_id).
- * The "orders" report is the exception: it counts orders *placed* in the
- * period, by status, including pending and cancelled ones.
+ * The "orders" and "order_list" reports are the exception: they cover
+ * orders *placed* in the period, by status, including pending and cancelled
+ * ones. Optional filters: one product (every report) and one order status
+ * (the two order reports). "municipalities" (admin) is the marketplace by
+ * town: sellers' town, orders placed and cancelled, and completed sales.
  */
 class SalesReport
 {
-    public const TYPES = ['sales', 'earnings', 'products', 'orders', 'sellers'];
+    public const TYPES = ['sales', 'earnings', 'products', 'orders', 'order_list', 'sellers', 'municipalities'];
 
-    /** Types a seller may run (the sellers report is marketplace-wide). */
-    public const SELLER_TYPES = ['sales', 'earnings', 'products', 'orders'];
+    /** Types a seller may run (sellers and municipalities are marketplace-wide). */
+    public const SELLER_TYPES = ['sales', 'earnings', 'products', 'orders', 'order_list'];
+
+    public const ORDER_STATUSES = ['pending', 'confirmed', 'ready', 'completed', 'cancelled'];
+
+    /** Reports the order-status filter applies to (the others are completed sales by definition). */
+    public const STATUS_FILTERED = ['orders', 'order_list'];
 
     private ?Collection $sales = null;
 
@@ -38,10 +46,16 @@ class SalesReport
         private Carbon $end,
         private ?Seller $seller = null,
         private ?string $municipality = null,
+        private ?int $productId = null,
+        private ?string $orderStatus = null,
     ) {
         if (! in_array($this->municipality, Seller::MUNICIPALITIES, true)) {
             $this->municipality = null;
         }
+        if (! in_array($this->orderStatus, self::ORDER_STATUSES, true)) {
+            $this->orderStatus = null;
+        }
+        $this->productId = $this->productId ?: null;
     }
 
     /**
@@ -74,6 +88,16 @@ class SalesReport
                 ['status' => 'status', 'orders' => 'int', 'units' => 'int', 'value' => 'money'],
                 $this->orderStatusRows(),
             ],
+            'order_list' => [
+                ['date' => 'datetime', 'order_number' => 'text', 'buyer' => 'text'] + ($admin ? ['seller' => 'text', 'town' => 'text'] : [])
+                    + ['items' => 'text', 'units' => 'int', 'status' => 'status', 'payment' => 'payment', 'fulfillment' => 'fulfillment', 'value' => 'money'],
+                $this->orderListRows(),
+            ],
+            'municipalities' => [
+                ['town' => 'text', 'sellers' => 'int', 'placed' => 'int', 'cancelled' => 'int', 'orders' => 'int', 'units' => 'int',
+                 'gross' => 'money', 'commission' => 'money', 'net' => 'money'],
+                $this->municipalityRows(),
+            ],
             default => [
                 ['date' => 'datetime', 'order_number' => 'text', 'buyer' => 'text'] + ($admin ? ['seller' => 'text'] : [])
                     + ['items' => 'text', 'units' => 'int', 'payment' => 'payment', 'fulfillment' => 'fulfillment',
@@ -99,6 +123,7 @@ class SalesReport
             ->whereNotNull('seller_id')
             ->when($this->seller, fn ($q) => $q->where('seller_id', $this->seller->id))
             ->when($this->municipality, fn ($q) => $q->whereHas('seller', fn ($s) => $s->where('municipality', $this->municipality)))
+            ->when($this->productId, fn ($q) => $q->where('product_id', $this->productId))
             ->completedBetween($this->start, $this->end)
             ->with([
                 'order:id,order_number,buyer_id,status,payment_method,fulfillment_method,delivery_fee,completed_at,updated_at,created_at',
@@ -235,6 +260,7 @@ class SalesReport
             ->whereNotNull('order_items.seller_id')
             ->when($this->seller, fn ($q) => $q->where('order_items.seller_id', $this->seller->id))
             ->when($this->municipality, fn ($q) => $q->whereHas('seller', fn ($s) => $s->where('municipality', $this->municipality)))
+            ->when($this->productId, fn ($q) => $q->where('order_items.product_id', $this->productId))
             ->when($this->start, fn ($w) => $w->where('orders.created_at', '>=', $this->start))
             ->where('orders.created_at', '<=', $this->end)
             ->groupBy('orders.status')
@@ -242,12 +268,99 @@ class SalesReport
             ->get()
             ->keyBy('status');
 
-        return collect(['pending', 'confirmed', 'ready', 'completed', 'cancelled'])->map(fn ($status) => [
+        return collect($this->orderStatus ? [$this->orderStatus] : self::ORDER_STATUSES)->map(fn ($status) => [
             'status' => $status,
             'orders' => (int) ($totals[$status]->orders ?? 0),
             'units' => (int) ($totals[$status]->units ?? 0),
             'value' => round((float) ($totals[$status]->value ?? 0), 2),
         ]);
+    }
+
+    /**
+     * Every order placed in the period (this seller's part only, for a
+     * seller), newest first — optionally one status and one product.
+     */
+    public function orderListRows(): Collection
+    {
+        $items = OrderItem::query()
+            ->whereNotNull('seller_id')
+            ->when($this->seller, fn ($q) => $q->where('seller_id', $this->seller->id))
+            ->when($this->municipality, fn ($q) => $q->whereHas('seller', fn ($s) => $s->where('municipality', $this->municipality)))
+            ->when($this->productId, fn ($q) => $q->where('product_id', $this->productId))
+            ->whereHas('order', fn ($o) => $o
+                ->when($this->start, fn ($w) => $w->where('created_at', '>=', $this->start))
+                ->where('created_at', '<=', $this->end)
+                ->when($this->orderStatus, fn ($w) => $w->where('status', $this->orderStatus)))
+            ->with([
+                'order:id,order_number,buyer_id,status,payment_method,fulfillment_method,created_at',
+                'order.buyer:id,name',
+                'product' => fn ($q) => $q->withTrashed()->select('id', 'name_en', 'name_bisaya'),
+                'seller:id,business_name,municipality',
+            ])
+            ->get();
+
+        return $items->groupBy('order_id')->map(function (Collection $lines) {
+            $first = $lines->first();
+
+            return [
+                'date' => $first->order->created_at,
+                'order_number' => $first->order->order_number,
+                'buyer' => $first->order->buyer?->name ?? '—',
+                'seller' => $first->seller?->business_name ?? '—',
+                'town' => $first->seller?->municipality ?? '—',
+                'items' => $lines->map(fn ($i) => ($i->product?->localized_name ?? '—') . ' ×' . $i->qty)->implode(', '),
+                'units' => (int) $lines->sum('qty'),
+                'status' => $first->order->status,
+                'payment' => $first->order->payment_method ?: 'cod',
+                'fulfillment' => $first->order->fulfillment_method ?: 'pickup',
+                'value' => round((float) $lines->sum('subtotal'), 2),
+            ];
+        })->sortByDesc('date')->values();
+    }
+
+    /**
+     * Admin: the marketplace by town (the seller's municipality) — sellers
+     * with sales, orders placed and cancelled in the period, and completed
+     * sales with commission. Every service town is listed, even with no sales.
+     */
+    public function municipalityRows(): Collection
+    {
+        $placed = OrderItem::query()
+            ->join('orders', 'orders.id', '=', 'order_items.order_id')
+            ->join('sellers', 'sellers.id', '=', 'order_items.seller_id')
+            ->whereNull('orders.deleted_at')
+            ->when($this->seller, fn ($q) => $q->where('order_items.seller_id', $this->seller->id))
+            ->when($this->productId, fn ($q) => $q->where('order_items.product_id', $this->productId))
+            ->when($this->start, fn ($w) => $w->where('orders.created_at', '>=', $this->start))
+            ->where('orders.created_at', '<=', $this->end)
+            ->groupBy('sellers.municipality')
+            ->selectRaw('sellers.municipality as town, COUNT(DISTINCT order_items.order_id) as placed, COUNT(DISTINCT CASE WHEN orders.status = ? THEN order_items.order_id END) as cancelled', ['cancelled'])
+            ->get()
+            ->keyBy(fn ($r) => $r->town ?? '');
+
+        $sales = $this->sales()->groupBy(fn ($i) => $i->seller?->municipality ?? '');
+        $towns = collect($this->municipality ? [$this->municipality] : Seller::MUNICIPALITIES);
+        if (! $this->municipality && ($sales->has('') || $placed->has(''))) {
+            $towns->push('');
+        }
+
+        return $towns->map(function (string $town) use ($placed, $sales) {
+            $items = $sales[$town] ?? collect();
+            $gross = round((float) $items->sum('subtotal'), 2);
+            $commission = round((float) $items->sum('commission_amount'), 2);
+
+            return [
+                'town' => $town === '' ? 'No town set' : $town,
+                'sellers' => $items->pluck('seller_id')->unique()->count(),
+                'placed' => (int) ($placed[$town]->placed ?? 0),
+                'cancelled' => (int) ($placed[$town]->cancelled ?? 0),
+                'orders' => $items->pluck('order_id')->unique()->count(),
+                'units' => (int) $items->sum('qty'),
+                'gross' => $gross,
+                'commission' => $commission,
+                'net' => round($gross - $commission, 2),
+            ];
+        })->values();
     }
 
     /** Admin "orders" report extra: cancellation rate of orders placed in the period. */

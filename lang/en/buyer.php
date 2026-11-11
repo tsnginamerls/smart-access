@@ -1,6 +1,9 @@
 <?php
 
 return [
+    // Never check out or pay offline (PWA) — buyer-cart / buyer-order-detail.
+    'offline_checkout' => "You're offline. Checkout and payment need an internet connection — your cart is saved.",
+    'offline_payment' => "You're offline. Payment needs an internet connection — try again when you're back online.",
     // ── Shared ──
     'browse_products' => 'Browse Products',
     'continue_shopping' => 'Continue Shopping',
@@ -45,7 +48,7 @@ return [
     // ── Dashboard ──
     'dashboard_page_title' => 'My Dashboard',
     'dashboard_welcome' => 'Welcome back, :name',
-    'dashboard_subtitle' => "Here's a summary of your activity on Smart Market.",
+    'dashboard_subtitle' => "Here's a summary of your activity on SariLikha.",
     'items_in_cart' => 'Items in Cart',
     'active_orders' => 'Active Orders',
     'total_spent' => 'Total Spent',

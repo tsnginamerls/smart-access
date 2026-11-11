@@ -31,7 +31,7 @@ return [
     'locale_bsy' => 'Bisaya',
 
     'toggle_menu' => 'I-abli ang menu',
-    'back_to_site' => '← Balik sa Smart Market',
+    'back_to_site' => '← Balik sa SariLikha',
     'storefront' => 'Tindahan',
     'back_to_storefront' => 'Balik sa Tindahan',
     'settings_language_heading' => 'Pinulongan',

@@ -3,7 +3,7 @@
 <head>
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
-    <title>You're offline — Smart Market</title>
+    <title>You're offline — SariLikha</title>
     {{-- Deliberately no external CSS/JS here — this page is the last-resort
          fallback the service worker serves when nothing else is cached
          (see public/serviceworker.js), so it can't depend on Vite assets
@@ -60,10 +60,10 @@
 <body>
     <div class="card">
         {{-- The logo is embedded in the page itself: offline, a separate image file can't be fetched. --}}
-        <img class="logo" alt="Smart Market"
+        <img class="logo" alt="SariLikha"
              src="data:image/png;base64,{{ base64_encode(file_get_contents(public_path('images/icons/favicon-96x96.png'))) }}">
         <h1>You're offline</h1>
-        <p>Smart Market can't reach the network right now. Check your connection and try again — any pages you've already visited may still be available.</p>
+        <p>SariLikha can't reach the network right now. Check your connection and try again — any pages you've already visited may still be available.</p>
         <button onclick="window.location.reload()">Try Again</button>
 
         {{-- Pages saved for offline reading (public/serviceworker.js, "pages" cache) --}}
