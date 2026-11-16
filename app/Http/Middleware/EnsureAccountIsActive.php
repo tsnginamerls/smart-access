@@ -25,7 +25,7 @@ class EnsureAccountIsActive
             AccountModeration::expireIfDue($user);
 
             if ($user->isBlocked()) {
-                $message = $user->blockedMessage();
+                $message = $user->blockedMessage(withReason: true);
 
                 Auth::logout();
                 $request->session()->invalidate();

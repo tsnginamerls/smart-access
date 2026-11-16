@@ -87,7 +87,7 @@ class AuthController extends Controller
 
         \App\Services\AccountModeration::expireIfDue($user);
         if ($user->isBlocked()) {
-            return response()->json(['message' => $user->blockedMessage()], 403);
+            return response()->json(['message' => $user->blockedMessage(withReason: true)], 403);
         }
 
         $user->tokens()->delete();

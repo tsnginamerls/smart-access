@@ -23,5 +23,6 @@ return [
     'type_message' => "Type a message…",
     'recording_placeholder' => "Recording voice…",
     'send' => "Send",
+    'offline_notice' => "You're offline. You can send messages again once you're back online.",
     'mic_blocked' => "Allow microphone access in your browser settings to send voice messages.",
 ];

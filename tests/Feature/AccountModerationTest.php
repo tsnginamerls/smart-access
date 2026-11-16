@@ -43,6 +43,32 @@ class AccountModerationTest extends TestCase
         $this->assertDatabaseHas('account_sanctions', ['user_id' => $seller->user_id, 'action' => 'suspend', 'violation' => 'product_quality']);
     }
 
+    public function test_the_reason_is_shown_at_log_in_only_after_the_password_is_correct(): void
+    {
+        $buyer = $this->buyer(['phone' => '09170001111']);
+        $reason = 'Five unpaid orders this week.';
+        app(AccountModeration::class)->suspend($buyer, now()->addDays(7), 'order_abuse', $reason, $this->admin());
+
+        app()->setLocale('bsy'); // what SetLocale gives a signed-out visitor
+        $withReason = $buyer->fresh()->blockedMessage(withReason: true);
+        $this->assertStringContainsString($reason, $withReason);
+
+        // Correct password: the person proved who they are.
+        $this->post(route('login.post'), ['login' => $buyer->email, 'password' => 'password'])
+            ->assertSessionHasErrors(['login' => $withReason]);
+        $this->assertGuest();
+
+        // Wrong password: nothing about the account.
+        $this->post(route('login.post'), ['login' => $buyer->email, 'password' => 'not-the-password'])
+            ->assertSessionHasErrors(['login' => __('auth.login_invalid')]);
+
+        // The OTP step answers anyone who types the number, so never the reason.
+        $withoutReason = $buyer->fresh()->blockedMessage();
+        $this->assertStringNotContainsString($reason, $withoutReason);
+        $this->post(route('otp.send'), ['phone' => $buyer->phone])
+            ->assertSessionHasErrors(['phone' => $withoutReason]);
+    }
+
     public function test_a_signed_in_account_is_signed_out_on_its_next_request_once_banned(): void
     {
         $buyer = $this->buyer();

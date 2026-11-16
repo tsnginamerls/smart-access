@@ -128,19 +128,23 @@
                     class="min-h-[44px] px-2 text-stone-500 hover:text-danger-600 transition-colors text-xs font-medium">{{ __('chat.cancel') }}</button>
         </div>
 
+        <div x-data="connectionStatus()">
+        <p x-cloak x-show="!online" role="alert" data-offline-chat
+           class="mb-2 rounded-xl bg-warning-50 border border-warning-200 px-3 py-2 text-sm text-warning-800">{{ __('chat.offline_notice') }}</p>
         <div class="flex items-center gap-2">
 
             {{-- Attach file --}}
-            <label class="p-2.5 rounded-xl text-stone-400 hover:text-brand-600 hover:bg-brand-50 transition-colors cursor-pointer shrink-0 min-h-[44px] min-w-[44px] flex items-center justify-center" title="{{ __('chat.attach') }}" aria-label="{{ __('chat.attach') }}">
+            <label :class="!online && 'opacity-40 pointer-events-none'" class="p-2.5 rounded-xl text-stone-400 hover:text-brand-600 hover:bg-brand-50 transition-colors cursor-pointer shrink-0 min-h-[44px] min-w-[44px] flex items-center justify-center" title="{{ __('chat.attach') }}" aria-label="{{ __('chat.attach') }}">
                 <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                     <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15.172 7l-6.586 6.586a2 2 0 102.828 2.828l6.414-6.586a4 4 0 00-5.656-5.656l-6.415 6.585a6 6 0 108.486 8.486L20.5 13"/>
                 </svg>
-                <input type="file" wire:model="attachment" class="hidden"
+                <input type="file" wire:model="attachment" class="hidden" :disabled="!online"
                        accept="image/*,.pdf,.doc,.docx,.txt,.xlsx,.csv">
             </label>
 
             {{-- Voice record button (click to start / click again to send) --}}
             <button @click="toggleRecording()"
+                    :disabled="!online"
                     :class="recording
                         ? 'bg-danger-500 text-white shadow-md scale-110 animate-pulse'
                         : 'text-stone-400 hover:text-brand-600 hover:bg-brand-50'"
@@ -157,7 +161,7 @@
             <input wire:model.live="body"
                    wire:keydown.enter="sendMessage"
                    type="text"
-                   :disabled="recording"
+                   :disabled="recording || !online"
                    :placeholder="recording ? @js(__('chat.recording_placeholder')) : @js(__('chat.type_message'))"
                    :class="recording ? 'opacity-50 cursor-not-allowed bg-stone-50' : ''"
                    class="flex-1 border border-stone-200 rounded-full px-4 py-2.5 text-sm text-stone-800 placeholder-stone-400
@@ -165,7 +169,7 @@
 
             {{-- Send button — ALWAYS VISIBLE, no x-show --}}
             <button wire:click="sendMessage"
-                    :disabled="(!$wire.body && !$wire.attachment) || recording"
+                    :disabled="(!$wire.body && !$wire.attachment) || recording || !online"
                     class="p-2.5 bg-brand-600 text-white rounded-full hover:bg-brand-700 active:scale-95 transition-all
                            disabled:opacity-40 disabled:cursor-not-allowed shrink-0 min-h-[44px] min-w-[44px] flex items-center justify-center" title="{{ __('chat.send') }}" aria-label="{{ __('chat.send') }}">
                 <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
@@ -173,6 +177,7 @@
                 </svg>
             </button>
 
+        </div>
         </div>
     </div>
 </div>

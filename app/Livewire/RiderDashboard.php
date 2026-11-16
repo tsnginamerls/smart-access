@@ -330,9 +330,9 @@ class RiderDashboard extends Component
 
     /**
      * Pickup town (the seller's municipality — one seller per order, see
-     * BuyerCart::checkout()) and drop-off town (the buyer's saved
-     * municipality, else whichever service-area town the free-text delivery
-     * address mentions). Either can be null when nothing's been recorded.
+     * BuyerCart::checkout()) and drop-off town (Order::dropoffMunicipality():
+     * the town named in the delivery address, else the buyer's saved town —
+     * the same rule as the ETA). Either can be null when nothing's been recorded.
      *
      * @return array{pickup: ?string, dropoff: ?string}
      */
@@ -340,13 +340,7 @@ class RiderDashboard extends Component
     {
         $pickup = $order->items->first()?->product?->seller?->municipality;
 
-        $dropoff = $order->buyer?->municipality;
-        if (! $dropoff && $order->delivery_address) {
-            $dropoff = collect(Seller::MUNICIPALITIES)
-                ->first(fn ($town) => str_contains(mb_strtolower($order->delivery_address), mb_strtolower($town)));
-        }
-
-        return ['pickup' => $pickup, 'dropoff' => $dropoff];
+        return ['pickup' => $pickup, 'dropoff' => $order->dropoffMunicipality()];
     }
 
     public function render()

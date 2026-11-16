@@ -126,16 +126,26 @@ class User extends Authenticatable
     /** Can't sign in or use the site (suspended or banned). */
     public function isBlocked(): bool { return $this->isBanned() || $this->isSuspended(); }
 
-    /** Why this account can't sign in, in the visitor's language. */
-    public function blockedMessage(): string
+    /**
+     * Why this account can't sign in, in the visitor's language.
+     *
+     * $withReason adds the admin's stated reason. Pass it only once the person
+     * has proved who they are (correct password, verified code, open session):
+     * the OTP "send code" step answers anyone who types a phone number.
+     */
+    public function blockedMessage(bool $withReason = false): string
     {
         if ($this->isBanned()) {
-            return __('account.banned_message');
+            $message = __('account.banned_message');
+        } else {
+            $message = $this->suspended_until
+                ? __('account.suspended_until_message', ['date' => $this->suspended_until->timezone(config('app.timezone'))->format('M j, Y g:i A')])
+                : __('account.suspended_message');
         }
 
-        return $this->suspended_until
-            ? __('account.suspended_until_message', ['date' => $this->suspended_until->timezone(config('app.timezone'))->format('M j, Y g:i A')])
-            : __('account.suspended_message');
+        return $withReason && filled($this->account_status_reason)
+            ? $message . ' ' . __('account.blocked_reason', ['reason' => $this->account_status_reason])
+            : $message;
     }
 
     /** Possible-duplicate flags raised for this account (DuplicateAccountDetector). */

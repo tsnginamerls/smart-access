@@ -65,7 +65,7 @@ class WebAuthController extends Controller
             // a suspension that has run out is lifted here instead.
             AccountModeration::expireIfDue($user);
             if ($user->isBlocked()) {
-                throw ValidationException::withMessages(['login' => $user->blockedMessage()]);
+                throw ValidationException::withMessages(['login' => $user->blockedMessage(withReason: true)]);
             }
 
             $settings = SiteSetting::current();
@@ -651,7 +651,7 @@ class WebAuthController extends Controller
             }
 
             if ($user->isBlocked()) {
-                return redirect()->route('login')->withErrors(['login' => $user->blockedMessage()]);
+                return redirect()->route('login')->withErrors(['login' => $user->blockedMessage(withReason: true)]);
             }
 
             if ($user->isRider()) {

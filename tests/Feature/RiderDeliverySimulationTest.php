@@ -63,6 +63,21 @@ class RiderDeliverySimulationTest extends TestCase
         return $order;
     }
 
+    public function test_the_route_label_follows_the_delivery_address_not_the_buyers_home_town(): void
+    {
+        [, $seller] = $this->makeProduct();
+        $seller->forceFill(['municipality' => 'Carrascal'])->save();
+        $rider = User::factory()->create(['role' => 'buyer', 'is_rider' => true, 'phone' => '09179990000']);
+        $order = $this->makeDeliveryOrder($seller, $rider);
+        $order->buyer->forceFill(['municipality' => 'Carrascal'])->save();
+        $order->forceFill(['delivery_address' => 'Purok 1, San Juan, Madrid, Surigao del Sur'])->save();
+        $order->items()->first()->product->forceFill(['seller_id' => $seller->id])->save();
+
+        Livewire::actingAs($rider)->test(RiderDashboard::class)
+            ->assertSee(__('delivery.route_cross_town'))
+            ->assertDontSee(__('delivery.route_local'));
+    }
+
     // ---- Checkout ----
 
     public function test_checking_out_with_delivery_creates_an_order_with_a_delivery_address_and_no_pickup_point(): void
