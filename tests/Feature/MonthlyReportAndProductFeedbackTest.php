@@ -124,7 +124,7 @@ class MonthlyReportAndProductFeedbackTest extends TestCase
             ->set('restoreReviews', 3)->call('saveRules')->assertHasNoErrors();
 
         $this->assertSame(3, ProductFeedback::restoreCount());
-        $this->withSession(['locale' => 'en'])->get(route('terms'))->assertSee('only after 3 good review(s)');
+        $this->withSession(['locale' => 'en'])->get(route('terms'))->assertSee('when 3 good review(s)');
     }
 
     // ── Seller monthly report ───────────────────────────────────────────

@@ -35,6 +35,44 @@ class SellerReviews extends Component
         $this->resetPage();
     }
 
+    // "Request re-review" for a product hidden by a bad review (ProductFeedback, A).
+    public ?int $appealProductId = null;
+    public string $appealNote = '';
+
+    public function startAppeal(int $productId): void
+    {
+        $this->resetErrorBag();
+        $this->appealProductId = $productId;
+        $this->appealNote = '';
+    }
+
+    public function cancelAppeal(): void
+    {
+        $this->appealProductId = null;
+        $this->appealNote = '';
+    }
+
+    public function sendAppeal(): void
+    {
+        $this->validate(['appealNote' => 'required|string|min:15|max:1000'], [
+            'appealNote.required' => __('reputation.appeal_note_required'),
+            'appealNote.min' => __('reputation.appeal_note_required'),
+        ]);
+
+        $product = \App\Models\Product::where('seller_id', Auth::user()->seller->id)->findOrFail($this->appealProductId);
+
+        try {
+            \App\Services\ProductFeedback::requestReReview($product, Auth::user(), $this->appealNote);
+        } catch (\InvalidArgumentException $e) {
+            $this->addError('appealNote', $e->getMessage());
+
+            return;
+        }
+
+        $this->cancelAppeal();
+        $this->dispatch('toast', message: __('reputation.appeal_sent'), type: 'success');
+    }
+
     public function render()
     {
         $seller = Auth::user()->seller;
@@ -50,11 +88,23 @@ class SellerReviews extends Component
             ->whereNotNull('feedback_hidden_at')
             ->orderByDesc('feedback_hidden_at')
             ->get()
+            ->map(fn ($p) => [
+                'product' => $p,
+                'feedback' => \App\Services\ProductFeedback::summary($p),
+                'appeal' => \App\Models\ProductFeedbackAppeal::where('product_id', $p->id)->latest('id')->first(),
+            ]);
+
+        $flagged = \App\Models\Product::where('seller_id', $seller->id)
+            ->whereNotNull('feedback_flagged_at')
+            ->orderByDesc('feedback_flagged_at')
+            ->get()
             ->map(fn ($p) => ['product' => $p, 'feedback' => \App\Services\ProductFeedback::summary($p)]);
 
         return view('livewire.seller-reviews', [
             'seller' => $seller,
             'hidden' => $hidden,
+            'flagged' => $flagged,
+            'autoReturnDays' => \App\Services\ProductFeedback::autoReturnDays(),
             'r' => (new ReviewAnalytics($seller, $this->range))->report(),
             'reviews' => $reviews,
         ]);

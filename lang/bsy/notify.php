@@ -156,6 +156,26 @@ return [
         'subject' => 'Nakadawat ka og negatibo nga review',
         'line' => 'Usa ka mamalitay mihatag og :stars ka bitoon sa :product. Naa na kay :strikes sa :limit ka strike. :needed pa ka positibo nga review (4-5 ka bitoon) aron mawala ang usa ka strike.',
     ],
+    'product_flagged_bad_review' => [
+        'subject' => 'Naay dili maayo nga review sa :product',
+        'line' => 'Usa ka mamalitay mihatag og :stars ka bitoon sa :product. Mabaligya gihapon kini, apan naay pahimangno ug ubos sa resulta sa pagpangita hangtod ma-ilhan kini sa :needed ka maayo nga review (4-5 ka bitoon). Kontaka ang mamalitay ug ayoha ang problema.',
+    ],
+    'product_back_on_probation' => [
+        'subject' => 'Mabaligya na usab ang :product (probation)',
+        'line' => 'Makita na usab sa mga mamalitay ang :product human sa :days ka adlaw. Naa kini sa probation sulod sa :days ka adlaw: laing dili maayo nga review niining panahona motago niini hangtod susihon sa admin.',
+    ],
+    'rereview_requested_admin' => [
+        'subject' => 'Hangyo nga re-review: :product',
+        'line' => 'Ang :seller naghangyo nga ibalik ang :product nga gitago tungod sa dili maayo nga review. Palihug susiha sa Admin → Reviews.',
+    ],
+    'rereview_approved' => [
+        'subject' => 'Mabaligya na usab ang :product',
+        'line' => 'Giaprobahan sa admin ang imong hangyo nga re-review — makita na usab sa mga mamalitay ang :product. Nota: :note',
+    ],
+    'rereview_rejected' => [
+        'subject' => 'Wala maaprobahi ang re-review: :product',
+        'line' => 'Gitago pa sa admin ang :product sa karon. Rason: :note',
+    ],
     'product_hidden_bad_review' => [
         'subject' => 'Gitago ang imong produkto tungod sa dili maayo nga review: :product',
         'line' => 'Usa ka mamalitay mihatag og :stars ka bitoon sa :product, busa gitago kini sa mga mamalitay karon. Mobalik kini kon makadawat og :needed ka maayo nga review (4-5 ka bitoon). Kontaka ang mamalitay ug ayoha ang problema.',

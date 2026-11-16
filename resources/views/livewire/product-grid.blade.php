@@ -222,6 +222,9 @@
                                     @endif
                                 </div>
                             </div>
+                            @if($product->feedback_flagged_at)
+                                <span class="inline-flex mt-1.5 rounded-full bg-warning-100 text-warning-800 text-[11px] font-semibold px-2 py-0.5">⚠ {{ __('reputation.flagged_badge') }}</span>
+                            @endif
                             @if($product->rating_avg || $product->sold_qty)
                                 <div class="flex items-center gap-1.5 mt-1.5 text-[11px] text-stone-500">
                                     @if($product->rating_avg)

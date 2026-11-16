@@ -43,7 +43,7 @@ return [
             'heading' => '4. Reviews and seller reputation',
             'items' => [
                 'Only buyers who received an order can review it, so every review is from a verified purchase.',
-                'A product that receives a negative review (:negative) is hidden from buyers right away. It comes back automatically only after :restore good review(s) (4 or 5 stars) for each bad one — editing the listing does not bring it back. Contact the buyer and fix the problem; they may also update their review.',
+                'A product that receives a negative review (:negative) is hidden from buyers right away, or — if the admin has chosen so — stays on sale with a warning and is listed lower. A hidden product comes back when :restore good review(s) (4 or 5 stars) answer each bad one, when the admin approves your re-review request (say what you fixed, from your Reviews page), or after a waiting period set by the admin, on probation: another bad review during probation hides it until the admin decides. Editing the listing alone does not bring it back. Contact the buyer and fix the problem; they may also update their review.',
                 'A :negative review counts as a negative review (a strike). Every :offset verified positive reviews (4 or 5 stars) received after it clear one strike.',
                 'When you reach :limit active strikes, a sanction is applied automatically: :sanctions. You and the admin are told by email and SMS. While suspended or restricted, your products are hidden from buyers.',
                 'Admins may hide reviews that are fake, abusive or unrelated to the product.',

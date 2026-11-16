@@ -6,5 +6,5 @@ return [
      * Change it whenever the terms change in substance: every seller is then
      * asked to accept them again on their next visit (EnsureSellerAcceptedTerms).
      */
-    'version' => '2026-11-11',
+    'version' => '2026-11-17',
 ];

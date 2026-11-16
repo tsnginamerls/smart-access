@@ -203,6 +203,58 @@
         @endif
     </x-ui.card>
 
+    {{-- A. Sellers asking to bring back a product hidden by a bad review --}}
+    <x-ui.card padding="none" class="overflow-hidden">
+        <div class="px-5 py-3 border-b border-stone-100 flex items-center gap-2">
+            <h2 class="text-base font-bold text-stone-800 mr-auto">Re-review requests</h2>
+            @if($appeals->isNotEmpty())<x-ui.badge tone="warning">{{ $appeals->count() }} waiting</x-ui.badge>@endif
+        </div>
+        <ul class="divide-y divide-stone-100">
+            @forelse($appeals as $appeal)
+                @php $fb = $appeal->product ? \App\Services\ProductFeedback::summary($appeal->product) : null; @endphp
+                <li class="px-5 py-4" data-appeal="{{ $appeal->id }}">
+                    <div class="flex flex-wrap items-center gap-2">
+                        <span class="font-semibold text-stone-800">{{ $appeal->product?->name_en ?? 'Deleted product' }}</span>
+                        <span class="text-xs text-stone-500">· {{ $appeal->product?->seller?->business_name }}</span>
+                        @if($appeal->product?->feedback_admin_only)<x-ui.badge tone="danger" size="xs">Hidden again during probation</x-ui.badge>@endif
+                        <span class="text-xs text-stone-400 ml-auto">{{ $appeal->created_at->diffForHumans() }}</span>
+                    </div>
+                    @if($fb && $fb['last_bad'])
+                        <p class="text-xs text-stone-600 mt-1">Bad review: <x-reviews.stars :rating="$fb['last_bad']->rating" class="align-[-2px]" /> {{ $fb['last_bad']->body ? '“' . \Illuminate\Support\Str::limit($fb['last_bad']->body, 160) . '”' : '' }}</p>
+                    @endif
+                    <p class="text-sm text-stone-800 mt-2 bg-stone-50 rounded-xl p-3"><span class="text-xs font-semibold text-stone-500 block mb-0.5">What the seller fixed</span>{{ $appeal->note }}</p>
+                    @if($decidingAppealId === $appeal->id)
+                        <div class="mt-3 space-y-2">
+                            <x-ui.input as="textarea" rows="2" wire:model="appealDecisionNote" label="Note for the seller" placeholder="e.g. Checked the new packaging photos — approved." :error="$errors->first('appealDecisionNote')" />
+                            <div class="flex flex-wrap gap-2">
+                                <x-ui.button size="sm" variant="success" wire:click="decideAppeal(true)">Restore the product</x-ui.button>
+                                <x-ui.button size="sm" variant="danger-soft" wire:click="decideAppeal(false)">Keep it hidden</x-ui.button>
+                                <x-ui.button size="sm" variant="ghost" wire:click="$set('decidingAppealId', null)">Cancel</x-ui.button>
+                            </div>
+                        </div>
+                    @else
+                        <div class="flex flex-wrap gap-2 mt-3">
+                            <x-ui.button size="sm" variant="neutral" wire:click="startAppealDecision({{ $appeal->id }})">Decide…</x-ui.button>
+                            @if($appeal->product)<x-ui.button size="sm" variant="ghost" :href="route('products.show', $appeal->product)" target="_blank">Preview product</x-ui.button>@endif
+                        </div>
+                    @endif
+                </li>
+            @empty
+                <li class="px-5 py-6 text-center text-sm text-stone-400">No requests waiting. Sellers ask here when a bad review hid one of their products.</li>
+            @endforelse
+        </ul>
+        @if($recentAppeals->isNotEmpty())
+            <div class="px-5 py-3 border-t border-stone-100 bg-stone-50/60">
+                <p class="text-[11px] font-bold uppercase tracking-widest text-stone-400 mb-1">Recently decided</p>
+                <ul class="space-y-1 text-xs text-stone-600">
+                    @foreach($recentAppeals as $done)
+                        <li>{{ $done->status === 'approved' ? '✅' : '✖' }} {{ $done->product?->name_en }} — {{ $done->admin_note }} <span class="text-stone-400">({{ $done->decider?->name ?? 'automatic' }}, {{ $done->decided_at?->format('M j') }})</span></li>
+                    @endforeach
+                </ul>
+            </div>
+        @endif
+    </x-ui.card>
+
     {{-- Reputation rules --}}
     <x-ui.card title="Seller reputation rules">
         <form wire:submit="saveRules" class="space-y-4">
@@ -230,7 +282,29 @@
                 </x-ui.input>
                 <x-ui.input type="number" min="1" max="90" wire:model="suspendDays" label="Suspension length (days)" hint="1 to 90" :error="$errors->first('suspendDays')" />
             </div>
-            <p class="text-xs text-stone-500">A product with a negative review is hidden from buyers right away and comes back only through good reviews (or the buyer editing their review). Neither the seller nor an admin can switch it back on — but you can hide a fake or abusive review, which then stops counting.</p>
+            {{-- What a bad review does to the product (ProductFeedback) --}}
+            <div class="rounded-xl border border-stone-200 p-4 space-y-3">
+                <p class="text-sm font-semibold text-stone-800">When a product gets a negative review</p>
+                <div class="grid sm:grid-cols-2 gap-4">
+                    <x-ui.input as="select" wire:model.live="feedbackMode" label="What happens to the product" :error="$errors->first('feedbackMode')">
+                        @foreach(\App\Services\ProductFeedback::MODES as $key => $label)
+                            <option value="{{ $key }}">{{ $label }}</option>
+                        @endforeach
+                    </x-ui.input>
+                    @if($feedbackMode === 'hide')
+                        <x-ui.input type="number" min="0" max="30" wire:model="autoReturnDays" label="Return on probation after (days)"
+                                    hint="0 = off (only good reviews or your approval bring it back)" :error="$errors->first('autoReturnDays')" />
+                    @endif
+                </div>
+                <p class="text-xs text-stone-500">
+                    @if($feedbackMode === 'hide')
+                        <strong>Hide:</strong> the product leaves the storefront. It comes back when good reviews outweigh the bad one, when you approve the seller's <em>re-review request</em> (below the reviews), or — if a number of days is set — by itself after that many days, <em>on probation</em> for as many days again. A new negative review during probation hides it until you decide.
+                    @else
+                        <strong>Warn:</strong> the product stays on sale with a <em>"Recent bad review"</em> warning and is listed after the others, until good reviews outweigh the bad one. Saving this moves products that are hidden now back on sale with the warning.
+                    @endif
+                    You can always hide a fake or abusive review — it then stops counting.
+                </p>
+            </div>
             <x-ui.button type="submit" target="saveRules">Save rules</x-ui.button>
         </form>
     </x-ui.card>

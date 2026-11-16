@@ -30,6 +30,49 @@
                                 @if($f['last_bad']->body) “{{ \Illuminate\Support\Str::limit($f['last_bad']->body, 140) }}” @endif
                             </p>
                         @endif
+
+                        {{-- Ways back: probation date (B) and the re-review request (A) --}}
+                        @php $p = $row['product']; $appeal = $row['appeal']; @endphp
+                        @if($p->feedback_admin_only)
+                            <p class="text-xs font-semibold text-danger-800 mt-2">{{ __('reputation.admin_only') }}</p>
+                        @elseif($autoReturnDays > 0)
+                            <p class="text-xs text-stone-600 mt-2">{{ __('reputation.auto_return_on', ['date' => $p->feedback_hidden_at->copy()->addDays($autoReturnDays)->translatedFormat('M j, Y')]) }}</p>
+                        @endif
+
+                        @if($appeal?->status === 'pending')
+                            <p class="mt-2 inline-flex items-center gap-1 rounded-full bg-warning-100 text-warning-800 text-xs font-semibold px-2.5 py-1">⏳ {{ __('reputation.appeal_pending', ['date' => $appeal->created_at->translatedFormat('M j, Y')]) }}</p>
+                        @elseif($appealProductId === $p->id)
+                            <div class="mt-3 space-y-2">
+                                <p class="text-sm font-semibold text-stone-800">{{ __('reputation.appeal_title') }}</p>
+                                <p class="text-xs text-stone-500">{{ __('reputation.appeal_hint') }}</p>
+                                <x-ui.input as="textarea" rows="3" wire:model="appealNote" :placeholder="__('reputation.appeal_placeholder')" :error="$errors->first('appealNote')" />
+                                <div class="flex gap-2">
+                                    <x-ui.button size="sm" wire:click="sendAppeal">{{ __('reputation.appeal_send') }}</x-ui.button>
+                                    <x-ui.button size="sm" variant="ghost" wire:click="cancelAppeal">{{ __('reputation.appeal_cancel') }}</x-ui.button>
+                                </div>
+                            </div>
+                        @else
+                            @if($appeal?->status === 'rejected')
+                                <p class="text-xs text-danger-700 mt-2">{{ __('reputation.appeal_rejected', ['note' => $appeal->admin_note]) }}</p>
+                            @endif
+                            <x-ui.button size="sm" variant="secondary" class="mt-2" wire:click="startAppeal({{ $p->id }})">{{ __('reputation.appeal_button') }}</x-ui.button>
+                        @endif
+                    </li>
+                @endforeach
+            </ul>
+        </x-ui.card>
+    @endif
+
+    {{-- Warn mode: still on sale, with a warning and ranked lower (ProductFeedback, C) --}}
+    @if($flagged->isNotEmpty())
+        <x-ui.card class="border-warning-200 bg-warning-50">
+            <h2 class="text-base font-bold text-warning-800">{{ __('reputation.flagged_title') }}</h2>
+            <p class="text-sm text-warning-800 mt-1">{{ __('reputation.flagged_body') }}</p>
+            <ul class="mt-3 space-y-2">
+                @foreach($flagged as $row)
+                    <li class="bg-white rounded-xl border border-warning-100 p-3">
+                        <span class="text-sm font-semibold text-stone-800">{{ $row['product']->localized_name }}</span>
+                        <p class="text-xs font-semibold text-warning-800 mt-1">{{ trans_choice('reputation.flagged_needs', $row['feedback']['needed'], ['count' => $row['feedback']['needed']]) }}</p>
                     </li>
                 @endforeach
             </ul>

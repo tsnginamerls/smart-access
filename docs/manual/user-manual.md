@@ -152,7 +152,12 @@ Print it, or choose **Save as PDF** in the print window.
 
 The reputation card on your dashboard shows your strikes, your progress toward clearing one, and the rule in force.
 
-**A bad review removes the product.** When one of your products gets a **negative review**, it is hidden from buyers right away (it shows **Hidden: bad review** on My Products and Reviews). Only good feedback brings it back: it returns automatically after **one good review (4–5★)** for each bad one — the admin may set this up to 10. Editing the product does not bring it back. Contact the buyer, fix the problem (replacement or refund), and ask them to update their review — a bad review changed to a good one restores the product too. Buyers who already received the product can still review it from their orders.
+**A bad review removes the product** (or, if the admin has chosen so, it stays on sale with a **"Recent bad review"** warning and is listed lower until good reviews outweigh it). When one of your products gets a **negative review**, it is hidden from buyers right away (it shows **Hidden: bad review** on My Products and Reviews). Only good feedback brings it back: it returns automatically after **one good review (4–5★)** for each bad one — the admin may set this up to 10. Editing the product does not bring it back. Contact the buyer, fix the problem (replacement or refund), and ask them to update their review — a bad review changed to a good one restores the product too. Buyers who already received the product can still review it from their orders.
+
+**Getting a hidden product back.** On your **Reviews** page each hidden product shows how it can return:
+- **Request re-review** — write what you fixed (new supplier, better packaging, refund given…) and send it. The admin restores the product or keeps it hidden, and you are told why.
+- **By itself on probation** — if the admin has set a waiting period, the page shows the date it comes back. It is then on probation: another bad review in that time hides it again, and only the admin can bring it back.
+- **Good reviews** from buyers who already ordered it still bring it back too.
 
 ## 7. Delivering (riders)
 

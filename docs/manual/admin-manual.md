@@ -100,7 +100,14 @@ The **Review Analytics** dashboard, for all sellers or one seller, over 30 days,
 - the **latest negative reviews** in the period, with the seller;
 - **All reviews** — filter negative or hidden reviews, search, and **Hide…** a fake or abusive review (with a note). Hidden reviews no longer count toward ratings or strikes; **Show again** restores them.
 
-**Products hidden by a bad review.** A product that gets a negative review is hidden from buyers automatically and comes back only when good reviews (4–5★) outweigh it, or the buyer edits the review. Neither the seller nor you can switch it back on; if the bad review is fake or abusive, **Hide…** it and the product returns. Find these products on Products & Stock with the filter **Hidden by a bad review**.
+**What a bad review does to a product** (setting in the rules card: *When a product gets a negative review*):
+- **Hide the product** (default) — it leaves the storefront. Because nobody can order a hidden product, it has three ways back:
+  1. good reviews (4–5★) from earlier orders outweigh the bad one, or the buyer edits their review;
+  2. **Re-review requests** — the seller explains what they fixed (from their Reviews page). The request appears in the **Re-review requests** card: read the bad review and the seller's note, **Preview product**, then **Decide…** → *Restore the product* or *Keep it hidden*, with a note the seller reads. Approving starts probation (below);
+  3. **Return on probation after (days)** — if set (1–30, default 7; 0 = off), the product comes back by itself after that many days and stays on probation for as many days again. A new bad review during probation hides it with **"Hidden again during probation"** — then only you can restore it (through a re-review request).
+- **Keep it visible with a warning** — the product stays on sale with a **"Recent bad review"** badge and a note on its page, and is listed after other products, until good reviews outweigh the bad one. Switching between the two modes moves the products already affected.
+
+In every mode, if the bad review is fake or abusive, **Hide…** it — it stops counting. Find hidden products on Products & Stock with the filter **Hidden by a bad review**.
 
 **Seller reputation rules** (bottom of the page):
 - **A negative review is** 1★ only, 1–2★ (the panel rule, default) or 1–3★ — every review comes from a completed order;

@@ -46,3 +46,7 @@ Schedule::command('identity:purge-liveness-frames')->dailyAt('03:00')->timezone(
 // Just after midnight: a commission rate scheduled for today reaches the
 // settings/seller records (new orders already read the dated rates).
 Schedule::command('commission:sync-rates')->dailyAt('00:05')->timezone('Asia/Manila');
+
+// Hourly: products hidden by a bad review come back on probation after the
+// waiting period set on Admin -> Reviews (ProductFeedback::autoReturnDue).
+Schedule::command('products:feedback-auto-return')->hourly()->withoutOverlapping();
