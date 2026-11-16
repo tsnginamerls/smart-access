@@ -58,9 +58,14 @@ class OrderItem extends Model
         return $this->belongsTo(Order::class);
     }
 
+    /**
+     * What was bought — including a product the seller deleted later, so
+     * order history (seller Orders, buyer orders, analytics, restocking on
+     * cancel) never breaks on a missing listing.
+     */
     public function product(): BelongsTo
     {
-        return $this->belongsTo(Product::class);
+        return $this->belongsTo(Product::class)->withTrashed();
     }
 
     public function seller(): BelongsTo
