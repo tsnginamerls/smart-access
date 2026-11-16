@@ -37,6 +37,11 @@ return [
         'subject' => 'Order #:order picked up',
         'line' => 'The rider has picked up your order #:order and it is on its way.',
     ],
+    'out_for_delivery_code' => [
+        'subject' => 'Order #:order is on the way — your delivery code',
+        'line' => 'Your order #:order is out for delivery now! Your delivery code is :code. Give it to the rider only when you have received your order. It is valid for :hours hours.',
+    ],
+    'label_delivery_code' => 'Your delivery code',
     'out_for_delivery' => [
         'subject' => 'Order #:order is out for delivery',
         'line' => 'Your order #:order is out for delivery now!',

@@ -84,6 +84,17 @@ class AppServiceProvider extends ServiceProvider
             $key = $request->session()->get('pending_2fa_user_id', 'none') . '|' . $request->ip();
             return Limit::perMinutes(5, 3)->by('admin-2fa-resend:' . $key);
         });
+
+        // Rider sign-in code — same idea, keyed by the pending rider login.
+        RateLimiter::for('rider-code-verify', function (Request $request) {
+            $key = $request->session()->get('pending_rider_user_id', 'none') . '|' . $request->ip();
+            return Limit::perMinute(5)->by('rider-code-verify:' . $key);
+        });
+
+        RateLimiter::for('rider-code-resend', function (Request $request) {
+            $key = $request->session()->get('pending_rider_user_id', 'none') . '|' . $request->ip();
+            return Limit::perMinutes(5, 3)->by('rider-code-resend:' . $key);
+        });
     }
 
     /**

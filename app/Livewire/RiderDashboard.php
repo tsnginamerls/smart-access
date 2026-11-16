@@ -49,6 +49,11 @@ class RiderDashboard extends Component
     public ?int $deliveringOrderId = null;
     public $proofPhoto = null;
     public bool $codCollectedInput = false;
+    // The 6-digit handover code the buyer received by email (orders.delivery_otp).
+    public string $handoverCode = '';
+
+    /** How long a delivery handover code stays valid. */
+    public const HANDOVER_CODE_HOURS = 24;
 
     // Mark-failed modal state.
     public ?int $failingOrderId = null;
@@ -77,6 +82,9 @@ class RiderDashboard extends Component
             $updates['picked_up_at'] = now();
         } elseif ($next === 'out_for_delivery') {
             $updates['out_for_delivery_at'] = now();
+            // Handover code: emailed to the buyer with the "out for delivery"
+            // notice; the rider must type it to mark the order delivered.
+            $updates += self::newHandoverCode();
         }
 
         $order->update($updates);
@@ -89,6 +97,7 @@ class RiderDashboard extends Component
         $this->deliveringOrderId = $orderId;
         $this->proofPhoto = null;
         $this->codCollectedInput = false;
+        $this->handoverCode = '';
         $this->resetErrorBag();
     }
 
@@ -97,6 +106,45 @@ class RiderDashboard extends Component
         $this->deliveringOrderId = null;
         $this->proofPhoto = null;
         $this->codCollectedInput = false;
+        $this->handoverCode = '';
+    }
+
+    /** A fresh 6-digit handover code and its expiry, as order attributes. */
+    private static function newHandoverCode(): array
+    {
+        return [
+            'delivery_otp' => str_pad((string) random_int(0, 999999), 6, '0', STR_PAD_LEFT),
+            'delivery_otp_expires_at' => now()->addHours(self::HANDOVER_CODE_HOURS),
+        ];
+    }
+
+    /**
+     * "Send the code again" in the Delivered dialog — when the buyer can't
+     * find the email. Keeps a still-valid code (so an email already received
+     * stays right), makes a new one if it expired or the order never had one,
+     * and emails the buyer again. At most once a minute per order.
+     */
+    public function resendHandoverCode(): void
+    {
+        $order = $this->findAssignedOrder($this->deliveringOrderId);
+        if (! $order || $order->delivery_status !== 'out_for_delivery') {
+            return;
+        }
+
+        if (! \Illuminate\Support\Facades\Cache::add("handover-code-resend:{$order->id}", 1, 60)) {
+            $this->dispatch('toast', message: __('delivery.handover_code_wait'), type: 'warning');
+
+            return;
+        }
+
+        if (! $order->delivery_otp || ($order->delivery_otp_expires_at && $order->delivery_otp_expires_at->isPast())) {
+            $order->update(self::newHandoverCode());
+        }
+
+        app(\App\Services\OrderNotifier::class)->deliveryCode($order);
+        AuditService::log('order.handover_code_resent', "Delivery code for order {$order->order_number} emailed to the buyer again (rider request).", $order);
+        $this->resetErrorBag('handoverCode');
+        $this->dispatch('toast', message: __('delivery.handover_code_resent'), type: 'success');
     }
 
     public function deliverWithProof(): void
@@ -109,10 +157,26 @@ class RiderDashboard extends Component
             'codCollectedInput' => 'boolean',
         ]);
 
+        // The buyer's emailed handover code proves the order reached them.
+        // (Orders that went out before codes existed have none — not required.)
+        if ($order->delivery_otp) {
+            $entered = preg_replace('/\D/', '', $this->handoverCode);
+            if ($order->delivery_otp_expires_at && $order->delivery_otp_expires_at->isPast()) {
+                $this->addError('handoverCode', __('delivery.handover_code_expired'));
+                return;
+            }
+            if (! hash_equals($order->delivery_otp, $entered)) {
+                $this->addError('handoverCode', __('delivery.handover_code_wrong'));
+                return;
+            }
+        }
+
         if ($order->payment_method === 'cod' && ! $this->codCollectedInput) {
             $this->addError('codCollectedInput', __('delivery.cod_confirm_first'));
             return;
         }
+
+        $codeVerified = (bool) $order->delivery_otp;
 
         $proofPath = $this->proofPhoto ? $this->proofPhoto->store('delivery-proof', config('filesystems.public_disk')) : null;
 
@@ -123,6 +187,8 @@ class RiderDashboard extends Component
             'delivered_at' => now(),
             'delivery_proof_path' => $proofPath,
             'cod_collected' => $this->codCollectedInput,
+            'delivery_otp' => null,
+            'delivery_otp_expires_at' => null,
             // Cash on delivery is paid the moment the rider collects it.
             ...($order->payment_method === 'cod' && $this->codCollectedInput ? ['payment_status' => 'paid'] : []),
         ]);
@@ -130,6 +196,7 @@ class RiderDashboard extends Component
         AuditService::log('order.delivery_status_changed', "Order {$order->order_number} delivery status -> delivered.", $order, [
             'cod_collected' => $this->codCollectedInput,
             'has_proof_photo' => (bool) $proofPath,
+            'handover_code_verified' => $codeVerified,
         ]);
 
         $this->notifyStage($order, 'delivered');

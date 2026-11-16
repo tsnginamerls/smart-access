@@ -188,9 +188,12 @@ class RiderDeliveryExtrasTest extends TestCase
         // rider one; buyer pages bounce them back (NotRiderMiddleware).
         $rider = User::factory()->create(['role' => 'buyer', 'is_rider' => true, 'phone' => '09221110013', 'password' => 'password123']);
 
-        $response = $this->post(route('login.post'), ['login' => $rider->phone, 'password' => 'password123']);
+        // Password first, then the 6-digit code emailed to the rider.
+        $this->post(route('login.post'), ['login' => $rider->phone, 'password' => 'password123'])
+            ->assertRedirect(route('rider-code.form'));
+        $code = \App\Models\AdminTwoFactorCode::where('user_id', $rider->id)->latest('id')->value('code');
 
-        $response->assertRedirect(route('rider.dashboard'));
+        $this->post(route('rider-code.verify'), ['code' => $code])->assertRedirect(route('rider.dashboard'));
     }
 
     public function test_rider_documents_are_admin_only(): void

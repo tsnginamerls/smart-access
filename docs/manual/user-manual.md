@@ -48,7 +48,8 @@ If the text is too small, choose **Large** text in the menu. Everything on the s
 ## 3. Logging in
 
 - **Password:** type your email or mobile number and your password.
-- **OTP · SMS:** type your mobile number and tap **Send code**; enter the 6-digit code you receive (on many phones it fills itself in).
+- **OTP · SMS:** type your mobile number and tap **Send code**; enter the 6-digit code you receive (on many phones it fills itself in). *(Not for riders — see below.)*
+- **Riders:** sign in with your email or mobile number and password; a **6-digit code is then sent to your email (Gmail)**. Enter it to open the rider dashboard. The code works once and expires in 10 minutes; tap **Send a new code to my email** if it doesn't arrive (check Spam and Promotions too).
 - **Forgot password:** on the log-in page tap **Forgot password**, type your email or mobile number, enter the code you receive, then choose a new password.
 
 If your account is **suspended** or **banned**, the log-in page tells you why and until when. See *Section 8 — Account rules*.
@@ -78,7 +79,7 @@ If your phone is **offline**, the Checkout, Place Order and Pay Now buttons are 
 **My Orders** has tabs like an online-shopping app: **To Pay** (unpaid GCash), **To Ship**, **To Receive**, **To Review**, **Completed**, **Cancelled** and **Issues**. Open an order to see the progress bar, the estimated arrival, the pickup code, the rider's progress and the seller's pickup location. You also get an email (or SMS) at each step.
 
 - **Pickup:** when the order is ready you receive a **pickup code**. Show it to the seller when you collect.
-- **Delivery:** you can follow the rider: assigned → picked up → out for delivery → delivered.
+- **Delivery:** you can follow the rider: assigned → picked up → out for delivery → delivered. When the rider heads out, you receive a **6-digit delivery code by email** (it is also shown on the order page). **Give it to the rider only when the order is in your hands** — the rider needs it to mark the order delivered. The code is valid for 24 hours.
 - **Cancel:** pending or confirmed orders can be cancelled from the order page.
 - **Report an issue:** if something is wrong with a completed order, use **Report an Issue** on the order page.
 
@@ -157,10 +158,10 @@ The reputation card on your dashboard shows your strikes, your progress toward c
 
 Rider accounts are created by the admin. A rider account is for deliveries only (to shop, use a separate buyer account).
 
-1. Log in — you go straight to the **rider dashboard**.
+1. Log in with your password, then enter the **6-digit code sent to your email** — you go straight to the **rider dashboard**. (Your email is set by the admin; ask them if the code never arrives.)
 2. Read and accept the **rider guidelines** (helmet, proper attire, closed shoes, ID, courtesy, safe food handling, traffic rules, no smoking or alcohol, exact cash).
 3. Set yourself **Available**. While available, your location is shared every 2 minutes so the system can give you the nearest deliveries.
-4. For each delivery, tap through the stages: **Picked up** → **Out for delivery** → **Delivered** (with a proof photo, and tick **COD collected** for cash orders). If a delivery fails, choose the reason.
+4. For each delivery, tap through the stages: **Picked up** → **Out for delivery** → **Delivered**. Tapping **Out for delivery** emails the buyer a **6-digit delivery code**. At the door, ask the buyer for that code and type it in the **Delivered** window (with a proof photo, and tick **COD collected** for cash orders) — a wrong or expired code is refused. If the buyer can't find the email, tap **Send the code again** (once a minute). If a delivery fails, choose the reason.
 5. Use the call, map and copy-address buttons to reach the buyer.
 
 The dashboard also shows your deliveries today, your success rate, average delivery time and estimated earnings. Saved delivery pages stay readable without signal.

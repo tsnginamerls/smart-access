@@ -11,6 +11,7 @@ use App\Models\User;
 use App\Services\AccountModeration;
 use App\Services\AdminTwoFactorService;
 use App\Services\AuditService;
+use App\Services\RiderSignInCode;
 use App\Services\DuplicateAccountDetector;
 use App\Services\LivenessEvidence;
 use App\Services\LoginLockoutService;
@@ -83,6 +84,18 @@ class WebAuthController extends Controller
                 $request->session()->put('pending_2fa_remember', $request->boolean('remember'));
 
                 return $this->redirectWithDeliveryResult($user, $this->twoFactor->sendCode($user));
+            }
+
+            // Riders: a one-time code emailed to their Gmail (RiderSignInCode).
+            if ($user->isRider()) {
+                if ($user->email) {
+                    $request->session()->put('pending_rider_user_id', $user->id);
+                    $request->session()->put('pending_rider_remember', $request->boolean('remember'));
+
+                    return $this->redirectWithRiderCodeResult($user, app(RiderSignInCode::class)->send($user));
+                }
+
+                AuditService::log('auth.rider_no_email', "Rider signed in without an email code (no email on file): {$user->name}", $user);
             }
 
             Auth::login($user, $request->boolean('remember'));
@@ -194,6 +207,70 @@ class WebAuthController extends Controller
             ])),
             default => $redirect->with('error', __('auth.twofa_send_failed')),
         };
+    }
+
+    // ── Rider sign-in code (emailed) ────────────────────────────────────
+
+    public function riderCodeForm(Request $request)
+    {
+        $user = User::find($request->session()->get('pending_rider_user_id'));
+        if (! $user) {
+            return redirect()->route('login');
+        }
+
+        return view('auth.rider-code', ['maskedEmail' => RiderSignInCode::maskedEmail($user->email)]);
+    }
+
+    public function riderCodePost(Request $request)
+    {
+        $request->validate(['code' => 'required|string']);
+
+        $user = User::find($request->session()->get('pending_rider_user_id'));
+        if (! $user) {
+            return redirect()->route('login')->withErrors(['login' => __('auth.twofa_session_expired')]);
+        }
+
+        $code = preg_replace('/\D/', '', (string) $request->input('code'));
+        if (strlen($code) !== 6 || ! app(RiderSignInCode::class)->verify($user, $code)) {
+            return back()->withErrors(['code' => __('auth.rider_code_invalid')]);
+        }
+
+        // Checked again: the account may have been suspended while the code was pending.
+        AccountModeration::expireIfDue($user);
+        if ($user->isBlocked() || ! $user->isRider()) {
+            $request->session()->forget(['pending_rider_user_id', 'pending_rider_remember']);
+
+            return redirect()->route('login')->withErrors(['login' => $user->isBlocked() ? $user->blockedMessage() : __('auth.login_invalid')]);
+        }
+
+        $remember = $request->session()->pull('pending_rider_remember', false);
+        $request->session()->forget('pending_rider_user_id');
+
+        Auth::login($user, $remember);
+        $request->session()->regenerate();
+        AuditService::log('auth.login', "Rider logged in with an emailed code: {$user->name}", $user);
+
+        return $this->redirectByRole($user);
+    }
+
+    public function riderCodeResend(Request $request)
+    {
+        $user = User::find($request->session()->get('pending_rider_user_id'));
+        if (! $user) {
+            return redirect()->route('login');
+        }
+
+        return $this->redirectWithRiderCodeResult($user, app(RiderSignInCode::class)->send($user));
+    }
+
+    /** Says honestly whether the code went out. */
+    private function redirectWithRiderCodeResult(User $user, bool $sent)
+    {
+        $redirect = redirect()->route('rider-code.form')->with('code_sent_at', now()->timestamp);
+
+        return $sent
+            ? $redirect->with('status', __('auth.rider_code_sent', ['email' => RiderSignInCode::maskedEmail($user->email)]))
+            : $redirect->with('error', __('auth.rider_code_send_failed'));
     }
 
     public function registerPost(Request $request)
@@ -501,6 +578,12 @@ class WebAuthController extends Controller
                 ->withErrors(['phone' => $user->blockedMessage()]);
         }
 
+        // Riders sign in with their password and a code sent to their email.
+        if ($user->isRider()) {
+            return redirect()->route('login')->withInput()->with('otp_tab', true)
+                ->withErrors(['phone' => __('auth.otp_rider_use_email')]);
+        }
+
         try {
             $result = $this->otp->send($user->phone);
             // Dev mode shows the code on screen, so it must never happen in
@@ -569,6 +652,10 @@ class WebAuthController extends Controller
 
             if ($user->isBlocked()) {
                 return redirect()->route('login')->withErrors(['login' => $user->blockedMessage()]);
+            }
+
+            if ($user->isRider()) {
+                return redirect()->route('login')->withErrors(['login' => __('auth.otp_rider_use_email')]);
             }
 
             $user->update(['phone_verified_at' => now()]);

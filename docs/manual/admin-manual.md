@@ -38,7 +38,8 @@ The **Pending** tab is the review queue (oldest first). Open **Review** on a sel
 ## 4. Reviewing buyers and riders
 
 - **Buyers** — verify or reject the buyer's ID (same identity check, duplicate panel and stated-reason rule as sellers). An unverified buyer can still shop; verification adds a trust badge.
-- **Riders** — create rider accounts (**Create Rider Account**), set their town and vehicle, and see their deliveries. A rider who is carrying an active delivery can't have rider access removed.
+- **Riders** — create rider accounts (**Create Rider Account**), set their town and vehicle, and see their deliveries. A rider who is carrying an active delivery can't have rider access removed. **Every rider needs an email (Gmail)**: riders sign in with their password plus a 6-digit code emailed to them (they can't use the SMS-code sign-in). A rider with no email shows **⚠ No email — sign-in code can't be sent · Add**; tap it (or tap the email under a rider's name) to set or change it. Until an email is added that rider signs in with the password alone (each such sign-in is recorded in the Audit Log).
+- **Delivery codes** — when a rider marks an order **Out for delivery**, the buyer is emailed a 6-digit code (also shown on their order page); the rider must enter it to mark the order **Delivered**. The Audit Log notes whether the code was verified.
 
 ## 5. Account Actions (People → Account Actions)
 

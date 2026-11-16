@@ -423,9 +423,13 @@ class RiderDeliverySimulationTest extends TestCase
         $this->assertSame('out_for_delivery', $order->fresh()->delivery_status);
         $component->assertSet('deliveringOrderId', $order->id);
 
-        $component->set('codCollectedInput', true)->call('deliverWithProof');
+        // The buyer's emailed handover code is required to finish.
+        $this->assertMatchesRegularExpression('/^\d{6}$/', (string) $order->fresh()->delivery_otp);
+        $component->set('codCollectedInput', true)->call('deliverWithProof')->assertHasErrors('handoverCode');
+        $component->set('handoverCode', $order->fresh()->delivery_otp)->call('deliverWithProof');
         $order->refresh();
         $this->assertSame('delivered', $order->delivery_status);
+        $this->assertNull($order->delivery_otp); // used up
         $this->assertSame('completed', $order->status);
         $this->assertNotNull($order->completed_at);
         $this->assertTrue($order->cod_collected);
@@ -542,7 +546,7 @@ class RiderDeliverySimulationTest extends TestCase
         $this->assertNotNull($order->fresh()->out_for_delivery_at);
 
         $component->call('advance', $order->id);
-        $component->set('codCollectedInput', true)->call('deliverWithProof');
+        $component->set('codCollectedInput', true)->set('handoverCode', $order->fresh()->delivery_otp)->call('deliverWithProof');
         $this->assertNotNull($order->fresh()->delivered_at);
     }
 
