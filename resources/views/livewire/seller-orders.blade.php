@@ -95,7 +95,7 @@
                             <td class="px-5 py-4">
                                 @foreach($group->items as $item)
                                     <p class="font-medium text-stone-800">
-                                        {{ $item->product->localized_name }}
+                                        {{ $item->product?->localized_name ?? '—' }}
                                         @if($item->variant_label)
                                             <span class="inline-block text-xs bg-brand-100 text-brand-700 px-2 py-0.5 rounded-full font-medium">{{ $item->variant_label }}</span>
                                         @endif
@@ -104,7 +104,7 @@
                                 @endforeach
                             </td>
                             <td class="px-5 py-4">
-                                <p class="text-stone-700 font-medium">{{ $group->order->buyer->name }}</p>
+                                <p class="text-stone-700 font-medium">{{ $group->order->buyer?->name ?? '—' }}</p>
                                 @if($group->order->scheduled_pickup_at)
                                     <span class="inline-flex items-center gap-1 text-xs text-brand-600 font-medium mt-0.5">
                                         <svg class="w-3 h-3" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z"/></svg>
@@ -184,7 +184,7 @@
                                 <p class="font-mono text-xs text-stone-500">{{ $group->order->order_number }}</p>
                                 @foreach($group->items as $item)
                                     <p class="font-semibold text-stone-800 mt-1 leading-snug">
-                                        {{ $item->product->localized_name }}
+                                        {{ $item->product?->localized_name ?? '—' }}
                                         @if($item->variant_label)
                                             <span class="inline-block text-xs bg-brand-100 text-brand-700 px-2 py-0.5 rounded-full font-medium">{{ $item->variant_label }}</span>
                                         @endif
@@ -195,7 +195,7 @@
                             <x-ui.badge :status="$group->seller_status" class="shrink-0" />
                         </div>
                         <div class="flex items-center justify-between text-sm mb-3">
-                            <span class="text-stone-500">{{ $group->order->buyer->name }}</span>
+                            <span class="text-stone-500">{{ $group->order->buyer?->name ?? '—' }}</span>
                             <span class="text-right">
                                 <span class="font-bold text-brand-600"><x-ui.price :amount="$group->subtotal" /></span>
                                 @if($group->order->delivery_fee > 0)
