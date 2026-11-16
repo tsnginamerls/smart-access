@@ -81,6 +81,17 @@ return [
     'awaiting_rider' => 'Nangita og rider duol sa seller — awtomatikong i-assign',
 
     // Buyer: pickup code shown on their own order page (also sent by SMS)
+    // Delivery handover code (RiderDashboard): emailed to the buyer, typed by the rider.
+    'handover_code_label' => 'Delivery code sa mamalitay',
+    'handover_code_hint' => 'Pangayoa sa mamalitay ang 6-digit nga code nga gipadala sa ilang email pagbiya sa order.',
+    'handover_code_wrong' => 'Dili motugma ang code. Ipasusi sa mamalitay ang pinakabag-o nga email gikan sa SariLikha.',
+    'handover_code_expired' => 'Expired na kini nga code. I-tap ang "Ipadala pag-usab ang code" ug pangayoa sa mamalitay ang bag-o.',
+    'handover_code_resend' => 'Ipadala pag-usab ang code sa mamalitay',
+    'handover_code_resent' => 'Gipadala pag-usab sa email sa mamalitay ang delivery code.',
+    'handover_code_wait' => 'Paghulat og usa ka minuto una ipadala pag-usab ang code.',
+    'handover_code_none' => 'Kini nga order gibiyaan sa wala pa ang mga delivery code. Mahimo nimong padalhan og code ang mamalitay karon, o kumpirmaha bisan walay code.',
+    'delivery_code_label' => 'Imong Delivery Code',
+    'delivery_code_hint' => 'Ihatag kini nga code sa rider kon naa na sa imong kamot ang order. Gipadala usab kini sa imong email.',
     'pickup_code_label' => 'Imong Code sa Pagkuha',
     'pickup_code_hint' => 'Ipakita kini nga screen sa tigbaligya aron makumpirma nga nadawat na nimo ang imong order.',
 

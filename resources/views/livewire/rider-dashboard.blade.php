@@ -373,6 +373,24 @@
                 <p class="text-sm font-semibold text-stone-700">{{ $deliveringOrder?->itemsSummary() }}</p>
                 <p class="text-xs text-stone-400 mb-4">#{{ $deliveringOrder?->order_number }}</p>
 
+                {{-- Handover code the buyer received by email (RiderDashboard::deliverWithProof) --}}
+                @if($deliveringOrder?->delivery_otp)
+                    <div class="mb-4" x-data="{ code: @entangle('handoverCode') }">
+                        <label for="handover-code" class="block text-sm font-medium text-stone-700 mb-1.5">{{ __('delivery.handover_code_label') }}</label>
+                        <input id="handover-code" type="text" inputmode="numeric" maxlength="6" placeholder="000000" autocomplete="off"
+                               x-model="code" @input="code = code.replace(/\D/g, '').slice(0, 6)"
+                               class="w-full border border-stone-300 rounded-xl py-3 text-2xl tracking-[0.3em] text-center font-bold font-mono focus:outline-none focus:ring-2 focus:ring-brand-400">
+                        <p class="text-xs text-stone-500 mt-1.5">{{ __('delivery.handover_code_hint') }}</p>
+                        @error('handoverCode') <p class="text-xs text-danger-600 mt-1 font-semibold">{{ $message }}</p> @enderror
+                        <button type="button" wire:click="resendHandoverCode" class="sm-hit mt-2 text-xs font-semibold text-brand-700 underline">{{ __('delivery.handover_code_resend') }}</button>
+                    </div>
+                @elseif($deliveringOrder?->delivery_status === 'out_for_delivery')
+                    <div class="mb-4 rounded-xl bg-stone-50 border border-stone-200 p-3">
+                        <p class="text-xs text-stone-600">{{ __('delivery.handover_code_none') }}</p>
+                        <button type="button" wire:click="resendHandoverCode" class="sm-hit mt-2 text-xs font-semibold text-brand-700 underline">{{ __('delivery.handover_code_resend') }}</button>
+                    </div>
+                @endif
+
                 @if($deliveringOrder?->payment_method === 'cod')
                     <div class="bg-brand-50 border border-brand-200 rounded-xl p-3 mb-4">
                         <p class="text-xs text-brand-700 mb-2">{{ __('delivery.cod_required_note') }}</p>

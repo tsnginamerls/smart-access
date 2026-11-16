@@ -81,6 +81,17 @@ return [
     'awaiting_rider' => 'Finding a rider near the seller — assigned automatically',
 
     // Buyer: pickup code shown on their own order page (also sent by SMS)
+    // Delivery handover code (RiderDashboard): emailed to the buyer, typed by the rider.
+    'handover_code_label' => "Buyer's delivery code",
+    'handover_code_hint' => 'Ask the buyer for the 6-digit code sent to their email when the order went out for delivery.',
+    'handover_code_wrong' => "That code doesn't match. Ask the buyer to check the newest email from SariLikha.",
+    'handover_code_expired' => 'This code has expired. Tap "Send the code again" and ask the buyer for the new one.',
+    'handover_code_resend' => 'Send the code again to the buyer',
+    'handover_code_resent' => 'The delivery code was emailed to the buyer again.',
+    'handover_code_wait' => 'Wait a minute before sending the code again.',
+    'handover_code_none' => 'This order went out before delivery codes. You can send the buyer a code now, or confirm without one.',
+    'delivery_code_label' => 'Your Delivery Code',
+    'delivery_code_hint' => 'Give this code to the rider only when you have your order in hand. It was also sent to your email.',
     'pickup_code_label' => 'Your Pickup Code',
     'pickup_code_hint' => 'Show this screen to the seller to confirm you received your order.',
 

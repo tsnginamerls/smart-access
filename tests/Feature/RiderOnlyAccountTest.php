@@ -73,8 +73,12 @@ class RiderOnlyAccountTest extends TestCase
     {
         $this->rider(['phone' => '09170000001', 'password' => Hash::make('secret123')]);
 
+        $rider = User::where('phone', '09170000001')->firstOrFail();
         $this->post(route('login.post'), ['login' => '09170000001', 'password' => 'secret123'])
-            ->assertRedirect(route('rider.dashboard'));
+            ->assertRedirect(route('rider-code.form'));
+        $code = \App\Models\AdminTwoFactorCode::where('user_id', $rider->id)->latest('id')->value('code');
+
+        $this->post(route('rider-code.verify'), ['code' => $code])->assertRedirect(route('rider.dashboard'));
     }
 
     public function test_rider_is_bounced_from_every_buyer_page(): void
@@ -155,6 +159,7 @@ class RiderOnlyAccountTest extends TestCase
             ->call('openCreate')
             ->set('newName', 'Rider Madrid')
             ->set('newPhone', '09179998888')
+            ->set('newEmail', 'rider.madrid@gmail.com')
             ->set('newPassword', 'temp-pass-1')
             ->set('newMunicipality', 'Madrid')
             ->set('newVehicleType', 'tricycle')

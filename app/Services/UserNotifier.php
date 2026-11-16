@@ -32,10 +32,12 @@ class UserNotifier
      * Sends after the response (Laravel's defer()) so pages never wait on
      * the mail or SMS gateway.
      *
-     * @param  array{details?: array<string, string|float>, code?: string, url?: string, cta?: string, extra?: list<string>, both?: bool}  $options
+     * @param  array{details?: array<string, string|float>, code?: string, url?: string, cta?: string, extra?: list<string>, both?: bool, email_only?: bool, code_label?: string}  $options
      *         details: notify label key => value; code: highlighted code (email);
      *         url + cta: button; extra: more notify keys appended as sentences;
-     *         both: send the email AND the SMS (account sanctions), not SMS only as a backup.
+     *         both: send the email AND the SMS (account sanctions), not SMS only as a backup;
+     *         email_only: never fall back to SMS (codes that must arrive by email);
+     *         code_label: notify key for the label above the highlighted code.
      */
     public function notify(User $user, string $event, array $params = [], array $options = []): void
     {
@@ -64,7 +66,7 @@ class UserNotifier
                 paragraphs: [$t("{$event}.line", $p), ...array_map($t, $options['extra'] ?? [])],
                 details: $this->details($options['details'] ?? [], $t),
                 code: $options['code'] ?? null,
-                codeLabel: isset($options['code']) ? $t('label_pickup_code') : null,
+                codeLabel: isset($options['code']) ? $t($options['code_label'] ?? 'label_pickup_code') : null,
                 ctaUrl: $options['url'] ?? null,
                 ctaText: isset($options['url']) ? $t($options['cta'] ?? 'cta_view_order') : null,
             );
@@ -77,7 +79,9 @@ class UserNotifier
             }
         }
 
-        if ($user->phone) {
+        // email_only: one-time codes that must arrive by email (e.g. the
+        // delivery handover code) are never sent by SMS instead.
+        if ($user->phone && ! ($options['email_only'] ?? false)) {
             $p = $this->resolve($params, $t, $locale, 'P');
             $text = 'SariLikha: ' . implode(' ', [$t("{$event}.line", $p), ...array_map($t, $options['extra'] ?? [])]);
 
