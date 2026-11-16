@@ -156,6 +156,26 @@ return [
         'subject' => 'You received a negative review',
         'line' => 'A buyer rated :product :stars star(s). You now have :strikes of :limit strikes. :needed more positive reviews (4-5 stars) will clear one strike.',
     ],
+    'product_flagged_bad_review' => [
+        'subject' => 'A bad review was posted on :product',
+        'line' => 'A buyer gave :product :stars star(s). It stays on sale, but with a warning and lower in search results until :needed good review(s) (4-5 stars) outweigh it. Contact the buyer and fix the problem.',
+    ],
+    'product_back_on_probation' => [
+        'subject' => ':product is back on sale (probation)',
+        'line' => ':product is visible to buyers again after :days days. It is on probation for :days days: another bad review in that time hides it until the admin reviews it.',
+    ],
+    'rereview_requested_admin' => [
+        'subject' => 'Re-review request: :product',
+        'line' => ':seller asks to bring back :product, which a bad review hid. Please review the request on Admin → Reviews.',
+    ],
+    'rereview_approved' => [
+        'subject' => ':product is back on sale',
+        'line' => 'The admin approved your re-review request — :product is visible to buyers again. Note: :note',
+    ],
+    'rereview_rejected' => [
+        'subject' => 'Re-review request not approved: :product',
+        'line' => 'The admin kept :product hidden for now. Reason: :note',
+    ],
     'product_hidden_bad_review' => [
         'subject' => 'Your product is hidden after a bad review: :product',
         'line' => 'A buyer gave :product :stars star(s), so it is hidden from buyers for now. It comes back by itself after :needed good review(s) (4-5 stars). Contact the buyer and fix the problem.',

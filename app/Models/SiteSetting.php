@@ -15,7 +15,7 @@ class SiteSetting extends Model
         'admin_2fa_enabled',
         // Marketplace rules (panel revision): commission, seller reputation, listing review.
         'commission_rate', 'reputation_offset_reviews', 'reputation_strike_limit', 'listing_review_enabled',
-        'feedback_restore_reviews',
+        'feedback_restore_reviews', 'feedback_mode', 'feedback_auto_return_days',
         'reputation_negative_max_rating', 'reputation_first_sanction', 'reputation_repeat_sanction', 'reputation_suspend_days',
     ];
 
@@ -28,6 +28,7 @@ class SiteSetting extends Model
         'reputation_strike_limit'   => 'integer',
         'listing_review_enabled'    => 'boolean',
         'feedback_restore_reviews'  => 'integer',
+        'feedback_auto_return_days' => 'integer',
         'reputation_negative_max_rating' => 'integer',
         'reputation_suspend_days'   => 'integer',
     ];

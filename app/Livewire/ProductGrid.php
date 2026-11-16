@@ -119,6 +119,10 @@ class ProductGrid extends Component
             ->when($this->minPrice !== '', fn ($q) => $q->where('price', '>=', (float) $this->minPrice))
             ->when($this->maxPrice !== '', fn ($q) => $q->where('price', '<=', (float) $this->maxPrice));
 
+        // Warn mode (ProductFeedback): a product with a recent bad review stays
+        // on sale but is listed after the others, whatever the sort.
+        $query->orderByRaw('CASE WHEN products.feedback_flagged_at IS NULL THEN 0 ELSE 1 END');
+
         $query = match ($this->sortBy) {
             'price_asc'  => $query->orderBy('price'),
             'price_desc' => $query->orderByDesc('price'),

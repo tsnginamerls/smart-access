@@ -6,6 +6,8 @@ use App\Models\Review;
 use App\Models\Seller;
 use App\Models\SiteSetting;
 use App\Services\AuditService;
+use App\Models\ProductFeedbackAppeal;
+use App\Services\ProductFeedback;
 use App\Services\ReviewAnalytics;
 use App\Services\SellerReputation;
 use Illuminate\Support\Facades\Auth;
@@ -41,6 +43,13 @@ class AdminReviews extends Component
     public int $offsetReviews = 5;
     public int $strikeLimit = 3;
     public int $restoreReviews = 1;
+    // What a bad review does to a product (ProductFeedback): hide | warn, and the probation wait.
+    public string $feedbackMode = 'hide';
+    public int $autoReturnDays = 7;
+
+    // Deciding a seller's re-review request.
+    public ?int $decidingAppealId = null;
+    public string $appealDecisionNote = '';
     public int $negativeMax = 2;
     public string $firstSanction = 'warn';
     public string $repeatSanction = 'suspend';
@@ -53,6 +62,8 @@ class AdminReviews extends Component
         $this->strikeLimit = (int) ($settings->reputation_strike_limit ?: 3);
         $this->restoreReviews = \App\Services\ProductFeedback::restoreCount();
         $this->negativeMax = SellerReputation::negativeMax();
+        $this->feedbackMode = ProductFeedback::mode();
+        $this->autoReturnDays = ProductFeedback::autoReturnDays();
         $this->firstSanction = $settings->reputation_first_sanction ?: 'warn';
         $this->repeatSanction = $settings->reputation_repeat_sanction ?: 'suspend';
         $this->suspendDays = (int) ($settings->reputation_suspend_days ?: 7);
@@ -80,11 +91,17 @@ class AdminReviews extends Component
             'firstSanction' => 'required|in:' . implode(',', array_keys(SellerReputation::SANCTIONS)),
             'repeatSanction' => 'required|in:' . implode(',', array_keys(SellerReputation::SANCTIONS)),
             'suspendDays' => 'required|integer|between:1,90',
+            'feedbackMode' => 'required|in:' . implode(',', array_keys(ProductFeedback::MODES)),
+            'autoReturnDays' => 'required|integer|between:0,30',
         ], [
             'offsetReviews.between' => 'Choose between 5 and 10 positive reviews per strike.',
         ]);
 
+        $modeChanged = $this->feedbackMode !== ProductFeedback::mode();
+
         SiteSetting::current()->update([
+            'feedback_mode' => $this->feedbackMode,
+            'feedback_auto_return_days' => $this->autoReturnDays,
             'reputation_offset_reviews' => $this->offsetReviews,
             'reputation_strike_limit' => $this->strikeLimit,
             'feedback_restore_reviews' => $this->restoreReviews,
@@ -97,7 +114,40 @@ class AdminReviews extends Component
         $first = SellerReputation::SANCTIONS[$this->firstSanction];
         $repeat = SellerReputation::SANCTIONS[$this->repeatSanction];
         AuditService::log('settings.reputation', "Seller reputation rule set: 1–{$this->negativeMax}★ is negative; {$this->offsetReviews} positive reviews clear a strike; at {$this->strikeLimit} strikes: {$first} first, then {$repeat} (suspension {$this->suspendDays} days); a product hidden by a bad review needs {$this->restoreReviews} good review(s) per bad one");
-        $this->dispatch('toast', message: 'Reputation rules saved. They apply from the next review.', type: 'success');
+        AuditService::log('settings.bad_review_rule', 'Bad-review rule: ' . ProductFeedback::MODES[$this->feedbackMode] . ($this->feedbackMode === 'hide' ? '; returns on probation after ' . ($this->autoReturnDays ?: 'never (off)') . ($this->autoReturnDays ? ' days' : '') : ''));
+
+        // Switching hide ↔ warn re-applies the rule to products already affected.
+        $moved = $modeChanged ? ProductFeedback::reapplyMode() : 0;
+
+        $this->dispatch('toast', message: 'Reputation rules saved. They apply from the next review.' . ($moved ? " {$moved} product(s) updated to the new bad-review rule." : ''), type: 'success');
+    }
+
+    public function startAppealDecision(int $appealId): void
+    {
+        $this->resetErrorBag('appealDecisionNote');
+        $this->decidingAppealId = $appealId;
+        $this->appealDecisionNote = '';
+    }
+
+    /** Approve (restore the product) or reject a seller's re-review request — with a note the seller reads. */
+    public function decideAppeal(bool $approve): void
+    {
+        $this->validate(['appealDecisionNote' => 'required|string|min:10|max:500'], [
+            'appealDecisionNote.required' => 'Write a short note for the seller (at least 10 characters).',
+            'appealDecisionNote.min' => 'Write a short note for the seller (at least 10 characters).',
+        ]);
+
+        $appeal = ProductFeedbackAppeal::findOrFail($this->decidingAppealId);
+        try {
+            ProductFeedback::decideAppeal($appeal, $approve, $this->appealDecisionNote, Auth::user());
+        } catch (\InvalidArgumentException $e) {
+            $this->addError('appealDecisionNote', $e->getMessage());
+
+            return;
+        }
+
+        $this->decidingAppealId = null;
+        $this->dispatch('toast', message: $approve ? 'Product restored — the seller was told.' : 'Request rejected — the seller was told why.', type: $approve ? 'success' : 'warning');
     }
 
     public function startHide(int $reviewId): void
@@ -154,6 +204,10 @@ class AdminReviews extends Component
             'seller' => $seller,
             'sellerOptions' => Seller::whereNotNull('business_name')->orderBy('business_name')->get(['id', 'business_name']),
             'reviews' => $reviews,
+            'appeals' => ProductFeedbackAppeal::with(['product.seller', 'product' => fn ($q) => $q->withTrashed()])
+                ->where('status', 'pending')->oldest()->get(),
+            'recentAppeals' => ProductFeedbackAppeal::with(['product' => fn ($q) => $q->withTrashed(), 'decider:id,name'])
+                ->where('status', '!=', 'pending')->latest('decided_at')->take(5)->get(),
         ]);
     }
 }

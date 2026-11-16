@@ -36,6 +36,10 @@ class Product extends Model
             'season_end' => 'date',
             'listing_reviewed_at' => 'datetime',
             'feedback_hidden_at' => 'datetime',
+            'feedback_flagged_at' => 'datetime',
+            'feedback_cleared_at' => 'datetime',
+            'feedback_probation_until' => 'datetime',
+            'feedback_admin_only' => 'boolean',
         ];
     }
 

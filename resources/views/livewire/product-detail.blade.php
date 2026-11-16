@@ -98,6 +98,9 @@
                 @endif
             </div>
 
+            @if($product->feedback_flagged_at)
+                <p class="mb-3 rounded-xl bg-warning-50 border border-warning-200 px-3 py-2 text-sm text-warning-800" data-flagged-note>⚠ {{ __('reputation.flagged_buyer_note') }}</p>
+            @endif
             <h1 class="text-2xl sm:text-3xl font-bold text-stone-800 leading-snug mb-1">
                 {{ $product->localized_name }}
             </h1>
