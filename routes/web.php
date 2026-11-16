@@ -59,6 +59,11 @@ Route::middleware('guest')->group(function () {
     Route::post('/2fa/resend', [WebAuthController::class, 'twoFactorResendPost'])->name('2fa.resend')->middleware('throttle:admin-2fa-resend');
     Route::post('/2fa/resend-sms', [WebAuthController::class, 'twoFactorResendSmsPost'])->name('2fa.resend-sms')->middleware('throttle:admin-2fa-resend');
 
+    // Rider sign-in, step 2: the 6-digit code emailed to the rider (RiderSignInCode).
+    Route::get('/rider-code', [WebAuthController::class, 'riderCodeForm'])->name('rider-code.form');
+    Route::post('/rider-code', [WebAuthController::class, 'riderCodePost'])->name('rider-code.verify')->middleware('throttle:rider-code-verify');
+    Route::post('/rider-code/resend', [WebAuthController::class, 'riderCodeResend'])->name('rider-code.resend')->middleware('throttle:rider-code-resend');
+
     // Password reset via SMS OTP
     Route::get('/forgot-password', [PasswordResetController::class, 'showForgotForm'])->name('password.forgot');
     Route::post('/forgot-password', [PasswordResetController::class, 'sendOtp'])->name('password.forgot.send')->middleware('throttle:otp-send');

@@ -27,6 +27,10 @@ class AdminRiders extends Component
     public ?int $editingId = null;
     public string $editingMunicipality = '';
 
+    // A rider's email — where their sign-in code is sent (RiderSignInCode).
+    public ?int $editingEmailId = null;
+    public string $editingEmail = '';
+
     // "Create rider account" modal
     public bool $showCreate = false;
     public string $newName = '';
@@ -57,7 +61,7 @@ class AdminRiders extends Component
         $data = $this->validate([
             'newName'         => 'required|string|max:255',
             'newPhone'        => 'required|string|max:20|unique:users,phone',
-            'newEmail'        => 'nullable|email|max:255|unique:users,email',
+            'newEmail'        => 'required|email|max:255|unique:users,email', // sign-in codes are emailed (RiderSignInCode)
             'newPassword'     => 'required|string|min:8',
             'newMunicipality' => 'required|in:' . implode(',', Seller::MUNICIPALITIES),
             'newVehicleType'  => 'required|in:' . implode(',', User::VEHICLE_TYPES),
@@ -152,6 +156,33 @@ class AdminRiders extends Component
 
         $this->editingId = null;
         $this->dispatch('toast', message: 'Municipality updated.', type: 'success');
+    }
+
+    public function editEmail(int $userId): void
+    {
+        $user = User::where('is_rider', true)->findOrFail($userId);
+        $this->resetErrorBag('editingEmail');
+        $this->editingEmailId = $user->id;
+        $this->editingEmail = $user->email ?? '';
+    }
+
+    public function saveEmail(): void
+    {
+        $user = User::where('is_rider', true)->findOrFail($this->editingEmailId);
+        $this->validate(['editingEmail' => 'required|email|max:255|unique:users,email,' . $user->id], [], ['editingEmail' => 'email']);
+
+        $old = $user->email;
+        $user->forceFill(['email' => mb_strtolower(trim($this->editingEmail))])->save();
+        AuditService::log('user.rider_email_updated', "Set rider {$user->name}'s sign-in email" . ($old ? " (was {$old})" : ''), $user);
+
+        $this->editingEmailId = null;
+        $this->dispatch('toast', message: 'Email saved — sign-in codes go there now.', type: 'success');
+    }
+
+    public function cancelEditEmail(): void
+    {
+        $this->editingEmailId = null;
+        $this->editingEmail = '';
     }
 
     public function cancelEditMunicipality(): void

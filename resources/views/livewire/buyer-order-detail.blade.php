@@ -84,6 +84,18 @@
             </div>
         @endif
 
+        {{-- Delivery handover code — emailed to the buyer when the rider heads
+             out; the rider must type it to mark the order delivered. --}}
+        @if($order->isDelivery() && $order->delivery_status === 'out_for_delivery' && $order->delivery_otp && (! $order->delivery_otp_expires_at || ! $order->delivery_otp_expires_at->isPast()))
+            <div class="mt-4 pt-4 border-t border-stone-100" data-delivery-code>
+                <div class="bg-brand-50 border border-brand-200 rounded-xl p-4 text-center">
+                    <p class="text-xs font-semibold text-brand-700 uppercase tracking-wide mb-2">{{ __('delivery.delivery_code_label') }}</p>
+                    <p class="text-3xl font-black text-brand-700 tracking-[0.35em] font-mono mb-2">{{ $order->delivery_otp }}</p>
+                    <p class="text-xs text-brand-600">{{ __('delivery.delivery_code_hint') }}</p>
+                </div>
+            </div>
+        @endif
+
         {{-- Delivery tracker (panel feedback items 10-11) — only for orders that chose delivery, never for pickup --}}
         @if($order->isDelivery() && $order->delivery_status === 'failed')
             <div class="mt-4 pt-4 border-t border-stone-100">

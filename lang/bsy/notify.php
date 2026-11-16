@@ -37,6 +37,11 @@ return [
         'subject' => 'Nakuha na sa rider ang order #:order',
         'line' => 'Nakuha na sa rider ang imong order #:order ug padulong na kini.',
     ],
+    'out_for_delivery_code' => [
+        'subject' => 'Padulong na ang order #:order — imong delivery code',
+        'line' => 'Gihatod na karon ang imong order #:order! Ang imong delivery code kay :code. Ihatag kini sa rider kon nadawat na nimo ang imong order. Balido kini sulod sa :hours ka oras.',
+    ],
+    'label_delivery_code' => 'Imong delivery code',
     'out_for_delivery' => [
         'subject' => 'Gihatod na ang order #:order',
         'line' => 'Gihatod na karon ang imong order #:order!',

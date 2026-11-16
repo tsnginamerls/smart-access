@@ -51,25 +51,17 @@ class SmsTextbeeTest extends TestCase
         $this->assertTrue(SmsService::isConfigured());
     }
 
-    public function test_a_rider_signs_in_with_the_code_texted_to_the_riders_phone(): void
+    public function test_a_rider_is_not_sent_an_sms_sign_in_code(): void
     {
+        // Riders sign in with their password and a code emailed to them (RiderSignInCode).
         Http::fake(['api.textbee.dev/*' => Http::response(['data' => ['success' => true]], 201)]);
         $rider = User::factory()->create(['role' => 'buyer', 'phone' => '09181234567']);
         $rider->forceFill(['is_rider' => true, 'id_verification_status' => 'verified'])->save();
 
-        $this->post(route('otp.send'), ['phone' => '0918 123 4567']);
+        $this->post(route('otp.send'), ['phone' => '0918 123 4567'])->assertSessionHasErrors('phone');
 
-        $code = null;
-        Http::assertSent(function (Request $r) use (&$code) {
-            preg_match('/\b(\d{6})\b/', (string) $r['message'], $m);
-            $code = $m[1] ?? null;
-
-            return $r['recipients'] === ['+639181234567'];
-        });
-        $this->assertNotNull($code, 'the text contains the 6-digit code');
-
-        $this->post(route('otp.verify'), ['code' => $code])->assertRedirect(route('rider.dashboard'));
-        $this->assertAuthenticatedAs($rider);
+        Http::assertNothingSent();
+        $this->assertGuest();
     }
 
     public function test_otp_sign_in_texts_the_code_through_textbee(): void

@@ -93,9 +93,24 @@ class OrderNotifier
     /** Rider moved the delivery on: picked_up, out_for_delivery or delivered. */
     public function deliveryStage(Order $order, string $stage): void
     {
-        if (in_array($stage, ['picked_up', 'out_for_delivery', 'delivered'], true)) {
+        if ($stage === 'out_for_delivery' && $order->delivery_otp) {
+            $this->deliveryCode($order);
+        } elseif (in_array($stage, ['picked_up', 'out_for_delivery', 'delivered'], true)) {
             $this->toBuyer($order, $stage);
         }
+    }
+
+    /**
+     * "Out for delivery" with the handover code the rider must enter
+     * (RiderDashboard). Sent by email only — the buyer's Gmail, as the paper
+     * describes; the code is also on the buyer's order page.
+     */
+    public function deliveryCode(Order $order): void
+    {
+        $this->toBuyer($order, 'out_for_delivery_code', [
+            'code' => $order->delivery_otp,
+            'hours' => (string) \App\Livewire\RiderDashboard::HANDOVER_CODE_HOURS,
+        ], ['code' => $order->delivery_otp, 'code_label' => 'label_delivery_code', 'email_only' => true]);
     }
 
     public function deliveryFailed(Order $order, string $reason): void
