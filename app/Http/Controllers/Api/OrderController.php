@@ -79,6 +79,7 @@ class OrderController extends Controller
         ]);
 
         $cartItems = CartItem::with(['product.seller', 'variant'])
+            ->withProduct()
             ->where('user_id', $request->user()->id)
             ->get();
 

@@ -21,7 +21,7 @@ class BuyerDashboard extends Component
             ->take(5)
             ->get();
 
-        $cartCount = CartItem::where('user_id', $user->id)->count();
+        $cartCount = CartItem::withProduct()->where('user_id', $user->id)->count();
 
         $totalSpent = Order::where('buyer_id', $user->id)
             ->where('status', 'completed')

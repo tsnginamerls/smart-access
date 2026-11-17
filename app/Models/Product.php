@@ -15,6 +15,12 @@ class Product extends Model
 
     protected $appends = ['thumbnail_url'];
 
+    protected static function booted(): void
+    {
+        // A deleted product can't be bought: take it out of every cart.
+        static::deleted(fn (Product $product) => CartItem::where('product_id', $product->id)->delete());
+    }
+
     protected $fillable = [
         'seller_id', 'category_id',
         'name_en', 'name_fil', 'name_bisaya',
