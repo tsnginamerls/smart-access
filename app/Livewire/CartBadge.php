@@ -36,6 +36,7 @@ class CartBadge extends Component
             // request — load the cart once and share it via the request.
             $key = 'cart-badge.items.' . Auth::id();
             $items = request()->attributes->get($key) ?? CartItem::with(['product', 'variant'])
+                ->withProduct()
                 ->where('user_id', Auth::id())
                 ->latest()
                 ->get();

@@ -24,9 +24,20 @@ class CartItem extends Model
         return $this->belongsTo(ProductVariant::class);
     }
 
+    /**
+     * Rows whose product still exists. Deleting a product clears it from
+     * every cart (Product::booted), but a row left from before that rule
+     * must never reach a page: the cart badge is in every page's header, so
+     * one such row used to give that buyer a 500 everywhere.
+     */
+    public function scopeWithProduct($query)
+    {
+        return $query->whereHas('product');
+    }
+
     public function effectivePrice(): float
     {
-        return (float) ($this->variant?->price ?? $this->product->price);
+        return (float) ($this->variant?->price ?? $this->product?->price ?? 0);
     }
 
     public function getSubtotalAttribute(): string

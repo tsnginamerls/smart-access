@@ -85,7 +85,7 @@ class BuyerCart extends Component
         }
 
         // Default to everything selected, matching typical cart UX.
-        $this->selectedItemIds = CartItem::where('user_id', Auth::id())->pluck('id')->all();
+        $this->selectedItemIds = CartItem::withProduct()->where('user_id', Auth::id())->pluck('id')->all();
     }
 
     /**
@@ -110,6 +110,7 @@ class BuyerCart extends Component
         }
 
         return CartItem::with(['product.seller.user', 'product.category', 'product.images', 'variant'])
+            ->withProduct()
             ->where('user_id', Auth::id())
             ->get();
     }
@@ -123,7 +124,7 @@ class BuyerCart extends Component
             return;
         }
 
-        $item = CartItem::with(['product', 'variant'])->where('id', $itemId)->where('user_id', Auth::id())->first();
+        $item = CartItem::with(['product', 'variant'])->withProduct()->where('id', $itemId)->where('user_id', Auth::id())->first();
         if (! $item) {
             return;
         }
@@ -158,7 +159,7 @@ class BuyerCart extends Component
     /** The global "All" checkbox in the sticky bar. */
     public function toggleAll(): void
     {
-        $allIds = CartItem::where('user_id', Auth::id())->pluck('id')->all();
+        $allIds = CartItem::withProduct()->where('user_id', Auth::id())->pluck('id')->all();
         $allSelected = empty(array_diff($allIds, $this->selectedItemIds));
 
         $this->selectedItemIds = $allSelected ? [] : $allIds;
@@ -197,6 +198,7 @@ class BuyerCart extends Component
         $items = $this->buyNowMode
             ? $this->resolveItems()
             : CartItem::with(['product.seller', 'variant'])
+                ->withProduct()
                 ->where('user_id', Auth::id())
                 ->whereIn('id', $this->selectedItemIds)
                 ->get();
