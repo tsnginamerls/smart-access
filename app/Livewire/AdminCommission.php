@@ -15,12 +15,20 @@ use Livewire\Attributes\Url;
 use Livewire\Component;
 
 /**
- * Admin → Commission: dated commission rates (default, per category, per
- * seller) with their change history, the commission ledger (earned on completed orders, settled, balance) and settlements.
+ * Admin → Commission, in two tabs ($tab, URL-bound):
+ *   earnings — the commission ledger (earned on completed orders, settled,
+ *              balance) and settlements: what the admin checks most, so first;
+ *   rates    — dated commission rates (default, per category, per seller)
+ *              with their change history.
  * All figures come from App\Services\Commission.
  */
 class AdminCommission extends Component
 {
+    public const TABS = ['earnings', 'rates'];
+
+    #[Url(except: 'earnings')]
+    public string $tab = 'earnings';
+
     #[Url(except: 'this_month')]
     public string $period = 'this_month';
 
@@ -175,8 +183,20 @@ class AdminCommission extends Component
         return ReportPeriod::resolve($this->period, $this->from, $this->to);
     }
 
+    public function updatedTab(): void
+    {
+        if (! in_array($this->tab, self::TABS, true)) {
+            $this->tab = 'earnings';
+        }
+        $this->settlingSellerId = null;
+    }
+
     public function render()
     {
+        if (! in_array($this->tab, self::TABS, true)) {
+            $this->tab = 'earnings';
+        }
+
         [$start, $end, $label] = $this->range();
         $ledger = Commission::ledger($start, $end);
 

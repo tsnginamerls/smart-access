@@ -262,6 +262,6 @@ class SellerTermsAndReputationTest extends TestCase
         $this->review($this->product($seller), 5, 'Lami kaayo');
 
         $this->actingAs($seller->user)->get(route('seller.reviews'))->assertOk()->assertSee('Lami kaayo');
-        $this->actingAs($this->admin())->get(route('admin.reviews'))->assertOk()->assertSee('Lami kaayo');
+        $this->actingAs($this->admin())->get(route('admin.reviews', ['tab' => 'reviews']))->assertOk()->assertSee('Lami kaayo');
     }
 }
