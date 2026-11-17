@@ -91,33 +91,40 @@ The filter **Needs attention** finds listings that break the listing rules: no p
 
 ## 8. Reviews (Marketplace → Reviews)
 
-The **Review Analytics** dashboard, for all sellers or one seller, over 30 days, 90 days, 12 months or all time:
+The page has three tabs: **Overview**, **Reviews & requests** and **Rules**. When sellers are waiting for a re-review decision, the Reviews & requests tab shows the number and every other tab shows a yellow notice with **Review now**.
+
+**Overview** — the **Review Analytics** dashboard, for all sellers or one seller, over 30 days, 90 days, 12 months or all time:
 - average rating (and the change from the previous period), number of reviews, positive and negative share, review rate (share of items sold that got a review);
 - rating breakdown (5★ to 1★) and the review trend;
 - **Seller reputation** — sellers with the most strikes first, with **Moderate / Lift…**;
 - best-rated products and products that need attention;
 - what buyers praise and complain about (most-mentioned words);
-- the **latest negative reviews** in the period, with the seller;
-- **All reviews** — filter negative or hidden reviews, search, and **Hide…** a fake or abusive review (with a note). Hidden reviews no longer count toward ratings or strikes; **Show again** restores them.
+- the **latest negative reviews** in the period, with the seller.
 
-**What a bad review does to a product** (setting in the rules card: *When a product gets a negative review*):
+**Reviews & requests** — **Re-review requests** first (they need a decision; see below), then **All reviews** — filter by seller, negative or hidden reviews, search, and **Hide…** a fake or abusive review (with a note). Hidden reviews no longer count toward ratings or strikes; **Show again** restores them.
+
+**What a bad review does to a product** (Rules tab: *When a product gets a negative review*):
 - **Hide the product** (default) — it leaves the storefront. Because nobody can order a hidden product, it has three ways back:
   1. good reviews (4–5★) from earlier orders outweigh the bad one, or the buyer edits their review;
-  2. **Re-review requests** — the seller explains what they fixed (from their Reviews page). The request appears in the **Re-review requests** card: read the bad review and the seller's note, **Preview product**, then **Decide…** → *Restore the product* or *Keep it hidden*, with a note the seller reads. Approving starts probation (below);
+  2. **Re-review requests** — the seller explains what they fixed (from their Reviews page). The request appears at the top of the **Reviews & requests** tab: read the bad review and the seller's note, **Preview product**, then **Decide…** → *Restore the product* or *Keep it hidden*, with a note the seller reads. Approving starts probation (below);
   3. **Return on probation after (days)** — if set (1–30, default 7; 0 = off), the product comes back by itself after that many days and stays on probation for as many days again. A new bad review during probation hides it with **"Hidden again during probation"** — then only you can restore it (through a re-review request).
 - **Keep it visible with a warning** — the product stays on sale with a **"Recent bad review"** badge and a note on its page, and is listed after other products, until good reviews outweigh the bad one. Switching between the two modes moves the products already affected.
 
 In every mode, if the bad review is fake or abusive, **Hide…** it — it stops counting. Find hidden products on Products & Stock with the filter **Hidden by a bad review**.
 
-**Seller reputation rules** (bottom of the page):
+**Rules** tab — *Strikes and sanctions*:
 - **A negative review is** 1★ only, 1–2★ (the panel rule, default) or 1–3★ — every review comes from a completed order;
 - **Positive reviews that clear one strike** (5–10) and **strikes before a sanction** (default 3);
 - **At the limit — first time** and **every later time**: a *warning*, a *suspension* (products hidden, sign-in blocked for the number of days you set, 1–90) or *restrict selling* (products hidden until you lift it or positive reviews bring the strikes down). Default: a warning first, then a 7-day suspension;
-- how many good reviews bring back a product hidden by one bad review (1–10).
+- (in *When a product gets a negative review*) how many good reviews outweigh one bad review (1–10).
+
+**Save rules** stays at the bottom of the screen while you scroll.
 
 When a seller reaches the limit the sanction is applied automatically, recorded under Account Actions, and the seller **and every admin** are told by email and SMS — you then review the account. An automatic selling restriction lifts by itself when positive reviews bring the seller back under the limit; a restriction you set yourself is never lifted automatically. These numbers are filled into the Terms and Conditions automatically.
 
 ## 9. Commission (Marketplace → Commission)
+
+Two tabs: **Earnings & balances** (opens first — the ledger, totals and settlements) and **Rates** (set a rate, rates in effect, scheduled changes and the history). Today's default rate and the number of overrides are always shown at the top; tap it to open Rates.
 
 - **Set a commission rate** — the platform's share of each item's price on completed orders (never of the delivery fee). Choose what it applies to — the **default** for everyone, one **category**, or one **seller** — the rate, the date it takes **effect** (today or later, so an approved increase can be scheduled) and the **reason**. A seller's own rate wins over a category rate, which wins over the default. The rate is fixed on each order when it is placed, so past orders never change.
 - **Rates in effect today** and **Scheduled** — what applies now and what is coming; **Remove** ends a category or seller override from today.

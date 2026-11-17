@@ -1,16 +1,36 @@
-{{-- Admin Review Analytics. $r = ReviewAnalytics::report() (all sellers, or $seller). --}}
+{{-- Admin → Reviews, in three tabs (AdminReviews::$tab): Overview (Review Analytics,
+     $r = ReviewAnalytics::report()), Reviews (re-review requests + moderation), Rules. --}}
 <div class="space-y-5">
+    <x-ui.page-tabs :active="$tab" :tabs="[
+        'overview' => ['label' => 'Overview', 'icon' => '📊'],
+        'reviews'  => ['label' => 'Reviews & requests', 'icon' => '💬', 'count' => $appeals->count(), 'tone' => 'warning'],
+        'rules'    => ['label' => 'Rules', 'icon' => '⚙️'],
+    ]" />
+
+    {{-- Requests need a decision: say so on every other tab. --}}
+    @if($appeals->isNotEmpty() && $tab !== 'reviews')
+        <div class="flex flex-wrap items-center gap-3 rounded-2xl border border-warning-200 bg-warning-50 px-4 py-3" data-appeals-alert>
+            <span class="text-xl" aria-hidden="true">⏳</span>
+            <p class="flex-1 min-w-[200px] text-sm text-warning-900">
+                <strong>{{ $appeals->count() }} re-review {{ \Illuminate\Support\Str::plural('request', $appeals->count()) }}</strong> waiting for your decision — a seller fixed a product hidden by a bad review.
+            </p>
+            <x-ui.button size="sm" variant="neutral" wire:click="$set('tab', 'reviews')">Review now</x-ui.button>
+        </div>
+    @endif
+
+    <div wire:loading.class="opacity-60" wire:target="tab" class="space-y-5 transition-opacity">
+    @if($tab === 'overview')
     <div class="flex flex-wrap items-center gap-3">
-        <div role="tablist" class="flex bg-white border border-stone-200 rounded-xl p-1 shadow-sm">
+        <div role="tablist" class="flex w-full sm:w-auto bg-white border border-stone-200 rounded-xl p-1 shadow-sm">
             @foreach(['30d' => '30 days', '90d' => '90 days', '12m' => '12 months', 'all' => 'All time'] as $value => $label)
                 <button type="button" role="tab" wire:click="setRange('{{ $value }}')" aria-selected="{{ $r['range'] === $value ? 'true' : 'false' }}"
-                        class="min-h-[44px] px-3 sm:px-4 rounded-xl text-sm font-semibold whitespace-nowrap transition-colors {{ $r['range'] === $value ? 'bg-stone-900 text-white shadow-sm' : 'text-stone-500 hover:text-stone-800' }}">
+                        class="flex-1 sm:flex-none min-h-[44px] px-2 sm:px-4 rounded-xl text-xs sm:text-sm font-semibold whitespace-nowrap transition-colors {{ $r['range'] === $value ? 'bg-stone-900 text-white shadow-sm' : 'text-stone-500 hover:text-stone-800' }}">
                     {{ $label }}
                 </button>
             @endforeach
         </div>
         <select wire:model.live="sellerId" aria-label="Seller"
-                class="min-h-[44px] rounded-xl border border-stone-200 bg-white px-3 text-sm shadow-sm focus:outline-none focus:ring-2 focus:ring-brand-400 max-w-full">
+                class="w-full sm:w-auto min-h-[44px] rounded-xl border border-stone-200 bg-white px-3 text-sm shadow-sm focus:outline-none focus:ring-2 focus:ring-brand-400">
             <option value="0">All sellers</option>
             @foreach($sellerOptions as $opt)
                 <option value="{{ $opt->id }}">{{ $opt->business_name }}</option>
@@ -149,62 +169,10 @@
 
         @include('partials.recent-negative-reviews', ['reviews' => $r['recent_negative'], 'loc' => 'en', 'showSeller' => true])
     </div>
-
-    {{-- Moderation --}}
-    <x-ui.card padding="none" class="overflow-hidden">
-        <div class="flex flex-wrap items-center gap-2 px-5 py-3 border-b border-stone-100">
-            <h2 class="text-base font-bold text-stone-800 mr-auto">All reviews</h2>
-            @foreach(['all' => 'All', 'negative' => 'Negative', 'hidden' => 'Hidden'] as $value => $label)
-                <button type="button" wire:click="$set('listFilter', '{{ $value }}')"
-                        class="min-h-[44px] px-3.5 rounded-xl text-sm font-semibold transition-colors {{ $listFilter === $value ? 'bg-stone-900 text-white' : 'bg-stone-100 text-stone-600 hover:bg-stone-200' }}">{{ $label }}</button>
-            @endforeach
-            <input wire:model.live.debounce.300ms="search" type="search" placeholder="Search text or product…" aria-label="Search reviews"
-                   class="w-full sm:w-56 min-h-[44px] rounded-xl border border-stone-200 px-3 text-sm focus:outline-none focus:ring-2 focus:ring-brand-400">
-        </div>
-        <div class="divide-y divide-stone-100" wire:loading.class="opacity-50" wire:target="listFilter,search,sellerId,gotoPage,nextPage,previousPage">
-            @forelse($reviews as $review)
-                <div class="px-5 py-4 {{ ! $review->approved ? 'bg-stone-50' : ($review->isNegative() ? 'bg-danger-50/40' : '') }}">
-                    <div class="flex flex-wrap items-center gap-2">
-                        <x-reviews.stars :rating="$review->rating" />
-                        <span class="text-sm font-semibold text-stone-800">{{ $review->product?->localized_name ?? 'Deleted product' }}</span>
-                        <span class="text-xs text-stone-500">· {{ $review->product?->seller?->business_name }}</span>
-                        @unless($review->approved)<x-ui.badge size="xs" tone="neutral">Hidden</x-ui.badge>@endunless
-                        <span class="text-xs text-stone-400 ml-auto">{{ $review->created_at->format('M j, Y') }}</span>
-                    </div>
-                    @if($review->body)<p class="text-sm text-stone-700 mt-1.5">{{ $review->body }}</p>@endif
-                    <div class="flex flex-wrap items-center gap-2 mt-2">
-                        <span class="text-xs text-stone-400">by {{ $review->user?->name ?? 'deleted account' }} · order #{{ $review->order_id }}</span>
-                        @if(! $review->approved && $review->moderation_note)
-                            <span class="text-xs text-stone-500">· hidden by {{ $review->moderator?->name ?? 'admin' }}: “{{ $review->moderation_note }}”</span>
-                        @endif
-                        <span class="ml-auto"></span>
-                        @if($review->approved)
-                            <x-ui.button size="sm" variant="ghost" wire:click="startHide({{ $review->id }})">Hide…</x-ui.button>
-                        @else
-                            <x-ui.button size="sm" variant="ghost" wire:click="unhide({{ $review->id }})">Show again</x-ui.button>
-                        @endif
-                    </div>
-                    @if($hidingId === $review->id)
-                        <form wire:submit="hide" class="mt-3 flex flex-col sm:flex-row gap-2">
-                            <x-ui.input wire:model="hideNote" placeholder="Why hide it? e.g. Fake review — buyer is the seller's relative" class="flex-1" />
-                            <div class="flex gap-2">
-                                <x-ui.button type="submit" target="hide" variant="danger" size="sm">Hide review</x-ui.button>
-                                <x-ui.button variant="neutral" size="sm" wire:click="$set('hidingId', null)">Cancel</x-ui.button>
-                            </div>
-                        </form>
-                    @endif
-                </div>
-            @empty
-                <p class="px-5 py-8 text-center text-sm text-stone-400">No reviews match.</p>
-            @endforelse
-        </div>
-        @if($reviews->hasPages())
-            <div class="px-5 py-3 border-t border-stone-100">{{ $reviews->links() }}</div>
-        @endif
-    </x-ui.card>
-
-    {{-- A. Sellers asking to bring back a product hidden by a bad review --}}
-    <x-ui.card padding="none" class="overflow-hidden">
+    @elseif($tab === 'reviews')
+        @if($appeals->isNotEmpty() || $recentAppeals->isNotEmpty())
+            {{-- A. Sellers asking to bring back a product hidden by a bad review — first, they need a decision. --}}
+    <x-ui.card padding="none" class="overflow-hidden ring-1 ring-warning-200" id="rereview-requests">
         <div class="px-5 py-3 border-b border-stone-100 flex items-center gap-2">
             <h2 class="text-base font-bold text-stone-800 mr-auto">Re-review requests</h2>
             @if($appeals->isNotEmpty())<x-ui.badge tone="warning">{{ $appeals->count() }} waiting</x-ui.badge>@endif
@@ -254,12 +222,73 @@
             </div>
         @endif
     </x-ui.card>
+        @endif
 
-    {{-- Reputation rules --}}
-    <x-ui.card title="Seller reputation rules">
-        <form wire:submit="saveRules" class="space-y-4">
-            <p class="text-sm text-stone-600">A negative review (from a completed order) is a strike. Positive (4–5★) reviews received after it clear strikes. When unresolved strikes reach the limit, the sanction below is applied automatically and you and the seller are told. These numbers also appear in the Seller Terms and Conditions.</p>
-            <div class="grid sm:grid-cols-2 lg:grid-cols-4 gap-4">
+        {{-- Moderation --}}
+    <x-ui.card padding="none" class="overflow-hidden">
+        <div class="flex flex-wrap items-center gap-2 px-5 py-3 border-b border-stone-100">
+            <h2 class="w-full sm:w-auto text-base font-bold text-stone-800 sm:mr-auto">All reviews</h2>
+            @foreach(['all' => 'All', 'negative' => 'Negative', 'hidden' => 'Hidden'] as $value => $label)
+                <button type="button" wire:click="$set('listFilter', '{{ $value }}')"
+                        class="min-h-[44px] px-3.5 rounded-xl text-sm font-semibold transition-colors {{ $listFilter === $value ? 'bg-stone-900 text-white' : 'bg-stone-100 text-stone-600 hover:bg-stone-200' }}">{{ $label }}</button>
+            @endforeach
+            <select wire:model.live="sellerId" aria-label="Seller"
+                    class="w-full sm:w-auto min-h-[44px] rounded-xl border border-stone-200 bg-white px-3 text-sm focus:outline-none focus:ring-2 focus:ring-brand-400">
+                <option value="0">All sellers</option>
+                @foreach($sellerOptions as $opt)
+                    <option value="{{ $opt->id }}">{{ $opt->business_name }}</option>
+                @endforeach
+            </select>
+            <input wire:model.live.debounce.300ms="search" type="search" placeholder="Search text or product…" aria-label="Search reviews"
+                   class="w-full sm:w-56 min-h-[44px] rounded-xl border border-stone-200 px-3 text-sm focus:outline-none focus:ring-2 focus:ring-brand-400">
+        </div>
+        <div class="divide-y divide-stone-100" wire:loading.class="opacity-50" wire:target="listFilter,search,sellerId,gotoPage,nextPage,previousPage">
+            @forelse($reviews as $review)
+                <div class="px-5 py-4 {{ ! $review->approved ? 'bg-stone-50' : ($review->isNegative() ? 'bg-danger-50/40' : '') }}">
+                    <div class="flex flex-wrap items-center gap-2">
+                        <x-reviews.stars :rating="$review->rating" />
+                        <span class="text-sm font-semibold text-stone-800">{{ $review->product?->localized_name ?? 'Deleted product' }}</span>
+                        <span class="text-xs text-stone-500">· {{ $review->product?->seller?->business_name }}</span>
+                        @unless($review->approved)<x-ui.badge size="xs" tone="neutral">Hidden</x-ui.badge>@endunless
+                        <span class="text-xs text-stone-400 ml-auto">{{ $review->created_at->format('M j, Y') }}</span>
+                    </div>
+                    @if($review->body)<p class="text-sm text-stone-700 mt-1.5">{{ $review->body }}</p>@endif
+                    <div class="flex flex-wrap items-center gap-2 mt-2">
+                        <span class="text-xs text-stone-400">by {{ $review->user?->name ?? 'deleted account' }} · order #{{ $review->order_id }}</span>
+                        @if(! $review->approved && $review->moderation_note)
+                            <span class="text-xs text-stone-500">· hidden by {{ $review->moderator?->name ?? 'admin' }}: “{{ $review->moderation_note }}”</span>
+                        @endif
+                        <span class="ml-auto"></span>
+                        @if($review->approved)
+                            <x-ui.button size="sm" variant="ghost" wire:click="startHide({{ $review->id }})">Hide…</x-ui.button>
+                        @else
+                            <x-ui.button size="sm" variant="ghost" wire:click="unhide({{ $review->id }})">Show again</x-ui.button>
+                        @endif
+                    </div>
+                    @if($hidingId === $review->id)
+                        <form wire:submit="hide" class="mt-3 flex flex-col sm:flex-row gap-2">
+                            <x-ui.input wire:model="hideNote" placeholder="Why hide it? e.g. Fake review — buyer is the seller's relative" class="flex-1" />
+                            <div class="flex gap-2">
+                                <x-ui.button type="submit" target="hide" variant="danger" size="sm">Hide review</x-ui.button>
+                                <x-ui.button variant="neutral" size="sm" wire:click="$set('hidingId', null)">Cancel</x-ui.button>
+                            </div>
+                        </form>
+                    @endif
+                </div>
+            @empty
+                <p class="px-5 py-8 text-center text-sm text-stone-400">No reviews match.</p>
+            @endforelse
+        </div>
+        @if($reviews->hasPages())
+            <div class="px-5 py-3 border-t border-stone-100">{{ $reviews->links() }}</div>
+        @endif
+    </x-ui.card>
+    @else
+        <form wire:submit="saveRules" class="space-y-5">
+            <x-ui.card title="Strikes and sanctions">
+                <div class="space-y-4">
+                <p class="text-sm text-stone-600">A negative review (from a completed order) is a strike. Positive (4–5★) reviews received after it clear strikes. When unresolved strikes reach the limit, the sanction below is applied automatically and you and the seller are told. These numbers also appear in the Seller Terms and Conditions.</p>
+                <div class="grid sm:grid-cols-3 gap-4">
                 <x-ui.input as="select" wire:model="negativeMax" label="A negative review is" :error="$errors->first('negativeMax')">
                     <option value="1">1★ only</option>
                     <option value="2">1–2★ (panel rule)</option>
@@ -267,7 +296,6 @@
                 </x-ui.input>
                 <x-ui.input type="number" min="5" max="10" wire:model="offsetReviews" label="Positive reviews that clear one strike" hint="5 to 10" :error="$errors->first('offsetReviews')" />
                 <x-ui.input type="number" min="1" max="10" wire:model="strikeLimit" label="Strikes before a sanction" hint="Panel rule: 3" :error="$errors->first('strikeLimit')" />
-                <x-ui.input type="number" min="1" max="10" wire:model="restoreReviews" label="Good reviews that bring back a product hidden by one bad review" hint="1 to 10" :error="$errors->first('restoreReviews')" />
             </div>
             <div class="grid sm:grid-cols-3 gap-4">
                 <x-ui.input as="select" wire:model="firstSanction" label="At the limit — first time" :error="$errors->first('firstSanction')">
@@ -282,10 +310,13 @@
                 </x-ui.input>
                 <x-ui.input type="number" min="1" max="90" wire:model="suspendDays" label="Suspension length (days)" hint="1 to 90" :error="$errors->first('suspendDays')" />
             </div>
+                </div>
+            </x-ui.card>
+
             {{-- What a bad review does to the product (ProductFeedback) --}}
-            <div class="rounded-xl border border-stone-200 p-4 space-y-3">
-                <p class="text-sm font-semibold text-stone-800">When a product gets a negative review</p>
-                <div class="grid sm:grid-cols-2 gap-4">
+            <x-ui.card title="When a product gets a negative review">
+                <div class="space-y-3">
+                <div class="grid sm:grid-cols-3 gap-4">
                     <x-ui.input as="select" wire:model.live="feedbackMode" label="What happens to the product" :error="$errors->first('feedbackMode')">
                         @foreach(\App\Services\ProductFeedback::MODES as $key => $label)
                             <option value="{{ $key }}">{{ $label }}</option>
@@ -295,19 +326,26 @@
                         <x-ui.input type="number" min="0" max="30" wire:model="autoReturnDays" label="Return on probation after (days)"
                                     hint="0 = off (only good reviews or your approval bring it back)" :error="$errors->first('autoReturnDays')" />
                     @endif
+                    <x-ui.input type="number" min="1" max="10" wire:model="restoreReviews" label="Good reviews that outweigh one bad review" hint="1 to 10" :error="$errors->first('restoreReviews')" />
                 </div>
                 <p class="text-xs text-stone-500">
                     @if($feedbackMode === 'hide')
-                        <strong>Hide:</strong> the product leaves the storefront. It comes back when good reviews outweigh the bad one, when you approve the seller's <em>re-review request</em> (below the reviews), or — if a number of days is set — by itself after that many days, <em>on probation</em> for as many days again. A new negative review during probation hides it until you decide.
+                        <strong>Hide:</strong> the product leaves the storefront. It comes back when good reviews outweigh the bad one, when you approve the seller's <em>re-review request</em> (Reviews tab), or — if a number of days is set — by itself after that many days, <em>on probation</em> for as many days again. A new negative review during probation hides it until you decide.
                     @else
                         <strong>Warn:</strong> the product stays on sale with a <em>"Recent bad review"</em> warning and is listed after the others, until good reviews outweigh the bad one. Saving this moves products that are hidden now back on sale with the warning.
                     @endif
                     You can always hide a fake or abusive review — it then stops counting.
                 </p>
             </div>
-            <x-ui.button type="submit" target="saveRules">Save rules</x-ui.button>
+            </x-ui.card>
+
+            <div class="sticky bottom-0 z-10 -mx-1 px-1 py-3 bg-stone-50/90 backdrop-blur-sm flex items-center gap-3">
+                <x-ui.button type="submit" target="saveRules">Save rules</x-ui.button>
+                <span class="text-xs text-stone-500">Changes also update the Seller Terms and Conditions.</span>
+            </div>
         </form>
-    </x-ui.card>
+    @endif
+    </div>
 
     <livewire:admin-moderate-account />
 </div>

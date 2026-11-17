@@ -77,6 +77,7 @@ return [
     'col_status' => 'Status',
     'col_value' => 'Item value',
     'total' => 'Total',
+    'scroll_more' => 'Scroll for more',
 
     'payment_cod' => 'Cash',
     'payment_gcash' => 'GCash',

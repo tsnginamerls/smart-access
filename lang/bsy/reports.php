@@ -77,6 +77,7 @@ return [
     'col_status' => 'Kahimtang',
     'col_value' => 'Bili sa butang',
     'total' => 'Kinatibuk-an',
+    'scroll_more' => 'I-scroll para sa uban pa',
 
     'payment_cod' => 'Cash',
     'payment_gcash' => 'GCash',

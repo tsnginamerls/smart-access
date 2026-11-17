@@ -16,14 +16,22 @@ use Livewire\Component;
 use Livewire\WithPagination;
 
 /**
- * Admin → Reviews: the Review Analytics dashboard for the whole marketplace
- * (or one seller), sellers ranked by reputation strikes, review moderation
- * (hide fake/abusive reviews — they then stop counting toward ratings and
- * strikes), and the seller-reputation rule settings.
+ * Admin → Reviews, in three tabs ($tab, URL-bound):
+ *   overview — the Review Analytics dashboard for the whole marketplace (or
+ *              one seller) and sellers ranked by reputation strikes;
+ *   reviews  — sellers' re-review requests (first: they need a decision) and
+ *              review moderation (hide fake/abusive reviews — they then stop
+ *              counting toward ratings and strikes);
+ *   rules    — the seller-reputation and bad-review settings.
  */
 class AdminReviews extends Component
 {
     use WithPagination;
+
+    public const TABS = ['overview', 'reviews', 'rules'];
+
+    #[Url(except: 'overview')]
+    public string $tab = 'overview';
 
     #[Url(except: '90d')]
     public string $range = '90d';
@@ -185,12 +193,25 @@ class AdminReviews extends Component
         $this->dispatch('toast', message: 'Review visible again.', type: 'success');
     }
 
+    public function updatedTab(): void
+    {
+        if (! in_array($this->tab, self::TABS, true)) {
+            $this->tab = 'overview';
+        }
+        $this->hidingId = null;
+        $this->decidingAppealId = null;
+    }
+
     public function render()
     {
+        if (! in_array($this->tab, self::TABS, true)) {
+            $this->tab = 'overview';
+        }
+
         $seller = $this->sellerId ? Seller::with('user')->find($this->sellerId) : null;
         $term = trim($this->search) !== '' ? '%' . mb_strtolower(trim($this->search)) . '%' : null;
 
-        $reviews = Review::with(['product' => fn ($q) => $q->withTrashed()->with('seller:id,business_name'), 'user:id,name', 'moderator:id,name'])
+        $reviews = $this->tab !== 'reviews' ? null : Review::with(['product' => fn ($q) => $q->withTrashed()->with('seller:id,business_name'), 'user:id,name', 'moderator:id,name'])
             ->when($seller, fn ($q) => $q->whereHas('product', fn ($p) => $p->withTrashed()->where('seller_id', $seller->id)))
             ->when($this->listFilter === 'negative', fn ($q) => $q->where('approved', true)->where('rating', '<=', 2))
             ->when($this->listFilter === 'hidden', fn ($q) => $q->where('approved', false))
@@ -200,13 +221,14 @@ class AdminReviews extends Component
             ->paginate(15);
 
         return view('livewire.admin-reviews', [
-            'r' => (new ReviewAnalytics($seller, $this->range))->report(),
+            // Only the open tab's data is loaded.
+            'r' => $this->tab === 'overview' ? (new ReviewAnalytics($seller, $this->range))->report() : null,
             'seller' => $seller,
             'sellerOptions' => Seller::whereNotNull('business_name')->orderBy('business_name')->get(['id', 'business_name']),
             'reviews' => $reviews,
             'appeals' => ProductFeedbackAppeal::with(['product.seller', 'product' => fn ($q) => $q->withTrashed()])
                 ->where('status', 'pending')->oldest()->get(),
-            'recentAppeals' => ProductFeedbackAppeal::with(['product' => fn ($q) => $q->withTrashed(), 'decider:id,name'])
+            'recentAppeals' => $this->tab !== 'reviews' ? collect() : ProductFeedbackAppeal::with(['product' => fn ($q) => $q->withTrashed(), 'decider:id,name'])
                 ->where('status', '!=', 'pending')->latest('decided_at')->take(5)->get(),
         ]);
     }

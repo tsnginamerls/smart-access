@@ -81,7 +81,7 @@
 
     <div wire:loading.class="opacity-60" wire:target="setRange" class="space-y-5 transition-opacity">
         <div class="grid lg:grid-cols-3 gap-5">
-            <x-seller.reputation-card :seller="$seller" class="lg:col-span-1" />
+            <x-seller.reputation-card :seller="$seller" class="lg:col-span-1 h-full" />
 
             {{-- KPIs --}}
             <div class="lg:col-span-2 grid grid-cols-2 sm:grid-cols-4 gap-3">

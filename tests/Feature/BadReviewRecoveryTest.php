@@ -56,7 +56,10 @@ class BadReviewRecoveryTest extends TestCase
         // A second request while one waits is refused.
         $this->expectsNoDuplicate($product, $seller);
 
-        $this->actingAs($admin)->get(route('admin.reviews'))->assertOk()->assertSee('Re-review requests')->assertSee('Changed to a new supplier');
+        // Every other tab says requests are waiting; the Reviews tab lists them first.
+        $this->actingAs($admin)->get(route('admin.reviews'))->assertOk()->assertSee('data-appeals-alert', false)->assertSee('1 re-review request');
+        $this->actingAs($admin)->get(route('admin.reviews', ['tab' => 'reviews']))->assertOk()
+            ->assertSee('Re-review requests')->assertSee('Changed to a new supplier')->assertDontSee('data-appeals-alert', false);
         Livewire::actingAs($admin)->test(AdminReviews::class)
             ->call('startAppealDecision', $appeal->id)
             ->set('appealDecisionNote', 'short')->call('decideAppeal', true)->assertHasErrors('appealDecisionNote')

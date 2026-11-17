@@ -116,7 +116,10 @@ class CommissionReportsInventoryTest extends TestCase
         $this->artisan('commission:sync-rates')->assertSuccessful();
         $this->assertSame('9.00', (string) SiteSetting::current()->commission_rate);
 
+        // Earnings open first, with today's default rate in sight; the history is on the Rates tab.
         $this->actingAs($admin)->get(route('admin.commission'))->assertOk()
+            ->assertSee('Commission ledger')->assertSee('data-current-rate', false)->assertDontSee('Rate change history');
+        $this->actingAs($admin)->get(route('admin.commission', ['tab' => 'rates']))->assertOk()
             ->assertSee('Rate change history')->assertSee('Approved increase')->assertSee('Opening rate');
     }
 
