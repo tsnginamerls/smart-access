@@ -77,7 +77,7 @@ php artisan storage:link
 | Livewire components | `app/Livewire/` |
 | Blade views | `resources/views/` |
 | Blade layouts | `resources/views/components/layouts/` |
-| Browser-tab icon & brand mark | the Smart Market logo in a circle, same as the header logo — `public/favicon.ico` (16/32/48 px) + `public/images/icons/favicon-32x32.png`/`-96x96.png`, built from `images/logo.png`, linked from `partials/app-icons`. The sign-in/register/2FA pages use `<x-brand-logo>` (uploaded logo, else `images/logo.png`); the offline page embeds the logo as a data URI. No "SM" text badge anywhere |
+| Browser-tab icon & brand mark | the **SariLikha logo** (emblem: basket of local goods in a sun circle; full lockup adds "SariLikha / Smart Market Access"). Source `resources/brand/sarilikha-logo.png`; `python resources/brand/build-icons.py` builds every file from it — `public/images/logo.png` (emblem on cream, header badge / `<x-brand-logo>` / print + PDF reports), `public/images/logo-full.png` (with the wording), `public/favicon.ico` + `images/icons/favicon-*.png` (round emblem), `images/icons/icon-*` / `icon-maskable-*` (PWA, emblem inside the 80% safe zone) and the splash screens. Links go through `brand_asset()` (`app/helpers.php`, `?v=<file time>`) and the manifest icons carry `?v=`, so a new logo shows at once despite the 7-day static cache. An admin-uploaded logo (Admin → Settings) still overrides `logo.png`; "Remove custom logo" goes back to it. No "SM" text badge anywhere |
 | PWA manifest | `public/manifest.json` |
 | Service worker | `public/serviceworker.js` |
 

@@ -43,9 +43,14 @@
                         </div>
                     @else
                         @if(file_exists(public_path('images/logo.png')) || file_exists(public_path('images/logo.svg')))
-                            <img loading="lazy" decoding="async" src="{{ asset(file_exists(public_path('images/logo.svg')) ? 'images/logo.svg' : 'images/logo.png') }}"
-                                 alt="{{ $site->site_name }}"
+                            <img loading="lazy" decoding="async" src="{{ brand_asset(file_exists(public_path('images/logo.svg')) ? 'images/logo.svg' : 'images/logo.png') }}"
+                                 alt=""
                                  class="h-10 w-10 rounded-full object-cover shrink-0 border border-brand-200 bg-white">
+                            {{-- The emblem carries no words, so the name sits beside it like the logo's own lockup. --}}
+                            <span class="hidden sm:flex flex-col min-w-0 leading-tight">
+                                <span class="text-lg font-extrabold tracking-tight text-brand-600 truncate">{{ $site->site_name }}</span>
+                                @if($site->tagline)<span class="block text-[11px] text-stone-400 truncate">{{ $site->tagline }}</span>@endif
+                            </span>
                         @else
                             <div class="w-8 h-8 bg-brand-600 rounded-lg flex items-center justify-center shrink-0">
                                 <svg class="w-5 h-5 text-white" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M16 11V7a4 4 0 00-8 0v4M5 9h14l1 12H4L5 9z"/></svg>
@@ -53,7 +58,7 @@
                             <span class="min-w-0 text-base sm:text-lg font-bold text-stone-800 truncate">{{ $site->site_name }}</span>
                         @endif
                     @endif
-                    @if($site->tagline)
+                    @if($site->tagline && ($site->logo_path || ! (file_exists(public_path('images/logo.png')) || file_exists(public_path('images/logo.svg')))))
                         <span class="hidden sm:inline text-xs text-stone-400 font-normal">{{ $site->tagline }}</span>
                     @endif
                 </a>

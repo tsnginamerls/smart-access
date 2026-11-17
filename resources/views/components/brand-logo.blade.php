@@ -3,7 +3,7 @@
 @php
     // The site logo, round like the header's: the admin-uploaded logo when
     // there is one (Admin → Settings), else the bundled images/logo.png.
-    $fallback = asset('images/logo.png');
+    $fallback = brand_asset('images/logo.png');
     $site = \App\Models\SiteSetting::current();
     $src = $site?->logo_path ? $site->logoUrl() : $fallback;
 @endphp

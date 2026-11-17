@@ -28,7 +28,7 @@
 
     <main class="max-w-7xl mx-auto bg-white p-6 my-4 print:my-0 print:p-0 rounded-2xl print:rounded-none">
         <header class="flex items-start gap-4 border-b-2 border-stone-800 pb-4 mb-4">
-            <img src="{{ $site->logo_path ? $site->logoUrl() : asset('images/logo.png') }}" alt="" class="w-14 h-14 rounded-full object-cover">
+            <img src="{{ $site->logo_path ? $site->logoUrl() : brand_asset('images/logo.png') }}" alt="" class="w-14 h-14 rounded-full object-cover">
             <div class="flex-1">
                 <p class="text-xs uppercase tracking-widest text-stone-500">{{ $site->site_name }}</p>
                 <h1 class="text-xl font-bold">Inventory — Seller Verification &amp; Accreditation Records</h1>
