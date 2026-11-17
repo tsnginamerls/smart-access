@@ -33,7 +33,7 @@
 
     <main class="max-w-6xl mx-auto bg-white p-6 sm:p-8 my-4 print:my-0 print:p-0 shadow-sm print:shadow-none rounded-2xl print:rounded-none">
         <header class="flex items-start gap-4 border-b-2 border-stone-800 pb-4 mb-5">
-            <img src="{{ $site->logo_path ? $site->logoUrl() : asset('images/logo.png') }}" alt="" class="w-14 h-14 rounded-full object-cover">
+            <img src="{{ $site->logo_path ? $site->logoUrl() : brand_asset('images/logo.png') }}" alt="" class="w-14 h-14 rounded-full object-cover">
             <div class="flex-1 min-w-0">
                 <p class="text-xs uppercase tracking-widest text-stone-500">{{ $site->site_name }} · {{ $site->tagline ?? 'Surigao del Sur' }}</p>
                 <h1 class="text-xl font-bold text-stone-900">{{ $title }}</h1>

@@ -37,7 +37,7 @@
                 </div>
             @else
                 @if(file_exists(public_path('images/logo.png')) || file_exists(public_path('images/logo.svg')))
-                    <img loading="lazy" decoding="async" src="{{ asset(file_exists(public_path('images/logo.svg')) ? 'images/logo.svg' : 'images/logo.png') }}"
+                    <img loading="lazy" decoding="async" src="{{ brand_asset(file_exists(public_path('images/logo.svg')) ? 'images/logo.svg' : 'images/logo.png') }}"
                          alt="{{ $site->site_name }}" class="h-10 w-10 rounded-full object-cover shrink-0 border border-brand-200 bg-white">
                 @else
                     <div class="w-8 h-8 bg-brand-600 rounded-xl flex items-center justify-center shadow-sm">
