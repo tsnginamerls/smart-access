@@ -1,0 +1,40 @@
+<?php
+
+// "My account" (AccountDetailsForm: admins and riders) and the buyer's
+// address card (BuyerAddressForm).
+return [
+    'title' => 'My account',
+    'subtitle' => 'Your photo, name and contact details',
+    'name' => 'Full name',
+    'email' => 'Email',
+    'phone' => 'Mobile number',
+    'photo' => 'Photo',
+    'vehicle' => 'Vehicle',
+    'vehicle_choose' => 'Choose your vehicle',
+    'vehicle_motorcycle' => 'Motorcycle',
+    'vehicle_tricycle' => 'Tricycle',
+    'vehicle_other' => 'Other',
+    'upload_photo' => 'Upload photo',
+    'change_photo' => 'Change photo',
+    'remove_photo' => 'Remove photo',
+    'remove_photo_confirm' => 'Remove your profile photo?',
+    'photo_hint' => 'JPG or PNG, up to 2 MB.',
+    'photo_removed' => 'Photo removed.',
+    'email_hint_admin' => 'You sign in with this email.',
+    'email_hint_rider' => 'Your sign-in codes are sent here.',
+    'phone_hint' => 'Philippine mobile number, e.g. 0917 123 4567.',
+    'name_letters' => 'Your name must contain letters.',
+    'phone_format' => 'Enter an 11-digit mobile number that starts with 09.',
+    'phone_taken' => 'Another account already uses this mobile number.',
+    'password_note' => 'To change your password, sign out and use "Forgot password" on the log-in page — a code is sent to your email or phone.',
+    'save' => 'Save changes',
+    'saved' => 'Your account details were saved.',
+    'nothing_changed' => 'Nothing to save — no changes.',
+
+    'address_title' => 'My address',
+    'address_subtitle' => 'Used as your delivery address at checkout',
+    'address_save' => 'Save address',
+    'address_saved' => 'Your address was saved.',
+    'pin_clear' => 'Remove pin',
+    'pin_outside' => 'The pin must be inside Carrascal, Cantilan, Madrid, Carmen or Lanuza.',
+];

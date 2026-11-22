@@ -1,0 +1,40 @@
+<?php
+
+// "Akong account" (AccountDetailsForm: admin ug rider) ug ang adres sa
+// mamalitay (BuyerAddressForm).
+return [
+    'title' => 'Akong account',
+    'subtitle' => 'Imong litrato, ngalan ug kontak',
+    'name' => 'Tibuok nga ngalan',
+    'email' => 'Email',
+    'phone' => 'Numero sa mobile',
+    'photo' => 'Litrato',
+    'vehicle' => 'Sakyanan',
+    'vehicle_choose' => 'Pilia ang imong sakyanan',
+    'vehicle_motorcycle' => 'Motorsiklo',
+    'vehicle_tricycle' => 'Traysikol',
+    'vehicle_other' => 'Uban pa',
+    'upload_photo' => 'Pag-upload og litrato',
+    'change_photo' => 'Ilisan ang litrato',
+    'remove_photo' => 'Tangtangon ang litrato',
+    'remove_photo_confirm' => 'Tangtangon ang imong litrato sa profile?',
+    'photo_hint' => 'JPG o PNG, hangtod 2 MB.',
+    'photo_removed' => 'Natangtang ang litrato.',
+    'email_hint_admin' => 'Kini nga email ang imong gamiton sa pag-log in.',
+    'email_hint_rider' => 'Dinhi ipadala ang imong mga code sa pag-log in.',
+    'phone_hint' => 'Numero sa mobile sa Pilipinas, pananglitan 0917 123 4567.',
+    'name_letters' => 'Kinahanglan adunay mga letra ang imong ngalan.',
+    'phone_format' => 'Isulat ang 11 ka numero nga nagsugod sa 09.',
+    'phone_taken' => 'Aduna nay laing account nga naggamit niini nga numero.',
+    'password_note' => 'Aron ilisan ang imong password, pag-log out ug gamita ang "Nalimtan ang password?" sa log-in nga panid — padad-an ka og code sa imong email o telepono.',
+    'save' => 'I-save ang kausaban',
+    'saved' => 'Na-save ang imong mga detalye sa account.',
+    'nothing_changed' => 'Walay ma-save — walay giusab.',
+
+    'address_title' => 'Akong adres',
+    'address_subtitle' => 'Gamiton nga adres sa delivery sa checkout',
+    'address_save' => 'I-save ang adres',
+    'address_saved' => 'Na-save ang imong adres.',
+    'pin_clear' => 'Tangtangon ang pin',
+    'pin_outside' => 'Ang pin kinahanglan sulod sa Carrascal, Cantilan, Madrid, Carmen o Lanuza.',
+];

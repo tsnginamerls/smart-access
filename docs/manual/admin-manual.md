@@ -166,6 +166,7 @@ Buyers report problems with completed orders (**Report an Issue**). Open each di
 
 ## 13. Settings
 
+- **My account** (top of the page) — your own photo, name, email and mobile number. The email is the one you sign in with; a new email must be a real inbox, and a number already used by another account is refused. Every change is written to the Audit Log (`user.profile_updated`). Your password changes only through **Forgot password** on the log-in page.
 - **Branding** — site name, tagline and logo (used across the site, emails and printed reports).
 - **Footer, timezone, maintenance mode** — maintenance mode lets only admins sign in.
 - **Login security** — failed attempts before lock-out and the lock-out time.
