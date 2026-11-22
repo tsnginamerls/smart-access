@@ -56,6 +56,11 @@ If your account is **suspended** or **banned**, the log-in page tells you why an
 
 ## 4. Shopping (buyers)
 
+### Your profile and address
+- **My Profile → Settings**: change your photo, name, email and mobile number.
+- **My address**: choose your town and barangay, add purok, street, a landmark and (optional) a map pin. Checkout fills in your delivery address from it — you can still change it for a single order at checkout.
+- Your password changes only through **Forgot password** on the log-in page.
+
 ### Finding products
 - **Products** shows everything for sale. Search by product name (Bisaya or English), stall name or category; filter by **town**, category, price or in-stock items (on a phone, tap **Filters**). Sort with the tabs above the list: **Latest**, **Top sales** or **Price** (tap again to flip low/high). Each product card shows its star rating and how many have been sold, when there are any.
 - The **home page** shows Featured by Town, Recommended for You, Trending and Recently Viewed.
@@ -168,6 +173,7 @@ Rider accounts are created by the admin. A rider account is for deliveries only 
 3. Set yourself **Available**. While available, your location is shared every 2 minutes so the system can give you the nearest deliveries.
 4. For each delivery, tap through the stages: **Picked up** → **Out for delivery** → **Delivered**. Tapping **Out for delivery** emails the buyer a **6-digit delivery code**. At the door, ask the buyer for that code and type it in the **Delivered** window (with a proof photo, and tick **COD collected** for cash orders) — a wrong or expired code is refused. If the buyer can't find the email, tap **Send the code again** (once a minute). If a delivery fails, choose the reason.
 5. Use the call, map and copy-address buttons to reach the buyer.
+6. **My account** (below your deliveries) — change your photo, name, email, mobile number and vehicle. Your sign-in codes go to this email, so keep it correct.
 
 The dashboard also shows your deliveries today, your success rate, average delivery time and estimated earnings. Saved delivery pages stay readable without signal.
 

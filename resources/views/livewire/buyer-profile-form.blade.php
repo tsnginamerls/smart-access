@@ -64,6 +64,11 @@
         </div>
     </div>
 
+    {{-- Home address — checkout's delivery address starts from it (BuyerAddressForm). --}}
+    <div id="address" class="scroll-mt-24">
+        <livewire:buyer-address-form />
+    </div>
+
     {{-- ID Verification status --}}
     <div class="bg-white rounded-2xl border border-stone-200 shadow-sm overflow-hidden">
         <div class="flex items-center gap-3 px-6 py-4 bg-stone-50 border-b border-stone-100">
