@@ -47,6 +47,8 @@ Route::middleware('guest')->group(function () {
 
     Route::get('/register/seller', fn () => view('auth.register-seller'))->name('register.seller');
     Route::post('/register/seller', [WebAuthController::class, 'registerSellerPost'])->name('register.seller.post')->middleware('throttle:register');
+    // Live "already registered?" check while filling in the form (registration-checks.js).
+    Route::post('/register/check', [WebAuthController::class, 'registerCheck'])->name('register.check')->middleware('throttle:register-check');
     // A photo kept from this browser's last failed registration (App\Support\RegistrationUploads) — never another session's.
     Route::get('/register/saved/{form}/{field}/{index?}', function (\Illuminate\Http\Request $request, string $form, string $field, int $index = 0) {
         $meta = \App\Support\RegistrationUploads::find($request, $form, $field, $index);

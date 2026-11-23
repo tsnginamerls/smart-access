@@ -30,7 +30,7 @@
         </a>
     </div>
 
-    <form method="POST" action="{{ route('register.post') }}" data-registration-form
+    <form method="POST" action="{{ route('register.post') }}" data-registration-form="buyer"
           enctype="multipart/form-data"
           x-data="{
             password: '',

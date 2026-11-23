@@ -328,4 +328,21 @@ return [
     'upload_wait' => 'Giandam ang imong mga litrato…',
     'upload_form_too_large' => 'Dako kaayo ang imong mga file aron ipadala dungan. Palihug pili og mas gagmay nga litrato (o litrato imbes dagkong PDF) ug sulayi pag-usab.',
     'restored_note' => 'Gitipigan namo ang mga litrato ug face scan gikan sa imong miaging pagsulay — ayuha lang ang mga pula nga field.',
+
+    // Progress sa pagparehistro (registration-submit.js) ug resulta
+    'submit_title' => 'Gihimo ang imong account',
+    'submit_preparing' => 'Giandam ang imong mga litrato…',
+    'submit_uploading' => 'Gipadala ang imong mga detalye ug litrato…',
+    'submit_checking' => 'Gisusi ang imong mga detalye…',
+    'submit_created' => 'Nahimo na ang account!',
+    'submit_opening' => 'Giablihan ang imong account…',
+    'submit_fix' => 'Hapit na — adunay pipila ka detalye nga kinahanglan ayuhon. Ibalik ka namo sa form (gitipigan ang imong mga litrato)…',
+    'submit_error' => 'Adunay sayop samtang nagpadala. Anaa pa sa form ang imong mga detalye.',
+    'submit_offline' => 'Murag offline ka. Susiha ang imong koneksyon, unya sulayi pag-usab.',
+    'submit_retry' => 'Sulayi pag-usab',
+    'submit_close' => 'Balik sa form',
+    'submit_keep_open' => 'Palihug ayaw sirad-i kini nga panid.',
+    'registered_welcome' => 'Maayong pag-abot sa SariLikha! Nahimo na ang imong account. Pahibaw-an ka namo kung na-verify na ang imong ID.',
+    'registered_welcome_seller' => 'Nahimo na ang imong seller account. Susihon sa LGU ang imong mga dokumento — pahibaw-an ka namo.',
+    'register_failed' => 'Napakyas ang pagparehistro (:reason). Palihug sulayi pag-usab.',
 ];

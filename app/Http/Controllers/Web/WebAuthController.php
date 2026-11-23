@@ -319,6 +319,9 @@ class WebAuthController extends Controller
                 'accept_terms.accepted_if' => __('terms.register_required'),
                 'id_document.mimes' => __('identity.id_front_image'),
                 'phone.regex' => __('auth.phone_invalid'),
+                // Same words as the live check while typing (registerCheck).
+                'phone.unique' => __('identity.duplicate_phone'),
+                'email.unique' => __('identity.duplicate_email'),
                 'liveness_status.required' => __('identity.scan_required'),
                 'liveness_status.in' => __('identity.scan_required'),
                 ...LivenessEvidence::messages(),
@@ -385,12 +388,13 @@ class WebAuthController extends Controller
             Auth::login($user);
             $request->session()->regenerate();
 
-            return $this->redirectByRole($user);
+            return $this->registrationResponse($request, $this->redirectByRole($user)
+                ->with('status', __($user->isSeller() ? 'auth.registered_welcome_seller' : 'auth.registered_welcome')));
         } catch (ValidationException $e) {
             // Normal field errors — keep the photos that arrived so they don't
             // have to be chosen (and the face scan redone) again.
             RegistrationUploads::stash($request, 'buyer');
-            throw $e;
+            return $this->registrationFailed($request, $e, 'register');
         } catch (\Throwable $e) {
             RegistrationUploads::stash($request, 'buyer');
             Log::error('Register failed: ' . $e->getMessage(), [
@@ -398,9 +402,9 @@ class WebAuthController extends Controller
                 'line'  => $e->getLine(),
                 'phone' => $request->input('phone'),
             ]);
-            return redirect()->route('register')
-                ->withInput()
-                ->withErrors(['general' => 'Registration failed (' . class_basename($e) . '). Please try again.']);
+            return $this->registrationResponse($request, redirect()->route('register')
+                ->withInput($request->except(['password', 'password_confirmation']))
+                ->withErrors(['general' => __('auth.register_failed', ['reason' => class_basename($e)])]), 500);
         }
     }
 
@@ -450,6 +454,9 @@ class WebAuthController extends Controller
                 'accept_terms.accepted' => __('terms.register_required'),
                 'id_document.mimes' => __('identity.id_front_image'),
                 'phone.regex' => __('auth.phone_invalid'),
+                // Same words as the live check while typing (registerCheck).
+                'phone.unique' => __('identity.duplicate_phone'),
+                'email.unique' => __('identity.duplicate_email'),
                 'liveness_status.required' => __('identity.scan_required'),
                 'liveness_status.in' => __('identity.scan_required'),
                 ...LivenessEvidence::messages(),
@@ -521,10 +528,11 @@ class WebAuthController extends Controller
             Auth::login($user);
             $request->session()->regenerate();
 
-            return redirect()->route('seller.pending');
+            return $this->registrationResponse($request, redirect()->route('seller.pending')
+                ->with('status', __('auth.registered_welcome_seller')));
         } catch (ValidationException $e) {
             RegistrationUploads::stash($request, 'seller');
-            throw $e;
+            return $this->registrationFailed($request, $e, 'register.seller');
         } catch (\Throwable $e) {
             RegistrationUploads::stash($request, 'seller');
             Log::error('Seller register failed: ' . $e->getMessage(), [
@@ -532,9 +540,9 @@ class WebAuthController extends Controller
                 'line'  => $e->getLine(),
                 'phone' => $request->input('phone'),
             ]);
-            return redirect()->route('register.seller')
-                ->withInput()
-                ->withErrors(['general' => 'Registration failed (' . class_basename($e) . '). Please try again.']);
+            return $this->registrationResponse($request, redirect()->route('register.seller')
+                ->withInput($request->except(['password', 'password_confirmation']))
+                ->withErrors(['general' => __('auth.register_failed', ['reason' => class_basename($e)])]), 500);
         }
     }
 
@@ -546,6 +554,72 @@ class WebAuthController extends Controller
      * that doesn't match the number read from the ID photo (or an unreadable
      * photo without the manual-review box).
      */
+    /**
+     * The registration form is sent by registration-submit.js (progress
+     * screen, header X-Registration-Submit) — it gets JSON {redirect} and
+     * opens that page itself; a plain form post (no JavaScript) still gets
+     * the redirect. Errors and typed values are flashed either way, so the
+     * form page shows them.
+     */
+    private function registrationResponse(Request $request, \Illuminate\Http\RedirectResponse $redirect, int $status = 200)
+    {
+        if ($request->header('X-Registration-Submit') !== '1') {
+            return $redirect;
+        }
+
+        return response()->json(['ok' => $status < 400, 'redirect' => $redirect->getTargetUrl()], $status);
+    }
+
+    private function registrationFailed(Request $request, ValidationException $e, string $route)
+    {
+        if ($request->header('X-Registration-Submit') !== '1') {
+            throw $e; // the framework redirects back with the messages
+        }
+
+        $redirect = redirect()->route($route)
+            ->withInput($request->except(['password', 'password_confirmation']))
+            ->withErrors($e->errors());
+
+        return response()->json(['ok' => false, 'redirect' => $redirect->getTargetUrl(), 'errors' => count($e->errors())], 422);
+    }
+
+    /**
+     * Live check while someone fills in the registration form (registration-
+     * checks.js): is this mobile number / email / ID number usable? The same
+     * rules the final submit applies (format, DeliverableEmail's typo hint,
+     * DuplicateAccountDetector — phone and email across all accounts, the ID
+     * number within the same role), so the warning appears before they've
+     * uploaded anything. Throttled (register-check); the answer only says
+     * "already registered", never whose account it is.
+     */
+    public function registerCheck(Request $request)
+    {
+        $data = $request->validate([
+            'field' => 'required|in:phone,email,id_number',
+            'value' => 'nullable|string|max:255',
+            'role' => 'required|in:buyer,seller',
+        ]);
+        $value = trim((string) ($data['value'] ?? ''));
+        if ($value === '') {
+            return response()->json(['ok' => true, 'message' => null]);
+        }
+
+        $message = null;
+        if ($data['field'] === 'phone') {
+            $value = \App\Support\Phone::normalize($value);
+            if (! preg_match('/^09\d{9}$/', $value)) {
+                $message = __('auth.phone_invalid');
+            }
+        } elseif ($data['field'] === 'email') {
+            $validator = \Illuminate\Support\Facades\Validator::make(['email' => $value], ['email' => ['email:rfc', new DeliverableEmail()]]);
+            $message = $validator->fails() ? $validator->errors()->first('email') : null;
+        }
+
+        $message ??= DuplicateAccountDetector::registrationErrors([$data['field'] => $value], $data['role'])[$data['field']] ?? null;
+
+        return response()->json(['ok' => $message === null, 'message' => $message]);
+    }
+
     /** "+63 917-123 4567", "639171234567", "9171234567" → "09171234567" before it's checked. */
     private function normalizeRegistrationPhone(Request $request): void
     {

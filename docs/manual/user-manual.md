@@ -26,7 +26,7 @@ If the text is too small, choose **Large** text in the menu. Everything on the s
 ## 2. Creating an account (buyers)
 
 1. Tap **Register** and stay on the **Buyer** tab.
-2. Fill in your name, mobile number and email. The mobile number can be typed any way (`0917 123 4567`, `+63 917…`) — it's saved as `09…`. The site warns you about common email typos (for example `gmail.con`).
+2. Fill in your name, mobile number and email. If the number or email (or later your ID number) is **already registered** to another account, a warning appears under the field as soon as you finish typing — log in or use **Forgot password** instead. The mobile number can be typed any way (`0917 123 4567`, `+63 917…`) — it's saved as `09…`. The site warns you about common email typos (for example `gmail.con`).
 3. Choose a password with at least 8 characters, one letter, one number and one symbol.
 4. **Identity:** choose your ID type, type the ID number **exactly as printed**, and upload a clear **photo** (not a PDF) of the **front** and the **back** of the ID.
 5. **ID details check:** like GCash, the site reads your ID photo and checks that the **ID number** and **name** you typed match what's printed on it:
@@ -42,7 +42,7 @@ If the text is too small, choose **Large** text in the menu. Everything on the s
    - *couldn't run on this device* — some phones can't run the check; you can continue and the admin compares the photos.
    The admin always checks your ID again before verifying you.
 8. Choose your **municipality** and **barangay**, add your purok/street, and optionally **pin your location** on the map (riders use it to find you).
-9. Tap **Create account**.
+9. Tap **Create account**. A progress screen shows your details and photos being **sent** (with a percentage), then **checked**, then **"Account created!"** — and your new account opens with a welcome message. Keep the page open until then.
 
 **Photos from your phone camera are fine.** Big photos are made smaller on your phone before they are sent (the button says "Preparing your photos…" for a moment). iPhone HEIC photos are converted when the phone can; if not, you're asked for a JPG/PNG right away. **If something needs fixing** (for example the passwords don't match), the form comes back with your ID photos, permits and face scan **kept** — just fix the fields marked in red and submit again.
 
