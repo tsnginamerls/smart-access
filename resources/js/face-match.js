@@ -10,8 +10,9 @@
 //   - the admin review (AdminIdentityCheck): re-run on the stored files —
 //     the result that counts, since a registrant's browser can't be trusted.
 //
-// Result: { status: 'match' | 'mismatch' | 'no_face', where?: 'id' | 'selfie',
-//           score: 0–100, distance, descriptor: number[128] (selfie) }
+// Result: { status: 'match' | 'mismatch' | 'no_face', where?: 'id' | 'selfie' | 'both',
+//           score: 0–100, distance, descriptor: number[128] (selfie),
+//           detectors?: { id, selfie } — 'ssd' or 'tiny', whichever found the face }
 // `distance` is the Euclidean distance between the two 128-number face
 // descriptors; face-api's recommended "same person" threshold is 0.6.
 // `score` maps it to a percentage with a logistic curve centred on that
@@ -114,20 +115,44 @@ async function toCanvas(source) {
     }
 }
 
+/**
+ * Detectors tried in order until one finds a face. SSD MobileNet is the most
+ * accurate, but on some phone GPUs (WebGL without full float precision) it
+ * finds nothing at all in a perfectly clear photo — the live scan, which uses
+ * the Tiny detector, worked on those same phones. So "no face" is only
+ * reported after every detector has looked. The very first detection on a
+ * freshly started WebGL backend can also come back empty while its shaders
+ * compile, which the second SSD pass covers.
+ */
+export function detectorPlan(minConfidence) {
+    return [
+        { kind: 'ssd', minConfidence },
+        { kind: 'ssd', minConfidence },
+        { kind: 'ssd', minConfidence: Math.min(minConfidence, 0.2) },
+        { kind: 'tiny', inputSize: 416, scoreThreshold: 0.3 },
+        { kind: 'tiny', inputSize: 608, scoreThreshold: 0.25 },
+        { kind: 'tiny', inputSize: 224, scoreThreshold: 0.25 },
+    ];
+}
+
 /** The biggest face in the picture — an ID card can also carry a small "ghost" photo. */
 async function largestFace(faceapi, canvas, minConfidence) {
-    const detect = () => faceapi
-        .detectAllFaces(canvas, new faceapi.SsdMobilenetv1Options({ minConfidence }))
-        .withFaceLandmarks()
-        .withFaceDescriptors();
-    // The very first detection on a freshly started WebGL backend can come
-    // back empty while its shaders compile (seen in testing), so "no face"
-    // is confirmed with a second try before it's reported.
-    let faces = await detect();
-    if (!faces.length) faces = await detect();
-    if (!faces.length) return null;
     const area = (f) => f.detection.box.width * f.detection.box.height;
-    return faces.sort((a, b) => area(b) - area(a))[0];
+    for (const step of detectorPlan(minConfidence)) {
+        const options = step.kind === 'ssd'
+            ? new faceapi.SsdMobilenetv1Options({ minConfidence: step.minConfidence })
+            : new faceapi.TinyFaceDetectorOptions({ inputSize: step.inputSize, scoreThreshold: step.scoreThreshold });
+        let faces = [];
+        try {
+            faces = await faceapi.detectAllFaces(canvas, options).withFaceLandmarks().withFaceDescriptors();
+        } catch (e) { /* this detector failed on this device — try the next one */ }
+        if (faces.length) {
+            const face = faces.sort((a, b) => area(b) - area(a))[0];
+            face.detector = step.kind;
+            return face;
+        }
+    }
+    return null;
 }
 
 export function scoreFor(distance) {
@@ -147,6 +172,11 @@ export async function compareFaces(idSource, selfieSource) {
     const [idFace, selfieFace] = [await largestFace(faceapi, idCanvas, 0.3), await largestFace(faceapi, selfieCanvas, 0.5)];
     const descriptor = selfieFace ? Array.from(selfieFace.descriptor, (v) => Math.round(v * 1e6) / 1e6) : null;
 
+    if (!idFace && !selfieFace) {
+        // Neither photo has a face as far as this device can tell — the
+        // detectors aren't working here (old phone, GPU quirk), not the photos.
+        return { status: 'no_face', where: 'both', score: null, distance: null, descriptor };
+    }
     if (!idFace || !selfieFace) {
         return { status: 'no_face', where: !selfieFace ? 'selfie' : 'id', score: null, distance: null, descriptor };
     }
@@ -157,6 +187,7 @@ export async function compareFaces(idSource, selfieSource) {
         score: scoreFor(distance),
         distance: Math.round(distance * 1000) / 1000,
         descriptor,
+        detectors: { id: idFace.detector, selfie: selfieFace.detector },
     };
 }
 
@@ -195,6 +226,10 @@ window.faceCheck = function () {
                 }
             });
         },
+        /** The selfie came from a passed live face scan (<x-face-scan> sets liveness_status). */
+        fromLiveScan() {
+            return this.$el.closest('form')?.querySelector('input[name="liveness_status"]')?.value === 'passed';
+        },
         async check() {
             const id = this.idInput?.files?.[0];
             const selfie = this.selfieInput?.files?.[0];
@@ -207,9 +242,17 @@ window.faceCheck = function () {
             try {
                 const result = await compareFaces(id, selfie);
                 if (run !== this.run) return; // a newer photo was picked meanwhile
-                this.status = result.status;
                 this.score = result.score;
                 this.descriptor = result.descriptor ? JSON.stringify(result.descriptor) : '';
+                if (result.status === 'no_face' && (result.where === 'both' || (result.where === 'selfie' && this.fromLiveScan()))) {
+                    // The detectors failed on this phone, or a selfie the live scan
+                    // already saw a face in: don't block — the admin compares the
+                    // photos (AdminIdentityCheck re-runs this on their computer).
+                    this.state = 'unavailable';
+                    this.status = 'unchecked';
+                    return;
+                }
+                this.status = result.status;
                 this.state = result.status === 'no_face' ? `no_face_${result.where}` : result.status;
             } catch (e) {
                 if (run !== this.run) return;
