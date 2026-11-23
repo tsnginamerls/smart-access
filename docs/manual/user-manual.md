@@ -46,7 +46,9 @@ If the text is too small, choose **Large** text in the menu. Everything on the s
 
 **Photos from your phone camera are fine.** Big photos are made smaller on your phone before they are sent (the button says "Preparing your photos…" for a moment). iPhone HEIC photos are converted when the phone can; if not, you're asked for a JPG/PNG right away. **If something needs fixing** (for example the passwords don't match), the form comes back with your ID photos, permits and face scan **kept** — just fix the fields marked in red and submit again.
 
-**One account per person.** The system refuses a second account with the same phone number, email inbox, government ID number, ID photo or selfie. If you already have an account, log in or use **Forgot password**.
+**One account per person.** The system refuses a second account with the same phone number, email inbox, government ID number, ID photo or selfie — and the same **full name** for the same kind of account. The warning appears as you type. If you already have an account, log in or use **Forgot password**. If you really are a different person who happens to share the name, tick **"I am a different person with the same name"** — the admin checks it.
+
+**Adding your ID later.** If you didn't add your government ID when you registered, or the admin asked for a new one, open **My Profile → Settings** (sellers: **My Profile**) → **ID verification**. It shows what's on file (ID front, ID back, face scan) and the status — *Not submitted*, *Under review*, *Needs a new ID* (with the admin's reason) or *Verified*. Choose the ID type, type the number exactly as printed, add clear photos of the front and back, do the live face scan, and tap **Submit for verification**. While it's under review you can still **Update my ID**; once verified it can't be changed.
 
 ## 3. Logging in
 

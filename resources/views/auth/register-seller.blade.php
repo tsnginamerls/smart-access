@@ -183,6 +183,7 @@
                                class="w-full border {{ $errors->has('name') ? 'border-danger-400 bg-danger-50' : 'border-stone-300 bg-white' }} rounded-xl pl-10 pr-4 py-3 text-base focus:outline-none focus:ring-2 focus:ring-brand-400 focus:border-transparent transition-all placeholder:text-stone-300">
                     </div>
                     @error('name') <p class="mt-1 text-xs text-danger-600">{{ $message }}</p> @enderror
+                    @include('partials.name-is-different')
                 </div>
 
                 {{-- Phone --}}

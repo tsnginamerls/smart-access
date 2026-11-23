@@ -18,6 +18,7 @@ class AccountDuplicateFlag extends Model
         'same_selfie' => 'Identical selfie file',
         'same_face' => 'Same face in selfie',
         'same_name_town' => 'Same name and town',
+        'same_name' => 'Same full name (registered as a different person)',
         'same_email_inbox' => 'Same email inbox',
         'same_phone' => 'Same phone number',
         'same_business' => 'Same stall name in the same town',

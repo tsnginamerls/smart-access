@@ -18,6 +18,8 @@ return [
 
     'duplicate_phone' => 'This phone number is already registered to another account. Log in instead, or use Forgot password.',
     'duplicate_email' => 'This email (or the same inbox) is already registered to another account. Log in instead, or use Forgot password.',
+    'duplicate_name' => 'Someone already has a :role account with this exact name. If it is you, log in or use Forgot password. If you are a different person with the same name, tick the box below.',
+    'name_is_different' => 'I am a different person with the same name (the admin will check)',
     'duplicate_id_number' => 'This government ID number is already registered to another :role account. Each person may have only one :role account.',
     'duplicate_id_photo' => 'This ID photo was already used to register another :role account.',
     'duplicate_selfie' => 'This selfie was already used to register another :role account. Please take a new selfie.',

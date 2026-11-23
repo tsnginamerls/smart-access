@@ -280,6 +280,7 @@ class WebAuthController extends Controller
         try {
             $data = $request->validate([
                 'name'        => 'required|string|max:255',
+                'name_is_different' => 'nullable|boolean',
                 'phone'       => ['required', 'string', 'regex:/^09\d{9}$/', 'unique:users,phone'],
                 // Required and checked: codes and order updates are emailed.
                 'email'       => ['required', 'string', 'max:255', 'email:rfc', new DeliverableEmail(), 'unique:users,email'],
@@ -414,6 +415,7 @@ class WebAuthController extends Controller
         try {
             $data = $request->validate([
                 'name'               => 'required|string|max:255',
+                'name_is_different'  => 'nullable|boolean',
                 'phone'              => ['required', 'string', 'regex:/^09\d{9}$/', 'unique:users,phone'],
                 'email'              => ['required', 'string', 'max:255', 'email:rfc', new DeliverableEmail(), 'unique:users,email'],
                 'password'           => ['required', 'string', 'confirmed', Password::default()],
@@ -595,7 +597,7 @@ class WebAuthController extends Controller
     public function registerCheck(Request $request)
     {
         $data = $request->validate([
-            'field' => 'required|in:phone,email,id_number',
+            'field' => 'required|in:phone,email,id_number,name',
             'value' => 'nullable|string|max:255',
             'role' => 'required|in:buyer,seller',
         ]);

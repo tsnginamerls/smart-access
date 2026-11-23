@@ -130,6 +130,11 @@
 
     <livewire:seller-profile-form />
 
+    {{-- ID verification: status, what's on file, and add/replace the ID + face scan (IdVerificationCard). --}}
+    <div class="mt-5 lg:max-w-3xl">
+        <livewire:id-verification-card />
+    </div>
+
     <div id="followers" class="mt-5 scroll-mt-20">
         <livewire:seller-followers-list />
     </div>

@@ -18,6 +18,8 @@ return [
 
     'duplicate_phone' => 'Naka-rehistro na kini nga numero sa laing account. Mag-log in na lang, o gamita ang Nakalimot sa password.',
     'duplicate_email' => 'Naka-rehistro na kini nga email (o parehas nga inbox) sa laing account. Mag-log in na lang, o gamita ang Nakalimot sa password.',
+    'duplicate_name' => 'Aduna nay :role account nga parehas gyud niini nga ngalan. Kung ikaw kini, mag-log in o gamita ang Nalimtan ang password. Kung lahi ka nga tawo nga parehas lang og ngalan, i-tsek ang kahon sa ubos.',
+    'name_is_different' => 'Lahi ko nga tawo nga parehas lang og ngalan (susihon sa admin)',
     'duplicate_id_number' => 'Naka-rehistro na kini nga numero sa government ID sa laing :role account. Usa ra ka :role account matag tawo.',
     'duplicate_id_photo' => 'Nagamit na kini nga litrato sa ID sa pagparehistro sa laing :role account.',
     'duplicate_selfie' => 'Nagamit na kini nga selfie sa pagparehistro sa laing :role account. Palihug kuha og bag-ong selfie.',
