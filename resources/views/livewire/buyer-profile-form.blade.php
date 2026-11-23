@@ -69,40 +69,8 @@
         <livewire:buyer-address-form />
     </div>
 
-    {{-- ID Verification status --}}
-    <div class="bg-white rounded-2xl border border-stone-200 shadow-sm overflow-hidden">
-        <div class="flex items-center gap-3 px-6 py-4 bg-stone-50 border-b border-stone-100">
-            <div class="w-8 h-8 bg-brand-100 rounded-lg flex items-center justify-center shrink-0">
-                <svg class="w-4 h-4 text-brand-600" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z"/></svg>
-            </div>
-            <div>
-                <h3 class="text-sm font-semibold text-stone-800">{{ __('buyer.settings_id_heading') }}</h3>
-                <p class="text-xs text-stone-400">{{ __('buyer.settings_id_sub') }}</p>
-            </div>
-        </div>
-        <div class="p-6">
-            @php $status = auth()->user()->id_verification_status; @endphp
-            @if($status === 'verified')
-                <span class="inline-flex items-center gap-1.5 bg-success-50 text-success-700 border border-success-200 text-sm font-medium px-3 py-1.5 rounded-full">
-                    <svg class="w-4 h-4" fill="currentColor" viewBox="0 0 20 20"><path fill-rule="evenodd" d="M10 18a8 8 0 100-16 8 8 0 000 16zm3.707-9.293a1 1 0 00-1.414-1.414L9 10.586 7.707 9.293a1 1 0 00-1.414 1.414l2 2a1 1 0 001.414 0l4-4z" clip-rule="evenodd"/></svg>
-                    {{ __('buyer.settings_id_verified') }}
-                </span>
-            @elseif($status === 'rejected')
-                <span class="inline-flex items-center gap-1.5 bg-danger-50 text-danger-700 border border-danger-200 text-sm font-medium px-3 py-1.5 rounded-full">
-                    <svg class="w-4 h-4" fill="currentColor" viewBox="0 0 20 20"><path fill-rule="evenodd" d="M10 18a8 8 0 100-16 8 8 0 000 16zM8.707 7.293a1 1 0 00-1.414 1.414L8.586 10l-1.293 1.293a1 1 0 101.414 1.414L10 11.414l1.293 1.293a1 1 0 001.414-1.414L11.414 10l1.293-1.293a1 1 0 00-1.414-1.414L10 8.586 8.707 7.293z" clip-rule="evenodd"/></svg>
-                    {{ __('buyer.settings_id_rejected') }}
-                </span>
-                @if(auth()->user()->id_rejection_reason)
-                    <p class="text-sm text-stone-600 mt-2.5">{{ auth()->user()->id_rejection_reason }}</p>
-                @endif
-            @else
-                <span class="inline-flex items-center gap-1.5 bg-warning-50 text-warning-700 border border-warning-200 text-sm font-medium px-3 py-1.5 rounded-full">
-                    <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z"/></svg>
-                    {{ __('buyer.settings_id_pending') }}
-                </span>
-            @endif
-        </div>
-    </div>
+    {{-- ID verification: status, what's on file, and add/replace the ID + face scan (IdVerificationCard). --}}
+    <livewire:id-verification-card />
 
     {{-- Language --}}
     <x-language-card />

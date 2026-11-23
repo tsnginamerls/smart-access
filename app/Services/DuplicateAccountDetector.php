@@ -32,25 +32,36 @@ class DuplicateAccountDetector
     public const SAME_FACE_DISTANCE = 0.45;
 
     /**
-     * Validation errors for a new registration, keyed by form field.
+     * Validation errors for a new registration (or an ID update from the
+     * profile, with $exceptUserId = that account), keyed by form field.
      *
-     * @param  array{phone?: string, email?: ?string, id_number?: ?string}  $data
+     * The full name counts as taken when another account of the same kind has
+     * exactly that name (case, spacing, dots and accents ignored) — unless the
+     * person ticked "I'm a different person with the same name"
+     * (`name_is_different`); the scan then flags the pair for the admin.
+     *
+     * @param  array{phone?: string, email?: ?string, id_number?: ?string, name?: ?string, name_is_different?: mixed}  $data
      * @return array<string, string>
      */
-    public static function registrationErrors(array $data, string $role, ?UploadedFile $idFront = null, ?UploadedFile $selfie = null): array
+    public static function registrationErrors(array $data, string $role, ?UploadedFile $idFront = null, ?UploadedFile $selfie = null, ?int $exceptUserId = null): array
     {
         $errors = [];
         $roleWord = __('identity.role_' . ($role === 'seller' ? 'seller' : 'buyer'));
 
-        if (! empty($data['phone']) && User::findByPhone($data['phone']) !== null) {
+        $phoneOwner = ! empty($data['phone']) ? User::findByPhone($data['phone']) : null;
+        if ($phoneOwner && $phoneOwner->id !== $exceptUserId) {
             $errors['phone'] = __('identity.duplicate_phone');
         }
 
-        if (! empty($data['email']) && self::emailInboxTaken($data['email'])) {
+        if (! empty($data['email']) && self::emailInboxTaken($data['email'], $exceptUserId)) {
             $errors['email'] = __('identity.duplicate_email');
         }
 
-        $sameRole = fn () => self::sameRoleQuery($role);
+        $sameRole = fn () => self::sameRoleQuery($role)->when($exceptUserId, fn ($q) => $q->where('id', '!=', $exceptUserId));
+
+        if (! empty($data['name']) && empty($data['name_is_different']) && self::nameTaken($data['name'], $role, $exceptUserId)) {
+            $errors['name'] = __('identity.duplicate_name', ['role' => $roleWord]);
+        }
 
         if (($number = self::normalizeIdNumber($data['id_number'] ?? null)) !== null
             && $sameRole()->where('id_number_normalized', $number)->exists()) {
@@ -159,6 +170,15 @@ class DuplicateAccountDetector
                 ->each(fn ($o) => $flag($o, 'same_name_town', $town));
         }
 
+        // Exactly the same full name elsewhere: registration only lets that
+        // through when the person says they're someone else — the admin checks.
+        $key = self::nameKey((string) $user->name);
+        if (mb_strlen($key) >= 3) {
+            $others()->whereRaw('LOWER(name) LIKE ?', ['%' . explode(' ', $key)[0] . '%'])->get(['id', 'name', 'municipality'])
+                ->filter(fn ($o) => self::nameKey((string) $o->name) === $key && (! $town || $o->municipality !== $town))
+                ->each(fn ($o) => $flag($o, 'same_name'));
+        }
+
         if ($user->isSeller() && $user->seller?->business_name && $user->seller->municipality) {
             $stall = self::normalizeName($user->seller->business_name);
             Seller::where('municipality', $user->seller->municipality)->where('user_id', '!=', $user->id)->with('user')->get()
@@ -210,13 +230,14 @@ class DuplicateAccountDetector
         return "{$local}@{$domain}";
     }
 
-    public static function emailInboxTaken(string $email): bool
+    public static function emailInboxTaken(string $email, ?int $exceptUserId = null): bool
     {
         $target = self::normalizeEmail($email);
         $domain = explode('@', $target, 2)[1] ?? '';
         $domains = $domain === 'gmail.com' ? ['gmail.com', 'googlemail.com'] : [$domain];
 
         return User::withTrashed()
+            ->when($exceptUserId, fn ($q) => $q->where('id', '!=', $exceptUserId))
             ->where(fn ($q) => collect($domains)->each(fn ($d) => $q->orWhereRaw('LOWER(email) LIKE ?', ['%@' . $d])))
             ->pluck('email')
             ->contains(fn ($existing) => $existing && self::normalizeEmail($existing) === $target);
@@ -232,6 +253,29 @@ class DuplicateAccountDetector
     private static function normalizeName(string $name): string
     {
         return trim(preg_replace('/\s+/u', ' ', mb_strtolower(Str::ascii($name))));
+    }
+
+    /** "Juan Dela Cruz", "juan  dela cruz", "Juan Dela-Cruz." → "juan dela cruz" (letters and spaces only). */
+    public static function nameKey(string $name): string
+    {
+        return trim(preg_replace('/\s+/', ' ', preg_replace('/[^a-z ]/', ' ', self::normalizeName($name))));
+    }
+
+    /** Another account of the same kind already has exactly this full name. */
+    public static function nameTaken(string $name, string $role, ?int $exceptUserId = null): bool
+    {
+        $key = self::nameKey($name);
+        if (mb_strlen($key) < 3) {
+            return false;
+        }
+        // Narrow with the first word in SQL, compare the full key in PHP.
+        $first = explode(' ', $key)[0];
+
+        return self::sameRoleQuery($role)
+            ->when($exceptUserId, fn ($q) => $q->where('id', '!=', $exceptUserId))
+            ->whereRaw('LOWER(name) LIKE ?', ['%' . $first . '%'])
+            ->pluck('name')
+            ->contains(fn ($other) => self::nameKey((string) $other) === $key);
     }
 
     private static function fileHash(UploadedFile $file): ?string

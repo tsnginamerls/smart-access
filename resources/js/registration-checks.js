@@ -1,13 +1,13 @@
 // Live "already registered?" checks on the registration forms: after someone
-// types their mobile number, email or ID number (on leaving the field, or a
+// types their full name, mobile number, email or ID number (on leaving the field, or a
 // short pause), the server checks it with the same rules as the final submit
 // (WebAuthController::registerCheck — format, email typos, and whether another
 // account already uses it) and a warning appears under the field right away,
 // before any photos are uploaded. It never blocks the form by itself; the
 // server checks everything again on submit.
 
-const FIELDS = ['phone', 'email', 'id_number'];
-const MIN_LENGTH = { phone: 10, email: 5, id_number: 4 };
+const FIELDS = ['name', 'phone', 'email', 'id_number'];
+const MIN_LENGTH = { name: 5, phone: 10, email: 5, id_number: 4 };
 
 /** The note goes after the input — or after its wrapper when that wrapper positions an icon. */
 function noteFor(input) {
@@ -31,6 +31,15 @@ function show(input, message) {
     note.className = 'mt-1 text-[11px] font-medium leading-snug text-warning-800';
     input.classList.toggle('!border-warning-400', !!message);
     input.toggleAttribute('data-live-warning', !!message);
+
+    // A taken name offers "I'm a different person with the same name".
+    if (input.name === 'name') {
+        const box = input.form?.querySelector('[data-name-different]');
+        if (box) {
+            box.classList.toggle('hidden', !message && !box.querySelector('input').checked);
+            box.classList.toggle('flex', !!message || box.querySelector('input').checked);
+        }
+    }
 }
 
 function watch(form) {
