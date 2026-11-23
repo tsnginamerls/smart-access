@@ -328,4 +328,21 @@ return [
     'upload_wait' => 'Preparing your photos…',
     'upload_form_too_large' => 'Your files were too big to send all at once. Please choose smaller photos (or photos instead of large PDFs) and try again.',
     'restored_note' => 'We kept the photos and face scan from your last try — just fix the fields marked in red.',
+
+    // Registration progress screen (registration-submit.js) and result
+    'submit_title' => 'Creating your account',
+    'submit_preparing' => 'Preparing your photos…',
+    'submit_uploading' => 'Sending your details and photos…',
+    'submit_checking' => 'Checking your details…',
+    'submit_created' => 'Account created!',
+    'submit_opening' => 'Opening your account…',
+    'submit_fix' => 'Almost there — a few details need fixing. Taking you back to the form (your photos are kept)…',
+    'submit_error' => 'Something went wrong while sending. Your details are still on the form.',
+    'submit_offline' => 'You seem to be offline. Check your connection, then try again.',
+    'submit_retry' => 'Try again',
+    'submit_close' => 'Back to the form',
+    'submit_keep_open' => 'Please keep this page open.',
+    'registered_welcome' => 'Welcome to SariLikha! Your account was created. We will let you know once your ID is verified.',
+    'registered_welcome_seller' => 'Your seller account was created. The LGU will review your documents — we will let you know.',
+    'register_failed' => 'Registration failed (:reason). Please try again.',
 ];

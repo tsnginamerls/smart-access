@@ -107,7 +107,7 @@
     {{-- ═══════════════════════════════════════════════════════════════
          THE FORM — single Alpine component handles map + passwords
     ═══════════════════════════════════════════════════════════════ --}}
-    <form method="POST" action="{{ route('register.seller.post') }}" enctype="multipart/form-data" x-data="sellerReg()" data-registration-form>
+    <form method="POST" action="{{ route('register.seller.post') }}" enctype="multipart/form-data" x-data="sellerReg()" data-registration-form="seller">
         @csrf
 
         {{-- ─────────────────────────────────────

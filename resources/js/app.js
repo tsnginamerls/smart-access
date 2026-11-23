@@ -11,6 +11,8 @@ import './face-match';
 import './face-scan';
 import './id-check';
 import './registration-restore';
+import './registration-checks';
+import './registration-submit';
 import './pwa';
 
 window.Alpine = Alpine;

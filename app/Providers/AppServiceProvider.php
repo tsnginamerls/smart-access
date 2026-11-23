@@ -52,6 +52,9 @@ class AppServiceProvider extends ServiceProvider
         // Per number and per network: phones on mobile data (and a whole LGU
         // registration drive on one Wi-Fi) share an IP address, so a plain
         // 5-per-IP limit refused real people after a few typos.
+        // The live "already registered?" check runs as people type (debounced).
+        RateLimiter::for('register-check', fn (Request $request) => Limit::perMinute(40)->by('register-check|' . $request->ip()));
+
         RateLimiter::for('register', function (Request $request) {
             return [
                 Limit::perMinute(6)->by('register|' . $request->ip() . '|' . preg_replace('/\D/', '', (string) $request->input('phone'))),
