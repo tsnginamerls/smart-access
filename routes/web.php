@@ -47,6 +47,13 @@ Route::middleware('guest')->group(function () {
 
     Route::get('/register/seller', fn () => view('auth.register-seller'))->name('register.seller');
     Route::post('/register/seller', [WebAuthController::class, 'registerSellerPost'])->name('register.seller.post')->middleware('throttle:register');
+    // A photo kept from this browser's last failed registration (App\Support\RegistrationUploads) — never another session's.
+    Route::get('/register/saved/{form}/{field}/{index?}', function (\Illuminate\Http\Request $request, string $form, string $field, int $index = 0) {
+        $meta = \App\Support\RegistrationUploads::find($request, $form, $field, $index);
+        abort_unless($meta, 404);
+
+        return \App\Support\RegistrationUploads::stream($meta);
+    })->whereIn('form', ['buyer', 'seller'])->whereNumber('index')->name('register.saved-upload');
 
     Route::post('/otp/send', [WebAuthController::class, 'otpSendPost'])->name('otp.send')->middleware('throttle:otp-send');
     Route::post('/otp/verify', [WebAuthController::class, 'otpVerifyPost'])->name('otp.verify')->middleware('throttle:otp-verify');

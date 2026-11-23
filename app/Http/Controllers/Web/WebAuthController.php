@@ -19,6 +19,7 @@ use App\Services\MailNotifier;
 use App\Services\OtpService;
 use App\Rules\DeliverableEmail;
 use App\Support\Locations;
+use App\Support\RegistrationUploads;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\Hash;
@@ -275,15 +276,16 @@ class WebAuthController extends Controller
 
     public function registerPost(Request $request)
     {
+        $this->normalizeRegistrationPhone($request);
         try {
             $data = $request->validate([
                 'name'        => 'required|string|max:255',
-                'phone'       => 'required|string|unique:users,phone',
+                'phone'       => ['required', 'string', 'regex:/^09\d{9}$/', 'unique:users,phone'],
                 // Required and checked: codes and order updates are emailed.
                 'email'       => ['required', 'string', 'max:255', 'email:rfc', new DeliverableEmail(), 'unique:users,email'],
                 'password'    => ['required', 'string', 'confirmed', Password::default()],
                 'role'        => 'required|in:buyer,seller',
-                'avatar'      => 'nullable|image|mimes:jpeg,png,jpg,webp|max:2048',
+                'avatar'      => 'nullable|image|mimes:jpeg,png,jpg,webp|max:5120',
                 'id_type'          => 'required|in:' . implode(',', array_keys(User::ID_TYPES)),
                 'id_number'        => 'required|string|max:50',
                 // A photo, not a PDF: the ID details check reads it.
@@ -316,6 +318,7 @@ class WebAuthController extends Controller
                 'barangay.in' => __('location.barangay_invalid', ['municipality' => $request->input('municipality')]),
                 'accept_terms.accepted_if' => __('terms.register_required'),
                 'id_document.mimes' => __('identity.id_front_image'),
+                'phone.regex' => __('auth.phone_invalid'),
                 'liveness_status.required' => __('identity.scan_required'),
                 'liveness_status.in' => __('identity.scan_required'),
                 ...LivenessEvidence::messages(),
@@ -378,13 +381,18 @@ class WebAuthController extends Controller
                 $user->isSeller() ? new SellerRegistrationReceived($user) : new BuyerRegistrationReceived($user)
             );
 
+            RegistrationUploads::forget($request, 'buyer');
             Auth::login($user);
             $request->session()->regenerate();
 
             return $this->redirectByRole($user);
         } catch (ValidationException $e) {
-            throw $e; // normal field errors — let framework redirect back with messages
+            // Normal field errors — keep the photos that arrived so they don't
+            // have to be chosen (and the face scan redone) again.
+            RegistrationUploads::stash($request, 'buyer');
+            throw $e;
         } catch (\Throwable $e) {
+            RegistrationUploads::stash($request, 'buyer');
             Log::error('Register failed: ' . $e->getMessage(), [
                 'file'  => $e->getFile(),
                 'line'  => $e->getLine(),
@@ -398,10 +406,11 @@ class WebAuthController extends Controller
 
     public function registerSellerPost(Request $request)
     {
+        $this->normalizeRegistrationPhone($request);
         try {
             $data = $request->validate([
                 'name'               => 'required|string|max:255',
-                'phone'              => 'required|string|unique:users,phone',
+                'phone'              => ['required', 'string', 'regex:/^09\d{9}$/', 'unique:users,phone'],
                 'email'              => ['required', 'string', 'max:255', 'email:rfc', new DeliverableEmail(), 'unique:users,email'],
                 'password'           => ['required', 'string', 'confirmed', Password::default()],
                 'business_name'      => 'required|string|max:255',
@@ -417,7 +426,7 @@ class WebAuthController extends Controller
                 'barangay'           => ['required', 'string', Locations::barangayRule($request->input('municipality'))],
                 'municipality'       => 'required|in:' . implode(',', Seller::MUNICIPALITIES),
                 'landmark'           => 'nullable|string|max:255',
-                'avatar'             => 'nullable|image|mimes:jpeg,png,jpg,webp|max:2048',
+                'avatar'             => 'nullable|image|mimes:jpeg,png,jpg,webp|max:5120',
                 // Accreditation documents are required (IT-expert feedback):
                 // the admin approves a stall only with all three on file.
                 'dti_cert'           => 'required|file|mimes:jpeg,png,jpg,pdf|max:5120',
@@ -440,6 +449,7 @@ class WebAuthController extends Controller
                 'barangay.in' => __('location.barangay_invalid', ['municipality' => $request->input('municipality')]),
                 'accept_terms.accepted' => __('terms.register_required'),
                 'id_document.mimes' => __('identity.id_front_image'),
+                'phone.regex' => __('auth.phone_invalid'),
                 'liveness_status.required' => __('identity.scan_required'),
                 'liveness_status.in' => __('identity.scan_required'),
                 ...LivenessEvidence::messages(),
@@ -507,13 +517,16 @@ class WebAuthController extends Controller
 
             MailNotifier::send($user->email, new SellerRegistrationReceived($user));
 
+            RegistrationUploads::forget($request, 'seller');
             Auth::login($user);
             $request->session()->regenerate();
 
             return redirect()->route('seller.pending');
         } catch (ValidationException $e) {
+            RegistrationUploads::stash($request, 'seller');
             throw $e;
         } catch (\Throwable $e) {
+            RegistrationUploads::stash($request, 'seller');
             Log::error('Seller register failed: ' . $e->getMessage(), [
                 'file'  => $e->getFile(),
                 'line'  => $e->getLine(),
@@ -533,6 +546,14 @@ class WebAuthController extends Controller
      * that doesn't match the number read from the ID photo (or an unreadable
      * photo without the manual-review box).
      */
+    /** "+63 917-123 4567", "639171234567", "9171234567" → "09171234567" before it's checked. */
+    private function normalizeRegistrationPhone(Request $request): void
+    {
+        if (is_string($request->input('phone')) && trim($request->input('phone')) !== '') {
+            $request->merge(['phone' => \App\Support\Phone::normalize($request->input('phone'))]);
+        }
+    }
+
     private function guardAgainstDuplicates(Request $request, array $data, string $role): void
     {
         $errors = DuplicateAccountDetector::registrationErrors($data, $role, $request->file('id_document'), $request->file('selfie'));

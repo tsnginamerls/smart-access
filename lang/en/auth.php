@@ -320,4 +320,12 @@ return [
     'otp_change_number' => 'Use a different number',
     'email_typo' => "Check your email — did you mean :suggestion?",
     'email_undeliverable' => "This email address can't receive mail. Please check it for typos.",
+
+    // Registration uploads (image-compress.js, RegistrationUploads)
+    'phone_invalid' => 'Enter an 11-digit mobile number that starts with 09, e.g. 0917 123 4567.',
+    'upload_too_large_file' => 'This file is too big (over :mb MB). Choose a smaller photo or PDF.',
+    'upload_heic' => "This phone saved the photo as HEIC, which we can't read. Choose a JPG or PNG photo, or set your camera to \"Most Compatible\".",
+    'upload_wait' => 'Preparing your photos…',
+    'upload_form_too_large' => 'Your files were too big to send all at once. Please choose smaller photos (or photos instead of large PDFs) and try again.',
+    'restored_note' => 'We kept the photos and face scan from your last try — just fix the fields marked in red.',
 ];

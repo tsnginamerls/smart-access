@@ -16,7 +16,7 @@ class PurgeLivenessFrames extends Command
 {
     protected $signature = 'identity:purge-liveness-frames';
 
-    protected $description = 'Delete live face scan step photos 90 days after ID approval or once the account is removed';
+    protected $description = 'Delete live face scan step photos 90 days after ID approval or once the account is removed, and photos of unfinished registrations after a day';
 
     public function handle(): int
     {
@@ -29,6 +29,10 @@ class PurgeLivenessFrames extends Command
         });
 
         $this->info("Deleted the face scan step photos of {$purged} account(s).");
+
+        // Photos kept for a registration that was never finished (RegistrationUploads).
+        $abandoned = \App\Support\RegistrationUploads::purgeStale();
+        $this->info("Deleted {$abandoned} unfinished registration upload folder(s).");
 
         return self::SUCCESS;
     }

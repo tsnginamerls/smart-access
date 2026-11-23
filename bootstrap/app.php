@@ -73,6 +73,14 @@ return Application::configure(basePath: dirname(__DIR__))
             );
         });
 
+        // A registration over the size limit: back to the form with a clear
+        // message (this runs before the session starts, hence the query flag).
+        $exceptions->render(function (\Illuminate\Http\Exceptions\PostTooLargeException $e, Request $request) {
+            if ($request->is('register', 'register/seller')) {
+                return redirect()->to('/' . $request->path() . '?upload=too_large');
+            }
+        });
+
         $exceptions->shouldRenderJsonWhen(
             fn (Request $request) => $request->is('api/*'),
         );

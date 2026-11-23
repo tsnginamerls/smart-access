@@ -49,8 +49,14 @@ class AppServiceProvider extends ServiceProvider
             return Limit::perMinute(5)->by($key);
         });
 
+        // Per number and per network: phones on mobile data (and a whole LGU
+        // registration drive on one Wi-Fi) share an IP address, so a plain
+        // 5-per-IP limit refused real people after a few typos.
         RateLimiter::for('register', function (Request $request) {
-            return Limit::perMinute(5)->by($request->ip());
+            return [
+                Limit::perMinute(6)->by('register|' . $request->ip() . '|' . preg_replace('/\D/', '', (string) $request->input('phone'))),
+                Limit::perMinute(30)->by('register|' . $request->ip()),
+            ];
         });
 
         // OTP send costs real money per SMS (Semaphore), so this is limited

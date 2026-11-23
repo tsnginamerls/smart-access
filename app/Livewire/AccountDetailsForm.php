@@ -131,17 +131,10 @@ class AccountDetailsForm extends Component
         return __($key, [], Auth::user()?->isAdmin() ? 'en' : null);
     }
 
-    /** "+63 917-123 4567", "639171234567", "9171234567" → "09171234567". */
+    /** Kept for callers of the old name — see App\Support\Phone. */
     public static function normalizePhone(string $phone): string
     {
-        $digits = preg_replace('/\D/', '', $phone);
-        if (str_starts_with($digits, '63')) {
-            $digits = '0' . substr($digits, 2);
-        } elseif (strlen($digits) === 10 && str_starts_with($digits, '9')) {
-            $digits = '0' . $digits;
-        }
-
-        return $digits;
+        return \App\Support\Phone::normalize($phone);
     }
 
     public function render()
