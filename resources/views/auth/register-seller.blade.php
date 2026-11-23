@@ -92,6 +92,8 @@
         </div>
     </div>
 
+    @include('partials.registration-helpers', ['form' => 'seller'])
+
     {{-- Validation errors --}}
     @if($errors->any())
         <x-ui.flash type="error" class="mb-5">
@@ -105,7 +107,7 @@
     {{-- ═══════════════════════════════════════════════════════════════
          THE FORM — single Alpine component handles map + passwords
     ═══════════════════════════════════════════════════════════════ --}}
-    <form method="POST" action="{{ route('register.seller.post') }}" enctype="multipart/form-data" x-data="sellerReg()">
+    <form method="POST" action="{{ route('register.seller.post') }}" enctype="multipart/form-data" x-data="sellerReg()" data-registration-form>
         @csrf
 
         {{-- ─────────────────────────────────────
@@ -150,7 +152,7 @@
                                     <span style="color:white;font-size:10px;font-weight:700;letter-spacing:0.06em;">{{ __('auth.photo_change') }}</span>
                                 </div>
                             </div>
-                            <input type="file" name="avatar" accept="image/*" class="sr-only"
+                            <input type="file" name="avatar" accept="image/*" class="sr-only" data-compress
                                    onchange="savPreview(this)">
                         </label>
                         <div style="position:absolute;bottom:2px;right:2px;width:30px;height:30px;background:#ea580c;border-radius:50%;display:flex;align-items:center;justify-content:center;box-shadow:0 2px 8px rgba(234,88,12,0.4);border:2px solid white;pointer-events:none;z-index:1;">

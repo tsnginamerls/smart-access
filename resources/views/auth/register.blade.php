@@ -4,6 +4,8 @@
     <h1 class="text-2xl font-bold tracking-tight text-stone-900">{{ __('auth.create_account_heading') }}</h1>
     <p class="mt-1 mb-6 text-sm text-stone-500">{{ __('auth.create_account_subtitle') }}</p>
 
+    @include('partials.registration-helpers', ['form' => 'buyer'])
+
     {{-- Errors --}}
     @if($errors->any())
         <x-ui.flash type="error" class="mb-5">
@@ -28,7 +30,7 @@
         </a>
     </div>
 
-    <form method="POST" action="{{ route('register.post') }}"
+    <form method="POST" action="{{ route('register.post') }}" data-registration-form
           enctype="multipart/form-data"
           x-data="{
             password: '',
@@ -64,7 +66,7 @@
                             <span style="color:white;font-size:9px;font-weight:700;letter-spacing:0.06em;">{{ __('auth.photo_change') }}</span>
                         </div>
                     </div>
-                    <input type="file" name="avatar" accept="image/*" class="sr-only" onchange="bavPreview(this)">
+                    <input type="file" name="avatar" accept="image/*" class="sr-only" data-compress onchange="bavPreview(this)">
                 </label>
                 <div style="position:absolute;bottom:0;right:0;width:26px;height:26px;background:#ea580c;border-radius:50%;display:flex;align-items:center;justify-content:center;box-shadow:0 2px 8px rgba(234,88,12,0.4);border:2px solid white;pointer-events:none;z-index:1;">
                     <svg style="width:12px;height:12px;color:white;" fill="none" stroke="currentColor" viewBox="0 0 24 24">

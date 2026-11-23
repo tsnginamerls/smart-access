@@ -26,7 +26,7 @@ If the text is too small, choose **Large** text in the menu. Everything on the s
 ## 2. Creating an account (buyers)
 
 1. Tap **Register** and stay on the **Buyer** tab.
-2. Fill in your name, mobile number and email. The site warns you about common email typos (for example `gmail.con`).
+2. Fill in your name, mobile number and email. The mobile number can be typed any way (`0917 123 4567`, `+63 917…`) — it's saved as `09…`. The site warns you about common email typos (for example `gmail.con`).
 3. Choose a password with at least 8 characters, one letter, one number and one symbol.
 4. **Identity:** choose your ID type, type the ID number **exactly as printed**, and upload a clear **photo** (not a PDF) of the **front** and the **back** of the ID.
 5. **ID details check:** like GCash, the site reads your ID photo and checks that the **ID number** and **name** you typed match what's printed on it:
@@ -38,10 +38,13 @@ If the text is too small, choose **Large** text in the menu. Everything on the s
 7. **Face check:** as soon as the ID front and selfie are added, the site compares the two faces on your phone:
    - ✅ *matches* — you can continue;
    - ⚠️ *doesn't match* — retake the selfie (face the camera, good light, no mask or sunglasses) or use a clearer ID photo. If you are sure it is you, tick **"This is really me — send my account for manual review"**;
-   - *no face found in the selfie* — you must retake it.
+   - *no face found in the selfie* — you must retake it;
+   - *couldn't run on this device* — some phones can't run the check; you can continue and the admin compares the photos.
    The admin always checks your ID again before verifying you.
 8. Choose your **municipality** and **barangay**, add your purok/street, and optionally **pin your location** on the map (riders use it to find you).
 9. Tap **Create account**.
+
+**Photos from your phone camera are fine.** Big photos are made smaller on your phone before they are sent (the button says "Preparing your photos…" for a moment). iPhone HEIC photos are converted when the phone can; if not, you're asked for a JPG/PNG right away. **If something needs fixing** (for example the passwords don't match), the form comes back with your ID photos, permits and face scan **kept** — just fix the fields marked in red and submit again.
 
 **One account per person.** The system refuses a second account with the same phone number, email inbox, government ID number, ID photo or selfie. If you already have an account, log in or use **Forgot password**.
 

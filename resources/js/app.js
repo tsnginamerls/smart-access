@@ -10,6 +10,7 @@ import './fab-guard';
 import './face-match';
 import './face-scan';
 import './id-check';
+import './registration-restore';
 import './pwa';
 
 window.Alpine = Alpine;

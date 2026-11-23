@@ -35,7 +35,7 @@ RUN { \
 } > /usr/local/etc/php/conf.d/opcache.ini \
  && { \
     echo "upload_max_filesize=20M"; \
-    echo "post_max_size=20M"; \
+    echo "post_max_size=60M"; \
     echo "memory_limit=256M"; \
     echo "max_execution_time=60"; \
 } > /usr/local/etc/php/conf.d/limits.ini

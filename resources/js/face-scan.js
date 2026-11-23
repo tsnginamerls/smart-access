@@ -105,6 +105,21 @@ window.faceScan = function (options = {}) {
                     }
                 });
             }
+            // After a registration error the kept selfie + scan photos come back
+            // (registration-restore.js): show the scan as done, no second scan.
+            if (!this.wire) {
+                window.addEventListener('sm-restore-face-scan', async (e) => {
+                    if (this.status === 'passed') return;
+                    const { selfie, frames, result } = e.detail;
+                    try { this.result = result ? JSON.parse(result) : null; } catch { this.result = null; }
+                    this.selfie = selfie;
+                    this.evidence = frames;
+                    this.consent = true;
+                    this.reviewUrl = URL.createObjectURL(selfie);
+                    await this.usePhoto();
+                });
+            }
+
             // Leaving the page or switching apps turns the camera off.
             this.onHide = () => {
                 if (document.visibilityState === 'hidden' && this.stream) this.fail('interrupted');

@@ -320,4 +320,12 @@ return [
     'otp_change_number' => 'Gamita ang laing numero',
     'email_typo' => "Susiha ang imong email — :suggestion ba ang buot nimo?",
     'email_undeliverable' => "Dili makadawat og email kini nga address. Palihug susiha kung naay sayop.",
+
+    // Pag-upload sa pagparehistro (image-compress.js, RegistrationUploads)
+    'phone_invalid' => 'Isulat ang 11 ka numero sa mobile nga nagsugod sa 09, pananglitan 0917 123 4567.',
+    'upload_too_large_file' => 'Dako kaayo kini nga file (labaw sa :mb MB). Pili og mas gamay nga litrato o PDF.',
+    'upload_heic' => 'Ang litrato na-save isip HEIC, nga dili nato mabasa. Pili og JPG o PNG nga litrato, o i-set ang camera sa "Most Compatible".',
+    'upload_wait' => 'Giandam ang imong mga litrato…',
+    'upload_form_too_large' => 'Dako kaayo ang imong mga file aron ipadala dungan. Palihug pili og mas gagmay nga litrato (o litrato imbes dagkong PDF) ug sulayi pag-usab.',
+    'restored_note' => 'Gitipigan namo ang mga litrato ug face scan gikan sa imong miaging pagsulay — ayuha lang ang mga pula nga field.',
 ];
