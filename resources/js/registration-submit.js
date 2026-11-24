@@ -39,6 +39,11 @@ function dialog() {
             });
             q('[data-progress-message]').hidden = true;
             q('[data-progress-actions]').hidden = true;
+            q('[data-progress-taken]').hidden = true;
+            q('[data-progress-heading]').textContent = text('title');
+            q('[data-progress-sub]').textContent = text('keep_open');
+            q('ol').hidden = false;
+            q('[data-progress-bar]').parentElement.hidden = false;
             this.percent(0);
             this.icon('spin');
             setStep('upload', 'active');
@@ -83,6 +88,33 @@ function dialog() {
             const p = q('[data-progress-message]');
             p.textContent = msg;
             p.hidden = !msg;
+        },
+        /** Details another account already uses: list them and let the person choose. */
+        taken(list, { fix }) {
+            this.icon('warn');
+            q('[data-progress-heading]').textContent = text('not_yet');
+            q('[data-progress-sub]').textContent = text('not_yet_sub');
+            q('ol').hidden = true;
+            q('[data-progress-bar]').parentElement.hidden = true;
+            this.message('');
+            const ul = q('[data-taken-list]');
+            ul.replaceChildren(...list.map((item) => {
+                const li = document.createElement('li');
+                li.className = 'rounded-xl border border-danger-100 bg-danger-50 px-3 py-2';
+                const label = document.createElement('span');
+                label.className = 'block text-[11px] font-semibold uppercase tracking-wide text-danger-700';
+                label.textContent = item.label;
+                const value = document.createElement('span');
+                value.className = 'block text-sm font-semibold text-stone-900 break-all';
+                value.textContent = item.value;
+                const note = document.createElement('span');
+                note.className = 'block text-[11px] text-stone-500';
+                note.textContent = text('taken_used');
+                li.append(label, value, note);
+                return li;
+            }));
+            q('[data-progress-taken]').hidden = false;
+            q('[data-taken-fix]').onclick = fix;
         },
         failed(msg, { retry, close }) {
             this.icon('error');
@@ -129,6 +161,11 @@ function send(form, ui) {
             if (data.ok) {
                 ui.created();
                 go(data.redirect, 900);
+            } else if (data.taken?.length) {
+                // Stop here and say exactly what's taken; the form (with the
+                // errors, values and kept photos) opens when they choose.
+                window.removeEventListener('beforeunload', guard);
+                ui.taken(data.taken, { fix: () => go(data.redirect, 0) });
             } else {
                 ui.icon('warn');
                 ui.message(text('fix'));

@@ -345,4 +345,18 @@ return [
     'registered_welcome' => 'Maayong pag-abot sa SariLikha! Nahimo na ang imong account. Pahibaw-an ka namo kung na-verify na ang imong ID.',
     'registered_welcome_seller' => 'Nahimo na ang imong seller account. Susihon sa LGU ang imong mga dokumento — pahibaw-an ka namo.',
     'register_failed' => 'Napakyas ang pagparehistro (:reason). Palihug sulayi pag-usab.',
+
+    // "Naka-rehistro na" nga pahibalo human mag-submit (progress screen + form)
+    'taken_title' => 'Naka-rehistro na ang pipila sa imong mga detalye',
+    'submit_not_yet' => 'Wala pa narehistro',
+    'submit_not_yet_sub' => 'Ilisi ang mga detalye sa ubos aron mahuman.',
+    'taken_hint' => 'Gigamit na kini sa laing account. Kung imo kining account, mag-log in o i-reset ang password. Kung dili, ilisi kini ug i-submit pag-usab — gitipigan ang imong mga litrato ug face scan.',
+    'taken_used' => 'gigamit na sa laing account',
+    'taken_name' => 'Tibuok nga ngalan',
+    'taken_phone' => 'Numero sa mobile',
+    'taken_email' => 'Email',
+    'taken_id_number' => 'Numero sa ID',
+    'taken_fix' => 'Ayuhon ang akong detalye',
+    'taken_login' => 'Mag-log in na lang',
+    'taken_forgot' => 'Nalimtan ang password?',
 ];

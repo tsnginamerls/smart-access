@@ -101,6 +101,55 @@ class RegistrationFeedbackTest extends TestCase
             ->assertSee('window.smRegistrationRestore', false);
     }
 
+    public function test_every_taken_detail_is_reported_at_once_even_with_another_mistake(): void
+    {
+        User::factory()->create(['role' => 'buyer', 'name' => 'Liza Soberano', 'phone' => '+639170000222', 'email' => 'liza.s@example.com']);
+
+        // The password confirmation is wrong too — the taken details must still all be named.
+        $response = $this->post(route('register.post'), $this->payload(['password_confirmation' => 'Nope#1234']),
+            ['X-Registration-Submit' => '1', 'Accept' => 'application/json'])->assertStatus(422);
+
+        $this->assertSame([
+            ['label' => __('auth.taken_name'), 'value' => 'Liza Soberano'],
+            ['label' => __('auth.taken_phone'), 'value' => '09170000222'],
+            ['label' => __('auth.taken_email'), 'value' => 'liza.s@example.com'],
+        ], $response->json('taken'));
+
+        // The form page shows the same note, with the way out.
+        $this->get($response->json('redirect'))->assertOk()
+            ->assertSee('data-taken-note', false)
+            ->assertSee(__('auth.taken_title'))
+            ->assertSee('liza.s@example.com')
+            ->assertSee(__('auth.taken_login'))
+            ->assertSee(__('identity.duplicate_phone'))
+            ->assertSee(__('validation.confirmed', ['attribute' => 'password']));
+    }
+
+    public function test_a_plain_form_post_gets_the_same_note(): void
+    {
+        User::factory()->create(['phone' => '09170000222']);
+
+        $this->from(route('register'))->post(route('register.post'), $this->payload())
+            ->assertRedirect(route('register'))
+            ->assertSessionHas('registration_taken', fn ($taken) => count($taken) === 1 && $taken[0]['field'] === 'phone');
+    }
+
+    public function test_nothing_taken_means_no_note(): void
+    {
+        $this->from(route('register'))->post(route('register.post'), $this->payload(['password_confirmation' => 'Nope#1234']))
+            ->assertSessionHas('registration_taken', []);
+        $this->get(route('register'))->assertDontSee('data-taken-note', false);
+    }
+
+    public function test_a_namesake_who_says_so_is_not_listed_as_taken(): void
+    {
+        User::factory()->create(['role' => 'buyer', 'name' => 'Liza Soberano']);
+
+        $this->post(route('register.post'), $this->payload(['name_is_different' => '1', 'password_confirmation' => 'Nope#1234']),
+            ['X-Registration-Submit' => '1', 'Accept' => 'application/json'])
+            ->assertStatus(422)->assertJson(['taken' => []]);
+    }
+
     public function test_a_plain_form_post_still_redirects(): void
     {
         $this->from(route('register'))->post(route('register.post'), $this->payload(['password_confirmation' => 'nope']))
