@@ -345,4 +345,18 @@ return [
     'registered_welcome' => 'Welcome to SariLikha! Your account was created. We will let you know once your ID is verified.',
     'registered_welcome_seller' => 'Your seller account was created. The LGU will review your documents — we will let you know.',
     'register_failed' => 'Registration failed (:reason). Please try again.',
+
+    // "Already registered" note after submitting (progress screen + form)
+    'taken_title' => 'Some of your details are already registered',
+    'submit_not_yet' => 'Not registered yet',
+    'submit_not_yet_sub' => 'Change the details below to finish.',
+    'taken_hint' => 'Another account already uses these. If it is your account, log in or reset your password. Otherwise change them and submit again — your photos and face scan are kept.',
+    'taken_used' => 'already used by another account',
+    'taken_name' => 'Full name',
+    'taken_phone' => 'Mobile number',
+    'taken_email' => 'Email',
+    'taken_id_number' => 'ID number',
+    'taken_fix' => 'Fix my details',
+    'taken_login' => 'Log in instead',
+    'taken_forgot' => 'Forgot password?',
 ];

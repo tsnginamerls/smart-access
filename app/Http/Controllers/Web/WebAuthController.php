@@ -574,15 +574,65 @@ class WebAuthController extends Controller
 
     private function registrationFailed(Request $request, ValidationException $e, string $route)
     {
-        if ($request->header('X-Registration-Submit') !== '1') {
-            throw $e; // the framework redirects back with the messages
+        // Every detail another account already uses is reported in one go —
+        // even when some other field (e.g. the password) failed first, so the
+        // person doesn't fix one thing only to be told about the next.
+        $taken = $this->takenDetails($request, $route === 'register.seller' ? 'seller' : ($request->input('role') === 'seller' ? 'seller' : 'buyer'));
+        $errors = $e->errors();
+        foreach ($taken as $item) {
+            $errors[$item['field']] = [$item['message']];
         }
 
         $redirect = redirect()->route($route)
             ->withInput($request->except(['password', 'password_confirmation']))
-            ->withErrors($e->errors());
+            ->withErrors($errors)
+            ->with('registration_taken', $taken);
 
-        return response()->json(['ok' => false, 'redirect' => $redirect->getTargetUrl(), 'errors' => count($e->errors())], 422);
+        if ($request->header('X-Registration-Submit') !== '1') {
+            return $redirect;
+        }
+
+        return response()->json([
+            'ok' => false,
+            'redirect' => $redirect->getTargetUrl(),
+            'errors' => count($errors),
+            // Shown on the progress screen: label + what was typed.
+            'taken' => array_map(fn ($t) => ['label' => $t['label'], 'value' => $t['value']], $taken),
+        ], 422);
+    }
+
+    /**
+     * The details from this registration that another account already uses
+     * (DuplicateAccountDetector — phone in any format, email inbox, exact
+     * full name unless "different person" was ticked, ID number of the same
+     * role), each with a label, the value as typed and the message.
+     *
+     * @return list<array{field: string, label: string, value: string, message: string}>
+     */
+    private function takenDetails(Request $request, string $role): array
+    {
+        $data = array_filter([
+            'name' => trim((string) $request->input('name')),
+            'phone' => \App\Support\Phone::normalize((string) $request->input('phone')),
+            'email' => trim((string) $request->input('email')),
+            'id_number' => trim((string) $request->input('id_number')),
+        ], fn ($v) => $v !== '');
+        $data['name_is_different'] = $request->boolean('name_is_different');
+
+        $found = DuplicateAccountDetector::registrationErrors($data, $role);
+        $taken = [];
+        foreach (['name', 'phone', 'email', 'id_number'] as $field) {
+            if (isset($found[$field])) {
+                $taken[] = [
+                    'field' => $field,
+                    'label' => __('auth.taken_' . $field),
+                    'value' => trim((string) $request->input($field)),
+                    'message' => $found[$field],
+                ];
+            }
+        }
+
+        return $taken;
     }
 
     /**
